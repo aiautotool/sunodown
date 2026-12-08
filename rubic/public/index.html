@@ -308,7 +308,8 @@ function fitStickerGrids(p){
    if([0,1,2].some(i=>!ids.slice(i*3,i*3+3).some(j=>j>=0)||![ids[i],ids[i+3],ids[i+6]].some(j=>j>=0)))continue;
    let occupancy=cells.reduce((s,v)=>s+v.area,0)/(count*cross);
    if(occupancy<.18||occupancy>1.25)continue;
-   let score=(9-count)*.2+err/(count*spacing**2)+Math.abs(occupancy-.62)*.12;
+   let orthogonality=Math.abs(ux*vx+uy*vy)/(ul*vl),aspect=Math.abs(Math.log(ul/vl));
+   let score=(9-count)*.35+err/(count*spacing**2)*2+Math.abs(occupancy-.62)*.08+orthogonality*.30+aspect*.15;
    candidates.push({ids:ids.filter(i=>i>=0),cells,score,count});
   }
  }
