@@ -82,7 +82,8 @@ try{
  assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 1/1'"),'deterministic seek to solved');
  await saveFrame('mesh-solved');
  await clickTrusted('#vtExport');
- await until(()=>evaluate("!document.querySelector('#vtDownload').hidden"),120000);
+ await until(()=>evaluate("document.querySelector('#vtCancel').hidden"),120000);
+ assert(await evaluate("!document.querySelector('#vtDownload').hidden"),'Export failed: '+await evaluate("document.querySelector('#vtStatus').textContent"));
  const result=await evaluate("(async()=>{let r=await fetch(document.querySelector('#vtDownload').href),b=await r.blob(),a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return {base64:btoa(s),type:b.type}})()");
  const file=resolve(process.env.RUNNER_TEMP||dir,result.type.includes('mp4')?'rubic-v41-test-export.mp4':'rubic-v41-test-export.webm');writeFileSync(file,Buffer.from(result.base64,'base64'));
  const probe=spawnSync('ffprobe',['-v','error','-show_entries','stream=codec_type,width,height','-show_entries','format=duration','-of','json',file],{encoding:'utf8'});assert(probe.status===0,'export ffprobe '+probe.stderr);

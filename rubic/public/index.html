@@ -1795,7 +1795,88 @@ function vtBack(sync){
  vtDispose();go('solve');
 }
 function vtMime(){if(typeof MediaRecorder==='undefined')return '';return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||''}
+function vtSaveExport(project,blob){
+ if(vt!==project)return;
+ if(blob.size<1024){vtMessage='File video không hợp lệ.';return}
+ if(vtDownload)URL.revokeObjectURL(vtDownload.url);
+ const ext=blob.type.includes('mp4')?'mp4':'webm';
+ vtDownload={url:URL.createObjectURL(blob),name:'rubic-'+project.snapshot.n+'x'+project.snapshot.n+'-'+Date.now()+'.'+ext,bytes:blob.size};
+ vtMessage='Video đã sẵn sàng · '+ext.toUpperCase()+' có giọng MC';
+}
+// Render and timestamp each frame against the same lesson clock as the offline audio.
+async function vtExportOffline(project){
+ const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+ if(!Offline||!window.VideoEncoder||!window.AudioEncoder)return false;
+ const job={project,time:0,cancelled:false,offline:true};vtExport=job;vtMessage='Đang dựng video có tiếng…';vtUI();
+ let out;
+ try{
+  const mod=await import('./vendor/mediabunny.min.mjs?v=1.66.5').catch(()=>null);
+  if(!mod)return false;
+  if(job.cancelled||vt!==project)return true;
+  const dims={width:720,height:1280,bitrate:2400000};
+  const mono={numberOfChannels:1,sampleRate:48000,bitrate:96000};
+  const candidates=[['avc','aac',mod.Mp4OutputFormat,'video/mp4'],['vp8','opus',mod.WebMOutputFormat,'video/webm']];
+  let chosen;
+  for(const pair of candidates){
+   if(await mod.canEncodeVideo(pair[0],dims)&&await mod.canEncodeAudio(pair[1],mono)){chosen=pair;break}
+  }
+  if(job.cancelled||vt!==project)return true;
+  if(!chosen)return false;
+  const [videoCodec,audioCodec,Format,mime]=chosen;
+  const fps=24,total=project.timeline.total,rate=48000,frames=Math.ceil(total*fps);
+  const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280;
+  const ctx=new Offline(1,Math.ceil(total*rate),rate),master=ctx.createGain();master.gain.value=.85;master.connect(ctx.destination);
+  for(const scene of project.timeline.scenes){
+   const buffer=vtBuffers.get(scene.key);if(!buffer)throw Error('Thiếu đoạn MC');
+   const src=ctx.createBufferSource();src.buffer=buffer;src.connect(master);src.start(scene.start+scene.voiceAt);
+  }
+  if(soundPrefs.music&&vtMusicBuffer){const src=ctx.createBufferSource();src.buffer=vtMusicBuffer;src.loop=true;src.connect(master);src.start(0)}
+  const mix=await ctx.startRendering();
+  if(job.cancelled||vt!==project)return true;
+  const target=new mod.BufferTarget();
+  out=new mod.Output({format:new Format(),target});
+  const video=new mod.CanvasSource(canvas,{codec:videoCodec,bitrate:dims.bitrate,latencyMode:'quality',keyFrameInterval:2});
+  const audio=new mod.AudioBufferSource({codec:audioCodec,bitrate:mono.bitrate});
+  out.addVideoTrack(video,{frameRate:fps});out.addAudioTrack(audio);
+  await out.start();
+  vtExportSurfaceKey='';
+  for(let i=0;i<frames;){
+   if(job.cancelled||vt!==project)return true;
+   const next=Math.min(i+fps,frames),audioStart=i*rate/fps,audioEnd=Math.min(mix.length,next*rate/fps);
+   const chunk=ctx.createBuffer(1,audioEnd-audioStart,rate);
+   chunk.copyToChannel(mix.getChannelData(0).subarray(audioStart,audioEnd),0);
+   // Feed audio and video together so long lessons do not queue an entire track.
+   const videoPart=(async()=>{
+    for(;i<next&&!job.cancelled;i++){
+     const t=i/fps;
+     vtDraw(canvas,i===frames-1?total:t,project,true);
+     await video.add(t,1/fps);
+    }
+   })();
+   await Promise.all([audio.add(chunk),videoPart]);
+   job.time=Math.min(total,i/fps);
+   const button=$('#vtExport');if(button)button.textContent='Đang xuất '+Math.floor(job.time/total*100)+'%';
+   await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  if(job.cancelled||vt!==project)return true;
+  await out.finalize();
+  if(!job.cancelled)vtSaveExport(project,new Blob([target.buffer],{type:mime}));
+  return true;
+ }catch(e){if(!job.cancelled&&vt===project)vtMessage='Không xuất được video: '+e.message;return true}
+ finally{
+  if(out&&out.state!=='finalized')await out.cancel().catch(()=>{});
+  if(vtExport===job)vtExport=null;
+  if(job.cancelled&&vt===project)vtMessage='Đã hủy xuất video.';
+  if(vt===project)vtUI();
+ }
+}
 async function vtExportVideo(){
+ if(!vt||vtExport||!vtAudioReady)return;vtPause();
+ const project=vt;
+ if(await vtExportOffline(project)||vt!==project)return;
+ return vtExportRealtime();
+}
+async function vtExportRealtime(){
  if(!vt||vtExport||!vtAudioReady)return;vtPause();
  const mime=vtMime();if(!mime||!HTMLCanvasElement.prototype.captureStream){vtMessage='Trình duyệt này chưa hỗ trợ xuất video trực tiếp.';vtUI();return}
  const project=vt,canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280;
@@ -1820,7 +1901,7 @@ async function vtExportVideo(){
   const tick=()=>{if(job.cancelled)return;job.time=Math.max(0,Math.min(project.timeline.total,ctx.currentTime-start));vtDraw(canvas,job.time,project,true);capture();$('#vtExport')&&( $('#vtExport').textContent='Đang xuất '+Math.floor(job.time/project.timeline.total*100)+'%');if(ctx.currentTime>=start+project.timeline.total+.16){record.stop();return}job.raf=requestAnimationFrame(tick)};job.raf=requestAnimationFrame(tick);
  }catch(e){if(record?.state==='recording')record.stop();stream?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{});vtExport=null;vtMessage='Không xuất được video: '+e.message;vtUI()}
 }
-function vtCancelExport(){const j=vtExport;if(!j)return;j.cancelled=true;cancelAnimationFrame(j.raf);if(j.record.state!=='inactive')j.record.stop();else{j.stream.getTracks().forEach(t=>t.stop());j.ctx.close().catch(()=>{});vtExport=null}vtUI()}
+function vtCancelExport(){const j=vtExport;if(!j)return;j.cancelled=true;if(j.offline){vtMessage='Đang hủy xuất video…';vtUI();return}cancelAnimationFrame(j.raf);if(j.record.state!=='inactive')j.record.stop();else{j.stream.getTracks().forEach(t=>t.stop());j.ctx.close().catch(()=>{});vtExport=null}vtUI()}
 function vtHandle(b){
  const a=b.dataset.vt;if(!a)return false;if(a==='open'){vtOpen();return true}if(!vt)return true;
  if(a==='cancel'){vtCancelExport();return true}if(vtExport){toast('Đang xuất video.');return true}

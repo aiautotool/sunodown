@@ -57,6 +57,7 @@ jobs:
       - name: Test playback and export as a user
         env:
           RUBIC_PREVIEW_URL: ${{ steps.deploy.outputs.deployment-url }}
+          RUBIC_EXPECTED_RELEASE: ${{ github.sha }}
         run: |
           command -v google-chrome || command -v chromium
           if ! command -v ffprobe >/dev/null; then
