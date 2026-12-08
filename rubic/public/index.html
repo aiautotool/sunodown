@@ -385,7 +385,7 @@ function visionOverlay(frame,selector='#visionOverlay'){
   const a=g.cells;
   for(let i=0;i<9;i++){
    let p=a[i],r=Math.max(3,Math.min(p.w,p.h)*.25);
-   shapes+='<rect x="'+(p.x-r)+'" y="'+(p.y-r)+'" width="'+2*r+'" height="'+2*r+'" rx="2" fill="'+(COLORS[p.f]||'none')+'" stroke="'+(p.f==='?'?'#fbbf24':'white')+'" stroke-dasharray="'+(p.f==='?'3 2':'none')+'" stroke-width="'+(i===4?2:1)+'"/>';
+   shapes+='<rect x="'+(p.x-r)+'" y="'+(p.y-r)+'" width="'+2*r+'" height="'+2*r+'" rx="2" fill="'+(COLORS[p.f]||'none')+'" stroke="'+(p.f==='?'?'#fbbf24':'white')+'" stroke-dasharray="'+(p.f==='?'?'3 2':'none')+'" stroke-width="'+(i===4?2:1)+'"/>';
   }
   shapes+='<polygon points="'+[0,2,8,6].map(i=>a[i].x+','+a[i].y).join(' ')+'" fill="none" stroke="#47e8e8" stroke-width="2"/>';
  }
