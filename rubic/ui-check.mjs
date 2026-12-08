@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 const browser=['google-chrome','chromium','chromium-browser'].find(x=>spawnSync('which',[x]).status===0);
 if(!browser)throw Error('Chromium not installed');
 const dir=mkdtempSync(join(tmpdir(),'rubic-ui-'));
-const proc=spawn(browser,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'});
+const proc=spawn(browser,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const assert=(c,m)=>{if(!c)throw Error(m)};
 async function until(fn,ms=15000){let end=Date.now()+ms;while(Date.now()<end){try{let v=await fn();if(v)return v}catch{}await sleep(80)}throw Error('Browser condition timed out')}
@@ -54,6 +54,29 @@ try{
  assert((await counter()).startsWith('0/'),'restart sequence');
  await evaluate("document.querySelector('.game-top [data-action=home]').click()");
  await until(()=>evaluate("!document.body.classList.contains('game-solve')"));
+
+ await evaluate("document.querySelector('nav [data-action=scan]').click()");
+ await until(()=>evaluate("!!document.querySelector('.scan-game')"));
+ for(const [w,h] of [[390,600],[320,480],[430,760],[844,390]]){
+  await viewport(w,h);
+  const state=await evaluate("(()=>{let els=['.scan-stage','.scan-note','#captured','.scan-dock','[data-action=scan-auto]','[data-action=scan-shutter]','.scan-next'].map(s=>{let e=document.querySelector(s),r=e.getBoundingClientRect();return {s,x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}});return {els,w:innerWidth,h:innerHeight,nav:getComputedStyle(document.querySelector('nav')).display,faces:document.querySelectorAll('#captured .liveface').length}})()");
+  assert(state.nav==='none'&&state.faces===6,'scanner layout '+JSON.stringify(state));
+  for(const e of state.els){assert(e.x>=-1&&e.y>=-1&&e.right<=state.w+1&&e.bottom<=state.h+1&&e.w>0&&e.h>0,'scanner viewport '+w+'x'+h+' '+JSON.stringify(e));if(e.s.includes('action')||e.s==='.scan-next')assert(e.hit&&e.h>=44,'scanner touch '+JSON.stringify(e))}
+  console.log('Scanner viewport '+w+'x'+h+': camera, 6 faces, all 3 controls visible');
+ }
+ await viewport(390,600);
+ await evaluate("document.querySelector('[data-action=scan-auto]').click()");
+ assert(await evaluate("document.querySelector('[data-action=scan-auto]').getAttribute('aria-pressed')==='false'"),'auto toggle');
+ await evaluate("document.querySelector('[data-action=scan-shutter]').click()");
+ await until(()=>evaluate("!!document.querySelector('.scan-stage video').srcObject&&document.querySelector('.scan-stage video').videoWidth>0"));
+ await evaluate("window.testScanVideo=document.querySelector('.scan-stage video');window.testScanStream=testScanVideo.srcObject;document.querySelector('[data-action=scan-menu]').click()");
+ assert(await evaluate("!document.querySelector('#scanMenu').hidden&&testScanVideo===document.querySelector('.scan-stage video')&&testScanStream===testScanVideo.srcObject"),'menu preserves camera');
+ await evaluate("document.querySelector('#scanMenu [data-action=scan-menu]').click()");
+ assert(await evaluate("document.querySelector('#scanMenu').hidden"),'scanner menu closes');
+ await evaluate("document.querySelector('.scan-next').click()");
+ await until(()=>evaluate("!!document.querySelector('#validation')"));
+ assert(await evaluate("testScanStream.getTracks().every(t=>t.readyState==='ended')"),'next stops camera');
+ console.log('Scanner: auto toggle, fake camera start, menu preserves stream, next to review and camera stop passed');
  assert(!errors.length,'browser JS errors: '+errors.join('; '));
  console.log('Mobile UI: next, previous, autoplay pause, restart and exit passed');
 }finally{ws?.close();proc.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
