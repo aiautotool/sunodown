@@ -1063,7 +1063,7 @@ function videoVoicePlan(snapshot){
  for(let i=0;i<count;i++){
   const m=moves[i],g=groupStarts.get(i),hidden=['B','D','L'].includes(m[0]);
   if(g){groupEnd=i+g.moves.length;clip(g.id.slice(0,-1)+choose(['a','b'],i+31),i,'guide','Cụm '+g.moves.length+' phép xoay',{group:g.moves});lastGuide=i}
-  else if(i>=groupEnd&&i>=2&&i-lastGuide>=4&&hidden&&!viewed.has(m[0])){clip('view-'+m[0],i,'guide','Đổi góc nhìn');viewed.add(m[0]);lastGuide=i}
+  else if(i>=groupEnd&&i>=2&&i-lastGuide>=4&&hidden&&!viewed.has(m[0])){clip('view-'+m[0],i,'guide','Đổi góc nhìn',{viewFace:m[0]});viewed.add(m[0]);lastGuide=i}
   else if(i>=groupEnd&&i>=5&&i<=count-3&&i-lastGuide>=6){
    const face=[...'URFDLB'].find(f=>!praised.has(f)&&!uniform(states[i-1],f)&&uniform(states[i],f)&&uniform(states[i+1],f)&&uniform(states[i+2],f));
    if(face){clip('face-'+face+'-'+choose(['a','b'],i+83),i,'guide','Kiểm tra tiến độ',{face});praised.add(face);lastGuide=i}
@@ -1082,26 +1082,48 @@ function videoSnapshot(n,start,moves){
  if(states.at(-1)!==nxSolved(n))throw Error('Lời giải chưa đưa khối về trạng thái chuẩn.');
  return {n,start,moves:[...moves],states};
 }
+const VIDEO_VIEWS=[
+ {label:'Trên · Trước · Phải',yaw:34,pitch:-34,faces:'UFR'},
+ {label:'Trên · Sau · Trái',yaw:-142,pitch:-34,faces:'UBL'},
+ {label:'Dưới · Trước · Phải',yaw:34,pitch:36,faces:'DFR'}
+];
+const VIDEO_FACE_LABEL={U:'trên',R:'phải',F:'trước',D:'dưới',L:'trái',B:'sau'};
+function videoViewIndex(face){return face==='D'?2:face==='B'||face==='L'?1:0}
 function videoTimeline(snapshot,durations={}){
- const scenes=[];for(const item of videoVoicePlan(snapshot)){
-  const audio=Math.max(.1,durations[item.key]||item.speech.split(/\s+/).length/2.8),move=item.kind==='move',length=audio+(move?1.10:.65),start=scenes.length?scenes.at(-1).end:0;
-  scenes.push({...item,audio,start,end:start+length,length,turnStart:audio+.06,turnDuration:.76});
+ const scenes=[];let currentView=0;
+ for(const item of videoVoicePlan(snapshot)){
+  const audio=Math.max(.1,durations[item.key]||item.speech.split(/\s+/).length/2.8),move=item.kind==='move',face=move?item.m[0]:item.viewFace;
+  const fromView=currentView,toView=face?videoViewIndex(face):currentView;
+  const viewDuration=fromView===toView?0:1.25,voiceAt=move?viewDuration:0;
+  const length=Math.max(viewDuration,voiceAt+audio)+(move?1.10:.65),start=scenes.length?scenes.at(-1).end:0;
+  scenes.push({...item,audio,start,end:start+length,length,turnStart:voiceAt+audio+.06,turnDuration:.76,fromView,toView,viewDuration,voiceAt,viewFace:face});
+  currentView=toView;
  }return {scenes,total:scenes.at(-1).end};
 }
 function videoAt(timeline,time){
  const t=Math.max(0,Math.min(timeline.total,time)),scene=timeline.scenes.find(s=>t<s.end)||timeline.scenes.at(-1),local=t-scene.start;
- return {scene,local,progress:scene.kind==='move'?Math.max(0,Math.min(1,(local-scene.turnStart)/scene.turnDuration)):0,step:scene.kind==='move'?scene.index+(local>=scene.turnStart+scene.turnDuration?1:0):scene.index};
+ return {scene,local,aligning:scene.viewDuration>0&&local<scene.viewDuration,progress:scene.kind==='move'?Math.max(0,Math.min(1,(local-scene.turnStart)/scene.turnDuration)):0,step:scene.kind==='move'?scene.index+(local>=scene.turnStart+scene.turnDuration?1:0):scene.index};
 }
-function videoCamera(m){
- const f=m?.[0],v=[.85,-.78,1.45];if(f==='L')v[0]=-1.5;if(f==='B'){v[2]=-1.65;v[0]=.95}if(f==='D')v[1]=1.6;if(f==='U')v[1]=-1.5;
- const unit=a=>{const d=Math.hypot(...a);return a.map(x=>x/d)},z=unit(v),x=unit([z[2],0,-z[0]]),y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
+function videoCamera(from=0,to=from,amount=1){
+ const a=VIDEO_VIEWS[from],b=VIDEO_VIEWS[to],t=Math.max(0,Math.min(1,amount)),k=t*t*(3-2*t);
+ const delta=((b.yaw-a.yaw+540)%360)-180;
+ const yaw=(a.yaw+delta*k)*Math.PI/180,pitch=(a.pitch+(b.pitch-a.pitch)*k)*Math.PI/180;
+ const z=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)],x=[Math.cos(yaw),0,-Math.sin(yaw)];
+ const y=[z[1]*x[2]-z[2]*x[1],z[2]*x[0]-z[0]*x[2],z[0]*x[1]-z[1]*x[0]];
  return {x,y,z};
 }
-
+function videoPose(frame){
+ const s=frame.scene,face=s.viewFace;
+ return {camera:videoCamera(s.fromView,s.toView,s.viewDuration?frame.local/(s.viewDuration*.8):1),
+  state:s.before,move:s.kind==='move'&&!frame.aligning?s.m:null,
+  view:VIDEO_VIEWS[s.toView],
+  guide:frame.aligning?'Xoay CẢ KHỐI để thấy mặt '+VIDEO_FACE_LABEL[face]+' ('+face+'). Chưa xoay tầng.':
+   s.kind==='move'?'Nhìn thẳng vào mặt '+VIDEO_FACE_LABEL[face]+' ('+face+') để xác định chiều.':''};
+}
 
 /* Physically shaped cubies: bevelled ABS shell, rounded raised colour caps.
    All geometry is generated from nxPosition/nxIndex/nxSpec, never inferred from the camera. */
-const VIDEO_RENDERER_VERSION='rubic-mesh-2026-12-09';
+const VIDEO_RENDERER_VERSION='rubic-mesh-continuous-v1';
 function videoCubeMesh(n,state,move){
  const out=[],k=n-1,half=.946,flat=.815,spec=move?nxSpec(n,move):null,coords=range(n).map(i=>2*i-k);
  const unit=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)};
@@ -1609,15 +1631,15 @@ function vtGLCreate(){
   vtGL={canvas,gl,uniforms,program,buffer,count:0};return vtGL;
  }catch(e){vtGLError=e.message;console.warn('RUBIC mesh fallback:',e.message);vtGLUnavailable=true;return null}
 }
-function vtGLFrame(n,state,move,progress){
+function vtGLFrame(n,state,move,progress,cam){
  const r=vtGLCreate();if(!r)return null;
  const {gl,canvas,uniforms:u,buffer,program}=r;if(gl.isContextLost()){vtGLUnavailable=true;return null}
- const meshKey=n+'|'+state+'|'+(move||''),frameKey=meshKey+'|'+progress.toFixed(4);
+ const meshKey=n+'|'+state+'|'+(move||''),frameKey=meshKey+'|'+progress.toFixed(4)+'|'+cam.z.map(x=>x.toFixed(5)).join(',');
  if(frameKey===vtRenderFrameKey)return canvas;
  try{
   gl.useProgram(program);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   if(vtGLMeshKey!==meshKey){const mesh=videoCubeMesh(n,state,move);gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);r.count=mesh.length/11;vtGLMeshKey=meshKey}
-  const cam=videoCamera(move),spec=move?nxSpec(n,move):null,axis=[0,0,0];axis[spec?.index??0]=1;
+  const spec=move?nxSpec(n,move):null,axis=[0,0,0];axis[spec?.index??0]=1;
   gl.uniform3fv(u.uX,cam.x);gl.uniform3fv(u.uY,cam.y);gl.uniform3fv(u.uZ,cam.z);gl.uniform3fv(u.uAxis,axis);gl.uniform1f(u.uAngle,spec?spec.angle*Math.PI/180*(progress*progress*(3-2*progress)):0);
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,r.count);gl.flush();vtRenderFrameKey=frameKey;return canvas;
  }catch(e){vtGLError=e.message;console.warn('RUBIC mesh frame fallback:',e.message);vtGLUnavailable=true;return null}
@@ -1630,8 +1652,8 @@ function vtRoundedPoly(ctx,corners,r=.12){
  const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
  ctx.beginPath();for(let i=0;i<corners.length;i++){const p=corners[i],before=mix(p,corners[(i+corners.length-1)%corners.length],r),after=mix(p,corners[(i+1)%corners.length],r);if(i)ctx.lineTo(...before);else ctx.moveTo(...before);ctx.quadraticCurveTo(...p,...after)}ctx.closePath();
 }
-function vtCubeFallback(ctx,n,state,move,progress,cx,cy,size){
- const k=n-1,cam=videoCamera(move),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),proj=p=>{const d=6-dot(p,cam.z)/n,f=size*1.55/(n*d);return [cx+dot(p,cam.x)*f,cy+dot(p,cam.y)*f]},spec=move?nxSpec(n,move):null,angle=spec?spec.angle*(progress*progress*(3-2*progress)):0,faces=[];
+function vtCubeFallback(ctx,n,state,move,progress,cx,cy,size,cam){
+ const k=n-1,dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),proj=p=>{const d=6-dot(p,cam.z)/n,f=size*1.55/(n*d);return [cx+dot(p,cam.x)*f,cy+dot(p,cam.y)*f]},spec=move?nxSpec(n,move):null,angle=spec?spec.angle*(progress*progress*(3-2*progress)):0,faces=[];
  const coords=range(n).map(i=>2*i-k),rot=(p,active)=>active?rotateVector(p,spec,angle):p;
  for(const x of coords)for(const y of coords)for(const z of coords){
   const p=[x,y,z];if(!p.some(v=>Math.abs(v)===k))continue;const active=!!spec&&spec.includes(p);
@@ -1647,10 +1669,10 @@ function vtCubeFallback(ctx,n,state,move,progress,cx,cy,size){
   if(f.tile){vtRoundedPoly(ctx,f.tile,.17);const grad=ctx.createLinearGradient(...f.tile[0],...f.tile[2]);grad.addColorStop(0,vtShade(f.sticker,Math.min(1.15,f.light+ .22)));grad.addColorStop(.38,vtShade(f.sticker,f.light+.13));grad.addColorStop(1,vtShade(f.sticker,f.light*.85));ctx.fillStyle=grad;ctx.fill();ctx.lineWidth=.85;ctx.strokeStyle='rgba(255,255,255,.2)';ctx.stroke()}
  }
 }
-function vtCube(ctx,n,state,move,progress,cx,cy,size){
- const extent=size*1.36,frame=vtGLFrame(n,state,move,progress);vtRenderKind=frame?'webgl':'canvas';
+function vtCube(ctx,n,state,move,progress,cx,cy,size,cam){
+ const extent=size*1.36,frame=vtGLFrame(n,state,move,progress,cam);vtRenderKind=frame?'webgl':'canvas';
  if(frame){ctx.drawImage(frame,cx-extent/2,cy-extent/2,extent,extent)}
- else vtCubeFallback(ctx,n,state,move,progress,cx,cy,extent);
+ else vtCubeFallback(ctx,n,state,move,progress,cx,cy,extent,cam);
  ctx.canvas.dataset.cubeRenderer=vtRenderKind;ctx.canvas.dataset.cubeRendererVersion=VIDEO_RENDERER_VERSION;ctx.canvas.dataset.cubeRendererError=vtGLError;
 }
 
@@ -1661,21 +1683,24 @@ function vtRobot(ctx,x,y,talking,t){
  ctx.strokeStyle='#d4e8f2';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x+35,y+8);ctx.lineTo(x+35,y-5);ctx.stroke();ctx.fillStyle='#f9cf56';ctx.beginPath();ctx.arc(x+35,y-8,6,0,Math.PI*2);ctx.fill();
 }
 function vtDraw(canvas,time,project=vt){
- if(!canvas||!project)return;const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,scale=w/720;const {scene:s,local,progress,step}=videoAt(project.timeline,time),n=project.snapshot.n,m=s.kind==='move'?s.m:null;
+ if(!canvas||!project)return;const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,scale=w/720;const frame=videoAt(project.timeline,time),{scene:s,local,progress,step,aligning}=frame,n=project.snapshot.n,m=s.kind==='move'?s.m:null,pose=videoPose(frame);
  c.setTransform(scale,0,0,h/1280,0,0);const bg=c.createLinearGradient(0,0,720,1280);bg.addColorStop(0,'#102f43');bg.addColorStop(.6,'#0b192b');bg.addColorStop(1,'#09111e');c.fillStyle=bg;c.fillRect(0,0,720,1280);
  vtRound(c,35,34,650,70,23,'#183c4e');vtText(c,'◈ RUBIC  /  VIDEO TUTOR',58,69,25,'#73eadf','800');vtText(c,n+' × '+n,660,69,26,'#ffffff','800','right');
  const title=s.title;
- vtText(c,title,360,147,36,'#f5fbff','800','center');vtText(c,m?'Xoay '+(m.includes('w')?'hai lớp mặt ':'mặt ')+({U:'trên',R:'phải',F:'trước',D:'dưới',L:'trái',B:'sau'}[m[0]]):s.kind==='intro'?'Lời giải đã kiểm chứng':s.kind==='guide'?'Hướng dẫn theo trạng thái thực tế':'Khối đã về trạng thái chuẩn',360,195,25,'#9dc6cf','600','center');
+ vtText(c,title,360,147,36,'#f5fbff','800','center');vtText(c,aligning?'Đổi góc để thấy mặt '+VIDEO_FACE_LABEL[s.viewFace]:m?'Xoay '+(m.includes('w')?'hai lớp mặt ':'mặt ')+({U:'trên',R:'phải',F:'trước',D:'dưới',L:'trái',B:'sau'}[m[0]]):s.kind==='intro'?'Lời giải đã kiểm chứng':s.kind==='guide'?'Hướng dẫn theo trạng thái thực tế':'Khối đã về trạng thái chuẩn',360,195,25,'#9dc6cf','600','center');
  // Subtle studio lighting and contact shadow keep the cube visually grounded.
  const glow=c.createRadialGradient(340,420,35,360,455,340);glow.addColorStop(0,'rgba(107,191,220,.17)');glow.addColorStop(.65,'rgba(64,118,151,.06)');glow.addColorStop(1,'rgba(10,20,34,0)');c.fillStyle=glow;c.fillRect(16,214,688,496);
  c.save();c.translate(360,661);c.scale(1,.135);const shade=c.createRadialGradient(0,0,16,0,0,218);shade.addColorStop(0,'rgba(0,0,0,.65)');shade.addColorStop(.55,'rgba(0,0,0,.30)');shade.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=shade;c.beginPath();c.arc(0,0,218,0,Math.PI*2);c.fill();c.restore();
- vtCube(c,n,s.before,m,progress,360,449,390);
- const cam=videoCamera(m),visible=[...FACES].filter(f=>normals[f].reduce((sum,v,i)=>sum+v*cam.z[i],0)>.1);vtText(c,'Góc nhìn: '+visible.join(' · '),360,697,20,'#a4c4d2','600','center');
+ vtCube(c,n,pose.state,pose.move,progress,360,433,349,pose.camera);
+ canvas.dataset.videoPhase=aligning?'orient':m?'turn':'hold';canvas.dataset.videoView=String(s.toView);
+ vtText(c,aligning?'↻  Xoay cả khối · không đổi ô màu':'Góc nhìn: '+pose.view.label,360,699,21,aligning?'#ffd27c':'#a4c4d2','700','center');
  vtRound(c,40,725,640,88,20,'#162f43');
- if(m){vtText(c,m.replace("'","′"),80,769,45,'#73eadf','800');vtText(c,m.endsWith('2')?'180°':m.endsWith("'")?'90° · Ngược chiều':'90° · Theo chiều',660,769,27,'#f5fbff','700','right')}
+ if(aligning){vtWrap(c,pose.guide,64,736,590,23,30,2);}
+ else if(m){vtText(c,m.replace("'","′"),80,769,45,'#73eadf','800');vtText(c,m.endsWith('2')?'180°':m.endsWith("'")?'90° · Ngược chiều':'90° · Theo chiều',660,769,27,'#f5fbff','700','right')}
  else vtText(c,s.kind==='intro'?project.snapshot.moves.length+' phép xoay · Cùng Rubi bắt đầu':s.kind==='guide'?(s.group?s.group.map(m=>m.replace("'","′")).join('  '):'Đã thực hiện '+s.index+' / '+project.snapshot.moves.length):'✓  '+project.snapshot.moves.length+' phép xoay hoàn tất',360,769,27,'#73eadf','700','center');
- vtRound(c,40,839,640,273,22,'#172d40');vtRobot(c,62,879,local<s.audio,local);vtText(c,'RUBI · AI',62,1000,18,'#73eadf','800');
- const sub=s.speech;
+ if(!aligning&&m)vtText(c,pose.guide,360,823,17,'#b9d3df','600','center');
+ vtRound(c,40,839,640,273,22,'#172d40');vtRobot(c,62,879,local>=s.voiceAt&&local<s.voiceAt+s.audio,Math.max(0,local-s.voiceAt));vtText(c,'RUBI · AI',62,1000,18,'#73eadf','800');
+ const sub=aligning&&s.kind==='move'?'Giữ nguyên tên các mặt. Chỉ đổi cách cầm khối; đợi hướng dẫn rồi mới xoay tầng.':s.speech;
  vtWrap(c,sub,168,875,485,24,31,7);
  const seq=project.snapshot.moves,from=Math.max(0,Math.min(seq.length-1,s.index)-3),strip=seq.slice(from,from+7);
  strip.forEach((move,i)=>{const x=40+i*93,a=from+i===s.index&&s.kind==='move';vtRound(c,x,1133,85,52,12,a?'#73eadf':'#22394b');vtText(c,move.replace("'","′"),x+42.5,1159,24,a?'#0b2432':from+i<step?'#7bd1a6':'#d5e6ef','800','center')});
@@ -1687,7 +1712,7 @@ function vtUI(){
 }
 function vtPlaySound(){
  if(!vt||!vtPlaying||vtMuted||!vtCtx||vtCtx.state!=='running')return;const a=videoAt(vt.timeline,vtTime),s=a.scene,key=s.key+':'+s.index+':'+s.kind;
- if(key!==vtKey){vtAudioStop(true);vtKey=key;const buffer=vtBuffers.get(s.key);if(buffer&&a.local<buffer.duration){const src=vtCtx.createBufferSource();src.buffer=buffer;src.playbackRate.value=vtRate;const gain=vtCtx.createGain();gain.gain.value=.9;src.connect(gain).connect(vtCtx.destination);src.start(0,a.local);vtSource=src}}
+ if(key!==vtKey&&a.local>=s.voiceAt){vtAudioStop(true);vtKey=key;const buffer=vtBuffers.get(s.key),offset=a.local-s.voiceAt;if(buffer&&offset<buffer.duration){const src=vtCtx.createBufferSource();src.buffer=buffer;src.playbackRate.value=vtRate;const gain=vtCtx.createGain();gain.gain.value=.9;src.connect(gain).connect(vtCtx.destination);src.start(0,offset);vtSource=src}}
 
  if(soundPrefs.music&&vtMusicBuffer&&!vtMusicSource){const src=vtCtx.createBufferSource(),g=vtCtx.createGain();src.buffer=vtMusicBuffer;src.loop=true;src.playbackRate.value=vtRate;g.gain.value=.85;src.connect(g).connect(vtCtx.destination);src.start(0,vtTime%vtMusicBuffer.duration);vtMusicSource=src}
 
@@ -1763,7 +1788,7 @@ async function vtExportVideo(){
    if(vtDownload)URL.revokeObjectURL(vtDownload.url);const ext=blob.type.includes('mp4')?'mp4':'webm';vtDownload={url:URL.createObjectURL(blob),name:'rubic-'+project.snapshot.n+'x'+project.snapshot.n+'-'+Date.now()+'.'+ext,bytes:blob.size};vtMessage='Video đã sẵn sàng · '+ext.toUpperCase()+' có giọng MC';vtUI();
   };
   const start=ctx.currentTime+.12;
-  for(const s of project.timeline.scenes){const buffer=vtBuffers.get(s.key);if(!buffer)throw Error('Thiếu đoạn MC');const src=ctx.createBufferSource();src.buffer=buffer;src.connect(master);src.start(start+s.start)}
+  for(const s of project.timeline.scenes){const buffer=vtBuffers.get(s.key);if(!buffer)throw Error('Thiếu đoạn MC');const src=ctx.createBufferSource();src.buffer=buffer;src.connect(master);src.start(start+s.start+s.voiceAt)}
   if(soundPrefs.music&&vtMusicBuffer){const src=ctx.createBufferSource();src.buffer=vtMusicBuffer;src.loop=true;src.connect(master);src.start(start);src.stop(start+project.timeline.total)}
   record.start(500);vtMessage='Đang dựng video có tiếng. Giữ màn hình mở.';vtUI();
   const tick=()=>{if(job.cancelled)return;job.time=Math.max(0,Math.min(project.timeline.total,ctx.currentTime-start));vtDraw(canvas,job.time,project);$('#vtExport')&&( $('#vtExport').textContent='Đang xuất '+Math.floor(job.time/project.timeline.total*100)+'%');if(job.time>=project.timeline.total){record.stop();return}job.raf=requestAnimationFrame(tick)};job.raf=requestAnimationFrame(tick);

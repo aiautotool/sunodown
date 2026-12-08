@@ -47,8 +47,8 @@ try{
  await evaluate("document.querySelector('[data-puzzle-size=\"2\"]').click()");
  await until(()=>evaluate("!!document.querySelector('[data-nx-action=free]')"));
  await evaluate("document.querySelector('[data-nx-action=free]').click()");
- await until(()=>evaluate("!!document.querySelector('.nx-game [data-nx-move=R]')"));
- await evaluate("window.vtOld=document.querySelector('.nx-stage .cube');document.querySelector('[data-nx-move=R]').click()");
+ await until(()=>evaluate("!!document.querySelector('.nx-game [data-nx-move=B]')"));
+ await evaluate("window.vtOld=document.querySelector('.nx-stage .cube');document.querySelector('[data-nx-move=B]').click()");
  await until(()=>evaluate("!window.vtOld.isConnected"));
  await evaluate("document.querySelector('.nx-game [data-action=solve]').click()");
  await until(()=>evaluate("!!document.querySelector('[data-nx-action=calculate]')"));
@@ -75,6 +75,9 @@ try{
  await evaluate("document.querySelector('#vtToggle').click()");
  await evaluate("document.querySelector('[data-vt=next]').click()");
  assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 0/1'&&document.querySelector('#videoCanvas').width===720"),'video step and canvas');
+ assert(await evaluate("document.querySelector('#videoCanvas').dataset.videoPhase==='orient'&&document.querySelector('#videoCanvas').dataset.videoView==='1'"),'hidden back face orients on the same 3D cube');
+ await evaluate("(()=>{let el=document.querySelector('#vtSeek');el.value=+el.value+.5;el.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert(await evaluate("document.querySelector('#videoCanvas').dataset.videoPhase==='orient'&&document.querySelector('#vtStep').textContent==='Bước 0/1'"),'whole-cube orientation does not count as a solve turn');
  await evaluate("(()=>{let el=document.querySelector('#vtSeek');el.value=el.max;el.dispatchEvent(new Event('input',{bubbles:true}))})()");
  assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 1/1'"),'deterministic seek to solved');
  await saveFrame('mesh-solved');

@@ -303,6 +303,29 @@ for(const n of PUZZLE_SIZES){
  assert(snap.states.at(-1)===nxSolved(n)&&timeline.scenes.filter(s=>s.kind==='move').length===seq.length,'video timeline '+n);
  for(const s of timeline.scenes){assert(videoAt(timeline,s.start).scene===s,'scene start '+n);if(s.kind==='move'){assert(nxTurn(n,s.before,s.m)===s.after,'video actual state '+n);assert(videoAt(timeline,s.start+s.turnStart+.4).progress>.4,'video animation time');assert(videoAt(timeline,s.end-.01).step===s.index+1,'video resume cursor')}}
 }
+
+for(let i=0;i<VIDEO_VIEWS.length;i++){
+ const cam=videoCamera(i),expected=VIDEO_VIEWS[i].faces;
+ const visible=[...FACES].filter(f=>normals[f].reduce((d,x,j)=>d+x*cam.z[j],0)>.1);
+ assert(visible.length===3&&visible.every(f=>expected.includes(f)),'exact view '+i);
+ for(const f of FACES)assert(VIDEO_VIEWS[videoViewIndex(f)].faces.includes(f),'target face visible '+f);
+}
+for(const n of PUZZLE_SIZES){
+ const seq=["B","D","F","L","R","U"],initial=nxApply(n,nxSolved(n),nxInverse(seq)),snap=videoSnapshot(n,initial,seq),tl=videoTimeline(snap);
+ const near=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<1e-4);
+ assert(same(tl.scenes.filter(s=>s.kind==='move').map(s=>s.m),seq),'camera adds no solve moves');
+ assert(new Set(tl.scenes.map(s=>s.toView)).size===3,'all views are reached');
+ tl.scenes.forEach((s,i)=>{
+  if(i)assert(near(videoPose(videoAt(tl,s.start-1e-6)).camera.z,videoPose(videoAt(tl,s.start)).camera.z),'no jump across scenes');
+  if(!s.viewDuration)return;
+  assert(s.turnStart>=s.viewDuration||s.kind==='guide','camera finishes before a layer turns');
+  const first=videoAt(tl,s.start+.015),mid=videoAt(tl,s.start+.5),p=videoPose(mid);
+  assert(first.aligning&&mid.aligning&&mid.progress===0&&mid.step===s.index&&p.state===snap.states[s.index]&&p.move===null,'orientation keeps stickers and step unchanged');
+  assert(!near(videoPose(first).camera.z,p.camera.z)&&near(videoPose(videoAt(tl,s.start+s.viewDuration)).camera.z,videoCamera(s.toView).z),'smooth camera turns and lands exactly');
+  assert(s.kind!=='move'||s.voiceAt===s.viewDuration,'layer instruction delayed during alignment');
+ });
+}
+console.log('Continuous 3D: stable facelets and steps, three target poses, smooth scene boundaries and separate layer/audio timing passed');
 assert(videoAudioKey("Rw'")==='Rw-prime'&&videoNarration("Rw'").includes('hai lớp')&&videoNarration("Rw'").includes('ngược'),'wide voice');
 
 
