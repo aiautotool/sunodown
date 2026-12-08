@@ -63,7 +63,21 @@ for(let i=0;i<100;i++){
  assert(obs&&obs.every(([j,f])=>s[j]===f),'camera projection orientation');
  let partial=identifyMove(c,m,obs);assert(['correct','ambiguous'].includes(partial.status),'partial view never false advance');
 }
+
+for(let i=0;i<100;i++){
+ const c=apply(solved(),scramble()),s=toFacelets(c);
+ for(const m of NAMES){
+  const spec=turnSpec(m);
+  assert(geometryTurn(s,m)===toFacelets(apply(c,[m])),'visual geometry vs solver '+m);
+  assert(Math.abs(spec.angle)===(m.endsWith('2')?180:90),'angle '+m);
+  const p=stickerPosition(m[0],0),mid=rotateVector(p,spec,spec.angle/2);
+  assert(Math.abs(Math.hypot(...p)-Math.hypot(...mid))<1e-9,'rigid rotation radius');
+  if(m.endsWith('2'))assert(spec.duration>=turnSpec(m[0]).duration*1.5,'half turn timing');
+ }
+}
+console.log('Animation geometry: 1800 move comparisons, including all six 180-degree moves, passed');
 console.log('Quick scan 100 cases; all 24 orientations; inference 100 cases; move verification 100 cases passed');
+
 
 
 `;
