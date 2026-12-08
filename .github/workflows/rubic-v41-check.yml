@@ -1,0 +1,22 @@
+name: Check V4.1 narration matrix (no deploy)
+on:
+  push:
+    branches: ['rubic-v4.1']
+    paths: ['rubic/**', '.github/workflows/rubic-v41-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node rubic/check.mjs
+      - run: |
+          node rubic/voice-catalog.mjs > /tmp/voice-catalog.json
+          python3 -m py_compile rubic/record-narration.py
+          python3 -c 'import json; d=json.load(open("/tmp/voice-catalog.json")); print("Voice clips:",len(d["clips"]))'

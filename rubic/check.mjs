@@ -300,10 +300,26 @@ console.log('Imported 4x4/5x5: 8 shallow scrambles solved and verified');
 
 for(const n of PUZZLE_SIZES){
  const seq=nxScramble(n,8),state=nxApply(n,nxSolved(n),seq),snap=videoSnapshot(n,state,nxInverse(seq)),timeline=videoTimeline(snap);
- assert(snap.states.at(-1)===nxSolved(n)&&timeline.scenes.length===seq.length+2,'video timeline '+n);
+ assert(snap.states.at(-1)===nxSolved(n)&&timeline.scenes.filter(s=>s.kind==='move').length===seq.length,'video timeline '+n);
  for(const s of timeline.scenes){assert(videoAt(timeline,s.start).scene===s,'scene start '+n);if(s.kind==='move'){assert(nxTurn(n,s.before,s.m)===s.after,'video actual state '+n);assert(videoAt(timeline,s.start+s.turnStart+.4).progress>.4,'video animation time');assert(videoAt(timeline,s.end-.01).step===s.index+1,'video resume cursor')}}
 }
 assert(videoAudioKey("Rw'")==='Rw-prime'&&videoNarration("Rw'").includes('hai lớp')&&videoNarration("Rw'").includes('ngược'),'wide voice');
+
+const voiceBank=videoVoiceBank();
+assert(Object.values(voiceBank).filter(c=>c.role==='move').length===180,'36 moves x 5 natural variants');
+let scenarios=0;for(const n of PUZZLE_SIZES){
+ const cases=[["R","U","R'","U'"],["F","R","U","R'","U'","F'"],...Array.from({length:30},()=>nxScramble(n,18))];
+ if(n>=4)cases.push(["Rw","Uw2","Rw'","Fw2"]);
+ for(const seq of cases){const start=nxApply(n,nxSolved(n),nxInverse(seq)),snap=videoSnapshot(n,start,seq),plan=videoVoicePlan(snap),again=videoVoicePlan(snap);
+  assert(same(plan,again),'deterministic narration plan');
+  assert(same(plan.filter(p=>p.kind==='move').map(p=>p.m),seq),'exact move order, no hallucinations');
+  for(const p of plan){const c=voiceBank[p.key];assert(!!c&&c.text===p.speech,'catalog match');assert(p.before===snap.states[p.index],'state snapshot');
+   if(p.kind==='guide'){assert(p.before===p.after,'guide cannot move cube');if(p.group)assert(same(p.group,seq.slice(p.index,p.index+p.group.length)),'exact formula group');if(p.face){const k=FACES.indexOf(p.face)*n*n;assert(snap.states[p.index].slice(k,k+n*n)===p.face.repeat(n*n),'state milestone fact');}}
+  }
+  scenarios++;
+ }
+}
+console.log('Narration matrix: '+Object.keys(voiceBank).length+' clips; '+scenarios+' verified plans; exact sequence and deterministic selection passed');
 console.log('Smart Video: all puzzle sizes, verified snapshots, deterministic seek, move audio keys and timeline passed');
 console.log('Multi cube: 2/3/4/5 turn permutations, lessons, history and 30 independent 2x2 solutions passed');
 console.log('Training completion: all 17 formula prefixes checked; '+premature+' early goal cases guarded, including R U R-prime before final U-prime');

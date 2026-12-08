@@ -67,7 +67,7 @@
 .game-video header,.game-video nav{display:none}.game-video main{padding:0;max-width:none}.game-video{overflow:hidden}.video-player{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom));background:#080f1d}.vt-top{display:flex;align-items:center;gap:10px}.vt-top>div{flex:1;min-width:0}.vt-top strong,.vt-top small{display:block}.vt-top small{font-size:11px;color:#a2b7c8}.vt-top button{min-width:44px;min-height:44px}.vt-screen{min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#071321;border-radius:12px}.vt-screen canvas{display:block;max-width:100%;max-height:100%;aspect-ratio:9/16;object-fit:contain;height:100%;width:auto;border-radius:9px}.vt-controls{display:grid;gap:5px;max-width:620px;width:100%;justify-self:center}.vt-controls input{width:100%;accent-color:var(--cyan);margin:0}.vt-times{display:flex;justify-content:space-between;color:#aac2d4;font-size:11px}.vt-transport{display:grid;grid-template-columns:repeat(2,1fr) 2fr repeat(2,1fr);gap:5px}.vt-transport button{min-height:40px;padding:4px;font-size:13px}.vt-controls #vtToggle{background:#19434e;color:#a0f4e9;border-color:#347e84}.vt-controls #vtExport{min-height:44px}.vt-controls #vtStatus{min-height:13px;line-height:1.3;font-size:11px;color:#9bb5c6}.vt-download{color:#6de5d7;text-align:center;padding:9px;border:1px solid #37656c;border-radius:10px;text-decoration:none}.vt-back{min-height:30px;padding:4px;font-size:11px}.vt-expanded{position:fixed;inset:0;z-index:50;background:#071321} .vt-expanded:after{content:'Chạm màn hình để trở lại';position:absolute;bottom:0;color:white}.vt-screen:fullscreen{background:#071321}.vt-controls [hidden]{display:none!important}
 @media(min-width:760px) and (max-height:650px){.video-player{grid-template-columns:minmax(0,1fr) minmax(240px,1fr);grid-template-rows:auto minmax(0,1fr)}.vt-top{grid-column:1/-1}.vt-screen{grid-column:1;grid-row:2}.vt-controls{grid-column:2;grid-row:2;align-self:center}}
 @media(min-width:760px) and (max-height:650px) and (pointer:coarse){.game-solve .game-shell:has(.video-open){grid-template-rows:auto minmax(0,1fr) auto auto auto}.game-solve .game-shell:has(.video-open) .video-open{grid-column:2;grid-row:4}.game-solve .game-shell:has(.video-open) .game-dock{grid-column:2;grid-row:5}.game-solve .game-shell:has(.video-open) .game-stage{grid-row:2/6}}
-</style><title>RUBIC — Học giải Rubik 3×3</title></head><body><header><a class="brand" href="#home"><span class="logo">◈</span> RUBIC<span class="dot">.</span></a><div class="header-tools"><span class="pill academy-brand-pill">VIDEO · V4</span><button class="music-control" data-action="music-toggle" aria-label="Nhạc nền">♫</button></div></header><main id="app"></main><nav id="nav" aria-label="Menu chính"></nav><div id="toast" role="status" aria-live="polite"></div><script type="module">const FACES='URFDLB';
+</style><title>RUBIC — Học giải Rubik 3×3</title></head><body><header><a class="brand" href="#home"><span class="logo">◈</span> RUBIC<span class="dot">.</span></a><div class="header-tools"><span class="pill academy-brand-pill">VOICE · V4.1</span><button class="music-control" data-action="music-toggle" aria-label="Nhạc nền">♫</button></div></header><main id="app"></main><nav id="nav" aria-label="Menu chính"></nav><div id="toast" role="status" aria-live="polite"></div><script type="module">const FACES='URFDLB';
 const COLORS={U:'#f4f5fa',R:'#f34b58',F:'#25c77e',D:'#f9d34f',L:'#ff963c',B:'#427df5'};
 const LABELS={U:'Trắng',R:'Đỏ',F:'Xanh lá',D:'Vàng',L:'Cam',B:'Xanh dương'};
 const range=n=>Array.from({length:n},(_,i)=>i);
@@ -1010,6 +1010,72 @@ function videoNarration(m){
  return (m.includes('w')?'Xoay đồng thời hai lớp phía mặt ':'Xoay mặt ')+face+' '+(m.endsWith('2')?'một trăm tám mươi độ':"chín mươi độ "+(m.endsWith("'")?'ngược':'theo')+' chiều kim đồng hồ')+'. Nhìn trực diện vào mặt cần xoay.';
 }
 function videoAudioKey(m){return m==='intro'||m==='outro'?m:m.replace("'","-prime")}
+
+/* RUBIC NARRATION MATRIX 4.1 - pure, deterministic and independent of audio availability. */
+const VIDEO_VOICE_BANK_VERSION='vi-rubi-001';
+function videoVoiceBank(){
+ const bank={},add=(id,text,role,meta={})=>{if(bank[id])throw Error('Duplicate voice clip '+id);bank[id]={id,text,role,...meta}};
+ const faces={U:'trên',R:'bên phải',F:'phía trước',D:'dưới',L:'bên trái',B:'phía sau'};
+ for(const f of Object.keys(faces))for(const wide of [false,true])for(const suffix of ['', "'",'2']){
+  const move=f+(wide?'w':'')+suffix,id=move.replace("'","-prime"),target=wide?'hai lớp phía mặt '+faces[f]:'mặt '+faces[f],turn=suffix==='2'?'nửa vòng':suffix==="'"?'một phần tư vòng ngược chiều kim đồng hồ':'một phần tư vòng theo chiều kim đồng hồ',short=suffix==='2'?'nửa vòng':suffix==="'"?'chín mươi độ ngược chiều kim đồng hồ':'chín mươi độ theo chiều kim đồng hồ';
+  const variants={first:'Bắt đầu nhé! Xoay '+target+' '+turn+'.',plain:'Xoay '+target+' '+short+'.',next:'Tiếp theo, bạn xoay '+target+' '+turn+' nhé.',flow:'Rồi đến '+target+'. Xoay '+short+'.',last:'Bước cuối cùng, xoay '+target+' '+turn+'.'};
+  for(const [v,text] of Object.entries(variants))add('move-'+id+'-'+v,text,'move',{move,variant:v});
+ }
+ for(const [n,words] of [[2,'hai nhân hai'],[3,'ba nhân ba'],[4,'bốn nhân bốn'],[5,'năm nhân năm']]){
+  add('intro-'+n+'-a','Chào bạn! Cùng Rubi giải chính khối Rubik '+words+' này nhé. Hãy đặt khối cùng hướng như hình và làm theo từng chuyển động.','intro',{size:n});
+  add('intro-'+n+'-b','Sẵn sàng chưa? Đây là lời giải dành riêng cho khối Rubik '+words+' của bạn. Đặt khối đúng hướng như lúc nhập màu, rồi chúng ta bắt đầu.','intro',{size:n});
+  add('intro-'+n+'-c','Không cần vội đâu! Rubi sẽ cùng bạn giải khối '+words+' theo từng bước. Giữ nguyên hệ hướng ban đầu; hình minh họa có thể đổi góc để bạn dễ quan sát.','intro',{size:n});
+ }
+ add('outro-a','Tuyệt vời! Tất cả các mặt đã về đúng trạng thái chuẩn. Bạn đã đi hết lời giải rồi!','outro');
+ add('outro-b','Xong rồi! Nhìn lại khối lúc đầu và bây giờ nào. Nếu muốn luyện thêm, bạn có thể lưu video hoặc tua lại từng bước.','outro');
+ add('outro-c','Chúc mừng bạn! Khối Rubik đã hoàn chỉnh. Hãy thử thực hiện lại lời giải một lần nữa để quen tay nhé.','outro');
+ const patterns=[
+  ['right-up',"R U R' U'"],['left-up',"L' U' L U"],['right-up-inverse',"U R U' R'"],['left-up-inverse',"U' L' U L"],
+  ['front-sequence',"F R U R' U' F'"],['right-double',"R U2 R'"],['left-double',"L' U2 L"],['front-inverse',"F U R U' R' F'"]
+ ];
+ for(const [id,formula] of patterns){const moves=formula.split(' '),length=moves.length===3?'ba':moves.length===4?'bốn':'sáu';
+  add('group-'+id+'-a','Đoạn tiếp theo có '+length+' phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.','group',{moves});
+  add('group-'+id+'-b','Mình sẽ chia lời giải thành một cụm '+length+' bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.','group',{moves});
+ }
+ for(const [f,name] of Object.entries(faces)){
+  add('face-'+f+'-a','Bạn thấy không? Mặt '+name+' trên hình đã đồng màu và đúng vị trí. Cùng tiếp tục các bước còn lại.','milestone',{face:f});
+  add('face-'+f+'-b','Một tiến bộ nhỏ rồi! Mặt '+name+' đang ở trạng thái chuẩn. Chúng ta vẫn còn các phép xoay tiếp theo.','milestone',{face:f});
+ }
+ add('checkpoint-a','Đến đây, bạn có thể tạm dừng và đối chiếu các mặt nhìn thấy với khối trên màn hình. Khớp rồi thì mình tiếp tục.','checkpoint');
+ add('checkpoint-b','Nếu bạn chưa xoay kịp, cứ tạm dừng nhé. Quan sát khối thật, sau đó phát tiếp từ vị trí này.','checkpoint');
+ add('checkpoint-c','Giữ đúng hướng ban đầu của khối. Nếu chưa khớp hình, hãy tua lại bước trước để kiểm tra.','checkpoint');
+ for(const f of ['B','D','L'])add('view-'+f,'Để dễ quan sát mặt '+faces[f]+', hình minh họa sẽ đổi góc nhìn. Hãy giữ nguyên tên các mặt theo hướng ban đầu của khối.','view',{face:f});
+ return bank;
+}
+function videoVoicePlan(snapshot){
+ const {n,moves,states}=snapshot,bank=videoVoiceBank(),out=[],count=moves.length;
+ let seed=2166136261;for(const c of snapshot.start+'|'+moves.join(' ')){seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0}
+ const choose=(items,salt)=>items[(Math.imul(seed^(salt+1),2654435761)>>>0)%items.length];
+ const clip=(id,index,kind,title,extra={})=>{const entry=bank[id];if(!entry)throw Error('Unknown voice clip '+id);out.push({kind,m:kind==='move'?entry.move:id,index,before:states[index],after:states[index+(kind==='move'?1:0)],key:id,speech:entry.text,title,...extra})};
+ // Weighted interval selection over EXACT solver subsequences, not invented algorithms.
+ const groups=Object.values(bank).filter(c=>c.role==='group'&&c.id.endsWith('-a'));
+ const best=Array(count+1).fill(0),pick=Array(count).fill(null);
+ for(let i=count-1;i>=0;i--){best[i]=best[i+1];for(const g of groups){const k=g.moves.length;if(i+k>count||g.moves.some((m,j)=>moves[i+j]!==m))continue;const score=k-1+best[i+k];if(score>best[i]){best[i]=score;pick[i]=g}}}
+ const groupStarts=new Map();for(let i=0;i<count;){const g=pick[i];if(g){groupStarts.set(i,g);i+=g.moves.length}else i++}
+ const uniform=(state,f)=>state.slice('URFDLB'.indexOf(f)*n*n,('URFDLB'.indexOf(f)+1)*n*n)===f.repeat(n*n);
+ clip('intro-'+n+'-'+choose(['a','b','c'],0),0,'intro','Giải chính khối của bạn');
+ let lastGuide=-10,lastVariant='',groupEnd=-1;const praised=new Set(),viewed=new Set();
+ for(let i=0;i<count;i++){
+  const m=moves[i],g=groupStarts.get(i),hidden=['B','D','L'].includes(m[0]);
+  if(g){groupEnd=i+g.moves.length;clip(g.id.slice(0,-1)+choose(['a','b'],i+31),i,'guide','Cụm '+g.moves.length+' phép xoay',{group:g.moves});lastGuide=i}
+  else if(i>=groupEnd&&i>=2&&i-lastGuide>=4&&hidden&&!viewed.has(m[0])){clip('view-'+m[0],i,'guide','Đổi góc nhìn');viewed.add(m[0]);lastGuide=i}
+  else if(i>=groupEnd&&i>=5&&i<=count-3&&i-lastGuide>=6){
+   const face=[...'URFDLB'].find(f=>!praised.has(f)&&!uniform(states[i-1],f)&&uniform(states[i],f)&&uniform(states[i+1],f)&&uniform(states[i+2],f));
+   if(face){clip('face-'+face+'-'+choose(['a','b'],i+83),i,'guide','Kiểm tra tiến độ',{face});praised.add(face);lastGuide=i}
+   else if(i%8===0){clip('checkpoint-'+choose(['a','b','c'],i+71),i,'guide','Đối chiếu khối thật');lastGuide=i}
+  }
+  let variant=i===0?'first':i===count-1?'last':choose(['plain','next','flow'].filter(v=>v!==lastVariant),i+11);
+  lastVariant=variant;clip('move-'+m.replace("'","-prime")+'-'+variant,i,'move','Bước '+(i+1)+' / '+count);
+ }
+ clip('outro-'+choose(['a','b','c'],count+19),count,'outro','Hoàn thành!');
+ return out;
+}
+
 function videoSnapshot(n,start,moves){
  if(!PUZZLE_SIZES.includes(n)||!moves.length||moves.some(m=>!nxMoves(n).includes(m)))throw Error('Chưa có lời giải hợp lệ.');
  nxValidate(n,start);const states=[start];for(const m of moves)states.push(nxTurn(n,states.at(-1),m));
@@ -1017,14 +1083,14 @@ function videoSnapshot(n,start,moves){
  return {n,start,moves:[...moves],states};
 }
 function videoTimeline(snapshot,durations={}){
- const scenes=[],add=(kind,m,index,before,after)=>{const key=videoAudioKey(m),speech=videoNarration(m),audio=Math.max(.1,durations[key]||speech.split(/\s+/).length/2.6),length=audio+(kind==='move'?1.25:1.15),start=scenes.length?scenes.at(-1).end:0;scenes.push({kind,m,index,before,after,speech,key,audio,start,end:start+length,length,turnStart:audio+.12,turnDuration:.8})};
- add('intro','intro',0,snapshot.start,snapshot.start);
- snapshot.moves.forEach((m,i)=>add('move',m,i,snapshot.states[i],snapshot.states[i+1]));
- add('outro','outro',snapshot.moves.length,snapshot.states.at(-1),snapshot.states.at(-1));return {scenes,total:scenes.at(-1).end};
+ const scenes=[];for(const item of videoVoicePlan(snapshot)){
+  const audio=Math.max(.1,durations[item.key]||item.speech.split(/\s+/).length/2.8),move=item.kind==='move',length=audio+(move?1.10:.65),start=scenes.length?scenes.at(-1).end:0;
+  scenes.push({...item,audio,start,end:start+length,length,turnStart:audio+.06,turnDuration:.76});
+ }return {scenes,total:scenes.at(-1).end};
 }
 function videoAt(timeline,time){
  const t=Math.max(0,Math.min(timeline.total,time)),scene=timeline.scenes.find(s=>t<s.end)||timeline.scenes.at(-1),local=t-scene.start;
- return {scene,local,progress:scene.kind==='move'?Math.max(0,Math.min(1,(local-scene.turnStart)/scene.turnDuration)):0,step:scene.kind==='outro'?scene.index:scene.kind==='move'?scene.index+(local>=scene.turnStart+scene.turnDuration?1:0):0};
+ return {scene,local,progress:scene.kind==='move'?Math.max(0,Math.min(1,(local-scene.turnStart)/scene.turnDuration)):0,step:scene.kind==='move'?scene.index+(local>=scene.turnStart+scene.turnDuration?1:0):scene.index};
 }
 function videoCamera(m){
  const f=m?.[0],v=[.85,-.78,1.45];if(f==='L')v[0]=-1.5;if(f==='B'){v[2]=-1.65;v[0]=.95}if(f==='D')v[1]=1.6;if(f==='U')v[1]=-1.5;
@@ -1496,15 +1562,15 @@ function vtDraw(canvas,time,project=vt){
  if(!canvas||!project)return;const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,scale=w/720;const {scene:s,local,progress,step}=videoAt(project.timeline,time),n=project.snapshot.n,m=s.kind==='move'?s.m:null;
  c.setTransform(scale,0,0,h/1280,0,0);const bg=c.createLinearGradient(0,0,720,1280);bg.addColorStop(0,'#102f43');bg.addColorStop(.6,'#0b192b');bg.addColorStop(1,'#09111e');c.fillStyle=bg;c.fillRect(0,0,720,1280);
  vtRound(c,35,34,650,70,23,'#183c4e');vtText(c,'◈ RUBIC  /  VIDEO TUTOR',58,69,25,'#73eadf','800');vtText(c,n+' × '+n,660,69,26,'#ffffff','800','right');
- const title=s.kind==='intro'?'Giải chính khối của bạn':s.kind==='outro'?'Hoàn thành!':'Bước '+(s.index+1)+' / '+project.snapshot.moves.length;
- vtText(c,title,360,147,36,'#f5fbff','800','center');vtText(c,m?'Xoay '+(m.includes('w')?'hai lớp mặt ':'mặt ')+({U:'trên',R:'phải',F:'trước',D:'dưới',L:'trái',B:'sau'}[m[0]]):s.kind==='intro'?'Lời giải đã kiểm chứng':'Khối đã về trạng thái chuẩn',360,195,25,'#9dc6cf','600','center');
+ const title=s.title;
+ vtText(c,title,360,147,36,'#f5fbff','800','center');vtText(c,m?'Xoay '+(m.includes('w')?'hai lớp mặt ':'mặt ')+({U:'trên',R:'phải',F:'trước',D:'dưới',L:'trái',B:'sau'}[m[0]]):s.kind==='intro'?'Lời giải đã kiểm chứng':s.kind==='guide'?'Hướng dẫn theo trạng thái thực tế':'Khối đã về trạng thái chuẩn',360,195,25,'#9dc6cf','600','center');
  c.fillStyle='#071523';c.beginPath();c.ellipse(360,680,226,24,0,0,Math.PI*2);c.fill();
  vtCube(c,n,s.before,m,progress,360,460,365);
  const cam=videoCamera(m),visible=[...FACES].filter(f=>normals[f].reduce((sum,v,i)=>sum+v*cam.z[i],0)>.1);vtText(c,'Góc nhìn: '+visible.join(' · '),360,697,20,'#a4c4d2','600','center');
  vtRound(c,40,725,640,88,20,'#162f43');
  if(m){vtText(c,m.replace("'","′"),80,769,45,'#73eadf','800');vtText(c,m.endsWith('2')?'180°':m.endsWith("'")?'90° · Ngược chiều':'90° · Theo chiều',660,769,27,'#f5fbff','700','right')}
- else vtText(c,s.kind==='intro'?project.snapshot.moves.length+' phép xoay · Cùng Rubi bắt đầu':'✓  '+project.snapshot.moves.length+' phép xoay hoàn tất',360,769,27,'#73eadf','700','center');
- vtRound(c,40,839,640,273,22,'#172d40');vtRobot(c,62,879,local<s.audio,local);vtText(c,'RUBI · MC',62,1000,18,'#73eadf','800');
+ else vtText(c,s.kind==='intro'?project.snapshot.moves.length+' phép xoay · Cùng Rubi bắt đầu':s.kind==='guide'?(s.group?s.group.map(m=>m.replace("'","′")).join('  '):'Đã thực hiện '+s.index+' / '+project.snapshot.moves.length):'✓  '+project.snapshot.moves.length+' phép xoay hoàn tất',360,769,27,'#73eadf','700','center');
+ vtRound(c,40,839,640,273,22,'#172d40');vtRobot(c,62,879,local<s.audio,local);vtText(c,'RUBI · AI',62,1000,18,'#73eadf','800');
  const sub=s.speech;
  vtWrap(c,sub,168,875,485,24,31,7);
  const seq=project.snapshot.moves,from=Math.max(0,Math.min(seq.length-1,s.index)-3),strip=seq.slice(from,from+7);
@@ -1517,7 +1583,7 @@ function vtUI(){
 }
 function vtPlaySound(){
  if(!vt||!vtPlaying||vtMuted||!vtCtx||vtCtx.state!=='running')return;const a=videoAt(vt.timeline,vtTime),s=a.scene,key=s.key+':'+s.index+':'+s.kind;
- if(key!==vtKey){vtAudioStop(true);vtKey=key;const buffer=vtBuffers.get(s.key);if(buffer&&a.local<buffer.duration){const src=vtCtx.createBufferSource();src.buffer=buffer;src.playbackRate.value=vtRate;const gain=vtCtx.createGain();gain.gain.value=.9;src.connect(gain).connect(vtCtx.destination);src.start(0,a.local);vtSource=src}else if(!vtAudioReady&&'speechSynthesis'in window&&a.local<.35){const u=new SpeechSynthesisUtterance(s.speech);u.lang='vi-VN';u.rate=vtRate*.9;speechSynthesis.speak(u)}}
+ if(key!==vtKey){vtAudioStop(true);vtKey=key;const buffer=vtBuffers.get(s.key);if(buffer&&a.local<buffer.duration){const src=vtCtx.createBufferSource();src.buffer=buffer;src.playbackRate.value=vtRate;const gain=vtCtx.createGain();gain.gain.value=.9;src.connect(gain).connect(vtCtx.destination);src.start(0,a.local);vtSource=src}}
 
  if(soundPrefs.music&&vtMusicBuffer&&!vtMusicSource){const src=vtCtx.createBufferSource(),g=vtCtx.createGain();src.buffer=vtMusicBuffer;src.loop=true;src.playbackRate.value=vtRate;g.gain.value=.85;src.connect(g).connect(vtCtx.destination);src.start(0,vtTime%vtMusicBuffer.duration);vtMusicSource=src}
 
@@ -1541,9 +1607,11 @@ async function vtLoadAudio(epoch){
   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('Thiết bị không hỗ trợ Web Audio');
   if(!vtCtx)vtCtx=new Audio();await vtCtx.resume();
   const keys=[...new Set(vt.timeline.scenes.map(s=>s.key))];
-  await Promise.all(keys.map(async key=>{if(vtBuffers.has(key))return;const version=document.querySelector('meta[name=rubic-release]')?.content||'v4';const r=await fetch('./video-audio/'+key+'.mp3?v='+encodeURIComponent(version),{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('Thiếu audio MC');vtBuffers.set(key,await vtCtx.decodeAudioData(await r.arrayBuffer()))}));
+  const manifest=await fetch('./voice-bank/'+VIDEO_VOICE_BANK_VERSION+'/manifest.json',{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('Voice bank not published');return r.json()});
+  if(manifest.version!==VIDEO_VOICE_BANK_VERSION||manifest.approved!==true||keys.some(k=>manifest.clips?.[k]?.approved!==true))throw Error('Voice bank not reviewed');
+  await Promise.all(keys.map(async key=>{if(vtBuffers.has(key))return;const version=document.querySelector('meta[name=rubic-release]')?.content||'v4';const r=await fetch('./voice-bank/'+VIDEO_VOICE_BANK_VERSION+'/'+key+'.mp3?v='+encodeURIComponent(version),{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('Thiếu audio MC');vtBuffers.set(key,await vtCtx.decodeAudioData(await r.arrayBuffer()))}));
   if(soundPrefs.music)await vtBuildMusic().catch(()=>{});if(epoch!==vtEpoch||!vt)return;vtAudioReady=true;vt.timeline=videoTimeline(vt.snapshot,Object.fromEntries(keys.map(k=>[k,vtBuffers.get(k).duration])));vtTime=0;vtMessage='Giọng MC tiếng Việt · tự động phát';
- }catch(e){if(epoch!==vtEpoch||!vt)return;vtAudioReady=false;vtMessage='Không tải được audio MC. Có thể xem hướng dẫn; chưa xuất được video có tiếng.'}
+ }catch(e){if(epoch!==vtEpoch||!vt)return;vtAudioReady=false;vtMessage='Chưa có bộ giọng AI đã duyệt. Có thể xem mô phỏng không tiếng; chưa thể xuất video.'}
  finally{if(epoch===vtEpoch&&vt){vtLoading=false;vtPlay()}}
 }
 function vtOpen(){
