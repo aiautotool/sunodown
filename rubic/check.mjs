@@ -297,6 +297,14 @@ for(const n of [2,4,5]){
 }
 console.log('Multi scanner: 2/4/5 size-specific synthetic raster samples passed');
 console.log('Imported 4x4/5x5: 8 shallow scrambles solved and verified');
+
+for(const n of PUZZLE_SIZES){
+ const seq=nxScramble(n,8),state=nxApply(n,nxSolved(n),seq),snap=videoSnapshot(n,state,nxInverse(seq)),timeline=videoTimeline(snap);
+ assert(snap.states.at(-1)===nxSolved(n)&&timeline.scenes.length===seq.length+2,'video timeline '+n);
+ for(const s of timeline.scenes){assert(videoAt(timeline,s.start).scene===s,'scene start '+n);if(s.kind==='move'){assert(nxTurn(n,s.before,s.m)===s.after,'video actual state '+n);assert(videoAt(timeline,s.start+s.turnStart+.4).progress>.4,'video animation time');assert(videoAt(timeline,s.end-.01).step===s.index+1,'video resume cursor')}}
+}
+assert(videoAudioKey("Rw'")==='Rw-prime'&&videoNarration("Rw'").includes('hai lớp')&&videoNarration("Rw'").includes('ngược'),'wide voice');
+console.log('Smart Video: all puzzle sizes, verified snapshots, deterministic seek, move audio keys and timeline passed');
 console.log('Multi cube: 2/3/4/5 turn permutations, lessons, history and 30 independent 2x2 solutions passed');
 console.log('Training completion: all 17 formula prefixes checked; '+premature+' early goal cases guarded, including R U R-prime before final U-prime');
 console.log('Academy formula: all 17 sequences and wrong-move recovery passed');
