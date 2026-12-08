@@ -288,6 +288,14 @@ for(const n of [4,5]){
  assert(nxReducedFacelets(n,nxTurn(n,nxSolved(n),'Rw'))===null,'wide move is unreduced '+n);
 }
 console.log('Reduction: 10 4x4/5x5 outer-layer scrambles independently solved and verified');
+
+for(const n of [2,4,5]){
+ const w=300,h=300,box=174,data=new Uint8Array(w*h*4),f='URFDLB',colors={U:[214,209,202],R:[225,38,49],F:[26,187,77],D:[239,210,31],L:[242,124,33],B:[39,95,224]};
+ const expected=range(n*n).map(i=>f[i%6]).join('');
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let r=Math.floor((y-63)/box*n),c=Math.floor((x-63)/box*n);if(r<0||r>=n||c<0||c>=n)continue;let rgb=colors[expected[r*n+c]],k=(y*w+x)*4;data[k]=rgb[0];data[k+1]=rgb[1];data[k+2]=rgb[2];data[k+3]=255}
+ assert(nxGridColors(data,w,h,n)===expected,'grid color raster '+n);
+}
+console.log('Multi scanner: 2/4/5 size-specific synthetic raster samples passed');
 console.log('Imported 4x4/5x5: 8 shallow scrambles solved and verified');
 console.log('Multi cube: 2/3/4/5 turn permutations, lessons, history and 30 independent 2x2 solutions passed');
 console.log('Training completion: all 17 formula prefixes checked; '+premature+' early goal cases guarded, including R U R-prime before final U-prime');

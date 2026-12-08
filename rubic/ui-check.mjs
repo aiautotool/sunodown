@@ -205,20 +205,23 @@ try{
   await evaluate("document.querySelector('[data-nx-action=free]').click()");
   await until(()=>evaluate("document.querySelectorAll('.nx-cubie').length==="+(n*n*n-(n-2)*(n-2)*(n-2))));
   await evaluate("document.querySelector('[data-nx-action=shuffle]').click()");
-  if(n>=4){await evaluate("document.querySelector('[data-nx-action=wide]').click()");assert(await evaluate("!!document.querySelector('[data-nx-move=Rw]')"),'wide controls '+n);await evaluate("document.querySelector('[data-nx-move=Rw]').click()")}
+  if(n>=4){await evaluate("document.querySelector('[data-nx-action=wide]').click()");assert(await evaluate("!!document.querySelector('[data-nx-move=Rw]')"),'wide controls '+n);await evaluate("window.nxOldCube=document.querySelector('.nx-stage .cube');document.querySelector('[data-nx-move=Rw]').click()");await until(()=>evaluate("!window.nxOldCube.isConnected"))}
   await evaluate("document.querySelector('.nx-game [data-action=solve]').click()");
   await until(()=>evaluate("!!document.querySelector('.nx-solver')"));
   await evaluate("document.querySelector('[data-nx-action=calculate]').click()");
   await until(()=>evaluate("!!document.querySelector('[data-nx-action=step]')"),30000);
   await evaluate("document.querySelector('[data-nx-action=step]').click()");
-  assert(await evaluate("document.querySelector('.nx-solver .game-counter').textContent.startsWith('1/')"),'multi solve next '+n);
+  await until(()=>evaluate("document.querySelector('.nx-solver .game-counter').textContent.startsWith('1/')"));
   await evaluate("document.querySelector('[data-nx-action=prev]').click()");
-  assert(await evaluate("document.querySelector('.nx-solver .game-counter').textContent.startsWith('0/')"),'multi solve back '+n);
+  await until(()=>evaluate("document.querySelector('.nx-solver .game-counter').textContent.startsWith('0/')"));
   await evaluate("document.querySelector('.nx-solver [data-action=home]').click()");
   await until(()=>evaluate("!!document.querySelector('.nx-picker')"));
   await evaluate("document.querySelector('nav [data-action=scan]').click()");
   await until(()=>evaluate("document.querySelectorAll('.nx-scan .scanframe i').length==="+n*n));
-  await evaluate("document.querySelector('[data-nx-action=review]').click()");
+  await evaluate("document.querySelector('[data-nx-action=camera]').click()");
+  await until(()=>evaluate("!!document.querySelector('.nx-scan video').srcObject&&document.querySelector('.nx-scan video').videoWidth>0"));
+  await evaluate("window.nxTestStream=document.querySelector('.nx-scan video').srcObject;document.querySelector('[data-nx-action=review]').click()");
+  await until(()=>evaluate("window.nxTestStream.getTracks().every(t=>t.readyState==='ended')"));
   await until(()=>evaluate("document.querySelectorAll('[data-nx-cell]').length==="+6*n*n));
   await evaluate("document.querySelector('nav [data-action=home]').click()");
   await until(()=>evaluate("!!document.querySelector('.nx-picker')"));
