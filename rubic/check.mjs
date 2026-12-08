@@ -264,6 +264,13 @@ let questRecords=Object.fromEntries(academy.slice(0,3).map(t=>[t.id,{moves:1}]))
 let qstate=academyProgress(academy,questRecords);
 assert(qstate.done===3&&qstate.xp===300&&qstate.level===2&&qstate.next.id===academy[3].id,'quest unlock progress');
 assert(academyProgress(academy,Object.fromEntries(academy.map(t=>[t.id,{}]))).next===null,'all missions completed');
+
+assert(QUEST_BPM===88&&QUEST_CHORDS.length===16,'original soundtrack metadata');
+for(let i=0;i<32;i++){const ev=questMusicEvents(i);assert(ev.length===17&&ev.every((e,j)=>e.at>=0&&e.at<4&&e.duration>0&&e.at+e.duration<=4.1&&e.note>=40&&e.note<=90&&e.amp>0&&e.amp<=.1&&(!j||e.at>=ev[j-1].at)),'music timing '+i)}
+assert(same(questMusicEvents(0),questMusicEvents(16)),'seamless loop score');
+assert(audioPrefs(null).music&&audioPrefs(null).fx&&audioPrefs(null).volume===.45,'audio defaults');
+assert(!audioPrefs({music:false,fx:false,volume:3}).music&&audioPrefs({volume:3}).volume===1&&audioPrefs({volume:-2}).volume===0,'audio prefs bounds');
+console.log('Audio score: 16 bars, event bounds, loop and saved preferences passed');
 console.log('Quest progression: XP, level, next mission and complete worlds passed');
 console.log('Academy: 17 legal training cases, goal predicates, shape recognition and deviation hints passed');
 console.log('Scan completion: real screenshot 54/54 invalid -> review; 40 full/partial transitions passed');

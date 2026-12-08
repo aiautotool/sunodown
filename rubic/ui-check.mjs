@@ -157,6 +157,26 @@ try{
  await evaluate("document.querySelector('[data-move=R]').click()");
  await until(()=>evaluate("document.querySelector('.free-game .training-target').textContent.includes('Tự xoay')"));
  console.log('Quest UI: home resume, chapter map, profile, lesson game and free play passed');
+
+ const audioButton=()=>evaluate("(()=>{let e=document.querySelector('.game-top .music-control')||document.querySelector('header .music-control');let r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,pressed:e.getAttribute('aria-pressed')}})()");
+ async function touchAudio(){let p=await audioButton();await send('Input.dispatchMouseEvent',{type:'mousePressed',x:p.x,y:p.y,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:p.x,y:p.y,button:'left',clickCount:1})}
+ assert((await audioButton()).pressed==='true','music on by default');
+ await touchAudio();await until(()=>evaluate("document.body.dataset.music==='muted'"));
+ assert(await evaluate("JSON.parse(localStorage.getItem('rubic-sound-v2')).music===false"),'music mute persisted');
+ await touchAudio();await until(()=>evaluate("document.body.dataset.music==='playing'"));
+ await evaluate("document.querySelector('.free-game [data-action=training-list]').click()");
+ await until(()=>evaluate("!!document.querySelector('nav [data-action=profile]')&&getComputedStyle(document.querySelector('nav')).display!=='none'"));
+ await evaluate("document.querySelector('nav [data-action=profile]').click()");
+ await until(()=>evaluate("!!document.querySelector('#soundVolume')"));
+ await evaluate("document.querySelector('[data-action=fx-toggle]').click()");
+ assert(await evaluate("JSON.parse(localStorage.getItem('rubic-sound-v2')).fx===false"),'fx setting persisted');
+ await evaluate("(()=>{let v=document.querySelector('#soundVolume');v.value='25';v.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert(await evaluate("JSON.parse(localStorage.getItem('rubic-sound-v2')).volume===.25"),'volume setting persisted');
+ await evaluate("document.querySelector('header [data-action=music-toggle]').click()");
+ await until(()=>evaluate("document.body.dataset.music==='muted'"));
+ await send('Page.reload');
+ await until(()=>evaluate("document.querySelector('header .music-control')?.getAttribute('aria-pressed')==='false'&&document.querySelector('#soundVolume')?.value==='25'"));
+ console.log('Audio UI: trusted gesture starts Web Audio, mute, FX, volume and reload persistence passed');
  assert(!errors.length,'browser JS errors: '+errors.join('; '));
  console.log('Mobile UI: next, previous, autoplay pause, restart and exit passed');
 }finally{ws?.close();proc.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
