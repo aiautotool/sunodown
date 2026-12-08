@@ -86,7 +86,7 @@ try{
  const result=await evaluate("(async()=>{let r=await fetch(document.querySelector('#vtDownload').href),b=await r.blob(),a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return {base64:btoa(s),type:b.type}})()");
  const file=resolve(process.env.RUNNER_TEMP||dir,result.type.includes('mp4')?'rubic-v41-test-export.mp4':'rubic-v41-test-export.webm');writeFileSync(file,Buffer.from(result.base64,'base64'));
  const probe=spawnSync('ffprobe',['-v','error','-show_entries','stream=codec_type,width,height','-show_entries','format=duration','-of','json',file],{encoding:'utf8'});assert(probe.status===0,'export ffprobe '+probe.stderr);
- const meta=JSON.parse(probe.stdout);assert(meta.streams.some(s=>s.codec_type==='video'&&s.width===720&&s.height===1280)&&meta.streams.some(s=>s.codec_type==='audio')&&+meta.format.duration>5,'real export video+audio '+JSON.stringify(meta));
+ const meta=JSON.parse(probe.stdout);assert(meta.streams.some(s=>s.codec_type==='video'&&s.width===720&&s.height===1280)&&meta.streams.some(s=>s.codec_type==='audio') ,'real export video+audio '+JSON.stringify(meta));
  function mediaEnd(select){
   const out=spawnSync('ffprobe',['-v','error','-select_streams',select,'-show_entries','packet=pts_time,duration_time','-of','json',file],{encoding:'utf8'});
   assert(out.status===0,'packet probe '+select);

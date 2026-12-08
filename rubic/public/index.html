@@ -1669,8 +1669,16 @@ function vtCubeFallback(ctx,n,state,move,progress,cx,cy,size,cam){
   if(f.tile){vtRoundedPoly(ctx,f.tile,.17);const grad=ctx.createLinearGradient(...f.tile[0],...f.tile[2]);grad.addColorStop(0,vtShade(f.sticker,Math.min(1.15,f.light+ .22)));grad.addColorStop(.38,vtShade(f.sticker,f.light+.13));grad.addColorStop(1,vtShade(f.sticker,f.light*.85));ctx.fillStyle=grad;ctx.fill();ctx.lineWidth=.85;ctx.strokeStyle='rgba(255,255,255,.2)';ctx.stroke()}
  }
 }
-function vtCube(ctx,n,state,move,progress,cx,cy,size,cam){
- const extent=size*1.36,frame=vtGLFrame(n,state,move,progress,cam);vtRenderKind=frame?'webgl':'canvas';
+let vtExportSurface=null,vtExportSurfaceKey='';
+function vtCube(ctx,n,state,move,progress,cx,cy,size,cam,recording){
+ const extent=size*1.36;
+ if(recording){
+  if(!vtExportSurface){vtExportSurface=document.createElement('canvas');vtExportSurface.width=vtExportSurface.height=640;}
+  const key=[n,state,move,progress.toFixed(4),...cam.z.map(x=>x.toFixed(5))].join('|');
+  if(key!==vtExportSurfaceKey){const d=vtExportSurface.getContext('2d');d.clearRect(0,0,640,640);vtCubeFallback(d,n,state,move,progress,320,320,640,cam);vtExportSurfaceKey=key;}
+  ctx.drawImage(vtExportSurface,cx-extent/2,cy-extent/2,extent,extent);return;
+ }
+ const frame=vtGLFrame(n,state,move,progress,cam);vtRenderKind=frame?'webgl':'canvas';
  if(frame){ctx.drawImage(frame,cx-extent/2,cy-extent/2,extent,extent)}
  else vtCubeFallback(ctx,n,state,move,progress,cx,cy,extent,cam);
  ctx.canvas.dataset.cubeRenderer=vtRenderKind;ctx.canvas.dataset.cubeRendererVersion=VIDEO_RENDERER_VERSION;ctx.canvas.dataset.cubeRendererError=vtGLError;
@@ -1682,7 +1690,7 @@ function vtRobot(ctx,x,y,talking,t){
  vtRound(ctx,x+23,y+46,20,talking?3+Math.abs(Math.sin(t*19))*7:3,4,'#6ce9db');
  ctx.strokeStyle='#d4e8f2';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x+35,y+8);ctx.lineTo(x+35,y-5);ctx.stroke();ctx.fillStyle='#f9cf56';ctx.beginPath();ctx.arc(x+35,y-8,6,0,Math.PI*2);ctx.fill();
 }
-function vtDraw(canvas,time,project=vt){
+function vtDraw(canvas,time,project=vt,recording=false){
  if(!canvas||!project)return;const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,scale=w/720;const frame=videoAt(project.timeline,time),{scene:s,local,progress,step,aligning}=frame,n=project.snapshot.n,m=s.kind==='move'?s.m:null,pose=videoPose(frame);
  c.setTransform(scale,0,0,h/1280,0,0);const bg=c.createLinearGradient(0,0,720,1280);bg.addColorStop(0,'#102f43');bg.addColorStop(.6,'#0b192b');bg.addColorStop(1,'#09111e');c.fillStyle=bg;c.fillRect(0,0,720,1280);
  vtRound(c,35,34,650,70,23,'#183c4e');vtText(c,'◈ RUBIC  /  VIDEO TUTOR',58,69,25,'#73eadf','800');vtText(c,n+' × '+n,660,69,26,'#ffffff','800','right');
@@ -1691,7 +1699,7 @@ function vtDraw(canvas,time,project=vt){
  // Subtle studio lighting and contact shadow keep the cube visually grounded.
  const glow=c.createRadialGradient(340,420,35,360,455,340);glow.addColorStop(0,'rgba(107,191,220,.17)');glow.addColorStop(.65,'rgba(64,118,151,.06)');glow.addColorStop(1,'rgba(10,20,34,0)');c.fillStyle=glow;c.fillRect(16,214,688,496);
  c.save();c.translate(360,661);c.scale(1,.135);const shade=c.createRadialGradient(0,0,16,0,0,218);shade.addColorStop(0,'rgba(0,0,0,.65)');shade.addColorStop(.55,'rgba(0,0,0,.30)');shade.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=shade;c.beginPath();c.arc(0,0,218,0,Math.PI*2);c.fill();c.restore();
- vtCube(c,n,pose.state,pose.move,progress,360,433,349,pose.camera);
+ vtCube(c,n,pose.state,pose.move,progress,360,433,349,pose.camera,recording);
  canvas.dataset.videoPhase=aligning?'orient':m?'turn':'hold';canvas.dataset.videoView=String(s.toView);
  vtText(c,aligning?'↻  Xoay cả khối · không đổi ô màu':'Góc nhìn: '+pose.view.label,360,699,21,aligning?'#ffd27c':'#a4c4d2','700','center');
  vtRound(c,40,725,640,88,20,'#162f43');
@@ -1778,7 +1786,7 @@ async function vtExportVideo(){
  try{
   const Audio=window.AudioContext||window.webkitAudioContext;ctx=new Audio();await ctx.resume();if(vt!==project){await ctx.close();return}
   const dest=ctx.createMediaStreamDestination(),master=ctx.createGain();master.gain.value=.85;master.connect(dest);
-  vtDraw(canvas,0,project);stream=canvas.captureStream(0);let track=stream.getVideoTracks()[0];if(typeof track?.requestFrame!=='function'){track?.stop();stream=canvas.captureStream(30);track=stream.getVideoTracks()[0]}
+  vtExportSurfaceKey='';vtDraw(canvas,0,project,true);stream=canvas.captureStream(0);let track=stream.getVideoTracks()[0];if(typeof track?.requestFrame!=='function'){track?.stop();stream=canvas.captureStream(30);track=stream.getVideoTracks()[0]}
   const capture=()=>track?.requestFrame?.();dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
   record=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2400000,audioBitsPerSecond:96000});
   const job={ctx,stream,record,canvas,project,time:0,parts:[],cancelled:false,raf:0};vtExport=job;record.ondataavailable=e=>{if(e.data.size)job.parts.push(e.data)};
@@ -1792,7 +1800,7 @@ async function vtExportVideo(){
   for(const s of project.timeline.scenes){const buffer=vtBuffers.get(s.key);if(!buffer)throw Error('Thiếu đoạn MC');const src=ctx.createBufferSource();src.buffer=buffer;src.connect(master);src.start(start+s.start+s.voiceAt)}
   if(soundPrefs.music&&vtMusicBuffer){const src=ctx.createBufferSource();src.buffer=vtMusicBuffer;src.loop=true;src.connect(master);src.start(start);src.stop(start+project.timeline.total)}
   record.start(500);capture();vtMessage='Đang dựng video có tiếng. Giữ màn hình mở.';vtUI();
-  const tick=()=>{if(job.cancelled)return;job.time=Math.max(0,Math.min(project.timeline.total,ctx.currentTime-start));vtDraw(canvas,job.time,project);capture();$('#vtExport')&&( $('#vtExport').textContent='Đang xuất '+Math.floor(job.time/project.timeline.total*100)+'%');if(ctx.currentTime>=start+project.timeline.total+.16){record.stop();return}job.raf=requestAnimationFrame(tick)};job.raf=requestAnimationFrame(tick);
+  const tick=()=>{if(job.cancelled)return;job.time=Math.max(0,Math.min(project.timeline.total,ctx.currentTime-start));vtDraw(canvas,job.time,project,true);capture();$('#vtExport')&&( $('#vtExport').textContent='Đang xuất '+Math.floor(job.time/project.timeline.total*100)+'%');if(ctx.currentTime>=start+project.timeline.total+.16){record.stop();return}job.raf=requestAnimationFrame(tick)};job.raf=requestAnimationFrame(tick);
  }catch(e){if(record?.state==='recording')record.stop();stream?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{});vtExport=null;vtMessage='Không xuất được video: '+e.message;vtUI()}
 }
 function vtCancelExport(){const j=vtExport;if(!j)return;j.cancelled=true;cancelAnimationFrame(j.raf);if(j.record.state!=='inactive')j.record.stop();else{j.stream.getTracks().forEach(t=>t.stop());j.ctx.close().catch(()=>{});vtExport=null}vtUI()}
