@@ -1,5 +1,6 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -11,7 +12,7 @@ function launchBrowser(){browserLog='';proc=spawn(browser,['--headless=new','--n
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const assert=(c,m)=>{if(!c)throw Error(m)};
 async function until(fn,ms=15000){let end=Date.now()+ms;while(Date.now()<end){try{let v=await fn();if(v)return v}catch{}await sleep(80)}throw Error('Browser condition timed out')}
-let ws;
+let ws,server;
 try{
  let tabs;
  for(let attempt=1;attempt<=3;attempt++){
@@ -237,6 +238,44 @@ try{
  }
  await evaluate("document.querySelector('[data-puzzle-size=\"3\"]').click()");
  await until(()=>evaluate("!!document.querySelector('.quest-hero')&&document.querySelector('.nx-picker .active').textContent.includes('3×3')"));
+
+ // Real audio fetch and real video export over localhost, using the existing UI.
+ server=createServer((req,res)=>{
+  try{const url=new URL(req.url,'http://localhost'),p=url.pathname==='/'?'index.html':url.pathname.slice(1);if(!/^(index\.html|video-audio\/[A-Za-z0-9-]+\.mp3)$/.test(p)){res.writeHead(404);res.end();return}const data=readFileSync(resolve('rubic/public',p));res.writeHead(200,{'Content-Type':p.endsWith('.mp3')?'audio/mpeg':'text/html; charset=utf-8'});res.end(data)}catch{res.writeHead(404);res.end()}
+ });
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));
+ await send('Page.navigate',{url:'http://127.0.0.1:'+server.address().port+'/#home'});
+ await until(()=>evaluate("!!document.querySelector('[data-puzzle-size=\"2\"]')"));
+ await evaluate("document.querySelector('[data-puzzle-size=\"2\"]').click()");
+ await until(()=>evaluate("!!document.querySelector('[data-nx-action=free]')"));
+ await evaluate("document.querySelector('[data-nx-action=free]').click()");
+ await until(()=>evaluate("!!document.querySelector('.nx-game [data-nx-move=R]')"));
+ await evaluate("window.vtOld=document.querySelector('.nx-stage .cube');document.querySelector('[data-nx-move=R]').click()");
+ await until(()=>evaluate("!window.vtOld.isConnected"));
+ await evaluate("document.querySelector('.nx-game [data-action=solve]').click()");
+ await until(()=>evaluate("!!document.querySelector('[data-nx-action=calculate]')"));
+ await evaluate("document.querySelector('[data-nx-action=calculate]').click()");
+ await until(()=>evaluate("!!document.querySelector('[data-vt=open]')"),30000);
+ async function clickTrusted(selector){const p=await evaluate("(()=>{let r=document.querySelector("+JSON.stringify(selector)+").getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");await send('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',clickCount:1})}
+ await clickTrusted('[data-vt=open]');
+ await until(()=>evaluate("!!document.querySelector('#vtExport')&&!document.querySelector('#vtExport').disabled&&document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"),30000);
+ await evaluate("document.querySelector('#vtToggle').click()");
+ await evaluate("document.querySelector('[data-vt=next]').click()");
+ assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 0/1'&&document.querySelector('#videoCanvas').width===720"),'video step and canvas');
+ await evaluate("(()=>{let el=document.querySelector('#vtSeek');el.value=el.max;el.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 1/1'"),'deterministic seek to solved');
+ await clickTrusted('#vtExport');
+ await until(()=>evaluate("!document.querySelector('#vtDownload').hidden"),120000);
+ const result=await evaluate("(async()=>{let r=await fetch(document.querySelector('#vtDownload').href),b=await r.blob(),a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return {base64:btoa(s),type:b.type}})()");
+ const file=join(dir,result.type.includes('mp4')?'test-export.mp4':'test-export.webm');writeFileSync(file,Buffer.from(result.base64,'base64'));
+ const probe=spawnSync('ffprobe',['-v','error','-show_entries','stream=codec_type,width,height','-show_entries','format=duration','-of','json',file],{encoding:'utf8'});assert(probe.status===0,'export ffprobe '+probe.stderr);
+ const meta=JSON.parse(probe.stdout);assert(meta.streams.some(s=>s.codec_type==='video'&&s.width===720&&s.height===1280)&&meta.streams.some(s=>s.codec_type==='audio')&&+meta.format.duration>5,'real export video+audio '+JSON.stringify(meta));
+ const vol=spawnSync('ffmpeg',['-hide_banner','-i',file,'-vn','-af','volumedetect','-f','null','-'],{encoding:'utf8'});const peak=vol.stderr.match(/max_volume:\s*(-?[\d.]+)\s*dB/);assert(peak&&+peak[1]>-40,'recording must contain audible narration');
+ console.log('Smart Video export: real '+result.type+'; '+meta.format.duration+' s; 720x1280; both tracks; peak '+peak[1]+' dB');
+ await evaluate("document.querySelector('[data-vt=sync]').click()");
+ await until(()=>evaluate("!!document.querySelector('.nx-solver')&&document.querySelector('.nx-solver .game-counter').textContent==='1/1'"));
+ console.log('Smart Video: actual solver snapshot, autoplay, seek, audio, export and sync back passed');
+
  assert(!errors.length,'browser JS errors: '+errors.join('; '));
  console.log('Mobile UI: next, previous, autoplay pause, restart and exit passed');
-}finally{ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
+}finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
