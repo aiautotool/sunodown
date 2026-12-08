@@ -1,9 +1,11 @@
-name: Deploy Rubic V2 production
+name: Restore Rubic V2 (manual only)
 on:
-  push:
-    branches: [rubic-v2]
-    paths: ['rubic/**', '.github/workflows/rubic-v2-check.yml']
   workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type ROLLBACK to restore V2 to rubic.aiautotool.com'
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
@@ -11,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/rubic-v2'
+    if: github.ref == 'refs/heads/rubic-v2' && inputs.confirm == 'ROLLBACK'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
