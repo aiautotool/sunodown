@@ -249,16 +249,16 @@ function finishScan(){
 function pixelColor(r,g,b){
  const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min,s=max?d/max:0;
  if(max<48)return '';
- if(s<.25)return max>=115?'U':'';
+ if(s<.25)return max>=100?'U':'';
  if(d<35||s<.32||max<65)return '';
  let hue=d===0?0:max===r?60*((g-b)/d%6):max===g?60*((b-r)/d+2):60*((r-g)/d+4);
  if(hue<0)hue+=360;
- return hue<13||hue>=330?'R':hue<43?'L':hue<73?'D':hue<173?'F':hue<270?'B':'';
+ return hue<13||hue>=330?'R':hue<43?(s>=.49?'L':''):hue<73?'D':hue<173?'F':hue<270?'B':'';
 }
 function stickerComponents(data,w,h){
  const n=w*h,labels=new Uint8Array(n),queue=new Int32Array(n),out=[];
  for(let i=0;i<n;i++){let k=i*4;let f=pixelColor(data[k],data[k+1],data[k+2]);labels[i]=f?FACES.indexOf(f)+1:0}
- const minArea=Math.max(14,n*.00012),maxArea=n*.045;
+ const minArea=Math.max(14,n*.00012),maxArea=n*.075;
  for(let i=0;i<n;i++){
   const c=labels[i];if(!c)continue;
   let head=0,tail=1,sx=0,sy=0,r=0,g=0,b=0,minx=w,maxx=0,miny=h,maxy=0;queue[0]=i;labels[i]=0;
@@ -271,34 +271,45 @@ function stickerComponents(data,w,h){
    if(y+1<h&&labels[p+w]===c){labels[p+w]=0;queue[tail++]=p+w}
   }
   let bw=maxx-minx+1,bh=maxy-miny+1,fill=tail/(bw*bh);
-  if(tail>=minArea&&tail<=maxArea&&bw>=4&&bh>=4&&bw/bh>.25&&bw/bh<4&&fill>.43&&minx>0&&miny>0&&maxx<w-1&&maxy<h-1)out.push({x:sx/tail,y:sy/tail,area:tail,w:bw,h:bh,f:FACES[c-1],rgb:[r/tail,g/tail,b/tail]});
+  if(tail>=minArea&&tail<=maxArea&&bw>=4&&bh>=4&&bw/bh>.25&&bw/bh<4&&fill>.35&&minx>0&&miny>0&&maxx<w-1&&maxy<h-1)out.push({x:sx/tail,y:sy/tail,area:tail,w:bw,h:bh,f:FACES[c-1],rgb:[r/tail,g/tail,b/tail]});
  }
  return out.sort((a,b)=>b.area-a.area).slice(0,65);
 }
 function fitStickerGrids(p){
  const candidates=[],dist2=(a,b)=>(a.x-b.x)**2+(a.y-b.y)**2;
  for(let ci=0;ci<p.length;ci++){
-  let o=p[ci],near=p.map((v,i)=>({v,i,d:dist2(v,o)})).filter(x=>x.i!==ci&&x.d>9&&x.v.area/o.area>.24&&x.v.area/o.area<4).sort((a,b)=>a.d-b.d).slice(0,12);
-  for(let a of near)for(let b of near){
-   if(a.i===b.i)continue;
-   let ux=a.v.x-o.x,uy=a.v.y-o.y,vx=b.v.x-o.x,vy=b.v.y-o.y,ul=Math.sqrt(a.d),vl=Math.sqrt(b.d),cross=ux*vy-uy*vx;
-   if(cross<.43*ul*vl||ul/vl<.36||ul/vl>2.8||Math.abs(ux*vx+uy*vy)>.9*ul*vl)continue;
-   // Prefer image-right / image-down axes; the other three rotations are equivalent.
+  let o=p[ci],near=p.map((v,i)=>({v,i,d:dist2(v,o)})).filter(x=>x.i!==ci&&x.d>16&&x.v.area/o.area>.17&&x.v.area/o.area<5.5).sort((a,b)=>a.d-b.d).slice(0,10);
+  let axes=[];
+  for(let a of near){
+   let x=a.v.x-o.x,y=a.v.y-o.y;
+   for(let sign of [-1,1]){let u={x:x*sign,y:y*sign,len:Math.sqrt(a.d)};
+    if(!axes.some(v=>Math.hypot(v.x-u.x,v.y-u.y)<Math.min(v.len,u.len)*.12))axes.push(u);
+   }
+  }
+  for(let a of axes)for(let b of axes){
+   let ux=a.x,uy=a.y,vx=b.x,vy=b.y,ul=a.len,vl=b.len,cross=ux*vy-uy*vx;
+   if(cross<.46*ul*vl||ul/vl<.32||ul/vl>3.1||Math.abs(ux*vx+uy*vy)>.86*ul*vl)continue;
+   // Canonical image orientation only; rotation of an observed face is resolved later.
    if(ux<0||vy<0||Math.abs(ux)+Math.abs(vy)<Math.abs(uy)+Math.abs(vx))continue;
-   let spacing=Math.min(ul,vl),maxError=Math.max(2.5,spacing*.34),used=new Set(),cells=[],err=0;
-   outer:for(let row=-1;row<=1;row++)for(let col=-1;col<=1;col++){
+   let spacing=Math.min(ul,vl),maxError=Math.max(2.8,spacing*.42),used=new Set(),ids=[],cells=[],err=0;
+   for(let row=-1;row<=1;row++)for(let col=-1;col<=1;col++){
     let x=o.x+col*ux+row*vx,y=o.y+col*uy+row*vy,best=-1,bd=maxError**2;
-    for(let i=0;i<p.length;i++){
-     if(used.has(i)||p[i].area/o.area<.23||p[i].area/o.area>4.3)continue;
+    if(!row&&!col){best=ci;bd=0}
+    else for(let i=0;i<p.length;i++){
+     if(i===ci||used.has(i)||p[i].area/o.area<.16||p[i].area/o.area>5.8)continue;
      let d=(p[i].x-x)**2+(p[i].y-y)**2;if(d<bd){bd=d;best=i}
     }
-    if(best<0){cells=[];break outer}used.add(best);cells.push(best);err+=bd;
+    ids.push(best);
+    if(best<0){cells.push({x,y,w:o.w,h:o.h,f:'?',area:0});continue}
+    used.add(best);cells.push(p[best]);err+=bd;
    }
-   if(cells.length!==9||cells[4]!==ci)continue;
-   let occupancy=cells.reduce((s,i)=>s+p[i].area,0)/(9*cross);
-   if(occupancy<.19||occupancy>1.18)continue;
-   let score=err/(9*spacing**2)+Math.abs(occupancy-.62)*.12;
-   candidates.push({ids:cells,cells:cells.map(i=>p[i]),score});
+   let count=used.size;if(count<6)continue;
+   // Require support across all rows and columns, not just a line of stickers.
+   if([0,1,2].some(i=>!ids.slice(i*3,i*3+3).some(j=>j>=0)||![ids[i],ids[i+3],ids[i+6]].some(j=>j>=0)))continue;
+   let occupancy=cells.reduce((s,v)=>s+v.area,0)/(count*cross);
+   if(occupancy<.18||occupancy>1.25)continue;
+   let score=(9-count)*.2+err/(count*spacing**2)+Math.abs(occupancy-.62)*.12;
+   candidates.push({ids:ids.filter(i=>i>=0),cells,score,count});
   }
  }
  candidates.sort((a,b)=>a.score-b.score);
@@ -308,21 +319,49 @@ function fitStickerGrids(p){
 }
 const rotateGrid=a=>[6,3,0,7,4,1,8,5,2].map(i=>a[i]);
 function faceVariants(s){let a=[...s],out=[];for(let i=0;i<4;i++){let x=a.join('');if(!out.includes(x))out.push(x);a=rotateGrid(a)}return out}
+function knownCount(s){return [...(s||'')].filter(f=>FACES.includes(f)&&f!=='').length}
+function mergeFace(old,s){
+ if(!old)return s;
+ let merged=new Set(),best=0;
+ for(let v of faceVariants(s)){
+  let overlap=0,conflict=false;
+  for(let i=0;i<9;i++)if(old[i]!=='?'&&v[i]!=='?'){if(old[i]!==v[i]){conflict=true;break}overlap++}
+  if(conflict||overlap<3)continue;
+  let m=[...old].map((f,i)=>f==='?'?v[i]:f).join('');
+  if(overlap>best){best=overlap;merged.clear()}if(overlap===best)merged.add(m);
+ }
+ return merged.size===1?[...merged][0]:old;
+}
 function resolveLiveFaces(faces){
  if([...FACES].some(f=>!faces[f]))return {status:'incomplete'};
- const options=[...FACES].map(f=>faceVariants(faces[f])),out=new Set();
- function walk(i,s){if(out.size>1)return;if(i===6){try{fromFacelets(s);out.add(s)}catch{}return}for(let a of options[i])walk(i+1,s+a)}
+ let raw=[...FACES].map(f=>faces[f]).join(''),missing=54-knownCount(raw);
+ if(missing>3)return {status:'incomplete'};
+ let counts=[...FACES].map(f=>9-[...raw].filter(x=>x===f).length);
+ if(counts.some(n=>n<0)||counts.reduce((a,b)=>a+b,0)!==missing)return {status:'invalid'};
+ const options=[...FACES].map(f=>faceVariants(faces[f])),out=new Set(),pieces=[...cf,...ef];
+ function feasible(s){
+  for(let ids of pieces){if(ids.some(i=>i>=s.length||s[i]==='?'))continue;let a=ids.map(i=>s[i]).join('');
+   const list=ids.length===3?cc:ec;
+   if(!list.some(v=>range(v.length).some(i=>v.slice(i)+v.slice(0,i)===a)))return false;
+  }return true;
+ }
+ function fill(s){
+  if(out.size>1)return;let i=s.indexOf('?');
+  if(i<0){try{fromFacelets(s);out.add(s)}catch{}return}
+  for(let j=0;j<6;j++)if(counts[j]>0){counts[j]--;let t=s.slice(0,i)+FACES[j]+s.slice(i+1);if(feasible(t))fill(t);counts[j]++}
+ }
+ function walk(i,s){if(out.size>1)return;if(i===6){fill(s);return}for(let a of options[i]){let t=s+a;if(feasible(t))walk(i+1,t)}}
  walk(0,'');
- return out.size===1?{status:'unique',facelets:[...out][0]}:{status:out.size?'ambiguous':'invalid'};
+ return out.size===1?{status:'unique',facelets:[...out][0],inferred:missing}:{status:out.size?'ambiguous':'invalid'};
 }
 
 function identifyVisionMove(c,expected,grids){
  const faces={};
- for(let g of grids){const s=g.cells.map(p=>p.f).join('');if(faces[s[4]])return {status:'ambiguous'};faces[s[4]]=faceVariants(s)}
+ for(let g of grids){const s=g.cells.map(p=>p.f).join('');if(!FACES.includes(s[4])||s[4]==='?'||knownCount(s)<8)continue;if(faces[s[4]])return {status:'ambiguous'};faces[s[4]]=faceVariants(s)}
  if(Object.keys(faces).length<2)return {status:'ambiguous'};
  const matches=[null,...NAMES].filter(m=>{
   const s=toFacelets(m?apply(c,[m]):c);
-  return Object.entries(faces).every(([f,v])=>v.includes(s.slice(FACES.indexOf(f)*9,FACES.indexOf(f)*9+9)));
+  return Object.entries(faces).every(([f,v])=>v.some(a=>[...a].every((c,i)=>c==='?'||c===s[FACES.indexOf(f)*9+i])));
  });
  if(matches.length!==1)return {status:matches.length?'ambiguous':'mismatch'};
  let move=matches[0];return {status:move===null?'waiting':move===expected?'correct':'wrong',move};
@@ -332,7 +371,7 @@ let live={faces:{},seen:{},pending:{},frame:null},liveLast='',liveStable=0;
 function resetLive(){live={faces:{},seen:{},pending:{},frame:null};liveLast='';liveStable=0}
 function readVision(v,canvas){
  if(!v.videoWidth||!v.videoHeight||v.readyState<2)return null;
- let scale=Math.min(1,420/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*scale),h=Math.round(v.videoHeight*scale);
+ let scale=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*scale),h=Math.round(v.videoHeight*scale);
  if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;
  let ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(v,0,0,w,h);
  let p=stickerComponents(ctx.getImageData(0,0,w,h).data,w,h),grids=fitStickerGrids(p);
@@ -346,40 +385,41 @@ function visionOverlay(frame,selector='#visionOverlay'){
   const a=g.cells;
   for(let i=0;i<9;i++){
    let p=a[i],r=Math.max(3,Math.min(p.w,p.h)*.25);
-   shapes+='<rect x="'+(p.x-r)+'" y="'+(p.y-r)+'" width="'+2*r+'" height="'+2*r+'" rx="2" fill="'+COLORS[p.f]+'" stroke="white" stroke-width="'+(i===4?2:1)+'"/>';
+   shapes+='<rect x="'+(p.x-r)+'" y="'+(p.y-r)+'" width="'+2*r+'" height="'+2*r+'" rx="2" fill="'+(COLORS[p.f]||'none')+'" stroke="'+(p.f==='?'?'#fbbf24':'white')+'" stroke-dasharray="'+(p.f==='?'3 2':'none')+'" stroke-width="'+(i===4?2:1)+'"/>';
   }
   shapes+='<polygon points="'+[0,2,8,6].map(i=>a[i].x+','+a[i].y).join(' ')+'" fill="none" stroke="#47e8e8" stroke-width="2"/>';
  }
  el.innerHTML=shapes;
 }
 function liveProgress(){
- const n=Object.keys(live.faces).length;
- $('#scancount').textContent=n+'/6 mặt · '+n*9+'/54 ô';
- $('#scanlabel').textContent='Nhận diện ô màu trực tiếp';
- $('#captured').innerHTML=[...FACES].map(f=>'<button class="liveface '+(live.faces[f]?'done':'')+'" data-retake="'+f+'" aria-label="Quét lại '+LABELS[f]+'"><small>'+LABELS[f]+'</small><span>'+range(9).map(i=>'<i style="background:'+(live.faces[f]?COLORS[live.faces[f][i]]:'#334155')+'"></i>').join('')+'</span></button>').join('');
- $('#guide').textContent=n===6?'Đã thấy 6 mặt. Kiểm tra màu nếu chưa hợp lệ.':'Xoay cả khối để thấy tâm '+[...FACES].filter(f=>!live.faces[f]).map(f=>LABELS[f]).join(', ')+'.';
+ const n=Object.keys(live.faces).length,complete=Object.values(live.faces).filter(s=>knownCount(s)===9).length,total=Object.values(live.faces).reduce((sum,s)=>sum+knownCount(s),0);
+ $('#scancount').textContent=complete+'/6 mặt · '+total+'/54 ô';
+ $('#scanlabel').textContent='Nhận diện nhiều khung hình';
+ $('#captured').innerHTML=[...FACES].map(f=>'<button class="liveface '+(knownCount(live.faces[f])===9?'done':'')+'" data-retake="'+f+'" aria-label="Quét lại '+LABELS[f]+'"><small>'+LABELS[f]+' '+knownCount(live.faces[f])+'/9</small><span>'+range(9).map(i=>'<i style="background:'+(COLORS[live.faces[f]?.[i]]||'#334155')+'"></i>').join('')+'</span></button>').join('');
+ const partial=[...FACES].filter(f=>knownCount(live.faces[f])<9);
+ $('#guide').textContent=partial.length?'Đổi góc cầm, để lộ các ô còn thiếu: '+partial.map(f=>LABELS[f]).join(', ')+'.':'Đã thấy đủ 54 ô. Đang kiểm tra hướng mặt.';
 }
 function acceptLive(frame,manual=false){
  if(!frame)return;
  let found=0;
  const visible=new Set();
  for(let g of frame.grids){
-  let s=g.cells.map(c=>c.f).join(''),f=s[4];if(visible.has(f))continue;visible.add(f);
+  let s=g.cells.map(c=>c.f).join(''),f=s[4];if(f==='?'||visible.has(f)||knownCount(s)<6)continue;visible.add(f);
   const key=faceVariants(s).sort()[0],old=live.pending[f];
   live.pending[f]={key,count:old?.key===key?old.count+1:1};
-  if(!manual&&live.pending[f].count<3)continue;
-  if(live.faces[f])continue;
-  live.faces[f]=s;found++;
+  if(!manual&&live.pending[f].count<2)continue;
+  let merged=mergeFace(live.faces[f],s);
+  if(merged!==live.faces[f]){live.faces[f]=merged;found++}
  }
  for(let f of Object.keys(live.pending))if(!visible.has(f))delete live.pending[f];
  if(found)liveProgress();
- const n=Object.keys(live.faces).length;
- if(n===6&&found){
+ const n=Object.keys(live.faces).length,total=Object.values(live.faces).reduce((sum,s)=>sum+knownCount(s),0);
+ if(n===6&&found&&total>=51){
   const r=resolveLiveFaces(live.faces);
-  if(r.status==='unique'){draft=r.facelets;low=[];stopCamera();go('edit');toast('Nhận diện đủ 54 ô. Đã kiểm tra trạng thái hợp lệ.');return}
-  $('#guide').textContent=r.status==='ambiguous'?'Có nhiều hướng mặt hợp lệ. Chọn kiểm tra thủ công.':'Màu hoặc hướng chưa hợp lệ. Chạm mặt bên dưới để quét lại.';
+  if(r.status==='unique'){draft=r.facelets;low=[];stopCamera();go('edit');toast(r.inferred?'Đã ghép trạng thái hợp lệ, suy luận '+r.inferred+' ô còn thiếu. Kiểm tra trước khi giải.':'Nhận diện đủ 54 ô. Đã kiểm tra trạng thái hợp lệ.');return}
+  if(r.status!=='incomplete')$('#guide').textContent=r.status==='ambiguous'?'Chưa xác định duy nhất hướng mặt. Đưa mặt còn thiếu vào camera hoặc kiểm tra thủ công.':'Màu hoặc hướng chưa hợp lệ. Chạm mặt bên dưới để quét lại.';
  }
- if($('#scanstatus'))$('#scanstatus').textContent=frame.grids.length?'Thấy '+frame.grids.length+' mặt · '+frame.p.length+' ô màu · đã lưu '+n+'/6':'Thấy '+frame.p.length+' vùng màu · chưa đủ lưới 3×3. Đưa gần hơn và xoay chậm.';
+ if($('#scanstatus'))$('#scanstatus').textContent=frame.grids.length?'Thấy '+frame.grids.length+' mặt · '+frame.grids.reduce((sum,g)=>sum+knownCount(g.cells.map(c=>c.f).join('')),0)+' ô nhìn rõ · đã lưu '+total+'/54':'Thấy '+frame.p.length+' vùng màu · đưa Rubik gần hơn, tránh che tâm và đổi góc cầm.';
 }
 
 function backStep(start,seq,at){
@@ -448,7 +488,7 @@ function cancelSolve(){run++;busy=false;playing=false;worker?.terminate();worker
 function faces(){return `<div class="palette">${[...FACES].map(f=>`<button aria-label="${LABELS[f]}" data-color="${f}" class="${selected===f?'selected':''}" style="background:${COLORS[f]}">${f}</button>`).join('')}</div><div class="faces">${[...FACES].map((f,j)=>`<div class="face"><small>${f} · ${LABELS[f]}</small><div class="facegrid">${Array.from({length:9},(_,i)=>{let k=j*9+i;return `<button ${i===4?'disabled':''} class="cell ${low.includes(k)?'low':''}" data-cell="${k}" aria-label="${f} ô ${i+1}, ${LABELS[draft[k]]}" style="background:${COLORS[draft[k]]||'#334155'}">${i===4?f:draft[k]==='?'?'?':''}</button>`}).join('')}</div><button data-rotate="${j}" aria-label="Xoay hướng mặt ${f}">↻</button></div>`).join('')}</div>`}
 function home(){return `<div class="hero-layout"><div class="hero"><span class="eyebrow">HỌC RUBIK · KHÔNG CẦN AI CLOUD</span><h1>Hiểu từng bước.<br><span class="cyan">Giải cả khối.</span></h1><p>Đưa Rubik vào camera, tìm lời giải và luyện công thức bằng mô hình 3D.</p></div>${scene()}</div><button data-action="scan" class="primary wide">▣ &nbsp; Quét Rubik bằng camera</button><div class="grid" style="margin-top:12px">${[['ϟ','Giải nhanh','Tìm lời giải từ trạng thái thực tế','solve'],['▤','Học giải Rubik','Giáo trình từng tầng','learn'],['◇','Rubik ảo','Tự xoay và luyện tập','practice'],['▦','Nhập màu','Không cần camera','edit']].map(([i,t,d,a])=>`<button class="tile" data-action="${a}"><span class="symbol">${i}</span><strong>${t}</strong><small>${d}</small></button>`).join('')}</div><div class="panel"><span class="eyebrow">TIẾN ĐỘ CỦA BẠN</span><div class="stats"><div><strong>${Object.keys(progress).length}/${lessons.length}</strong><small>Bài đã học</small></div><div><strong>18</strong><small>Phép xoay</small></div><div><strong>3×3</strong><small>Rubik</small></div></div></div>`}
 const guide=['Trắng trước camera, cạnh giáp mặt sau ở phía trên. Bắt đầu với trắng trên, xanh lá trước; nghiêng khối về trước để nhìn mặt trắng.','Đỏ hướng camera, giữ trắng ở trên.','Xanh lá hướng camera, giữ trắng ở trên.','Vàng hướng camera, cạnh giáp xanh lá ở phía trên. Nghiêng khối để nhìn mặt vàng.','Cam hướng camera, giữ trắng ở trên.','Xanh dương hướng camera, giữ trắng ở trên.'];
-function scanner(){let vision=scanMode==='live',flexible=scanMode==='smart',quick=scanMode!=='single',i=vision||flexible?0:quick?corners.length:scans.length;return `<span class="eyebrow">SMART SCANNER · ${vision?'LIVE VISION':flexible?'LINH HOẠT':quick?'2 GÓC':'6 MẶT'}</span><h2>Quét Rubik thật</h2><div class="scanmodes"><button data-action="live-scan" class="${vision?'active':''}">Tự dò ô màu</button><button data-action="smart-scan" class="${flexible?'active':''}">Khung 3 mặt</button><button data-action="quick-scan" class="${quick&&!flexible&&!vision?'active':''}">Quét nhanh · 2 góc</button><button data-action="single-scan" class="${!quick?'active':''}">Từng mặt · 6 lần</button></div><p>${vision?'Đưa Rubik vào camera, xoay cả khối chậm. App tự tìm các ô màu, không cần khớp lưới.':flexible?'Xoay cả khối theo bất kỳ thứ tự nào, dừng ngắn để app nhận diện.':quick?'Nhìn thấy 3 mặt cùng lúc. Chỉ cần 2 lần căn khung.':'Căn từng mặt vuông góc camera.'} Không xoay riêng từng tầng.</p><div class="panel"><div class="row"><strong id="scanlabel">${vision?'Nhận diện ô màu trực tiếp':flexible?'Quét linh hoạt':quick?'Góc '+Math.min(i+1,2)+' / 2':LABELS[FACES[i]]||'Hoàn tất'}</strong><span class="muted" id="scancount">${vision?Object.keys(live.faces).length:flexible?smart.faces.size:quick?i*3:i}/6 mặt</span></div><p id="guide" style="margin-top:8px">${(vision?'Giữ một mặt rõ khoảng một giây, rồi xoay cả khối.':flexible?'Đặt một góc Rubik bất kỳ vào khung.':quick?quickGuide[i]:guide[i])||''}</p><div class="camera"><video autoplay muted playsinline></video>${vision?'<svg id="visionOverlay" class="visionoverlay" preserveAspectRatio="xMidYMid meet"></svg>':quick?'<div class="cornerwrap">'+cornerOverlay(flexible?-1:i)+'</div>':'<div class="scanframe">'+ '<i><b></b></i>'.repeat(9)+'</div>'}</div><canvas hidden></canvas><div id="scanstatus" class="status">Mở camera để bắt đầu.</div><div class="row"><label><input type="checkbox" id="autocap" ${auto?'checked':''}> Tự chụp khi ổn định</label></div><div class="actions">${buttons([['Mở camera','camera','primary'],[vision?'Lưu mặt đang thấy':quick?'Chụp 3 mặt':'Chụp mặt','capture'],['Quét lại','reset-scan']])}</div><div id="captured" class="moves">${[...FACES].map((f,j)=>{let done=flexible?smart.faces.has(f):quick?cornerOrders.slice(0,i).flat().includes(f):j<i;return '<span class="move '+(done?'past':'')+'">'+(done?'✓ ':'')+f+'</span>'}).join('')}</div></div><button data-action="edit" class="wide">Nhập màu thủ công</button><p class="cornerhelp" style="margin-top:10px">${vision?'Các dấu màu hiện trực tiếp khi camera phát hiện. Chạm mặt đã lưu để quét lại.':flexible?'Bản thử nghiệm: vẫn cần căn 3 mặt theo lưới, dùng Rubik màu chuẩn. Không xoay tầng.':quick?'Căn cả 7 đỉnh vào khung, giữ đủ sáng. Nếu không khớp, dùng chế độ từng mặt. App kiểm tra đủ 54 ô trước khi giải.':'Căn 9 ô đúng lưới. App kiểm tra màu trước khi giải.'}</p>`}
+function scanner(){let vision=scanMode==='live',flexible=scanMode==='smart',quick=scanMode!=='single',i=vision||flexible?0:quick?corners.length:scans.length;return `<span class="eyebrow">SMART SCANNER · ${vision?'LIVE VISION':flexible?'LINH HOẠT':quick?'2 GÓC':'6 MẶT'}</span><h2>Quét Rubik thật</h2><div class="scanmodes"><button data-action="live-scan" class="${vision?'active':''}">Tự dò ô màu</button><button data-action="smart-scan" class="${flexible?'active':''}">Khung 3 mặt</button><button data-action="quick-scan" class="${quick&&!flexible&&!vision?'active':''}">Quét nhanh · 2 góc</button><button data-action="single-scan" class="${!quick?'active':''}">Từng mặt · 6 lần</button></div><p>${vision?'Đưa Rubik vào camera, xoay cả khối chậm. App tự tìm các ô màu, không cần khớp lưới.':flexible?'Xoay cả khối theo bất kỳ thứ tự nào, dừng ngắn để app nhận diện.':quick?'Nhìn thấy 3 mặt cùng lúc. Chỉ cần 2 lần căn khung.':'Căn từng mặt vuông góc camera.'} Không xoay riêng từng tầng.</p><div class="panel"><div class="row"><strong id="scanlabel">${vision?'Nhận diện ô màu trực tiếp':flexible?'Quét linh hoạt':quick?'Góc '+Math.min(i+1,2)+' / 2':LABELS[FACES[i]]||'Hoàn tất'}</strong><span class="muted" id="scancount">${vision?Object.keys(live.faces).length:flexible?smart.faces.size:quick?i*3:i}/6 mặt</span></div><p id="guide" style="margin-top:8px">${(vision?'Giữ mặt rõ khoảng nửa giây rồi đổi góc cầm. Ô bị che sẽ được bổ sung ở lượt tiếp theo.':flexible?'Đặt một góc Rubik bất kỳ vào khung.':quick?quickGuide[i]:guide[i])||''}</p><div class="camera"><video autoplay muted playsinline></video>${vision?'<svg id="visionOverlay" class="visionoverlay" preserveAspectRatio="xMidYMid meet"></svg>':quick?'<div class="cornerwrap">'+cornerOverlay(flexible?-1:i)+'</div>':'<div class="scanframe">'+ '<i><b></b></i>'.repeat(9)+'</div>'}</div><canvas hidden></canvas><div id="scanstatus" class="status">Mở camera để bắt đầu.</div><div class="row"><label><input type="checkbox" id="autocap" ${auto?'checked':''}> Tự chụp khi ổn định</label></div><div class="actions">${buttons([['Mở camera','camera','primary'],[vision?'Lưu mặt đang thấy':quick?'Chụp 3 mặt':'Chụp mặt','capture'],['Quét lại','reset-scan']])}</div><div id="captured" class="moves">${[...FACES].map((f,j)=>{let done=flexible?smart.faces.has(f):quick?cornerOrders.slice(0,i).flat().includes(f):j<i;return '<span class="move '+(done?'past':'')+'">'+(done?'✓ ':'')+f+'</span>'}).join('')}</div></div><button data-action="edit" class="wide">Nhập màu thủ công</button><p class="cornerhelp" style="margin-top:10px">${vision?'Ô nét đứt vàng là ô chưa rõ. Giữ viên tâm lộ ra; đổi vị trí ngón tay để bổ sung ô còn thiếu. Chạm mặt để quét lại.':flexible?'Bản thử nghiệm: vẫn cần căn 3 mặt theo lưới, dùng Rubik màu chuẩn. Không xoay tầng.':quick?'Căn cả 7 đỉnh vào khung, giữ đủ sáng. Nếu không khớp, dùng chế độ từng mặt. App kiểm tra đủ 54 ô trước khi giải.':'Căn 9 ô đúng lưới. App kiểm tra màu trước khi giải.'}</p>`}
 function editor(){return `<span class="eyebrow">CUBE VALIDATOR</span><h2>Kiểm tra 54 ô màu</h2><div class="panel"><p>Chọn màu rồi chạm ô. Viên tâm cố định. Dùng ↻ nếu hướng mặt bị sai. Các ô viền trắng cần kiểm tra lại.</p>${faces()}<div id="validation" class="status">Chọn kiểm tra để xác nhận trạng thái.</div><div class="actions">${buttons([['Kiểm tra & giải','validate','primary'],['Xóa về khối chuẩn','reset-draft'],['Quét lại','scan']])}</div></div>`}
 function solvePage(){return `<span class="eyebrow">TWO-PHASE SOLVER</span><h2>Giải nhanh</h2><button data-action="voice">${voice?'🔊 Giọng nói: bật':'🔈 Bật hướng dẫn giọng nói'}</button><p>Lời giải gần tối ưu, kiểm chứng bằng mô phỏng. Không cam kết ít bước tuyệt đối.</p><div class="desktop-grid"><div class="panel">${scene()}<div class="actions">${buttons([['Xáo trộn','shuffle'],['Nhập màu','edit'],['Quét','scan']])}</div></div><div class="panel"><div class="row"><strong>Lời giải</strong><span id="solveCount" class="muted">${cursor}/${solution.length}</span></div><div id="solveStatus" class="status">${busy?'Đang tính toán…':solution.length?esc(desc(solution[cursor])):isSolved(cube)?'Khối đang hoàn chỉnh. Hãy quét, nhập màu hoặc xáo trộn.':'Sẵn sàng tính lời giải.'}</div><div class="bar"><i style="width:${solution.length?cursor/solution.length*100:0}%"></i></div><div class="moves">${solution.map((m,i)=>`<button class="move ${i===cursor?'current':i<cursor?'past':''}" data-jump="${i}">${notation(m)}</button>`).join('')}</div><div class="actions">${buttons([['Tính lời giải','calculate','primary'],['Dừng','stop']])}</div><div class="actions">${buttons([['← Trước','prev'],['Tiếp →','next','primary'],['Tự chạy','play']])}</div></div></div>${verifyPanel()}`}
 function learn(){return `<span class="eyebrow">RUBIK ACADEMY</span><h2>Học giải Rubik từ đầu</h2><p>Giáo trình theo phương pháp từng tầng. Mỗi bài có hướng dẫn, minh họa công thức và kiểm tra ghi nhớ.</p><div class="panel">${lessons.map((l,i)=>`<button class="lesson" data-lesson="${i}"><span class="lessonnum">${progress[i]?'✓':String(i+1).padStart(2,'0')}</span><span><strong>${l.title}</strong><small>${l.desc}</small></span></button>`).join('')}</div>`}
@@ -509,6 +549,6 @@ async function previousStep(lessonMode=false){
  if(!lessonMode)cube=step.state;
  cursor=step.cursor;render();return true;
 }
-async function handle(a){if(animating&&!['stop'].includes(a)){if((a==='prev'||a==='lesson-prev')&&!quiz){playing=false;pendingBack=true}return;}if(pages.some(p=>p[0]===a)||a==='edit'){if(a==='edit'&&current==='scan'&&scanMode==='live'){draft=[...FACES].map(f=>live.faces[f]||'????'+f+'????').join('');low=range(54).filter(i=>i%9!==4&&!live.faces[FACES[Math.floor(i/9)]]);}if(a==='edit'&&current!=='scan'){draft=toFacelets(cube);low=[];}if(a==='scan'&&current!=='scan'){scans=[];corners=[];smart=newScan();lastHint=[];resetLive();}go(a);return}switch(a){case 'verify':if(verifyStream){stopVerify();render()}else await startVerify();break;case 'voice':voice=!voice;spoken='';if(!voice&&'speechSynthesis'in window)speechSynthesis.cancel();render();if(voice)speak(desc(solution[cursor]),true);break;case 'camera':camera();break;case 'capture':capture();break;case 'live-scan':case 'smart-scan':case 'quick-scan':case 'single-scan':{let mode=a==='live-scan'?'live':a==='smart-scan'?'smart':a==='quick-scan'?'corner':'single';if(mode!==scanMode){stopCamera();scans=[];corners=[];smart=newScan();lastHint=[];resetLive();scanMode=mode;render()}break;}case 'reset-scan':stopCamera();scans=[];corners=[];smart=newScan();lastHint=[];resetLive();render();break;case 'reset-draft':draft=toFacelets(solved());low=[];render();break;case 'validate':try{cube=fromFacelets(draft);low=[];resetSolution();go('solve');setTimeout(()=>{if(current==='solve')calculate()},80)}catch(e){$('#validation').textContent=e.message;$('#validation').classList.add('error')}break;case 'shuffle':stopVerify();cube=apply(solved(),scramble());resetSolution();render();break;case 'reset-cube':cube=solved();resetSolution();render();break;case 'calculate':stopVerify();calculate();break;case 'stop':pendingBack=false;stopVerify();cancelSolve();render();break;case 'prev':playing=false;await previousStep();break;case 'lesson-prev':await previousStep(true);break;case 'next':stopVerify();playing=false;await nextStep();break;case 'play':stopVerify();if(playing){playing=false;return}playing=true;while(playing&&current==='solve'&&cursor<solution.length){if(!await nextStep())break;await new Promise(r=>setTimeout(r,200))}playing=false;break;case 'lesson-reset':cursor=0;quiz=false;render();break;case 'lesson-next':if(cursor===practice.length){toast('Đã xem hết. Hãy kiểm tra trí nhớ.');return}await nextStep(true);break;case 'quiz':quiz=true;cursor=0;quizPos=0;render();break}}
+async function handle(a){if(animating&&!['stop'].includes(a)){if((a==='prev'||a==='lesson-prev')&&!quiz){playing=false;pendingBack=true}return;}if(pages.some(p=>p[0]===a)||a==='edit'){if(a==='edit'&&current==='scan'&&scanMode==='live'){draft=[...FACES].map(f=>live.faces[f]||'????'+f+'????').join('');low=range(54).filter(i=>i%9!==4&&draft[i]==='?');}if(a==='edit'&&current!=='scan'){draft=toFacelets(cube);low=[];}if(a==='scan'&&current!=='scan'){scans=[];corners=[];smart=newScan();lastHint=[];resetLive();}go(a);return}switch(a){case 'verify':if(verifyStream){stopVerify();render()}else await startVerify();break;case 'voice':voice=!voice;spoken='';if(!voice&&'speechSynthesis'in window)speechSynthesis.cancel();render();if(voice)speak(desc(solution[cursor]),true);break;case 'camera':camera();break;case 'capture':capture();break;case 'live-scan':case 'smart-scan':case 'quick-scan':case 'single-scan':{let mode=a==='live-scan'?'live':a==='smart-scan'?'smart':a==='quick-scan'?'corner':'single';if(mode!==scanMode){stopCamera();scans=[];corners=[];smart=newScan();lastHint=[];resetLive();scanMode=mode;render()}break;}case 'reset-scan':stopCamera();scans=[];corners=[];smart=newScan();lastHint=[];resetLive();render();break;case 'reset-draft':draft=toFacelets(solved());low=[];render();break;case 'validate':try{cube=fromFacelets(draft);low=[];resetSolution();go('solve');setTimeout(()=>{if(current==='solve')calculate()},80)}catch(e){$('#validation').textContent=e.message;$('#validation').classList.add('error')}break;case 'shuffle':stopVerify();cube=apply(solved(),scramble());resetSolution();render();break;case 'reset-cube':cube=solved();resetSolution();render();break;case 'calculate':stopVerify();calculate();break;case 'stop':pendingBack=false;stopVerify();cancelSolve();render();break;case 'prev':playing=false;await previousStep();break;case 'lesson-prev':await previousStep(true);break;case 'next':stopVerify();playing=false;await nextStep();break;case 'play':stopVerify();if(playing){playing=false;return}playing=true;while(playing&&current==='solve'&&cursor<solution.length){if(!await nextStep())break;await new Promise(r=>setTimeout(r,200))}playing=false;break;case 'lesson-reset':cursor=0;quiz=false;render();break;case 'lesson-next':if(cursor===practice.length){toast('Đã xem hết. Hãy kiểm tra trí nhớ.');return}await nextStep(true);break;case 'quiz':quiz=true;cursor=0;quizPos=0;render();break}}
 document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.action){await handle(b.dataset.action);return}if(animating)return;if(b.dataset.retake){delete live.faces[b.dataset.retake];delete live.pending[b.dataset.retake];liveProgress();return}if(b.dataset.color){selected=b.dataset.color;render()}else if(b.dataset.cell!==undefined){let i=+b.dataset.cell;draft=draft.slice(0,i)+selected+draft.slice(i+1);low=low.filter(x=>x!==i);render()}else if(b.dataset.rotate!==undefined){let i=+b.dataset.rotate*9,s=draft.slice(i,i+9);draft=draft.slice(0,i)+[6,3,0,7,4,1,8,5,2].map(x=>s[x]).join('')+draft.slice(i+9);render()}else if(b.dataset.lesson!==undefined){setupLesson(+b.dataset.lesson)}else if(b.dataset.jump!==undefined&&!busy){stopVerify();playing=false;cursor=+b.dataset.jump;cube=apply(initial,solution.slice(0,cursor));render()}else if(b.dataset.move){let m=b.dataset.move.replace('′',"'");animating=true;let p=current,ok=await animate(m);if(!ok||p!==current){animating=false;return}cube=apply(cube,[m]);resetSolution();animating=false;render()}else if(b.dataset.quiz){let m=b.dataset.quiz.replace('′',"'");if(m!==practice[quizPos]){toast('Chưa đúng. Thử lại!');return}quizPos++;await nextStep(true);if(quizPos===practice.length){progress[lessonIndex]=true;try{localStorage.setItem('rubic-progress',JSON.stringify(progress))}catch{}quiz=false;render();toast('Hoàn thành bài kiểm tra!')}}});document.addEventListener('change',e=>{if(e.target.id==='autocap')auto=e.target.checked});window.addEventListener('hashchange',render);window.addEventListener('pagehide',()=>{stopCamera();stopVerify()});render();
 </script></body></html>

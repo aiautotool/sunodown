@@ -119,6 +119,36 @@ for(let i=0;i<100;i++){
  assert(['correct','ambiguous'].includes(r.status),'no false live move');
  assert(identifyVisionMove(c,m,grids.slice(0,1)).status==='ambiguous','one face never advances');
 }
+
+for(let i=0;i<48;i++){
+ const w=340,h=260,buf=new Uint8ClampedArray(w*h*4),s=toFacelets(apply(solved(),scramble())).slice(i%6*9,i%6*9+9);
+ const a=(i%9-4)*.13,c=Math.cos(a),q=Math.sin(a),size=22,spacing=29,cx=150,cy=130;
+ const hidden=[0,1,2,3,5,6,7,8][i%8],hidden2=[0,2,6,8][i%4];
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  let xx=(x-cx)*c+(y-cy)*q,yy=-(x-cx)*q+(y-cy)*c;xx-=yy*.18;
+  let col=Math.round(xx/spacing)+1,row=Math.round(yy/spacing)+1,j=row*3+col;
+  if(col<0||col>2||row<0||row>2||Math.abs(xx-(col-1)*spacing)>size/2||Math.abs(yy-(row-1)*spacing)>size/2)continue;
+  let rgb=(j===hidden||j===hidden2)?[190,139,111]:physical[s[j]].map(v=>Math.round(v*(.8+.2*(j%3)/2)));
+  buf.set([...rgb,255],(y*w+x)*4);
+ }
+ let p=stickerComponents(buf,w,h),g=fitStickerGrids(p);
+ assert(g.length===1,'occluded mixed grid '+i+' components '+p.length);
+ let detected=g[0].cells.map(c=>c.f).join('');
+ assert(knownCount(detected)>=7&&faceVariants(detected).some(v=>[...v].every((f,j)=>f==='?'||f===s[j])),'occluded color correctness '+i+' '+detected+' vs '+s);
+}
+for(let i=0;i<80;i++){
+ let s=toFacelets(apply(solved(),scramble())).slice(0,9);
+ let a=[...s],b=[...s];a[0]=a[1]='?';b[7]=b[8]='?';
+ let merged=mergeFace(a.join(''),rotateGrid(b).join(''));
+ assert([...merged].every((f,j)=>f==='?'||f===s[j]),'fusion must not invent colors');
+ assert(knownCount(merged)>=7,'fusion retains samples');
+}
+for(let i=0;i<30;i++){
+ let s=toFacelets(apply(solved(),scramble())),faces={};
+ for(let j=0;j<6;j++){let a=[...s.slice(j*9,j*9+9)];if(j<3)a[0]='?';for(let k=0;k<(i+j)%4;k++)a=rotateGrid(a);faces[FACES[j]]=a.join('')}
+ let r=resolveLiveFaces(faces);assert(r.status==='ambiguous'||r.status==='unique'&&r.facelets===s,'occluded cube completion');
+}
+console.log('Occlusion: 48 mixed raster cases, 80 safe frame fusions, 30 partial-state cases passed');
 console.log('Live vision: 36 raster images, physical color samples, 30 orientation reconstruction cases passed');
 console.log('Animation geometry: 1800 move comparisons, including all six 180-degree moves, passed');
 console.log('Quick scan 100 cases; all 24 orientations; inference 100 cases; move verification 100 cases passed');
