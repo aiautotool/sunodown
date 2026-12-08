@@ -31,4 +31,4 @@ for(let i=0;i<100;i++){
 console.log('Quick scan: 100 synthetic cube orientations passed');
 `;
 const testDir=mkdtempSync(join(tmpdir(),'rubic-test-'));
-try{const file=join(testDir,'test.mjs');writeFileSync(file,core+'\\n'+suite);execFileSync(process.execPath,[file],{stdio:'inherit'});}finally{rmSync(testDir,{recursive:true,force:true});}
+try{const file=join(testDir,'test.mjs');writeFileSync(file,core+'\n'+suite);execFileSync(process.execPath,[file],{stdio:'inherit'});}finally{rmSync(testDir,{recursive:true,force:true});}
