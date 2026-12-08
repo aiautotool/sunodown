@@ -110,6 +110,15 @@ for(let i=0;i<30;i++){
  for(let j=0;j<6;j++){let a=[...s.slice(j*9,j*9+9)];for(let n=0;n<(i+j)%4;n++)a=rotateGrid(a);faces[FACES[j]]=a.join('')}
  let r=resolveLiveFaces(faces);assert(r.status==='ambiguous'||r.status==='unique'&&r.facelets===s,'arbitrary face rotations');
 }
+
+assert(stickerComponents(new Uint8ClampedArray(120*100*4),120,100).length===0,'black background ignored');
+for(let i=0;i<100;i++){
+ let c=apply(solved(),scramble()),m=NAMES[i%18],s=toFacelets(apply(c,[m]));
+ let grids=[...FACES].slice(0,3).map(f=>({cells:[...s.slice(FACES.indexOf(f)*9,FACES.indexOf(f)*9+9)].map(f=>({f}))}));
+ let r=identifyVisionMove(c,m,grids);
+ assert(['correct','ambiguous'].includes(r.status),'no false live move');
+ assert(identifyVisionMove(c,m,grids.slice(0,1)).status==='ambiguous','one face never advances');
+}
 console.log('Live vision: 36 raster images, physical color samples, 30 orientation reconstruction cases passed');
 console.log('Animation geometry: 1800 move comparisons, including all six 180-degree moves, passed');
 console.log('Quick scan 100 cases; all 24 orientations; inference 100 cases; move verification 100 cases passed');
