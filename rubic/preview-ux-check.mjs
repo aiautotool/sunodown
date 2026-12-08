@@ -34,13 +34,15 @@ try{
  async function viewport(width,height){await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:height});await sleep(150)}
  await viewport(390,600);
  // Run the full export flow against the deployed preview, not mocked audio.
- const target=new URL(process.env.RUBIC_PREVIEW_URL||'');
- assert(target.protocol==='https:'&&/^rubic-v41-preview\.[a-z0-9-]+\.workers\.dev$/.test(target.hostname),'Only the isolated preview may be exercised');
+ const production=!!process.env.RUBIC_PRODUCTION_URL;
+ const target=new URL(process.env.RUBIC_PRODUCTION_URL||process.env.RUBIC_PREVIEW_URL||'');
+ assert(target.protocol==='https:'&&(production?target.hostname==='rubic.aiautotool.com':/^rubic-v41-preview\.[a-z0-9-]+\.workers\.dev$/.test(target.hostname)),'Only the selected Rubic host may be exercised');
  target.hash='home';
  const mp3Responses=[];
  await send('Network.enable');
  ws.addEventListener('message',ev=>{const m=JSON.parse(ev.data);if(m.method==='Network.responseReceived'&&m.params.response.url.includes('/voice-bank/')&&m.params.response.url.includes('.mp3'))mp3Responses.push(m.params.response)});
  await send('Page.navigate',{url:target.href});
+ if(process.env.RUBIC_EXPECTED_RELEASE)await until(()=>evaluate("document.querySelector('meta[name=rubic-release]')?.content==="+JSON.stringify(process.env.RUBIC_EXPECTED_RELEASE)),25000);
  await until(()=>evaluate("!!document.querySelector('[data-puzzle-size=\"2\"]')"));
  await evaluate("document.querySelector('[data-puzzle-size=\"2\"]').click()");
  await until(()=>evaluate("!!document.querySelector('[data-nx-action=free]')"));

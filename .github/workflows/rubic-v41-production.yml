@@ -1,0 +1,75 @@
+name: Release Rubic V4.1 to production
+on:
+  push:
+    branches: ['rubic-v4.1']
+    paths: ['.github/workflows/rubic-v41-production.yml']
+permissions:
+  contents: read
+concurrency:
+  group: rubic-production-deploy
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.repository == 'aiautotool/sunodown' && github.ref == 'refs/heads/rubic-v4.1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm production still runs the expected prior release
+        run: |
+          curl --retry 3 --retry-all-errors --max-time 12 -fsS -H 'Cache-Control: no-cache' "https://rubic.aiautotool.com/?preflight=$GITHUB_SHA" -o /tmp/rubic-prior.html
+          grep -Eq '<meta name="rubic-release" content="(b810c2704a38bc5a6fc0f971629b8ee9802f9ef4|'${GITHUB_SHA}')">' /tmp/rubic-prior.html
+      - name: Check solver and assemble release assets
+        run: |
+          node rubic/check.mjs
+          python3 rubic/voice-handoff/vieneu/verify.py rubic/voice-drafts/vi-rubi-001/hai-dang rubic/voice-handoff/catalog.json
+          python3 rubic/preview-assets.py --production
+      - name: Deploy the production Rubic Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          accountId: '2de679b502c90e736abad750fd0415f7'
+          workingDirectory: rubic
+          command: deploy --config wrangler.toml
+      - name: Verify exact production release and real audio bytes
+        run: |
+          set -euo pipefail
+          u=https://rubic.aiautotool.com
+          dir=voice-bank/vi-rubi-001
+          ok=false
+          for attempt in $(seq 1 14); do
+            if curl --max-time 15 -fsS -H 'Cache-Control: no-cache' "$u/?release=$GITHUB_SHA&attempt=$attempt" -o /tmp/rubic-release.html &&
+               grep -Fq "$GITHUB_SHA" /tmp/rubic-release.html &&
+               grep -Fq 'name="rubic-voice-release" content="hai-dang"' /tmp/rubic-release.html &&
+               curl --max-time 15 -fsS "$u/$dir/manifest.json?v=$GITHUB_SHA" -o /tmp/rubic-release-manifest.json &&
+               cmp -s /tmp/rubic-release-manifest.json "rubic/public/$dir/manifest.json" &&
+               curl --max-time 15 -fsS "$u/$dir/move-R-prime-flow.mp3?v=$GITHUB_SHA" -o /tmp/rubic-release.mp3 &&
+               cmp -s /tmp/rubic-release.mp3 "rubic/public/$dir/move-R-prime-flow.mp3"; then ok=true; break; fi
+            echo "Release assets not ready, attempt $attempt"
+            sleep 5
+          done
+          "$ok"
+          echo "Verified exact Rubic V4.1 production release: $u" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Test playback and export as a user on the main domain
+        env:
+          RUBIC_PRODUCTION_URL: https://rubic.aiautotool.com
+          RUBIC_EXPECTED_RELEASE: ${{ github.sha }}
+        run: |
+          command -v google-chrome || command -v chromium
+          if ! command -v ffprobe >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -y -qq install ffmpeg
+          fi
+          node rubic/preview-ux-check.mjs
+      - name: Save actual exported test video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rubic-v41-production-export
+          path: ${{ runner.temp }}/rubic-v41-test-export.*
+          if-no-files-found: ignore
