@@ -149,6 +149,22 @@ for(let i=0;i<30;i++){
  let r=resolveLiveFaces(faces);assert(r.status==='ambiguous'||r.status==='unique'&&r.facelets===s,'occluded cube completion');
 }
 console.log('Occlusion: 48 mixed raster cases, 80 safe frame fusions, 30 partial-state cases passed');
+
+for(const p of [[225,213,187],[170,164,158],[110,102,98],[238,231,215]])assert(pixelColor(...p)==='U','white in warm or dim light');
+assert(pixelColor(190,139,111)!=='U','skin is not white');
+const targetSample=targetedColors([[180,172,164],physical.R,physical.F,physical.B,[170,164,158],physical.L,physical.D,physical.F,physical.U],'U');
+assert(targetSample==='URFBULDFU','targeted white capture');
+assert(targetedColors(Array(9).fill(physical.R),'U')===null,'wrong target rejected');
+let uniqueFive=0,ambiguousFive=0;
+for(let i=0;i<60;i++){
+ const s=toFacelets(apply(solved(),scramble())),missing=FACES[i%6],faces={};
+ for(let j=0;j<6;j++){if(FACES[j]===missing)continue;let a=[...s.slice(j*9,j*9+9)];for(let k=0;k<(i+j)%4;k++)a=rotateGrid(a);faces[FACES[j]]=a.join('')}
+ const r=fiveFaceCompletion(faces);
+ assert(r.status==='ambiguous'||r.status==='unique'&&r.facelets===s,'five face recovery must never guess');
+ if(r.status==='unique')uniqueFive++;else ambiguousFive++;
+}
+assert(uniqueFive>0,'five face completion possible');
+console.log('Five-face recovery: '+uniqueFive+' unique, '+ambiguousFive+' ambiguous; 60 verified; white recovery passed');
 console.log('Live vision: 36 raster images, physical color samples, 30 orientation reconstruction cases passed');
 console.log('Animation geometry: 1800 move comparisons, including all six 180-degree moves, passed');
 console.log('Quick scan 100 cases; all 24 orientations; inference 100 cases; move verification 100 cases passed');
