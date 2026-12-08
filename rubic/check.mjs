@@ -50,7 +50,21 @@ for(let i=0;i<100;i++){
 }
 let unknown=range(54).map(i=>i%9===4?FACES[Math.floor(i/9)]:'?').join('');
 assert(['ambiguous','unknown'].includes(inferUnique(unknown).status),'no blind guesses');
-console.log('Quick scan 100 cases; all 24 orientations; inference and evidence 100 cases passed');
+
+for(let i=0;i<100;i++){
+ let c=apply(solved(),scramble()),m=NAMES[i%18],s=toFacelets(apply(c,[m])),before=toFacelets(c);
+ let result=identifyMove(c,m,range(54).map(j=>[j,s[j]]));
+ assert(result.status==='correct','exact move verification');
+ assert(identifyMove(c,m,range(54).map(j=>[j,before[j]])).status==='waiting','no move');
+ assert(identifyMove(c,m,[]).status==='ambiguous','no blind advance');
+ const wrong=NAMES[(i+1)%18],ws=toFacelets(apply(c,[wrong]));
+ assert(identifyMove(c,m,range(54).map(j=>[j,ws[j]])).status==='wrong','wrong move');
+ const map=cornerMap(cornerOrders[i%2]),obs=observedCorner(map.map(ids=>ids.map(j=>rgb(s[j]))),{});
+ assert(obs&&obs.every(([j,f])=>s[j]===f),'camera projection orientation');
+ let partial=identifyMove(c,m,obs);assert(['correct','ambiguous'].includes(partial.status),'partial view never false advance');
+}
+console.log('Quick scan 100 cases; all 24 orientations; inference 100 cases; move verification 100 cases passed');
+
 
 `;
 const testDir=mkdtempSync(join(tmpdir(),'rubic-test-'));
