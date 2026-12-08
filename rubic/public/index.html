@@ -319,6 +319,46 @@ function fitStickerGrids(p){
  for(let g of candidates){if(g.ids.some(i=>used.has(i)))continue;g.ids.forEach(i=>used.add(i));result.push(g);if(result.length===3)break}
  return result;
 }
+
+// White-plastic cubes: infer sticker locations from chromatic anchors, then
+// sample white interiors inside the reconstructed lattice, not connected blobs.
+function whiteFaceGrid(data,w,h,components){
+ const p=components.filter(a=>a.f!=='U'&&a.area>=Math.max(20,w*h*.00025)&&a.w/a.h>.50&&a.w/a.h<2).slice(0,20);
+ const coords=range(9).map(i=>[i%3,Math.floor(i/3)]),hypotheses=[];
+ const sample=(x,y,ux,uy,vx,vy)=>{let hist={},rgb=[0,0,0],n=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){let X=Math.round(x+i*.08*ux+j*.08*vx),Y=Math.round(y+i*.08*uy+j*.08*vy);if(X<0||X>=w||Y<0||Y>=h)continue;let k=(Y*w+X)*4,f=pixelColor(data[k],data[k+1],data[k+2]);hist[f]=(hist[f]||0)+1;for(let c=0;c<3;c++)rgb[c]+=data[k+c];n++}let f=Object.keys(hist).sort((a,b)=>hist[b]-hist[a])[0];return {f:f&&hist[f]>=n*.80?f:'?',rgb:rgb.map(v=>v/Math.max(1,n))}};
+ for(let a=0;a<p.length;a++){
+  let A=p[a],near=p.map((v,i)=>({v,i,d:Math.hypot(v.x-A.x,v.y-A.y)})).filter(q=>q.i!==a&&q.v.area/A.area>.38&&q.v.area/A.area<2.7).sort((a,b)=>a.d-b.d).slice(0,8);
+  for(let B of near)for(let C of near){if(B.i===C.i)continue;let bx=B.v.x-A.x,by=B.v.y-A.y,cx=C.v.x-A.x,cy=C.v.y-A.y;if(Math.abs(bx*cy-by*cx)<A.area*.4)continue;
+   for(let i=0;i<9;i++)for(let j=0;j<9;j++)for(let k=0;k<9;k++){
+    let [ix,iy]=coords[i],[jx,jy]=coords[j],[kx,ky]=coords[k],dx=jx-ix,dy=jy-iy,ex=kx-ix,ey=ky-iy,det=dx*ey-dy*ex;if(!det)continue;
+    let ux=(bx*ey-cx*dy)/det,uy=(by*ey-cy*dy)/det,vx=(cx*dx-bx*ex)/det,vy=(cy*dx-by*ex)/det,ul=Math.hypot(ux,uy),vl=Math.hypot(vx,vy),cross=ux*vy-uy*vx;
+    if(ux<0||vy<0||Math.abs(ux)+Math.abs(vy)<Math.abs(uy)+Math.abs(vx)||cross<=0||Math.abs(ux*vx+uy*vy)>.55*ul*vl||ul/vl<.58||ul/vl>1.7||cross<A.area*1.04||cross>A.area*4.2)continue;
+    let x0=A.x-ix*ux-iy*vx,y0=A.y-ix*uy-iy*vy,spacing=Math.min(ul,vl),matched=[],err=0,used=new Set();
+    for(let [x,y] of coords){let X=x0+x*ux+y*vx,Y=y0+x*uy+y*vy,best=-1,bd=(spacing*.30)**2;for(let t=0;t<p.length;t++){if(used.has(t)||p[t].area/A.area<.35||p[t].area/A.area>2.9)continue;let d=(p[t].x-X)**2+(p[t].y-Y)**2;if(d<bd){best=t;bd=d}}matched.push(best);if(best>=0){used.add(best);err+=bd}}
+    if(used.size<4||used.size>8||matched[4]>=0)continue;
+    if(new Set(matched.filter(i=>i>=0).map(i=>p[i].f)).size<2)continue;
+    if(coords.some(([x,y])=>{let X=x0+x*ux+y*vx,Y=y0+x*uy+y*vy;return X<spacing*.35||Y<spacing*.35||X>w-spacing*.35||Y>h-spacing*.35}))continue;
+    let score=(9-used.size)*.4+err/(used.size*spacing**2)+Math.abs(Math.log(ul/vl))*.25+Math.abs(ux*vx+uy*vy)/(ul*vl)*.25;
+    hypotheses.push({x0,y0,ux,uy,vx,vy,matched,score,spacing});if(hypotheses.length>100){hypotheses.sort((a,b)=>a.score-b.score);hypotheses.length=40}
+   }
+  }
+ }
+ hypotheses.sort((a,b)=>a.score-b.score);
+ for(let q of hypotheses.slice(0,50)){
+  let {x0,y0,ux,uy,vx,vy,matched,spacing}=q;
+  let cells=coords.map(([x,y],i)=>{let X=x0+x*ux+y*vx,Y=y0+x*uy+y*vy,a=sample(X,Y,ux,uy,vx,vy);if(matched[i]>=0&&a.f!==p[matched[i]].f)a.f='?';if(matched[i]<0&&a.f!=='U')a.f='?';return {x:X,y:Y,w:spacing*.7,h:spacing*.7,area:0,...a}});
+  if(cells[4].f!=='U'||cells.filter(a=>a.f!=='?'&&a.f!=='U').length<4||cells.filter(a=>a.f!=='?').length<7)continue;
+  let seams=0;
+  for(let row=0;row<3;row++)for(let col=0;col<3;col++)for(let dir=0;dir<2;dir++){
+   if((dir?row:col)===2)continue;let a=cells[row*3+col],b=cells[(row+(dir?1:0))*3+col+(dir?0:1)];if(a.f!=='U'||b.f!=='U')continue;
+   let dark=0;for(let t of [.39,.45,.50,.55,.61]){let X=Math.round(a.x+(b.x-a.x)*t),Y=Math.round(a.y+(b.y-a.y)*t),k=(Y*w+X)*4;let lum=(data[k]+data[k+1]+data[k+2])/3;if(lum<Math.min(...a.rgb,...b.rgb)-18)dark++}if(dark)seams++;
+  }
+  if(!seams&&cells.filter(a=>a.f==='U').length>=3)continue;
+  return {cells,score:q.score,count:cells.filter(a=>a.f!=='?').length,ids:[],whiteRescue:true};
+ }
+ return null;
+}
+
 const rotateGrid=a=>[6,3,0,7,4,1,8,5,2].map(i=>a[i]);
 function faceVariants(s){let a=[...s],out=[];for(let i=0;i<4;i++){let x=a.join('');if(!out.includes(x))out.push(x);a=rotateGrid(a)}return out}
 function knownCount(s){return [...(s||'')].filter(f=>FACES.includes(f)&&f!=='').length}
@@ -416,12 +456,13 @@ function identifyVisionMove(c,expected,grids){
 
 let live={faces:{},seen:{},pending:{},frame:null,target:null,targetSample:null},liveLast='',liveStable=0;
 function resetLive(){live={faces:{},seen:{},pending:{},frame:null,target:null,targetSample:null};liveLast='';liveStable=0}
-function readVision(v,canvas){
+function readVision(v,canvas,needWhite=false){
  if(!v.videoWidth||!v.videoHeight||v.readyState<2)return null;
  let scale=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*scale),h=Math.round(v.videoHeight*scale);
  if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;
  let ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(v,0,0,w,h);
- let p=stickerComponents(ctx.getImageData(0,0,w,h).data,w,h),grids=fitStickerGrids(p);
+ let data=ctx.getImageData(0,0,w,h).data,p=stickerComponents(data,w,h),grids=fitStickerGrids(p);
+ if(needWhite&&!grids.some(g=>g.cells[4].f==='U'&&g.cells.every(c=>c.f!=='?'))){const white=whiteFaceGrid(data,w,h,p);if(white){const spacing=white.cells[0].w/.7;grids=[white,...grids.filter(g=>!g.cells.some(c=>white.cells.some(q=>Math.hypot(c.x-q.x,c.y-q.y)<spacing*.32)))].slice(0,3)}}
  return {w,h,p,grids};
 }
 function visionOverlay(frame,selector='#visionOverlay'){
@@ -506,7 +547,7 @@ function acceptLive(frame,manual=false){
   if(r.status==='unique'){draft=r.facelets;low=[];stopCamera();go('edit');toast(r.inferred?'Đã ghép trạng thái hợp lệ, suy luận '+r.inferred+' ô còn thiếu. Kiểm tra trước khi giải.':'Nhận diện đủ 54 ô. Đã kiểm tra trạng thái hợp lệ.');return}
   if(r.status!=='incomplete')$('#guide').textContent=r.status==='ambiguous'?'Chưa xác định duy nhất hướng mặt. Đưa mặt còn thiếu vào camera hoặc kiểm tra thủ công.':'Màu hoặc hướng chưa hợp lệ. Chạm mặt bên dưới để quét lại.';
  }
- if($('#scanstatus'))$('#scanstatus').textContent=frame.grids.length?'Thấy '+frame.grids.length+' mặt · '+frame.grids.reduce((sum,g)=>sum+knownCount(g.cells.map(c=>c.f).join('')),0)+' ô nhìn rõ · đã lưu '+total+'/54':'Thấy '+frame.p.length+' vùng màu · đưa Rubik gần hơn, tránh che tâm và đổi góc cầm.';
+ if($('#scanstatus'))$('#scanstatus').textContent=frame.grids.length?(frame.grids.some(g=>g.whiteRescue)?'Dò mặt trắng theo hình học · ':'')+'Thấy '+frame.grids.length+' mặt · '+frame.grids.reduce((sum,g)=>sum+knownCount(g.cells.map(c=>c.f).join('')),0)+' ô nhìn rõ · đã lưu '+total+'/54':'Thấy '+frame.p.length+' vùng màu · đưa Rubik gần hơn, tránh che tâm và đổi góc cầm.';
 }
 
 function backStep(start,seq,at){
@@ -619,7 +660,7 @@ async function startVerify(){
 
 let current='';function render(){let p=(location.hash.slice(1)||'home');if(p!==current){if(current==='scan')stopCamera();if(current==='solve'){pendingBack=false;stopVerify();cancelSolve();if('speechSynthesis'in window)speechSynthesis.cancel();}if(current==='lesson'){pendingBack=false;cursor=0;quiz=false;}current=p}nav.innerHTML=pages.map(([id,i,t])=>`<button class="${p===id||(p==='edit'&&id==='scan')||(p==='lesson'&&id==='learn')?'active':''}" data-action="${id}"><span>${i}</span>${t}</button>`).join('');app.innerHTML=({home,scan:scanner,edit:editor,solve:solvePage,learn,lesson,practice:practicePage}[p]||home)();draw(p==='lesson'?apply(lessonStart,practice.slice(0,cursor)):cube,p==='lesson');if(p==='solve'&&verifyStream)attachVerify();if(p==='solve'&&solution.length&&!busy)speak(desc(solution[cursor]));}
 function setupLesson(i){resetSolution();lessonIndex=i;practice=lessons[i].formula.split(' ');lessonStart=apply(solved(),inverse(practice));cursor=0;quiz=false;quizPos=0;go('lesson')}
-async function camera(){if(!navigator.mediaDevices?.getUserMedia){toast('Camera không khả dụng. Dùng HTTPS hoặc nhập màu.');return}if(stream)return;let epoch=++scanEpoch;try{let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});if(epoch!==scanEpoch||current!=='scan'){s.getTracks().forEach(t=>t.stop());return}stream=s;let v=$('video');v.srcObject=stream;await v.play();if(epoch!==scanEpoch)return;$('.camera').style.aspectRatio=v.videoWidth+'/'+v.videoHeight;last=null;stable=0;if(scanMode==='live'){liveProgress();if(live.target){let grid=$('#targetGrid');if(grid)grid.style.width=Math.min($('.camera').clientWidth,$('.camera').clientHeight)*.58+'px';$('#guide').textContent='Đưa mặt tâm '+LABELS[live.target]+' vào lưới.';}}else if(scanMode==='single'){let grid=$('.scanframe');if(grid)grid.style.width=Math.min($('.camera').clientWidth,$('.camera').clientHeight)*.58+'px'}let readyAt=Date.now()+1800;timer=setInterval(()=>{if(scanMode==='live'){try{if(live.target){targetPreview(v,$('canvas'));return}let frame=readVision(v,$('canvas'));live.frame=frame;if(!frame)return;visionOverlay(frame);if(auto)acceptLive(frame);else $('#scanstatus').textContent='Thấy '+frame.grids.length+' mặt · '+frame.p.length+' ô màu';}catch(e){$('#scanstatus').textContent='Lỗi nhận diện: '+e.message;}return}let flexible=scanMode==='smart',quick=scanMode!=='single';if(!v.videoWidth||!v.videoHeight||(!flexible&&(quick?corners.length>=2:scans.length>=6)))return;let a=quick?sampleCorner(v,$('canvas')):sample(v,$('canvas'));if(!a)return;let flat=quick?a.flat():a;let change=last?Math.max(...flat.map((rgb,i)=>Math.hypot(...rgb.map((x,j)=>x-last[i][j])))):999;last=flat;stable=change<12?stable+1:0;let info=flexible?identifyCorner(a,smart.refs):null;let issue=flexible?(!info?'Căn rõ 3 mặt vào khung.':info.order.every(f=>smart.faces.has(f))&&smart.faces.size<6?'Xoay tới mặt chưa quét.':''):quick?cornerQuality(a,corners.length):'';$('#scanstatus').textContent=issue|| (Date.now()<readyAt?'Đưa đúng mặt vào khung…':stable>=4?'Hình ổn định · sẵn sàng chụp':'Giữ Rubik cố định…');if(auto&&!issue&&stable>=5&&Date.now()>readyAt){if(!quick){const old=scans.at(-1);if(old&&Math.hypot(...a[4].map((x,j)=>x-old[4][j]))<38){$('#scanstatus').textContent='Chưa thấy màu tâm mới. Xoay cả khối.';return}}capture(a);readyAt=Date.now()+1800}},180)}catch(e){stopCamera();toast('Không mở được camera: '+e.message)}}
+async function camera(){if(!navigator.mediaDevices?.getUserMedia){toast('Camera không khả dụng. Dùng HTTPS hoặc nhập màu.');return}if(stream)return;let epoch=++scanEpoch;try{let s=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});if(epoch!==scanEpoch||current!=='scan'){s.getTracks().forEach(t=>t.stop());return}stream=s;let v=$('video');v.srcObject=stream;await v.play();if(epoch!==scanEpoch)return;$('.camera').style.aspectRatio=v.videoWidth+'/'+v.videoHeight;last=null;stable=0;if(scanMode==='live'){liveProgress();if(live.target){let grid=$('#targetGrid');if(grid)grid.style.width=Math.min($('.camera').clientWidth,$('.camera').clientHeight)*.58+'px';$('#guide').textContent='Đưa mặt tâm '+LABELS[live.target]+' vào lưới.';}}else if(scanMode==='single'){let grid=$('.scanframe');if(grid)grid.style.width=Math.min($('.camera').clientWidth,$('.camera').clientHeight)*.58+'px'}let readyAt=Date.now()+1800;timer=setInterval(()=>{if(scanMode==='live'){try{if(live.target){targetPreview(v,$('canvas'));return}let frame=readVision(v,$('canvas'),knownCount(live.faces.U)<9);live.frame=frame;if(!frame)return;visionOverlay(frame);if(auto)acceptLive(frame);else $('#scanstatus').textContent='Thấy '+frame.grids.length+' mặt · '+frame.p.length+' ô màu';}catch(e){$('#scanstatus').textContent='Lỗi nhận diện: '+e.message;}return}let flexible=scanMode==='smart',quick=scanMode!=='single';if(!v.videoWidth||!v.videoHeight||(!flexible&&(quick?corners.length>=2:scans.length>=6)))return;let a=quick?sampleCorner(v,$('canvas')):sample(v,$('canvas'));if(!a)return;let flat=quick?a.flat():a;let change=last?Math.max(...flat.map((rgb,i)=>Math.hypot(...rgb.map((x,j)=>x-last[i][j])))):999;last=flat;stable=change<12?stable+1:0;let info=flexible?identifyCorner(a,smart.refs):null;let issue=flexible?(!info?'Căn rõ 3 mặt vào khung.':info.order.every(f=>smart.faces.has(f))&&smart.faces.size<6?'Xoay tới mặt chưa quét.':''):quick?cornerQuality(a,corners.length):'';$('#scanstatus').textContent=issue|| (Date.now()<readyAt?'Đưa đúng mặt vào khung…':stable>=4?'Hình ổn định · sẵn sàng chụp':'Giữ Rubik cố định…');if(auto&&!issue&&stable>=5&&Date.now()>readyAt){if(!quick){const old=scans.at(-1);if(old&&Math.hypot(...a[4].map((x,j)=>x-old[4][j]))<38){$('#scanstatus').textContent='Chưa thấy màu tâm mới. Xoay cả khối.';return}}capture(a);readyAt=Date.now()+1800}},180)}catch(e){stopCamera();toast('Không mở được camera: '+e.message)}}
 function capture(a){if(!stream)return;if(scanMode==='live'){if(live.target){saveTarget();return}if(!live.frame?.grids.length){toast('Chưa thấy mặt 3×3 rõ.');return}acceptLive(live.frame,true);return}if(scanMode==='smart'){a=a||sampleCorner($('video'),$('canvas'));if(a)smartCapture(a);return}let quick=scanMode==='corner';if(quick?corners.length>=2:scans.length>=6)return;if(!a)a=quick?sampleCorner($('video'),$('canvas')):sample($('video'),$('canvas'));if(!a)return;if(quick){let issue=cornerQuality(a,corners.length);if(issue){$('#scanstatus').textContent=issue;toast(issue);return}corners.push(a);stable=0;last=null;if(corners.length===2){scans=cornerToScans(corners);finishScan();return}scanProgress();toast('Đã lưu 27 ô. Lật sang góc đối diện.');return}scans.push(a);stable=0;last=null;if(scans.length===6){finishScan();return}scanProgress();toast('Đã lưu mặt '+scans.length)}
 function resetSolution(){cancelSolve();solution=[];cursor=0;initial=cube}
 function calculate(){if(busy)return;resetSolution();if(isSolved(cube)){toast('Rubik đã hoàn chỉnh.');return}busy=true;initial=cube;render();let id=++run;setTimeout(()=>{if(id!==run)return;try{const start=performance.now();solution=solve(cube);cursor=0;busy=false;render();toast(solution.length+' bước · '+Math.round(performance.now()-start)+' ms · đã kiểm chứng')}catch(e){busy=false;$('#solveStatus').textContent=e.message;toast(e.message)}},50)}

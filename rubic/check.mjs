@@ -165,6 +165,23 @@ for(let i=0;i<60;i++){
 }
 assert(uniqueFive>0,'five face completion possible');
 console.log('Five-face recovery: '+uniqueFive+' unique, '+ambiguousFive+' ambiguous; 60 verified; white recovery passed');
+
+// White plastic regression, derived color samples only (no private photo).
+const whitePattern='LUDRUUUBR',photoPalette={L:[236,128,55],D:[230,204,63],R:[136,40,40],B:[33,36,89],U:[187,183,184]};
+for(let n=0;n<12;n++){
+ const w=270,h=480,buf=new Uint8ClampedArray(w*h*4),cx=103+n%3*6,cy=215+n%4*5,spacing=54;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  let col=Math.round((x-cx)/spacing),row=Math.round((y-cy)/spacing),a=Math.abs(x-cx-col*spacing),b=Math.abs(y-cy-row*spacing),rgb=[208,205,197];
+  if(col>=0&&col<3&&row>=0&&row<3&&a<27&&b<27){
+   let f=whitePattern[row*3+col];rgb=a>25||b>25?[65,62,63]:a<21&&b<21?photoPalette[f]:[226,224,223];
+  }
+  buf.set([...rgb,255],(y*w+x)*4);
+ }
+ const p=stickerComponents(buf,w,h),g=whiteFaceGrid(buf,w,h,p);
+ assert(g&&g.cells.map(c=>c.f).join('')===whitePattern,'white plastic mixed face '+n+' '+g?.cells.map(c=>c.f).join(''));
+}
+assert(whiteFaceGrid(new Uint8ClampedArray(200*200*4),200,200,[])===null,'no false white on blank background');
+console.log('White plastic regression: 12 mixed-face images using measured RGB passed');
 console.log('Live vision: 36 raster images, physical color samples, 30 orientation reconstruction cases passed');
 console.log('Animation geometry: 1800 move comparisons, including all six 180-degree moves, passed');
 console.log('Quick scan 100 cases; all 24 orientations; inference 100 cases; move verification 100 cases passed');
