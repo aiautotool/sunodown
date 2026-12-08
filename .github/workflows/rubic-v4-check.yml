@@ -8,7 +8,7 @@ permissions:
   contents: read
 concurrency:
   group: rubic-production-deploy
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   deploy:
     if: github.ref == 'refs/heads/rubic-v4'
@@ -20,7 +20,14 @@ jobs:
         with:
           node-version: '22'
       - name: Install local narration tools
-        run: sudo apt-get update && sudo apt-get install -y espeak-ng ffmpeg
+        timeout-minutes: 3
+        run: |
+          command -v ffmpeg
+          command -v ffprobe
+          if ! command -v espeak-ng >/dev/null && ! command -v espeak >/dev/null; then
+            sudo apt-get -o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 install -y --no-install-recommends espeak-ng
+          fi
+          if command -v espeak-ng >/dev/null; then espeak-ng --version; else espeak --version; fi
       - name: Generate Vietnamese MC audio
         run: node rubic/video-audio.mjs
       - name: Check V4
