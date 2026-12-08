@@ -2128,6 +2128,114 @@
       "text": "Để dễ quan sát mặt bên trái, hình minh họa sẽ đổi góc nhìn. Hãy giữ nguyên tên các mặt theo hướng ban đầu của khối.",
       "role": "view",
       "face": "L"
+    },
+    "teach-white-cross-a": {
+      "id": "teach-white-cross-a",
+      "text": "Tìm bốn viên cạnh có màu trắng. Mỗi viên phải khớp cả tâm trắng lẫn tâm bên cạnh. Xong dấu cộng rồi mới lắp góc.",
+      "role": "guide",
+      "stage": "white-cross"
+    },
+    "teach-white-cross-b": {
+      "id": "teach-white-cross-b",
+      "text": "Mục tiêu đầu tiên là dấu cộng trắng. Đừng chỉ nhìn mặt trắng: hãy đối chiếu bốn màu bên hông với bốn viên tâm.",
+      "role": "guide",
+      "stage": "white-cross"
+    },
+    "teach-white-layer-a": {
+      "id": "teach-white-layer-a",
+      "text": "Dấu cộng trắng đã đúng. Bây giờ đưa từng góc trắng vào khe có đúng ba màu. Kiểm tra cả hàng bên hông.",
+      "role": "guide",
+      "stage": "white-layer"
+    },
+    "teach-white-layer-b": {
+      "id": "teach-white-layer-b",
+      "text": "Đã có dấu cộng trắng. Lắp nốt bốn góc trắng mà không làm mất dấu cộng ở cuối mỗi chuỗi xoay.",
+      "role": "guide",
+      "stage": "white-layer"
+    },
+    "teach-middle-a": {
+      "id": "teach-middle-a",
+      "text": "Tầng trắng đã xong. Chọn các viên cạnh không có màu vàng rồi đưa về giữa hai tâm cùng màu.",
+      "role": "guide",
+      "stage": "middle"
+    },
+    "teach-middle-b": {
+      "id": "teach-middle-b",
+      "text": "Đến tầng giữa. Hãy ghép đúng hai màu của từng viên cạnh với hai viên tâm, rồi mới sang mặt vàng.",
+      "role": "guide",
+      "stage": "middle"
+    },
+    "teach-yellow-cross-dot-a": {
+      "id": "teach-yellow-cross-dot-a",
+      "text": "Nhìn mặt vàng, ký hiệu là mặt dưới trong video này. Ta đang có chấm vàng, chưa có cạnh hướng vàng ra ngoài. Xoay theo video để tạo hình kế tiếp.",
+      "role": "guide",
+      "stage": "yellow-cross-dot"
+    },
+    "teach-yellow-cross-el-a": {
+      "id": "teach-yellow-cross-el-a",
+      "text": "Ở mặt vàng, hai cạnh đúng hướng đang tạo thành chữ L. Nhìn hai cạnh sát tâm, chưa cần quan tâm bốn ô góc.",
+      "role": "guide",
+      "stage": "yellow-cross-el"
+    },
+    "teach-yellow-cross-line-a": {
+      "id": "teach-yellow-cross-line-a",
+      "text": "Hai cạnh vàng đối diện tạo thành một đường thẳng qua tâm. Quan sát hình rồi xoay theo hướng video đã căn.",
+      "role": "guide",
+      "stage": "yellow-cross-line"
+    },
+    "teach-yellow-cross-form-a": {
+      "id": "teach-yellow-cross-form-a",
+      "text": "Đây là công thức Dấu cộng vàng. Làm trọn chuỗi xoay hiện trên màn hình, rồi kiểm tra đủ bốn cạnh vàng quanh tâm.",
+      "role": "guide",
+      "stage": "yellow-cross-form"
+    },
+    "teach-fish-setup-a": {
+      "id": "teach-fish-setup-a",
+      "text": "Dấu cộng vàng đã có. Ta sẽ đưa về hình Cá vàng: bốn cạnh vàng quanh tâm và đúng một góc vàng hướng ra ngoài.",
+      "role": "guide",
+      "stage": "fish-setup"
+    },
+    "teach-fish-setup-b": {
+      "id": "teach-fish-setup-b",
+      "text": "Giữ dấu cộng vàng. Quan sát bốn góc. Mục tiêu của đoạn này là chỉ có một góc vàng cùng hướng với tâm vàng.",
+      "role": "guide",
+      "stage": "fish-setup"
+    },
+    "teach-fish-a": {
+      "id": "teach-fish-a",
+      "text": "Đây là Cá vàng. Nhận ra một góc vàng cùng hướng với bốn cạnh chưa? Dùng công thức Su nê hiện trên màn hình để làm vàng cả mặt.",
+      "role": "guide",
+      "stage": "fish"
+    },
+    "teach-fish-b": {
+      "id": "teach-fish-b",
+      "text": "Hình Cá vàng đã sẵn sàng. Đọc tên cùng Rubi: Su nê. Xoay đúng chiều từng nhịp theo công thức đang hiện.",
+      "role": "guide",
+      "stage": "fish"
+    },
+    "teach-fish-mirror-a": {
+      "id": "teach-fish-mirror-a",
+      "text": "Đây là Cá vàng đối xứng. Dùng công thức An ti Su nê. Hãy nhìn đúng góc theo hình, rồi làm theo dãy xoay hiện trên màn hình.",
+      "role": "guide",
+      "stage": "fish-mirror"
+    },
+    "teach-fish-mirror-b": {
+      "id": "teach-fish-mirror-b",
+      "text": "Nhớ tên Cá vàng đối xứng, hay An ti Su nê. Khác bản thường, phép xoay mặt vàng đầu tiên ở đây là nửa vòng.",
+      "role": "guide",
+      "stage": "fish-mirror"
+    },
+    "teach-last-permutation-a": {
+      "id": "teach-last-permutation-a",
+      "text": "Mặt vàng đã đủ màu. Bây giờ đổi chỗ các viên tầng cuối để màu bên hông khớp tâm. Chưa xong nếu chỉ thấy mặt vàng đã kín.",
+      "role": "guide",
+      "stage": "last-permutation"
+    },
+    "teach-last-permutation-b": {
+      "id": "teach-last-permutation-b",
+      "text": "Đến bước cuối. Nhìn các mặt bên, rồi đổi chỗ các viên sao cho cả bốn hàng đều khớp với tâm.",
+      "role": "guide",
+      "stage": "last-permutation"
     }
   }
 }

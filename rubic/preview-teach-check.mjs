@@ -1,0 +1,81 @@
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+const browser=['google-chrome','chromium','chromium-browser'].find(x=>spawnSync('which',[x]).status===0);
+if(!browser)throw Error('Chromium not installed');
+const dir=mkdtempSync(join(tmpdir(),'rubic-ui-'));
+let proc;let browserLog='';
+function launchBrowser(){browserLog='';proc=spawn(browser,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-first-run','--no-default-browser-check','--disable-background-networking','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});proc.stderr.on('data',b=>{browserLog=(browserLog+b.toString()).slice(-4000)});return proc;}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const assert=(c,m)=>{if(!c)throw Error(m)};
+async function until(fn,ms=15000){let end=Date.now()+ms;while(Date.now()<end){try{let v=await fn();if(v)return v}catch{}await sleep(80)}throw Error('Browser condition timed out')}
+let ws,server;
+try{
+ let tabs;
+ for(let attempt=1;attempt<=3;attempt++){
+  rmSync(join(dir,'DevToolsActivePort'),{force:true});launchBrowser();
+  try{
+   tabs=await until(async()=>{if(proc.exitCode!==null)return false;const port=readFileSync(join(dir,'DevToolsActivePort'),'utf8').split('\n')[0];if(!port)return false;const r=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(2000)});const list=await r.json();return list.some(x=>x.type==='page'&&x.webSocketDebuggerUrl)?list:false},45000);
+   break;
+  }catch(e){console.error('Chromium startup attempt '+attempt+': '+e.message+'\n'+browserLog);proc.kill();await sleep(1200);if(attempt===3)throw Error('Chromium failed to start after 3 attempts');}
+ }
+ console.log('Chromium ready; running full UI suite');
+ ws=new WebSocket(tabs.find(x=>x.type==='page').webSocketDebuggerUrl);
+ await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',j,{once:true})});
+ let id=0;const pending=new Map(),errors=[];
+ ws.addEventListener('message',ev=>{const m=JSON.parse(ev.data);if(m.id){const cb=pending.get(m.id);if(cb){pending.delete(m.id);m.error?cb.reject(Error(m.error.message)):cb.resolve(m.result)}}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text+' '+(m.params.exceptionDetails.exception?.description||''))});
+ function send(method,params={}){return new Promise((resolve,reject)=>{let n=++id;pending.set(n,{resolve,reject});ws.send(JSON.stringify({id:n,method,params}))})}
+ async function evaluate(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value}
+ await send('Page.enable');await send('Runtime.enable');
+ await send('Emulation.setTouchEmulationEnabled',{enabled:true,configuration:'mobile'});
+ async function viewport(width,height){await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:height});await sleep(150)}
+ await viewport(390,600);
+ // Run the full export flow against the deployed preview, not mocked audio.
+ const production=!!process.env.RUBIC_PRODUCTION_URL;
+ const target=new URL(process.env.RUBIC_PRODUCTION_URL||process.env.RUBIC_PREVIEW_URL||'');
+ assert(target.protocol==='https:'&&(production?target.hostname==='rubic.aiautotool.com':/^rubic-v41-preview\.[a-z0-9-]+\.workers\.dev$/.test(target.hostname)),'Only the selected Rubic host may be exercised');
+ target.hash='home';
+ const mp3Responses=[];
+ await send('Network.enable');
+ ws.addEventListener('message',ev=>{const m=JSON.parse(ev.data);if(m.method==='Network.responseReceived'&&m.params.response.url.includes('/voice-bank/')&&m.params.response.url.includes('.mp3'))mp3Responses.push(m.params.response)});
+ await send('Page.navigate',{url:target.href});
+ if(process.env.RUBIC_EXPECTED_RELEASE)await until(()=>evaluate("document.querySelector('meta[name=rubic-release]')?.content==="+JSON.stringify(process.env.RUBIC_EXPECTED_RELEASE)),25000);
+ await until(()=>evaluate("!!document.querySelector('[data-puzzle-size=\"2\"]')"));
+ async function clickTrusted(selector){const p=await evaluate("(()=>{let r=document.querySelector("+JSON.stringify(selector)+");r.scrollIntoView({block:'center'});r=r.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");await send('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',clickCount:1})}
+
+ await clickTrusted('[data-action="training-free"]');
+ for(const move of ["L","D2","L′","D′","L","D′","L′","F","D","L","D′","L′","F′"]){
+  const locator=JSON.stringify('[data-move="'+move+'"]');
+  await until(()=>evaluate('!!document.querySelector('+locator+')'));
+  await evaluate('(()=>{window.previousRubikMove=document.querySelector('+locator+');window.previousRubikMove.click()})()');
+  await until(()=>evaluate('!window.previousRubikMove.isConnected'));
+ }
+ await evaluate("document.querySelector('.free-game [data-action=solve]').click()");
+ await until(()=>evaluate("!!document.querySelector('.game-calculate')"));
+ await evaluate("document.querySelector('.game-calculate').click()");
+ await until(()=>evaluate("!!document.querySelector('[data-vt=teach]')"),30000);
+ assert(await evaluate("!!document.querySelector('[data-vt=open]')"),'short solution remains available');
+ await clickTrusted('[data-vt=teach]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"),45000);
+ await evaluate("document.querySelector('#vtToggle').click()");
+ const labels=await evaluate("[...document.querySelector('#vtChapters').options].slice(1).map(o=>o.value)");
+ assert(labels.join(',')==='yellow-cross-line,fish','actual lecture chapters: '+labels);
+ const ids=mp3Responses.filter(x=>/teach-(yellow-cross-line|yellow-cross-form|fish)-[ab]\.mp3/.test(x.url));
+ assert(ids.length===3&&ids.every(x=>x.status===200&&x.mimeType==='audio/mpeg'),'three real shape and formula recordings');
+ const setChapter=id=>evaluate("(()=>{const e=document.querySelector('#vtChapters');e.value="+JSON.stringify(id)+";e.dispatchEvent(new Event('change',{bubbles:true}));return document.querySelector('#vtStep').textContent})()");
+ assert(await setChapter('yellow-cross-line')==='Bước 0/13','select initial shape');
+ assert(await setChapter('fish')==='Bước 6/13','fish appears after completing cross');
+ const diagnostics=await evaluate("(()=>{const c=document.querySelector('#videoCanvas'),a=c.getContext('2d').getImageData(54,232,84,84).data;let yellow=0;for(let i=0;i<a.length;i+=4)if(a[i]>215&&a[i+1]>145&&a[i+2]<115)yellow++;return {shape:c.dataset.videoPhase,renderer:c.dataset.cubeRenderer,yellow}})()");
+ assert(diagnostics.renderer==='webgl'&&diagnostics.yellow>2600&&diagnostics.yellow<4000,'real highlighted fish face '+JSON.stringify(diagnostics));
+ if(process.env.RUNNER_TEMP){
+  const png=await evaluate("document.querySelector('#videoCanvas').toDataURL('image/png').split(',')[1]");
+  writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-fish.png'),Buffer.from(png,'base64'));
+ }
+ await evaluate("document.querySelector('[data-vt=sync]').click()");
+ await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='6/13'"));
+ assert(!errors.length,'UI errors: '+errors.join('; '));
+ console.log('3×3 user flow: line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
+}finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}

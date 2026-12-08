@@ -1594,6 +1594,114 @@
       "duration": 5.256,
       "audio_sha256": "c10a2dc1380293e3c809c45554ed0706734eb739c24234f2fbda5e9a94bb8ea4",
       "approved": false
+    },
+    "teach-white-cross-a": {
+      "sha256": "3c8a1e5b5a0ffc00126cdb49262b58b412964f5952ea503207756dbaded672af",
+      "duration": 6.048,
+      "audio_sha256": "6bd91b7435050670749dff613c4cc175533b56e5ad886b470301aa1716bda7b4",
+      "approved": false
+    },
+    "teach-white-cross-b": {
+      "sha256": "aa2136aedaf04c47f48569d4d3a23e0b07fca309a2375e3eb17cb61fc44a4791",
+      "duration": 5.496,
+      "audio_sha256": "f8fb5aacac2f2df6c7369d007ee691921fe0ff8e0e345152bfcf2c57ca6da229",
+      "approved": false
+    },
+    "teach-white-layer-a": {
+      "sha256": "f8ce299e4863307c0e7be35b7e25a236090adf7326f72c4cb1026b22c74cde58",
+      "duration": 5.256,
+      "audio_sha256": "b1966d4512175e1d8fbefc99404305ff465cc943269df6f0dc1153502ec2b3d1",
+      "approved": false
+    },
+    "teach-white-layer-b": {
+      "sha256": "c296b6e3c2d85b300d5537f835509d6de01e59522bf6ddbfd5c0c409f06844e0",
+      "duration": 4.776,
+      "audio_sha256": "027ece516ffbc29f8af5d5c2917dba4bbed00d432f6a7fe96d22a008d40871f0",
+      "approved": false
+    },
+    "teach-middle-a": {
+      "sha256": "55341c2edc0c9c3976bb3fc5874c75eaa886a306d442f6eab19c55519cb9e272",
+      "duration": 4.368,
+      "audio_sha256": "19a779ddf131e7b8ad96ef0684f987528b461256660d53951037fc6f649e1944",
+      "approved": false
+    },
+    "teach-middle-b": {
+      "sha256": "947308d8061ce7c45c4e985f0f3603c1582167bfe7ae7b4c6ea1ea9d2806e1b4",
+      "duration": 5.088,
+      "audio_sha256": "49990d116e9c87e9ec226c49f68ec1408a926f74e087b5269f0adca6e15d6933",
+      "approved": false
+    },
+    "teach-yellow-cross-dot-a": {
+      "sha256": "c39a21e707c50bfb6d1f8c47cae0743c08d988e66b5500d7cbcce40e4f57d8dd",
+      "duration": 7.728,
+      "audio_sha256": "77c81fbea5ee26b359f7f417a60c56db24930c181fff4456222b63258ae34f5f",
+      "approved": false
+    },
+    "teach-yellow-cross-el-a": {
+      "sha256": "d535595b93bbab421328d188aeb1831d53ba0191888f650112456025d6534f5f",
+      "duration": 5.256,
+      "audio_sha256": "af93f7931b8d90e4a531ac9c4f81a086236e6495f62404b863815aec64a2a12b",
+      "approved": false
+    },
+    "teach-yellow-cross-line-a": {
+      "sha256": "d346fdd0e6a19c5c4dfbdae9eb4e5434edb5186320b2aebba23322ea6015f947",
+      "duration": 5.016,
+      "audio_sha256": "85ea0a2f9f0fe1911f61dcc31c415124492f7a72be59f014f8834a2e57166903",
+      "approved": false
+    },
+    "teach-yellow-cross-form-a": {
+      "sha256": "5682522657bbd64ce39db9cd18b72cab05e712036edb061b2547bbf842227e5f",
+      "duration": 5.496,
+      "audio_sha256": "3a4fd8bab76ac54fe38780e9328ac8a29d49a13dcbff929856b62fb5fbdef63c",
+      "approved": false
+    },
+    "teach-fish-setup-a": {
+      "sha256": "c28cec32bfb6b68a8b1a9134f7c4db8559346c0de2adf556a1bb65b6fba2771b",
+      "duration": 5.736,
+      "audio_sha256": "ab93869f70ac5b544c40931536f69fe6535539abe2f2460303870a47cc66da7d",
+      "approved": false
+    },
+    "teach-fish-setup-b": {
+      "sha256": "530b4c2a171d5ae5a567aec0c634ddd82b059ab2c261f734ad4e98dff703fbb6",
+      "duration": 5.424,
+      "audio_sha256": "1314512f7aa1d3de7a9efb4f24bb8b0c24c48f56eafc14633f89d6fba8398313",
+      "approved": false
+    },
+    "teach-fish-a": {
+      "sha256": "ba695b1db1acf2d453d4cd522f3204614cb5391cf668163ba8f377bd9f835043",
+      "duration": 6.216,
+      "audio_sha256": "79b48907a8d432b11451b19763580a0d37c0f438bf61c29b3753935819ff2a45",
+      "approved": false
+    },
+    "teach-fish-b": {
+      "sha256": "89f3581eb5178d570c94cc82f19dd58d9d25adf145d1b49981ef166e30cd37e2",
+      "duration": 5.568,
+      "audio_sha256": "977b2247808725085ec82287b6aabf2e9ef0936f21ac1c5bd34f728da12db79b",
+      "approved": false
+    },
+    "teach-fish-mirror-a": {
+      "sha256": "87eb5358cce5b66efdff9c3e2d7ab349e9c46c39d1c275ca3d26a09e021f6665",
+      "duration": 6.288,
+      "audio_sha256": "c599bd9f80dcc6c8a5989e8b166cd369fb7f3e1576f767a8cf8a57894b006875",
+      "approved": false
+    },
+    "teach-fish-mirror-b": {
+      "sha256": "cab0c432041c65b4dcc3729c4a37abf3186620e38e54a1ff3ab0c9e21f85b335",
+      "duration": 5.664,
+      "audio_sha256": "633e4aaca517ae8b61c4d87df2411e14a3eff59a2409cdc661055b0a8de687e0",
+      "approved": false
+    },
+    "teach-last-permutation-a": {
+      "sha256": "0b554283199e1e17579574fa8e50dc0c20312d837260e69a9052d9eb1006bff4",
+      "duration": 6.144,
+      "audio_sha256": "e80a4e95b5908d41cf1bbe9ce1e383b08670c72ac8f27455844f0ec0200c2f3d",
+      "approved": false
+    },
+    "teach-last-permutation-b": {
+      "sha256": "c4adfe68073fd44263f0bf86f575aa05a1094f1e36503d0a2652402f03f19c42",
+      "duration": 4.536,
+      "audio_sha256": "40b756706014825606b41951b489c2d3488afd3bf43b0f253dd7b253d2781f59",
+      "approved": false
     }
   }
 }

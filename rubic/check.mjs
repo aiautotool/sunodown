@@ -351,7 +351,40 @@ console.log('3D mesh: 2/3/4/5 cubie bevels, exactly 6n² rounded caps, finite ve
 const voiceBank=videoVoiceBank();
 assert(Object.values(voiceBank).filter(c=>c.role==='move').length===180,'36 moves x 5 natural variants');
 const namedFormulas=Object.values(voiceBank).filter(c=>c.role==='group'&&c.id.endsWith('-a'));
-assert(Object.keys(voiceBank).length===265&&namedFormulas.length===12,'265 recordings and 12 named formulas');
+assert(Object.keys(voiceBank).length===283&&namedFormulas.length===12,'283 recordings and 12 named formulas');
+let lessonSeed=0xcafed00d;
+function lessonRand(n){lessonSeed^=lessonSeed<<13;lessonSeed^=lessonSeed>>>17;lessonSeed^=lessonSeed<<5;return (lessonSeed>>>0)%n}
+const lessonGoals={'white-cross':teachWhiteCross,'white-layer':teachWhiteLayer,middle:teachF2L,
+ 'yellow-cross-dot':teachYellowCross,'yellow-cross-el':teachYellowCross,'yellow-cross-line':teachYellowCross,
+ 'fish-setup':c=>teachYellowCross(c)&&teachFishCount(c)===1,
+ fish:teachYellowFace,'fish-mirror':teachYellowFace,'last-permutation':isSolved};
+const lessonCases=range(250).map(i=>apply(solved(),range(i<12?i+1:24).map(()=>NAMES[lessonRand(18)])));
+for(const a of [...TEACH_FISH,...TEACH_ANTI])lessonCases.push(apply(solved(),inverse(a)));
+const lessonSeen=new Set();
+for(const c of lessonCases){
+ const route=teachBeginner(c);
+ assert(isSolved(apply(c,route.moves)),'lesson reaches solved state');
+ if(!route.moves.length){assert(isSolved(c)&&!route.chapters.length,'already solved');continue}
+ const snapshot={...videoSnapshot(3,toFacelets(c),route.moves),chapters:route.chapters};
+ const plan=videoTeachPlan(snapshot),timeline=videoTimeline(snapshot);
+ assert(same(plan.filter(p=>p.kind==='move').map(p=>p.m),route.moves),'lesson narration leaves turns intact');
+ assert(timeline.scenes.filter(p=>p.chapter).length===route.chapters.length,'chapter markers');
+ for(const ch of route.chapters){
+  lessonSeen.add(ch.id);const before=fromFacelets(snapshot.states[ch.index]),after=fromFacelets(snapshot.states[ch.end]);
+  assert(lessonGoals[ch.id](after),'verified chapter goal '+ch.id);
+  if(ch.id==='fish'||ch.id==='fish-mirror'){
+   assert(teachYellowCross(before)&&teachFishCount(before)===1,'fish recognition needs cross plus one corner');
+   assert(same(ch.formula,route.moves.slice(ch.index,ch.end)),'fish formula exactly matches moves');
+  }
+  if(ch.cueOffset!==undefined){
+   assert(same(ch.formula,route.moves.slice(ch.index+ch.cueOffset,ch.end)),'cross formula exactly matches moves');
+   assert(plan.some(p=>p.key==='teach-yellow-cross-form-a'&&p.index===ch.index+ch.cueOffset),'cross formula has a spoken cue');
+  }
+ }
+ for(const frame of plan){assert(voiceBank[frame.key]?.text===frame.speech,'lesson uses recorded line');if(frame.kind==='guide')assert(frame.before===frame.after,'guide does not move the cube')}
+}
+assert(Object.keys(lessonGoals).every(k=>lessonSeen.has(k)),'fixture set covers all beginner chapters');
+console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas verified');
 function fixtureVoicePlan(moves){const start=nxApply(3,nxSolved(3),nxInverse(moves));return videoVoicePlan(videoSnapshot(3,start,moves));}
 for(const g of namedFormulas){
  const matches=fixtureVoicePlan(g.moves),named=matches.filter(s=>s.group);
