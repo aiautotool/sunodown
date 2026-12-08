@@ -6,14 +6,22 @@ import { pathToFileURL } from 'node:url';
 const browser=['google-chrome','chromium','chromium-browser'].find(x=>spawnSync('which',[x]).status===0);
 if(!browser)throw Error('Chromium not installed');
 const dir=mkdtempSync(join(tmpdir(),'rubic-ui-'));
-const proc=spawn(browser,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'});
+let proc;let browserLog='';
+function launchBrowser(){browserLog='';proc=spawn(browser,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});proc.stderr.on('data',b=>{browserLog=(browserLog+b.toString()).slice(-4000)});return proc;}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const assert=(c,m)=>{if(!c)throw Error(m)};
 async function until(fn,ms=15000){let end=Date.now()+ms;while(Date.now()<end){try{let v=await fn();if(v)return v}catch{}await sleep(80)}throw Error('Browser condition timed out')}
 let ws;
 try{
- const port=await until(()=>readFileSync(join(dir,'DevToolsActivePort'),'utf8').split('\n')[0]);
- const tabs=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
+ let tabs;
+ for(let attempt=1;attempt<=3;attempt++){
+  rmSync(join(dir,'DevToolsActivePort'),{force:true});launchBrowser();
+  try{
+   tabs=await until(async()=>{if(proc.exitCode!==null)return false;const port=readFileSync(join(dir,'DevToolsActivePort'),'utf8').split('\n')[0];if(!port)return false;const r=await fetch('http://127.0.0.1:'+port+'/json/list',{signal:AbortSignal.timeout(2000)});const list=await r.json();return list.some(x=>x.type==='page'&&x.webSocketDebuggerUrl)?list:false},45000);
+   break;
+  }catch(e){console.error('Chromium startup attempt '+attempt+': '+e.message+'\n'+browserLog);proc.kill();await sleep(1200);if(attempt===3)throw Error('Chromium failed to start after 3 attempts');}
+ }
+ console.log('Chromium ready; running full UI suite');
  ws=new WebSocket(tabs.find(x=>x.type==='page').webSocketDebuggerUrl);
  await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',j,{once:true})});
  let id=0;const pending=new Map(),errors=[];
@@ -231,4 +239,4 @@ try{
  await until(()=>evaluate("!!document.querySelector('.quest-hero')&&document.querySelector('.nx-picker .active').textContent.includes('3×3')"));
  assert(!errors.length,'browser JS errors: '+errors.join('; '));
  console.log('Mobile UI: next, previous, autoplay pause, restart and exit passed');
-}finally{ws?.close();proc.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
+}finally{ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
