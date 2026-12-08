@@ -82,6 +82,27 @@ try{
   const png=await evaluate("document.querySelector('#videoCanvas').toDataURL('image/png').split(',')[1]");
   writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-fish.png'),Buffer.from(png,'base64'));
  }
+ // Seek from the real fish chapter without waiting for its narration to play.
+ const prep=await evaluate(`(()=>{
+  const slider=document.querySelector('#vtSeek'),canvas=document.querySelector('#videoCanvas');
+  const start=+slider.value;
+  const set=t=>{slider.value=t;slider.dispatchEvent(new Event('input',{bubbles:true}));};
+  let at=null,motion=false;
+  for(let offset=0;offset<24;offset+=.12){
+   set(start+offset);
+   if(canvas.dataset.videoPhase==='prepare'){
+    if(!at)at={time:+slider.value,layer:canvas.dataset.videoLayer,step:document.querySelector('#vtStep').textContent};
+   }else if(at&&canvas.dataset.videoPhase==='turn'){motion=canvas.dataset.videoLayer==='';break;}
+  }
+  if(at)set(at.time+.12);
+  return {at,motion};
+ })()`);
+ assert(prep.at?.layer==='L'&&prep.at?.step==='Bước 6/13'&&prep.motion,'correct face is cued before the first yellow-fish formula turn '+JSON.stringify(prep));
+ if(process.env.RUNNER_TEMP){
+  const still=await evaluate("document.querySelector('#videoCanvas').toDataURL('image/png').split(',')[1]");
+  writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-layer-prepare.png'),Buffer.from(still,'base64'));
+ }
+ assert(await setChapter('fish')==='Bước 6/13','ready cue never advances the solution');
  const storyName=()=>evaluate("document.querySelector('.vt-top small').textContent");
  const name1=await storyName();
  await clickTrusted('#vtStory');

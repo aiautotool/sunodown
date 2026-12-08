@@ -394,6 +394,24 @@ for(const t of stories){
  assert(same(t.scenes.filter(s=>s.kind==='move').map(s=>s.m),storyRoute.moves),'each story keeps exact turns');
  assert(t.scenes.filter(s=>s.kind==='move').every(s=>s.turnStart+s.turnDuration<=s.length+.00001),'each move finishes before next scene');
 }
+// Preparing a turn points at the real layer, not at a sticker colour or a guessed screen region.
+for(const n of PUZZLE_SIZES)for(const move of nxMoves(n)){
+ const cam=videoCamera(videoViewIndex(move[0])),patches=videoLayerOutline(n,move,cam,360,433,349*1.36);
+ assert(patches.length===3&&patches.some(p=>p.face===move[0]),'turn face and both visible side strips '+move);
+ assert(patches.every(p=>p.points.length===4&&p.points.every(([x,y])=>x>150&&x<570&&y>210&&y<660)),'bounded layer overlay '+move);
+ const plain=videoLayerOutline(n,move[0],cam,360,433,349*1.36);
+ if(move.includes('w'))assert(patches.filter(p=>!same(p.points,plain.find(q=>q.face===p.face)?.points)).length===2,'wide move uses wider side strips');
+ else assert(same(patches,plain),'angle/direction never change which layer to hold');
+}
+for(const t of stories)for(const s of t.scenes){
+ if(s.kind==='move'){
+  if(s.viewDuration)assert(!videoAt(t,s.start+s.viewDuration/2).ready,'orienting is not a layer turn');
+  const prep=videoAt(t,s.start+(s.viewDuration+s.turnStart)/2);
+  assert(prep.ready&&prep.progress===0&&prep.step===s.index,'prepare before motion and hold step');
+  assert(!videoAt(t,s.start+s.turnStart+.18).ready,'no stationary outline during turn');
+ }else assert(!videoAt(t,s.start+s.length/2).ready,'no outline outside turns');
+}
+console.log('Layer spotlight: all faces and widths, only while ready and stationary');
 const quizzes=stories[2].scenes.filter(s=>s.quiz);
 assert(quizzes.length===2&&quizzes.every(s=>s.length-s.audio>=2.99&&s.before===s.after),'recognition pauses before answer');
 for(const q of quizzes)assert(stories[2].scenes.some(s=>s.chapter&&s.index===q.index&&s.start===q.end),'quiz reveals the actual same position');
@@ -456,3 +474,4 @@ console.log('Quick scan 100 cases; all 24 orientations; inference 100 cases; mov
 `;
 const testDir=mkdtempSync(join(tmpdir(),'rubic-test-'));
 try{const file=join(testDir,'test.mjs');writeFileSync(file,core+'\n'+gameHelper+'\n'+suite);execFileSync(process.execPath,[file],{stdio:'inherit'});}finally{rmSync(testDir,{recursive:true,force:true});}
+
