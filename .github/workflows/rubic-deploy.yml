@@ -1,0 +1,45 @@
+name: Deploy Rubic demo
+on:
+  push:
+    branches: [rubic-demo]
+    paths: ['rubic/**', '.github/workflows/rubic-deploy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rubic-demo-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/rubic-demo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check demo
+        run: |
+          test -s rubic/public/index.html
+          grep -q 'RUBIC' rubic/public/index.html
+          node rubic/check.mjs
+      - name: Check Cloudflare credentials
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+        run: |
+          if [ -z "$CF_TOKEN" ]; then
+            echo "::error::Configure CLOUDFLARE_API_TOKEN or CF_API_TOKEN for this repository."
+            exit 1
+          fi
+      - name: Deploy isolated Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          accountId: '2de679b502c90e736abad750fd0415f7'
+          workingDirectory: rubic
+          command: deploy --config wrangler.toml
+      - name: Verify HTTPS demo
+        run: |
+          curl --fail --retry 6 --retry-all-errors --retry-delay 5 https://rubic.aiautotool.com/ -o /tmp/rubic.html
+          grep -q 'RUBIC' /tmp/rubic.html
