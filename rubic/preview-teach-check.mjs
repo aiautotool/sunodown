@@ -54,11 +54,19 @@ try{
   await until(()=>evaluate('!window.previousRubikMove.isConnected'));
  }
  await evaluate("document.querySelector('.free-game [data-action=solve]').click()");
- await until(()=>evaluate("!!document.querySelector('.game-calculate')"));
- await evaluate("document.querySelector('.game-calculate').click()");
- await until(()=>evaluate("!!document.querySelector('[data-vt=teach]')"),30000);
- assert(await evaluate("!!document.querySelector('[data-vt=open]')"),'short solution remains available');
- await clickTrusted('[data-vt=teach]');
+ await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='0/0'"));
+ assert(await evaluate("!!document.querySelector('[data-vt=teach]')&&!document.querySelector('[data-vt=open]')"),'direct lesson is available before fast solve');
+ await evaluate("document.querySelector('[data-action=game-menu]').click()");
+ await evaluate("document.querySelector('.game-menu [data-action=edit]').click()");
+ await until(()=>evaluate("!!document.querySelector('[data-action=validate-teach]')"));
+ const testCell=await evaluate("(()=>{const i=[...document.querySelectorAll('[data-cell]:not(:disabled)')].find(x=>!x.getAttribute('aria-label').endsWith('Trắng'));return {id:i.dataset.cell,face:[...document.querySelectorAll('[data-color]')].find(x=>i.getAttribute('aria-label').endsWith(x.getAttribute('aria-label'))).dataset.color}})()");
+ await evaluate("document.querySelector('[data-color=U]').click()");
+ await evaluate("document.querySelector('[data-cell=\""+testCell.id+"\"]').click()");
+ await evaluate("document.querySelector('[data-action=validate-teach]').click()");
+ assert(await evaluate("location.hash==='#edit'&&document.querySelector('#validation').classList.contains('error')"),'illegal sticker changes must not start a lesson');
+ await evaluate("document.querySelector('[data-color="+testCell.face+"]').click()");
+ await evaluate("document.querySelector('[data-cell=\""+testCell.id+"\"]').click()");
+ await clickTrusted('[data-action=validate-teach]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"),45000);
  await evaluate("document.querySelector('#vtToggle').click()");
  const labels=await evaluate("[...document.querySelector('#vtChapters').options].slice(1).map(o=>o.value)");
@@ -88,6 +96,12 @@ try{
  assert(await setChapter('fish')==='Bước 6/13','changing story preserves exact cube position and moves');
  await evaluate("document.querySelector('[data-vt=sync]').click()");
  await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='6/13'"));
+ await evaluate("document.querySelector('[data-action=game-menu]').click()");
+ await evaluate("document.querySelector('.game-menu [data-action=edit]').click()");
+ await until(()=>evaluate("!!document.querySelector('[data-action=validate]')"));
+ await clickTrusted('[data-action=validate]');
+ await until(()=>evaluate("!!document.querySelector('[data-vt=open]')"),30000);
+ assert(await evaluate("document.querySelector('#solveCount').textContent!=='0/0'"),'explicit fast solve remains available');
  assert(!errors.length,'UI errors: '+errors.join('; '));
- console.log('3×3 user flow: line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
+ console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
