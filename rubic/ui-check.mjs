@@ -177,6 +177,23 @@ try{
  await send('Page.reload');
  await until(()=>evaluate("document.querySelector('header .music-control')?.getAttribute('aria-pressed')==='false'&&document.querySelector('#soundVolume')?.value==='25'"));
  console.log('Audio UI: trusted gesture starts Web Audio, mute, FX, volume and reload persistence passed');
+
+ await evaluate("document.querySelector('nav [data-action=practice]').click()");
+ await until(()=>evaluate("!!document.querySelector('[data-training-case=corner-right]')"));
+ await evaluate("document.querySelector('[data-training-case=corner-right]').click()");
+ for(const [i,m] of ['R','U','R′'].entries()){
+  await evaluate("document.querySelector('[data-training-move=\""+m+"\"]').click()");
+  await until(()=>evaluate("document.querySelector('.game-counter').textContent==='"+(i+1)+" bước'"));
+ }
+ assert(await evaluate("document.querySelector('.formula-head').textContent.includes('3/4')&&document.querySelectorAll('.training-turns button:not(:disabled)').length===18&&!document.querySelector('[data-action=training-next]')&&document.querySelector('.formula-next').textContent==='U′'"),'corner 3/4 all controls active');
+ await evaluate("document.querySelector('[data-action=training-check]').click()");
+ assert(await evaluate("!document.querySelector('[data-action=training-next]')"),'manual check cannot skip last move');
+ await evaluate("document.querySelector('[data-action=training-formula-toggle]').click()");
+ assert(await evaluate("document.querySelectorAll('.training-turns button:not(:disabled)').length===18"),'memory mode remains playable');
+ await evaluate("document.querySelector('[data-training-move=\"U′\"]').click()");
+ await until(()=>evaluate("!!document.querySelector('[data-action=training-next]')"));
+ assert(await evaluate("document.querySelector('.formula-head').textContent.includes('4/4')&&JSON.parse(localStorage.getItem('rubic-training-v1'))['corner-right'].formulaComplete===true"),'corner final move completes');
+ console.log('Regression: corner 3/4 stays playable, manual check cannot skip, 4/4 completes even with hidden formula');
  assert(!errors.length,'browser JS errors: '+errors.join('; '));
  console.log('Mobile UI: next, previous, autoplay pause, restart and exit passed');
 }finally{ws?.close();proc.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}

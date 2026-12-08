@@ -256,6 +256,20 @@ for(const t of academy){
  assert(back.prefix===0&&!back.deviated&&back.next===t.seq[0],'manual recovery '+t.id);
  assert(trainingFormulaState(t,t.seq,true).next===null,'formula completed '+t.id);
 }
+
+let premature=0;
+for(const t of academy){
+ for(let i=0;i<=t.seq.length;i++){
+  const history=t.seq.slice(0,i),state=apply(t.start,history),result=trainingCompletion(state,t,history);
+  assert(result.complete===(i===t.seq.length),'completion must wait for final move '+t.id+' '+i+'/'+t.seq.length);
+  if(i<t.seq.length&&result.goal)premature++;
+ }
+}
+const corner=academy.find(t=>t.id==='corner-right'),partialCorner=corner.seq.slice(0,3);
+const corner3=trainingCompletion(apply(corner.start,partialCorner),corner,partialCorner);
+assert(corner3.goal&&!corner3.formula&&!corner3.complete&&corner3.remaining===1,'reported corner 3/4 must remain playable');
+assert(trainingCompletion(apply(corner.start,corner.seq),corner,corner.seq).complete,'corner 4/4 completes');
+console.log('Training completion: all 17 formula prefixes checked; '+premature+' early goal cases guarded, including R U R-prime before final U-prime');
 console.log('Academy formula: all 17 sequences and wrong-move recovery passed');
 
 let emptyQuest=academyProgress(academy,{});
