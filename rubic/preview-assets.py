@@ -9,7 +9,8 @@ base = Path(__file__).resolve().parent
 source = base / 'voice-drafts/vi-rubi-001/hai-dang'
 manifest = json.loads((source / 'manifest.json').read_text())
 assert manifest['version'] == 'vi-rubi-001' and manifest['approved'] is False
-assert manifest['voice'] == 'Hải Đăng' and len(manifest['clips']) == 229
+catalog = json.loads((base / 'voice-handoff/catalog.json').read_text())
+assert manifest['voice'] == 'Hải Đăng' and set(manifest['clips']) == set(catalog['clips']) and len(manifest['clips']) >= 229
 public = base / 'public'
 target = public / 'voice-bank/vi-rubi-001'
 target.mkdir(parents=True, exist_ok=False)

@@ -10,7 +10,7 @@ p.add_argument('--voice',default='Hải Đăng')
 p.add_argument('--pilot',action='store_true')
 args=p.parse_args()
 c=json.loads(args.catalog.read_text())
-assert c['version']=='vi-rubi-001' and len(c['clips'])==229
+assert c['version']=='vi-rubi-001' and len(c['clips'])>=229
 start=time.monotonic()
 tts=Vieneu(backend='onnx',precision='int8')
 print('voices:',tts.list_preset_voices(),flush=True)

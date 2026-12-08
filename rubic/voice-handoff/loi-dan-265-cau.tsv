@@ -1,0 +1,266 @@
+id	loi_doc
+move-U-first	Bắt đầu nhé! Xoay mặt trên một phần tư vòng theo chiều kim đồng hồ.
+move-U-plain	Xoay mặt trên chín mươi độ theo chiều kim đồng hồ.
+move-U-next	Tiếp theo, bạn xoay mặt trên một phần tư vòng theo chiều kim đồng hồ nhé.
+move-U-flow	Rồi đến mặt trên. Xoay chín mươi độ theo chiều kim đồng hồ.
+move-U-last	Bước cuối cùng, xoay mặt trên một phần tư vòng theo chiều kim đồng hồ.
+move-U-prime-first	Bắt đầu nhé! Xoay mặt trên một phần tư vòng ngược chiều kim đồng hồ.
+move-U-prime-plain	Xoay mặt trên chín mươi độ ngược chiều kim đồng hồ.
+move-U-prime-next	Tiếp theo, bạn xoay mặt trên một phần tư vòng ngược chiều kim đồng hồ nhé.
+move-U-prime-flow	Rồi đến mặt trên. Xoay chín mươi độ ngược chiều kim đồng hồ.
+move-U-prime-last	Bước cuối cùng, xoay mặt trên một phần tư vòng ngược chiều kim đồng hồ.
+move-U2-first	Bắt đầu nhé! Xoay mặt trên nửa vòng.
+move-U2-plain	Xoay mặt trên nửa vòng.
+move-U2-next	Tiếp theo, bạn xoay mặt trên nửa vòng nhé.
+move-U2-flow	Rồi đến mặt trên. Xoay nửa vòng.
+move-U2-last	Bước cuối cùng, xoay mặt trên nửa vòng.
+move-Uw-first	Bắt đầu nhé! Xoay hai lớp phía mặt trên một phần tư vòng theo chiều kim đồng hồ.
+move-Uw-plain	Xoay hai lớp phía mặt trên chín mươi độ theo chiều kim đồng hồ.
+move-Uw-next	Tiếp theo, bạn xoay hai lớp phía mặt trên một phần tư vòng theo chiều kim đồng hồ nhé.
+move-Uw-flow	Rồi đến hai lớp phía mặt trên. Xoay chín mươi độ theo chiều kim đồng hồ.
+move-Uw-last	Bước cuối cùng, xoay hai lớp phía mặt trên một phần tư vòng theo chiều kim đồng hồ.
+move-Uw-prime-first	Bắt đầu nhé! Xoay hai lớp phía mặt trên một phần tư vòng ngược chiều kim đồng hồ.
+move-Uw-prime-plain	Xoay hai lớp phía mặt trên chín mươi độ ngược chiều kim đồng hồ.
+move-Uw-prime-next	Tiếp theo, bạn xoay hai lớp phía mặt trên một phần tư vòng ngược chiều kim đồng hồ nhé.
+move-Uw-prime-flow	Rồi đến hai lớp phía mặt trên. Xoay chín mươi độ ngược chiều kim đồng hồ.
+move-Uw-prime-last	Bước cuối cùng, xoay hai lớp phía mặt trên một phần tư vòng ngược chiều kim đồng hồ.
+move-Uw2-first	Bắt đầu nhé! Xoay hai lớp phía mặt trên nửa vòng.
+move-Uw2-plain	Xoay hai lớp phía mặt trên nửa vòng.
+move-Uw2-next	Tiếp theo, bạn xoay hai lớp phía mặt trên nửa vòng nhé.
+move-Uw2-flow	Rồi đến hai lớp phía mặt trên. Xoay nửa vòng.
+move-Uw2-last	Bước cuối cùng, xoay hai lớp phía mặt trên nửa vòng.
+move-R-first	Bắt đầu nhé! Xoay mặt bên phải một phần tư vòng theo chiều kim đồng hồ.
+move-R-plain	Xoay mặt bên phải chín mươi độ theo chiều kim đồng hồ.
+move-R-next	Tiếp theo, bạn xoay mặt bên phải một phần tư vòng theo chiều kim đồng hồ nhé.
+move-R-flow	Rồi đến mặt bên phải. Xoay chín mươi độ theo chiều kim đồng hồ.
+move-R-last	Bước cuối cùng, xoay mặt bên phải một phần tư vòng theo chiều kim đồng hồ.
+move-R-prime-first	Bắt đầu nhé! Xoay mặt bên phải một phần tư vòng ngược chiều kim đồng hồ.
+move-R-prime-plain	Xoay mặt bên phải chín mươi độ ngược chiều kim đồng hồ.
+move-R-prime-next	Tiếp theo, bạn xoay mặt bên phải một phần tư vòng ngược chiều kim đồng hồ nhé.
+move-R-prime-flow	Rồi đến mặt bên phải. Xoay chín mươi độ ngược chiều kim đồng hồ.
+move-R-prime-last	Bước cuối cùng, xoay mặt bên phải một phần tư vòng ngược chiều kim đồng hồ.
+move-R2-first	Bắt đầu nhé! Xoay mặt bên phải nửa vòng.
+move-R2-plain	Xoay mặt bên phải nửa vòng.
+move-R2-next	Tiếp theo, bạn xoay mặt bên phải nửa vòng nhé.
+move-R2-flow	Rồi đến mặt bên phải. Xoay nửa vòng.
+move-R2-last	Bước cuối cùng, xoay mặt bên phải nửa vòng.
+move-Rw-first	Bắt đầu nhé! Xoay hai lớp phía mặt bên phải một phần tư vòng theo chiều kim đồng hồ.
+move-Rw-plain	Xoay hai lớp phía mặt bên phải chín mươi độ theo chiều kim đồng hồ.
+move-Rw-next	Tiếp theo, bạn xoay hai lớp phía mặt bên phải một phần tư vòng theo chiều kim đồng hồ nhé.
+move-Rw-flow	Rồi đến hai lớp phía mặt bên phải. Xoay chín mươi độ theo chiều kim đồng hồ.
+move-Rw-last	Bước cuối cùng, xoay hai lớp phía mặt bên phải một phần tư vòng theo chiều kim đồng hồ.
+move-Rw-prime-first	Bắt đầu nhé! Xoay hai lớp phía mặt bên phải một phần tư vòng ngược chiều kim đồng hồ.
+move-Rw-prime-plain	Xoay hai lớp phía mặt bên phải chín mươi độ ngược chiều kim đồng hồ.
+move-Rw-prime-next	Tiếp theo, bạn xoay hai lớp phía mặt bên phải một phần tư vòng ngược chiều kim đồng hồ nhé.
+move-Rw-prime-flow	Rồi đến hai lớp phía mặt bên phải. Xoay chín mươi độ ngược chiều kim đồng hồ.
+move-Rw-prime-last	Bước cuối cùng, xoay hai lớp phía mặt bên phải một phần tư vòng ngược chiều kim đồng hồ.
+move-Rw2-first	Bắt đầu nhé! Xoay hai lớp phía mặt bên phải nửa vòng.
+move-Rw2-plain	Xoay hai lớp phía mặt bên phải nửa vòng.
+move-Rw2-next	Tiếp theo, bạn xoay hai lớp phía mặt bên phải nửa vòng nhé.
+move-Rw2-flow	Rồi đến hai lớp phía mặt bên phải. Xoay nửa vòng.
+move-Rw2-last	Bước cuối cùng, xoay hai lớp phía mặt bên phải nửa vòng.
+move-F-first	Bắt đầu nhé! Xoay mặt phía trước một phần tư vòng theo chiều kim đồng hồ.
+move-F-plain	Xoay mặt phía trước chín mươi độ theo chiều kim đồng hồ.
+move-F-next	Tiếp theo, bạn xoay mặt phía trước một phần tư vòng theo chiều kim đồng hồ nhé.
+move-F-flow	Rồi đến mặt phía trước. Xoay chín mươi độ theo chiều kim đồng hồ.
+move-F-last	Bước cuối cùng, xoay mặt phía trước một phần tư vòng theo chiều kim đồng hồ.
+move-F-prime-first	Bắt đầu nhé! Xoay mặt phía trước một phần tư vòng ngược chiều kim đồng hồ.
+move-F-prime-plain	Xoay mặt phía trước chín mươi độ ngược chiều kim đồng hồ.
+move-F-prime-next	Tiếp theo, bạn xoay mặt phía trước một phần tư vòng ngược chiều kim đồng hồ nhé.
+move-F-prime-flow	Rồi đến mặt phía trước. Xoay chín mươi độ ngược chiều kim đồng hồ.
+move-F-prime-last	Bước cuối cùng, xoay mặt phía trước một phần tư vòng ngược chiều kim đồng hồ.
+move-F2-first	Bắt đầu nhé! Xoay mặt phía trước nửa vòng.
+move-F2-plain	Xoay mặt phía trước nửa vòng.
+move-F2-next	Tiếp theo, bạn xoay mặt phía trước nửa vòng nhé.
+move-F2-flow	Rồi đến mặt phía trước. Xoay nửa vòng.
+move-F2-last	Bước cuối cùng, xoay mặt phía trước nửa vòng.
+move-Fw-first	Bắt đầu nhé! Xoay hai lớp phía mặt phía trước một phần tư vòng theo chiều kim đồng hồ.
+move-Fw-plain	Xoay hai lớp phía mặt phía trước chín mươi độ theo chiều kim đồng hồ.
+move-Fw-next	Tiếp theo, bạn xoay hai lớp phía mặt phía trước một phần tư vòng theo chiều kim đồng hồ nhé.
+move-Fw-flow	Rồi đến hai lớp phía mặt phía trước. Xoay chín mươi độ theo chiều kim đồng hồ.
+move-Fw-last	Bước cuối cùng, xoay hai lớp phía mặt phía trước một phần tư vòng theo chiều kim đồng hồ.
+move-Fw-prime-first	Bắt đầu nhé! Xoay hai lớp phía mặt phía trước một phần tư vòng ngược chiều kim đồng hồ.
+move-Fw-prime-plain	Xoay hai lớp phía mặt phía trước chín mươi độ ngược chiều kim đồng hồ.
+move-Fw-prime-next	Tiếp theo, bạn xoay hai lớp phía mặt phía trước một phần tư vòng ngược chiều kim đồng hồ nhé.
+move-Fw-prime-flow	Rồi đến hai lớp phía mặt phía trước. Xoay chín mươi độ ngược chiều kim đồng hồ.
+move-Fw-prime-last	Bước cuối cùng, xoay hai lớp phía mặt phía trước một phần tư vòng ngược chiều kim đồng hồ.
+move-Fw2-first	Bắt đầu nhé! Xoay hai lớp phía mặt phía trước nửa vòng.
+move-Fw2-plain	Xoay hai lớp phía mặt phía trước nửa vòng.
+move-Fw2-next	Tiếp theo, bạn xoay hai lớp phía mặt phía trước nửa vòng nhé.
+move-Fw2-flow	Rồi đến hai lớp phía mặt phía trước. Xoay nửa vòng.
+move-Fw2-last	Bước cuối cùng, xoay hai lớp phía mặt phía trước nửa vòng.
+move-D-first	Bắt đầu nhé! Xoay mặt dưới một phần tư vòng theo chiều kim đồng hồ.
+move-D-plain	Xoay mặt dưới chín mươi độ theo chiều kim đồng hồ.
+move-D-next	Tiếp theo, bạn xoay mặt dưới một phần tư vòng theo chiều kim đồng hồ nhé.
+move-D-flow	Rồi đến mặt dưới. Xoay chín mươi độ theo chiều kim đồng hồ.
+move-D-last	Bước cuối cùng, xoay mặt dưới một phần tư vòng theo chiều kim đồng hồ.
+move-D-prime-first	Bắt đầu nhé! Xoay mặt dưới một phần tư vòng ngược chiều kim đồng hồ.
+move-D-prime-plain	Xoay mặt dưới chín mươi độ ngược chiều kim đồng hồ.
+move-D-prime-next	Tiếp theo, bạn xoay mặt dưới một phần tư vòng ngược chiều kim đồng hồ nhé.
+move-D-prime-flow	Rồi đến mặt dưới. Xoay chín mươi độ ngược chiều kim đồng hồ.
+move-D-prime-last	Bước cuối cùng, xoay mặt dưới một phần tư vòng ngược chiều kim đồng hồ.
+move-D2-first	Bắt đầu nhé! Xoay mặt dưới nửa vòng.
+move-D2-plain	Xoay mặt dưới nửa vòng.
+move-D2-next	Tiếp theo, bạn xoay mặt dưới nửa vòng nhé.
+move-D2-flow	Rồi đến mặt dưới. Xoay nửa vòng.
+move-D2-last	Bước cuối cùng, xoay mặt dưới nửa vòng.
+move-Dw-first	Bắt đầu nhé! Xoay hai lớp phía mặt dưới một phần tư vòng theo chiều kim đồng hồ.
+move-Dw-plain	Xoay hai lớp phía mặt dưới chín mươi độ theo chiều kim đồng hồ.
+move-Dw-next	Tiếp theo, bạn xoay hai lớp phía mặt dưới một phần tư vòng theo chiều kim đồng hồ nhé.
+move-Dw-flow	Rồi đến hai lớp phía mặt dưới. Xoay chín mươi độ theo chiều kim đồng hồ.
+move-Dw-last	Bước cuối cùng, xoay hai lớp phía mặt dưới một phần tư vòng theo chiều kim đồng hồ.
+move-Dw-prime-first	Bắt đầu nhé! Xoay hai lớp phía mặt dưới một phần tư vòng ngược chiều kim đồng hồ.
+move-Dw-prime-plain	Xoay hai lớp phía mặt dưới chín mươi độ ngược chiều kim đồng hồ.
+move-Dw-prime-next	Tiếp theo, bạn xoay hai lớp phía mặt dưới một phần tư vòng ngược chiều kim đồng hồ nhé.
+move-Dw-prime-flow	Rồi đến hai lớp phía mặt dưới. Xoay chín mươi độ ngược chiều kim đồng hồ.
+move-Dw-prime-last	Bước cuối cùng, xoay hai lớp phía mặt dưới một phần tư vòng ngược chiều kim đồng hồ.
+move-Dw2-first	Bắt đầu nhé! Xoay hai lớp phía mặt dưới nửa vòng.
+move-Dw2-plain	Xoay hai lớp phía mặt dưới nửa vòng.
+move-Dw2-next	Tiếp theo, bạn xoay hai lớp phía mặt dưới nửa vòng nhé.
+move-Dw2-flow	Rồi đến hai lớp phía mặt dưới. Xoay nửa vòng.
+move-Dw2-last	Bước cuối cùng, xoay hai lớp phía mặt dưới nửa vòng.
+move-L-first	Bắt đầu nhé! Xoay mặt bên trái một phần tư vòng theo chiều kim đồng hồ.
+move-L-plain	Xoay mặt bên trái chín mươi độ theo chiều kim đồng hồ.
+move-L-next	Tiếp theo, bạn xoay mặt bên trái một phần tư vòng theo chiều kim đồng hồ nhé.
+move-L-flow	Rồi đến mặt bên trái. Xoay chín mươi độ theo chiều kim đồng hồ.
+move-L-last	Bước cuối cùng, xoay mặt bên trái một phần tư vòng theo chiều kim đồng hồ.
+move-L-prime-first	Bắt đầu nhé! Xoay mặt bên trái một phần tư vòng ngược chiều kim đồng hồ.
+move-L-prime-plain	Xoay mặt bên trái chín mươi độ ngược chiều kim đồng hồ.
+move-L-prime-next	Tiếp theo, bạn xoay mặt bên trái một phần tư vòng ngược chiều kim đồng hồ nhé.
+move-L-prime-flow	Rồi đến mặt bên trái. Xoay chín mươi độ ngược chiều kim đồng hồ.
+move-L-prime-last	Bước cuối cùng, xoay mặt bên trái một phần tư vòng ngược chiều kim đồng hồ.
+move-L2-first	Bắt đầu nhé! Xoay mặt bên trái nửa vòng.
+move-L2-plain	Xoay mặt bên trái nửa vòng.
+move-L2-next	Tiếp theo, bạn xoay mặt bên trái nửa vòng nhé.
+move-L2-flow	Rồi đến mặt bên trái. Xoay nửa vòng.
+move-L2-last	Bước cuối cùng, xoay mặt bên trái nửa vòng.
+move-Lw-first	Bắt đầu nhé! Xoay hai lớp phía mặt bên trái một phần tư vòng theo chiều kim đồng hồ.
+move-Lw-plain	Xoay hai lớp phía mặt bên trái chín mươi độ theo chiều kim đồng hồ.
+move-Lw-next	Tiếp theo, bạn xoay hai lớp phía mặt bên trái một phần tư vòng theo chiều kim đồng hồ nhé.
+move-Lw-flow	Rồi đến hai lớp phía mặt bên trái. Xoay chín mươi độ theo chiều kim đồng hồ.
+move-Lw-last	Bước cuối cùng, xoay hai lớp phía mặt bên trái một phần tư vòng theo chiều kim đồng hồ.
+move-Lw-prime-first	Bắt đầu nhé! Xoay hai lớp phía mặt bên trái một phần tư vòng ngược chiều kim đồng hồ.
+move-Lw-prime-plain	Xoay hai lớp phía mặt bên trái chín mươi độ ngược chiều kim đồng hồ.
+move-Lw-prime-next	Tiếp theo, bạn xoay hai lớp phía mặt bên trái một phần tư vòng ngược chiều kim đồng hồ nhé.
+move-Lw-prime-flow	Rồi đến hai lớp phía mặt bên trái. Xoay chín mươi độ ngược chiều kim đồng hồ.
+move-Lw-prime-last	Bước cuối cùng, xoay hai lớp phía mặt bên trái một phần tư vòng ngược chiều kim đồng hồ.
+move-Lw2-first	Bắt đầu nhé! Xoay hai lớp phía mặt bên trái nửa vòng.
+move-Lw2-plain	Xoay hai lớp phía mặt bên trái nửa vòng.
+move-Lw2-next	Tiếp theo, bạn xoay hai lớp phía mặt bên trái nửa vòng nhé.
+move-Lw2-flow	Rồi đến hai lớp phía mặt bên trái. Xoay nửa vòng.
+move-Lw2-last	Bước cuối cùng, xoay hai lớp phía mặt bên trái nửa vòng.
+move-B-first	Bắt đầu nhé! Xoay mặt phía sau một phần tư vòng theo chiều kim đồng hồ.
+move-B-plain	Xoay mặt phía sau chín mươi độ theo chiều kim đồng hồ.
+move-B-next	Tiếp theo, bạn xoay mặt phía sau một phần tư vòng theo chiều kim đồng hồ nhé.
+move-B-flow	Rồi đến mặt phía sau. Xoay chín mươi độ theo chiều kim đồng hồ.
+move-B-last	Bước cuối cùng, xoay mặt phía sau một phần tư vòng theo chiều kim đồng hồ.
+move-B-prime-first	Bắt đầu nhé! Xoay mặt phía sau một phần tư vòng ngược chiều kim đồng hồ.
+move-B-prime-plain	Xoay mặt phía sau chín mươi độ ngược chiều kim đồng hồ.
+move-B-prime-next	Tiếp theo, bạn xoay mặt phía sau một phần tư vòng ngược chiều kim đồng hồ nhé.
+move-B-prime-flow	Rồi đến mặt phía sau. Xoay chín mươi độ ngược chiều kim đồng hồ.
+move-B-prime-last	Bước cuối cùng, xoay mặt phía sau một phần tư vòng ngược chiều kim đồng hồ.
+move-B2-first	Bắt đầu nhé! Xoay mặt phía sau nửa vòng.
+move-B2-plain	Xoay mặt phía sau nửa vòng.
+move-B2-next	Tiếp theo, bạn xoay mặt phía sau nửa vòng nhé.
+move-B2-flow	Rồi đến mặt phía sau. Xoay nửa vòng.
+move-B2-last	Bước cuối cùng, xoay mặt phía sau nửa vòng.
+move-Bw-first	Bắt đầu nhé! Xoay hai lớp phía mặt phía sau một phần tư vòng theo chiều kim đồng hồ.
+move-Bw-plain	Xoay hai lớp phía mặt phía sau chín mươi độ theo chiều kim đồng hồ.
+move-Bw-next	Tiếp theo, bạn xoay hai lớp phía mặt phía sau một phần tư vòng theo chiều kim đồng hồ nhé.
+move-Bw-flow	Rồi đến hai lớp phía mặt phía sau. Xoay chín mươi độ theo chiều kim đồng hồ.
+move-Bw-last	Bước cuối cùng, xoay hai lớp phía mặt phía sau một phần tư vòng theo chiều kim đồng hồ.
+move-Bw-prime-first	Bắt đầu nhé! Xoay hai lớp phía mặt phía sau một phần tư vòng ngược chiều kim đồng hồ.
+move-Bw-prime-plain	Xoay hai lớp phía mặt phía sau chín mươi độ ngược chiều kim đồng hồ.
+move-Bw-prime-next	Tiếp theo, bạn xoay hai lớp phía mặt phía sau một phần tư vòng ngược chiều kim đồng hồ nhé.
+move-Bw-prime-flow	Rồi đến hai lớp phía mặt phía sau. Xoay chín mươi độ ngược chiều kim đồng hồ.
+move-Bw-prime-last	Bước cuối cùng, xoay hai lớp phía mặt phía sau một phần tư vòng ngược chiều kim đồng hồ.
+move-Bw2-first	Bắt đầu nhé! Xoay hai lớp phía mặt phía sau nửa vòng.
+move-Bw2-plain	Xoay hai lớp phía mặt phía sau nửa vòng.
+move-Bw2-next	Tiếp theo, bạn xoay hai lớp phía mặt phía sau nửa vòng nhé.
+move-Bw2-flow	Rồi đến hai lớp phía mặt phía sau. Xoay nửa vòng.
+move-Bw2-last	Bước cuối cùng, xoay hai lớp phía mặt phía sau nửa vòng.
+intro-2-a	Chào bạn! Cùng Rubi giải chính khối Rubik hai nhân hai này nhé. Hãy đặt khối cùng hướng như hình và làm theo từng chuyển động.
+intro-2-b	Sẵn sàng chưa? Đây là lời giải dành riêng cho khối Rubik hai nhân hai của bạn. Đặt khối đúng hướng như lúc nhập màu, rồi chúng ta bắt đầu.
+intro-2-c	Không cần vội đâu! Rubi sẽ cùng bạn giải khối hai nhân hai theo từng bước. Giữ nguyên hệ hướng ban đầu; hình minh họa có thể đổi góc để bạn dễ quan sát.
+intro-3-a	Chào bạn! Cùng Rubi giải chính khối Rubik ba nhân ba này nhé. Hãy đặt khối cùng hướng như hình và làm theo từng chuyển động.
+intro-3-b	Sẵn sàng chưa? Đây là lời giải dành riêng cho khối Rubik ba nhân ba của bạn. Đặt khối đúng hướng như lúc nhập màu, rồi chúng ta bắt đầu.
+intro-3-c	Không cần vội đâu! Rubi sẽ cùng bạn giải khối ba nhân ba theo từng bước. Giữ nguyên hệ hướng ban đầu; hình minh họa có thể đổi góc để bạn dễ quan sát.
+intro-4-a	Chào bạn! Cùng Rubi giải chính khối Rubik bốn nhân bốn này nhé. Hãy đặt khối cùng hướng như hình và làm theo từng chuyển động.
+intro-4-b	Sẵn sàng chưa? Đây là lời giải dành riêng cho khối Rubik bốn nhân bốn của bạn. Đặt khối đúng hướng như lúc nhập màu, rồi chúng ta bắt đầu.
+intro-4-c	Không cần vội đâu! Rubi sẽ cùng bạn giải khối bốn nhân bốn theo từng bước. Giữ nguyên hệ hướng ban đầu; hình minh họa có thể đổi góc để bạn dễ quan sát.
+intro-5-a	Chào bạn! Cùng Rubi giải chính khối Rubik năm nhân năm này nhé. Hãy đặt khối cùng hướng như hình và làm theo từng chuyển động.
+intro-5-b	Sẵn sàng chưa? Đây là lời giải dành riêng cho khối Rubik năm nhân năm của bạn. Đặt khối đúng hướng như lúc nhập màu, rồi chúng ta bắt đầu.
+intro-5-c	Không cần vội đâu! Rubi sẽ cùng bạn giải khối năm nhân năm theo từng bước. Giữ nguyên hệ hướng ban đầu; hình minh họa có thể đổi góc để bạn dễ quan sát.
+outro-a	Tuyệt vời! Tất cả các mặt đã về đúng trạng thái chuẩn. Bạn đã đi hết lời giải rồi!
+outro-b	Xong rồi! Nhìn lại khối lúc đầu và bây giờ nào. Nếu muốn luyện thêm, bạn có thể lưu video hoặc tua lại từng bước.
+outro-c	Chúc mừng bạn! Khối Rubik đã hoàn chỉnh. Hãy thử thực hiện lại lời giải một lần nữa để quen tay nhé.
+group-right-up-a	Đây là công thức Tay phải bốn nhịp. Đọc cùng Rubi: phải, trên, phải ngược, trên ngược.
+group-right-up-b	Gặp Tay phải bốn nhịp nhé. Mẹo nhớ: hai nhịp đi, rồi hai nhịp ngược, vẫn theo thứ tự phải, trên.
+group-right-up-c	Thử đọc tên trước khi xoay: Tay phải bốn nhịp. Hai mặt cần chú ý chỉ là mặt phải và mặt trên.
+recap-right-up	Tay phải bốn nhịp: phải, trên, phải ngược, trên ngược. Nhắc lại một lần cho quen nhé.
+group-left-up-a	Đây là Tay trái bốn nhịp: trái ngược, trên ngược, trái, trên.
+group-left-up-b	Tay trái bốn nhịp giống như soi gương của tay phải. Bắt đầu ở mặt trái và nhớ hai nhịp đầu là ngược.
+group-left-up-c	Cùng đọc Tay trái bốn nhịp. Trái và trên luân phiên, hai nhịp sau đổi chiều so với hai nhịp đầu.
+recap-left-up	Nhớ Tay trái bốn nhịp: trái ngược, trên ngược, trái, trên.
+group-right-up-inverse-a	Đây là Tay phải bốn nhịp đảo. Lần này bắt đầu ở mặt trên: trên, phải, trên ngược, phải ngược.
+group-right-up-inverse-b	Tay phải bốn nhịp đảo: nghe chữ đảo, nhớ mặt trên đi trước mặt phải.
+group-right-up-inverse-c	Đừng vội xoay mặt phải. Tay phải bốn nhịp đảo mở bằng mặt trên, rồi mới đến mặt phải.
+recap-right-up-inverse	Tay phải bốn nhịp đảo mở ở mặt trên, không mở ở mặt phải.
+group-left-up-inverse-a	Đây là Tay trái bốn nhịp đảo: trên ngược, trái ngược, trên, trái.
+group-left-up-inverse-b	Tay trái bốn nhịp đảo. Mặt trên đi trước; cả hai nhịp đầu đều ngược.
+group-left-up-inverse-c	Nghe tên Tay trái bốn nhịp đảo, nhớ mở bằng trên ngược, rồi mới đến trái ngược.
+recap-left-up-inverse	Tay trái bốn nhịp đảo mở bằng trên ngược, không mở ở mặt trái.
+group-front-sequence-a	Đây là Mở trước, tay phải, đóng. Mở mặt trước, làm Tay phải bốn nhịp, rồi trả mặt trước ngược lại.
+group-front-sequence-b	Cụm sáu bước có tên Mở trước, tay phải, đóng. Nhớ ba phần: mở, làm bốn nhịp, rồi đóng.
+group-front-sequence-c	Cứ tưởng mặt trước là cánh cửa. Mở cửa, làm Tay phải bốn nhịp ở giữa, rồi đóng cửa lại.
+recap-front-sequence	Mở trước, tay phải, đóng: mặt trước bao hai đầu, Tay phải bốn nhịp ở giữa.
+group-right-double-a	Cụm này gọi là Phải, nửa vòng, trả. Xoay mặt phải, xoay mặt trên nửa vòng rồi trả mặt phải.
+group-right-double-b	Phải, nửa vòng, trả. Nhịp giữa là mặt trên xoay một trăm tám mươi độ, không phải chín mươi.
+group-right-double-c	Nhớ từ khóa Phải, nửa vòng, trả. Hai nhịp ngoài cùng cùng ở mặt phải nhưng ngược chiều nhau.
+recap-right-double	Phải, nửa vòng, trả: nhớ mặt trên ở giữa phải xoay đủ nửa vòng.
+group-left-double-a	Đây là Trái, nửa vòng, trả. Trái ngược trước, trên nửa vòng, rồi trả mặt trái.
+group-left-double-b	Đọc tên Trái, nửa vòng, trả. Nhịp đầu mặt trái xoay ngược; nhịp cuối mặt trái xoay theo chiều.
+group-left-double-c	Trái, nửa vòng, trả. Đếm nhịp giữa thành hai phần tư vòng trên cùng một mặt.
+recap-left-double	Trái, nửa vòng, trả: mặt trái xoay ngược ở đầu và trả lại ở cuối.
+group-front-inverse-a	Đây là Mở trước, tay phải đảo, đóng. Giữa hai lần xoay mặt trước là Tay phải bốn nhịp đảo.
+group-front-inverse-b	Mở trước, tay phải đảo, đóng. Nhớ chữ đảo: ngay sau khi mở mặt trước, xoay mặt trên trước mặt phải.
+group-front-inverse-c	Cũng là mở cửa rồi đóng cửa, nhưng ở giữa là Tay phải bốn nhịp đảo. Mặt trên đi đầu trong cụm giữa.
+recap-front-inverse	Mở trước, tay phải đảo, đóng: mặt trên đi trước trong bốn nhịp ở giữa.
+group-sune-a	Đây là công thức Cá vàng, còn gọi là Su nê. Mẹo nhớ: phải, trên, phải ngược, trên; rồi phải, trên nửa vòng, phải ngược.
+group-sune-b	Cá vàng, hay Su nê. Mặt trên đi hai nhịp ngắn, rồi mới đến nhịp nửa vòng.
+group-sune-c	Thử gọi tên Cá vàng trước khi xoay. Cụm này kết bằng phải, trên nửa vòng, phải ngược.
+recap-sune	Cá vàng, hay Su nê: trên nửa vòng nằm gần cuối, ngay trước nhịp phải ngược.
+group-antisune-a	Đây là Cá vàng đối xứng, còn gọi là An ti Su nê. Khác Cá vàng thường, mặt trên xoay nửa vòng ngay nhịp thứ hai.
+group-antisune-b	Cá vàng đối xứng: phải, trên nửa vòng, phải ngược; rồi trên ngược, phải, trên ngược, phải ngược.
+group-antisune-c	Mẹo phân biệt hai Cá vàng: ở bản đối xứng, nửa vòng đến sớm, ngay sau nhịp mặt phải đầu tiên.
+recap-antisune	Cá vàng đối xứng, hay An ti Su nê: nhớ nửa vòng đến sớm, ở nhịp thứ hai.
+group-sledge-a	Đây là Búa tạ: phải ngược, trước, phải, trước ngược.
+group-sledge-b	Búa tạ chỉ dùng mặt phải và mặt trước. Mẹo nhớ là mặt phải bắt đầu bằng chiều ngược.
+group-sledge-c	Cùng đọc Búa tạ. Luân phiên phải và trước; nhịp đầu và nhịp cuối đều là chiều ngược.
+recap-sledge	Búa tạ: phải ngược, trước, phải, trước ngược.
+group-front-right-return-a	Rubi gọi cụm này là Trước, phải ngược, trả. Mặt trước đi đầu, sau đó đến mặt phải ngược.
+group-front-right-return-b	Trước, phải ngược, trả: trước, phải ngược, trước ngược, phải.
+group-front-right-return-c	Nhớ Trước, phải ngược, trả. Hai nhịp đầu đưa hai mặt đi, rồi hai nhịp sau trả từng mặt.
+recap-front-right-return	Trước, phải ngược, trả. Đọc đủ: trước, phải ngược, trước ngược, phải.
+intro-study-a	Trước khi bắt đầu, mình sẽ gọi tên những cụm công thức nhận ra được. Gặp lại cụm đó, bạn thử tự đọc tên trước Rubi nhé.
+intro-study-b	Cầm khối đúng hướng như hình. Thay vì nhớ từng bước rời, mình sẽ gom những nhịp quen để bạn dễ nhớ hơn.
+tip-inverse	Thấy dấu phẩy nhỏ cạnh chữ cái không? Đó là chiều ngược kim đồng hồ khi bạn nhìn thẳng vào mặt đang xoay.
+tip-double	Số hai sau chữ cái nghĩa là nửa vòng, tức một trăm tám mươi độ. Không cần phân biệt chiều cho bước này.
+face-U-a	Bạn thấy không? Mặt trên trên hình đã đồng màu và đúng vị trí. Cùng tiếp tục các bước còn lại.
+face-U-b	Một tiến bộ nhỏ rồi! Mặt trên đang ở trạng thái chuẩn. Chúng ta vẫn còn các phép xoay tiếp theo.
+face-R-a	Bạn thấy không? Mặt bên phải trên hình đã đồng màu và đúng vị trí. Cùng tiếp tục các bước còn lại.
+face-R-b	Một tiến bộ nhỏ rồi! Mặt bên phải đang ở trạng thái chuẩn. Chúng ta vẫn còn các phép xoay tiếp theo.
+face-F-a	Bạn thấy không? Mặt phía trước trên hình đã đồng màu và đúng vị trí. Cùng tiếp tục các bước còn lại.
+face-F-b	Một tiến bộ nhỏ rồi! Mặt phía trước đang ở trạng thái chuẩn. Chúng ta vẫn còn các phép xoay tiếp theo.
+face-D-a	Bạn thấy không? Mặt dưới trên hình đã đồng màu và đúng vị trí. Cùng tiếp tục các bước còn lại.
+face-D-b	Một tiến bộ nhỏ rồi! Mặt dưới đang ở trạng thái chuẩn. Chúng ta vẫn còn các phép xoay tiếp theo.
+face-L-a	Bạn thấy không? Mặt bên trái trên hình đã đồng màu và đúng vị trí. Cùng tiếp tục các bước còn lại.
+face-L-b	Một tiến bộ nhỏ rồi! Mặt bên trái đang ở trạng thái chuẩn. Chúng ta vẫn còn các phép xoay tiếp theo.
+face-B-a	Bạn thấy không? Mặt phía sau trên hình đã đồng màu và đúng vị trí. Cùng tiếp tục các bước còn lại.
+face-B-b	Một tiến bộ nhỏ rồi! Mặt phía sau đang ở trạng thái chuẩn. Chúng ta vẫn còn các phép xoay tiếp theo.
+checkpoint-a	Đến đây, bạn có thể tạm dừng và đối chiếu các mặt nhìn thấy với khối trên màn hình. Khớp rồi thì mình tiếp tục.
+checkpoint-b	Nếu bạn chưa xoay kịp, cứ tạm dừng nhé. Quan sát khối thật, sau đó phát tiếp từ vị trí này.
+checkpoint-c	Giữ đúng hướng ban đầu của khối. Nếu chưa khớp hình, hãy tua lại bước trước để kiểm tra.
+view-B	Để dễ quan sát mặt phía sau, hình minh họa sẽ đổi góc nhìn. Hãy giữ nguyên tên các mặt theo hướng ban đầu của khối.
+view-D	Để dễ quan sát mặt dưới, hình minh họa sẽ đổi góc nhìn. Hãy giữ nguyên tên các mặt theo hướng ban đầu của khối.
+view-L	Để dễ quan sát mặt bên trái, hình minh họa sẽ đổi góc nhìn. Hãy giữ nguyên tên các mặt theo hướng ban đầu của khối.

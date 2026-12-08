@@ -1030,13 +1030,28 @@ function videoVoiceBank(){
  add('outro-b','Xong rồi! Nhìn lại khối lúc đầu và bây giờ nào. Nếu muốn luyện thêm, bạn có thể lưu video hoặc tua lại từng bước.','outro');
  add('outro-c','Chúc mừng bạn! Khối Rubik đã hoàn chỉnh. Hãy thử thực hiện lại lời giải một lần nữa để quen tay nhé.','outro');
  const patterns=[
-  ['right-up',"R U R' U'"],['left-up',"L' U' L U"],['right-up-inverse',"U R U' R'"],['left-up-inverse',"U' L' U L"],
-  ['front-sequence',"F R U R' U' F'"],['right-double',"R U2 R'"],['left-double',"L' U2 L"],['front-inverse',"F U R U' R' F'"]
+  ["right-up","R U R' U'","Tay phải bốn nhịp",["Đây là công thức Tay phải bốn nhịp. Đọc cùng Rubi: phải, trên, phải ngược, trên ngược.","Gặp Tay phải bốn nhịp nhé. Mẹo nhớ: hai nhịp đi, rồi hai nhịp ngược, vẫn theo thứ tự phải, trên.","Thử đọc tên trước khi xoay: Tay phải bốn nhịp. Hai mặt cần chú ý chỉ là mặt phải và mặt trên."],"Tay phải bốn nhịp: phải, trên, phải ngược, trên ngược. Nhắc lại một lần cho quen nhé."],
+  ["left-up","L' U' L U","Tay trái bốn nhịp",["Đây là Tay trái bốn nhịp: trái ngược, trên ngược, trái, trên.","Tay trái bốn nhịp giống như soi gương của tay phải. Bắt đầu ở mặt trái và nhớ hai nhịp đầu là ngược.","Cùng đọc Tay trái bốn nhịp. Trái và trên luân phiên, hai nhịp sau đổi chiều so với hai nhịp đầu."],"Nhớ Tay trái bốn nhịp: trái ngược, trên ngược, trái, trên."],
+  ["right-up-inverse","U R U' R'","Tay phải bốn nhịp đảo",["Đây là Tay phải bốn nhịp đảo. Lần này bắt đầu ở mặt trên: trên, phải, trên ngược, phải ngược.","Tay phải bốn nhịp đảo: nghe chữ đảo, nhớ mặt trên đi trước mặt phải.","Đừng vội xoay mặt phải. Tay phải bốn nhịp đảo mở bằng mặt trên, rồi mới đến mặt phải."],"Tay phải bốn nhịp đảo mở ở mặt trên, không mở ở mặt phải."],
+  ["left-up-inverse","U' L' U L","Tay trái bốn nhịp đảo",["Đây là Tay trái bốn nhịp đảo: trên ngược, trái ngược, trên, trái.","Tay trái bốn nhịp đảo. Mặt trên đi trước; cả hai nhịp đầu đều ngược.","Nghe tên Tay trái bốn nhịp đảo, nhớ mở bằng trên ngược, rồi mới đến trái ngược."],"Tay trái bốn nhịp đảo mở bằng trên ngược, không mở ở mặt trái."],
+  ["front-sequence","F R U R' U' F'","Mở trước, tay phải, đóng",["Đây là Mở trước, tay phải, đóng. Mở mặt trước, làm Tay phải bốn nhịp, rồi trả mặt trước ngược lại.","Cụm sáu bước có tên Mở trước, tay phải, đóng. Nhớ ba phần: mở, làm bốn nhịp, rồi đóng.","Cứ tưởng mặt trước là cánh cửa. Mở cửa, làm Tay phải bốn nhịp ở giữa, rồi đóng cửa lại."],"Mở trước, tay phải, đóng: mặt trước bao hai đầu, Tay phải bốn nhịp ở giữa."],
+  ["right-double","R U2 R'","Phải, nửa vòng, trả",["Cụm này gọi là Phải, nửa vòng, trả. Xoay mặt phải, xoay mặt trên nửa vòng rồi trả mặt phải.","Phải, nửa vòng, trả. Nhịp giữa là mặt trên xoay một trăm tám mươi độ, không phải chín mươi.","Nhớ từ khóa Phải, nửa vòng, trả. Hai nhịp ngoài cùng cùng ở mặt phải nhưng ngược chiều nhau."],"Phải, nửa vòng, trả: nhớ mặt trên ở giữa phải xoay đủ nửa vòng."],
+  ["left-double","L' U2 L","Trái, nửa vòng, trả",["Đây là Trái, nửa vòng, trả. Trái ngược trước, trên nửa vòng, rồi trả mặt trái.","Đọc tên Trái, nửa vòng, trả. Nhịp đầu mặt trái xoay ngược; nhịp cuối mặt trái xoay theo chiều.","Trái, nửa vòng, trả. Đếm nhịp giữa thành hai phần tư vòng trên cùng một mặt."],"Trái, nửa vòng, trả: mặt trái xoay ngược ở đầu và trả lại ở cuối."],
+  ["front-inverse","F U R U' R' F'","Mở trước, tay phải đảo, đóng",["Đây là Mở trước, tay phải đảo, đóng. Giữa hai lần xoay mặt trước là Tay phải bốn nhịp đảo.","Mở trước, tay phải đảo, đóng. Nhớ chữ đảo: ngay sau khi mở mặt trước, xoay mặt trên trước mặt phải.","Cũng là mở cửa rồi đóng cửa, nhưng ở giữa là Tay phải bốn nhịp đảo. Mặt trên đi đầu trong cụm giữa."],"Mở trước, tay phải đảo, đóng: mặt trên đi trước trong bốn nhịp ở giữa."],
+  ["sune","R U R' U R U2 R'","Cá vàng (Sune)",["Đây là công thức Cá vàng, còn gọi là Su nê. Mẹo nhớ: phải, trên, phải ngược, trên; rồi phải, trên nửa vòng, phải ngược.","Cá vàng, hay Su nê. Mặt trên đi hai nhịp ngắn, rồi mới đến nhịp nửa vòng.","Thử gọi tên Cá vàng trước khi xoay. Cụm này kết bằng phải, trên nửa vòng, phải ngược."],"Cá vàng, hay Su nê: trên nửa vòng nằm gần cuối, ngay trước nhịp phải ngược."],
+  ["antisune","R U2 R' U' R U' R'","Cá vàng đối xứng (Anti-Sune)",["Đây là Cá vàng đối xứng, còn gọi là An ti Su nê. Khác Cá vàng thường, mặt trên xoay nửa vòng ngay nhịp thứ hai.","Cá vàng đối xứng: phải, trên nửa vòng, phải ngược; rồi trên ngược, phải, trên ngược, phải ngược.","Mẹo phân biệt hai Cá vàng: ở bản đối xứng, nửa vòng đến sớm, ngay sau nhịp mặt phải đầu tiên."],"Cá vàng đối xứng, hay An ti Su nê: nhớ nửa vòng đến sớm, ở nhịp thứ hai."],
+  ["sledge","R' F R F'","Búa tạ",["Đây là Búa tạ: phải ngược, trước, phải, trước ngược.","Búa tạ chỉ dùng mặt phải và mặt trước. Mẹo nhớ là mặt phải bắt đầu bằng chiều ngược.","Cùng đọc Búa tạ. Luân phiên phải và trước; nhịp đầu và nhịp cuối đều là chiều ngược."],"Búa tạ: phải ngược, trước, phải, trước ngược."],
+  ["front-right-return","F R' F' R","Trước, phải ngược, trả",["Rubi gọi cụm này là Trước, phải ngược, trả. Mặt trước đi đầu, sau đó đến mặt phải ngược.","Trước, phải ngược, trả: trước, phải ngược, trước ngược, phải.","Nhớ Trước, phải ngược, trả. Hai nhịp đầu đưa hai mặt đi, rồi hai nhịp sau trả từng mặt."],"Trước, phải ngược, trả. Đọc đủ: trước, phải ngược, trước ngược, phải."]
  ];
- for(const [id,formula] of patterns){const moves=formula.split(' '),length=moves.length===3?'ba':moves.length===4?'bốn':'sáu';
-  add('group-'+id+'-a','Đoạn tiếp theo có '+length+' phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.','group',{moves});
-  add('group-'+id+'-b','Mình sẽ chia lời giải thành một cụm '+length+' bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.','group',{moves});
+ for(const [id,formula,name,variants,recap] of patterns){
+  const moves=formula.split(' '),meta={groupId:id,moves,name};
+  variants.forEach((line,i)=>add('group-'+id+'-'+['a','b','c'][i],line,'group',meta));
+  add('recap-'+id,recap,'recap',meta);
  }
+ add('intro-study-a','Trước khi bắt đầu, mình sẽ gọi tên những cụm công thức nhận ra được. Gặp lại cụm đó, bạn thử tự đọc tên trước Rubi nhé.','intro');
+ add('intro-study-b','Cầm khối đúng hướng như hình. Thay vì nhớ từng bước rời, mình sẽ gom những nhịp quen để bạn dễ nhớ hơn.','intro');
+ add('tip-inverse','Thấy dấu phẩy nhỏ cạnh chữ cái không? Đó là chiều ngược kim đồng hồ khi bạn nhìn thẳng vào mặt đang xoay.','tip');
+ add('tip-double','Số hai sau chữ cái nghĩa là nửa vòng, tức một trăm tám mươi độ. Không cần phân biệt chiều cho bước này.','tip');
  for(const [f,name] of Object.entries(faces)){
   add('face-'+f+'-a','Bạn thấy không? Mặt '+name+' trên hình đã đồng màu và đúng vị trí. Cùng tiếp tục các bước còn lại.','milestone',{face:f});
   add('face-'+f+'-b','Một tiến bộ nhỏ rồi! Mặt '+name+' đang ở trạng thái chuẩn. Chúng ta vẫn còn các phép xoay tiếp theo.','milestone',{face:f});
@@ -1055,15 +1070,16 @@ function videoVoicePlan(snapshot){
  // Weighted interval selection over EXACT solver subsequences, not invented algorithms.
  const groups=Object.values(bank).filter(c=>c.role==='group'&&c.id.endsWith('-a'));
  const best=Array(count+1).fill(0),pick=Array(count).fill(null);
- for(let i=count-1;i>=0;i--){best[i]=best[i+1];for(const g of groups){const k=g.moves.length;if(i+k>count||g.moves.some((m,j)=>moves[i+j]!==m))continue;const score=k-1+best[i+k];if(score>best[i]){best[i]=score;pick[i]=g}}}
+ for(let i=count-1;i>=0;i--){best[i]=best[i+1];for(const g of groups){const k=g.moves.length;if(i+k>count||g.moves.some((m,j)=>moves[i+j]!==m))continue;const score=k-1+best[i+k];if(score>best[i]||(score===best[i]&&pick[i]&&k>pick[i].moves.length)){best[i]=score;pick[i]=g}}}
  const groupStarts=new Map();for(let i=0;i<count;){const g=pick[i];if(g){groupStarts.set(i,g);i+=g.moves.length}else i++}
  const uniform=(state,f)=>state.slice('URFDLB'.indexOf(f)*n*n,('URFDLB'.indexOf(f)+1)*n*n)===f.repeat(n*n);
- clip('intro-'+n+'-'+choose(['a','b','c'],0),0,'intro','Giải chính khối của bạn');
- let lastGuide=-10,lastVariant='',groupEnd=-1;const praised=new Set(),viewed=new Set();
+ clip(groupStarts.size&&choose([false,true],3)?'intro-study-'+choose(['a','b'],0):'intro-'+n+'-'+choose(['a','b','c'],0),0,'intro','Giải chính khối của bạn');
+ let lastGuide=-10,lastVariant='',groupEnd=-1,recap=null,usedTip=false;const praised=new Set(),viewed=new Set(),lastGroupVariant=new Map();
  for(let i=0;i<count;i++){
   const m=moves[i],g=groupStarts.get(i),hidden=['B','D','L'].includes(m[0]);
-  if(g){groupEnd=i+g.moves.length;clip(g.id.slice(0,-1)+choose(['a','b'],i+31),i,'guide','Cụm '+g.moves.length+' phép xoay',{group:g.moves});lastGuide=i}
+  if(g){groupEnd=i+g.moves.length;const v=choose(['a','b','c'].filter(v=>v!==lastGroupVariant.get(g.groupId)),i+31);lastGroupVariant.set(g.groupId,v);clip('group-'+g.groupId+'-'+v,i,'guide',g.name,{group:g.moves});if(!recap||g.moves.length>recap.moves.length)recap=g;lastGuide=i}
   else if(i>=groupEnd&&i>=2&&i-lastGuide>=4&&hidden&&!viewed.has(m[0])){clip('view-'+m[0],i,'guide','Đổi góc nhìn',{viewFace:m[0]});viewed.add(m[0]);lastGuide=i}
+  else if(!usedTip&&count>=5&&i>=groupEnd&&i-lastGuide>=4&&(m.endsWith("'")||m.endsWith('2'))){const half=m.endsWith('2');clip(half?'tip-double':'tip-inverse',i,'guide',half?'Mẹo nhớ: nửa vòng':'Mẹo nhớ: dấu phẩy');usedTip=true;lastGuide=i}
   else if(i>=groupEnd&&i>=5&&i<=count-3&&i-lastGuide>=6){
    const face=[...'URFDLB'].find(f=>!praised.has(f)&&!uniform(states[i-1],f)&&uniform(states[i],f)&&uniform(states[i+1],f)&&uniform(states[i+2],f));
    if(face){clip('face-'+face+'-'+choose(['a','b'],i+83),i,'guide','Kiểm tra tiến độ',{face});praised.add(face);lastGuide=i}
@@ -1072,6 +1088,7 @@ function videoVoicePlan(snapshot){
   let variant=i===0?'first':i===count-1?'last':choose(['plain','next','flow'].filter(v=>v!==lastVariant),i+11);
   lastVariant=variant;clip('move-'+m.replace("'","-prime")+'-'+variant,i,'move','Bước '+(i+1)+' / '+count);
  }
+ if(recap&&count>=4)clip('recap-'+recap.groupId,count,'guide','Nhớ lại: '+recap.name,{recap:true});
  clip('outro-'+choose(['a','b','c'],count+19),count,'outro','Hoàn thành!');
  return out;
 }
@@ -1695,7 +1712,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  c.setTransform(scale,0,0,h/1280,0,0);const bg=c.createLinearGradient(0,0,720,1280);bg.addColorStop(0,'#102f43');bg.addColorStop(.6,'#0b192b');bg.addColorStop(1,'#09111e');c.fillStyle=bg;c.fillRect(0,0,720,1280);
  vtRound(c,35,34,650,70,23,'#183c4e');vtText(c,'◈ RUBIC  /  VIDEO TUTOR',58,69,25,'#73eadf','800');vtText(c,n+' × '+n,660,69,26,'#ffffff','800','right');
  const title=s.title;
- vtText(c,title,360,147,36,'#f5fbff','800','center');vtText(c,aligning?'Đổi góc để thấy mặt '+VIDEO_FACE_LABEL[s.viewFace]:m?'Xoay '+(m.includes('w')?'hai lớp mặt ':'mặt ')+({U:'trên',R:'phải',F:'trước',D:'dưới',L:'trái',B:'sau'}[m[0]]):s.kind==='intro'?'Lời giải đã kiểm chứng':s.kind==='guide'?'Hướng dẫn theo trạng thái thực tế':'Khối đã về trạng thái chuẩn',360,195,25,'#9dc6cf','600','center');
+ vtText(c,title,360,147,36,'#f5fbff','800','center');vtText(c,aligning?'Đổi góc để thấy mặt '+VIDEO_FACE_LABEL[s.viewFace]:m?'Xoay '+(m.includes('w')?'hai lớp mặt ':'mặt ')+({U:'trên',R:'phải',F:'trước',D:'dưới',L:'trái',B:'sau'}[m[0]]):s.kind==='intro'?'Lời giải đã kiểm chứng':s.kind==='guide'?(s.recap?'Thử nhắc lại tên công thức':'Hướng dẫn theo trạng thái thực tế'):'Khối đã về trạng thái chuẩn',360,195,25,'#9dc6cf','600','center');
  // Subtle studio lighting and contact shadow keep the cube visually grounded.
  const glow=c.createRadialGradient(340,420,35,360,455,340);glow.addColorStop(0,'rgba(107,191,220,.17)');glow.addColorStop(.65,'rgba(64,118,151,.06)');glow.addColorStop(1,'rgba(10,20,34,0)');c.fillStyle=glow;c.fillRect(16,214,688,496);
  c.save();c.translate(360,661);c.scale(1,.135);const shade=c.createRadialGradient(0,0,16,0,0,218);shade.addColorStop(0,'rgba(0,0,0,.65)');shade.addColorStop(.55,'rgba(0,0,0,.30)');shade.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=shade;c.beginPath();c.arc(0,0,218,0,Math.PI*2);c.fill();c.restore();
@@ -1705,7 +1722,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  vtRound(c,40,725,640,88,20,'#162f43');
  if(aligning){vtWrap(c,pose.guide,64,736,590,23,30,2);}
  else if(m){vtText(c,m.replace("'","′"),80,769,45,'#73eadf','800');vtText(c,m.endsWith('2')?'180°':m.endsWith("'")?'90° · Ngược chiều':'90° · Theo chiều',660,769,27,'#f5fbff','700','right')}
- else vtText(c,s.kind==='intro'?project.snapshot.moves.length+' phép xoay · Cùng Rubi bắt đầu':s.kind==='guide'?(s.group?s.group.map(m=>m.replace("'","′")).join('  '):'Đã thực hiện '+s.index+' / '+project.snapshot.moves.length):'✓  '+project.snapshot.moves.length+' phép xoay hoàn tất',360,769,27,'#73eadf','700','center');
+ else vtText(c,s.kind==='intro'?project.snapshot.moves.length+' phép xoay · Cùng Rubi bắt đầu':s.kind==='guide'?(s.group?s.group.map(m=>m.replace("'","′")).join('  '):s.recap?'Đọc tên trước, nhớ nhịp sau.':'Đã thực hiện '+s.index+' / '+project.snapshot.moves.length):'✓  '+project.snapshot.moves.length+' phép xoay hoàn tất',360,769,27,'#73eadf','700','center');
  if(!aligning&&m)vtText(c,pose.guide,360,823,17,'#b9d3df','600','center');
  vtRound(c,40,839,640,273,22,'#172d40');vtRobot(c,62,879,local>=s.voiceAt&&local<s.voiceAt+s.audio,Math.max(0,local-s.voiceAt));vtText(c,'RUBI · AI',62,1000,18,'#73eadf','800');
  const sub=aligning&&s.kind==='move'?'Giữ nguyên tên các mặt. Chỉ đổi cách cầm khối; đợi hướng dẫn rồi mới xoay tầng.':s.speech;

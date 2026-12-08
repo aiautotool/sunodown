@@ -1350,96 +1350,217 @@
     },
     "group-right-up-a": {
       "id": "group-right-up-a",
-      "text": "Đoạn tiếp theo có bốn phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.",
+      "text": "Đây là công thức Tay phải bốn nhịp. Đọc cùng Rubi: phải, trên, phải ngược, trên ngược.",
       "role": "group",
+      "groupId": "right-up",
       "moves": [
         "R",
         "U",
         "R'",
         "U'"
-      ]
+      ],
+      "name": "Tay phải bốn nhịp"
     },
     "group-right-up-b": {
       "id": "group-right-up-b",
-      "text": "Mình sẽ chia lời giải thành một cụm bốn bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.",
+      "text": "Gặp Tay phải bốn nhịp nhé. Mẹo nhớ: hai nhịp đi, rồi hai nhịp ngược, vẫn theo thứ tự phải, trên.",
       "role": "group",
+      "groupId": "right-up",
       "moves": [
         "R",
         "U",
         "R'",
         "U'"
-      ]
+      ],
+      "name": "Tay phải bốn nhịp"
+    },
+    "group-right-up-c": {
+      "id": "group-right-up-c",
+      "text": "Thử đọc tên trước khi xoay: Tay phải bốn nhịp. Hai mặt cần chú ý chỉ là mặt phải và mặt trên.",
+      "role": "group",
+      "groupId": "right-up",
+      "moves": [
+        "R",
+        "U",
+        "R'",
+        "U'"
+      ],
+      "name": "Tay phải bốn nhịp"
+    },
+    "recap-right-up": {
+      "id": "recap-right-up",
+      "text": "Tay phải bốn nhịp: phải, trên, phải ngược, trên ngược. Nhắc lại một lần cho quen nhé.",
+      "role": "recap",
+      "groupId": "right-up",
+      "moves": [
+        "R",
+        "U",
+        "R'",
+        "U'"
+      ],
+      "name": "Tay phải bốn nhịp"
     },
     "group-left-up-a": {
       "id": "group-left-up-a",
-      "text": "Đoạn tiếp theo có bốn phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.",
+      "text": "Đây là Tay trái bốn nhịp: trái ngược, trên ngược, trái, trên.",
       "role": "group",
+      "groupId": "left-up",
       "moves": [
         "L'",
         "U'",
         "L",
         "U"
-      ]
+      ],
+      "name": "Tay trái bốn nhịp"
     },
     "group-left-up-b": {
       "id": "group-left-up-b",
-      "text": "Mình sẽ chia lời giải thành một cụm bốn bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.",
+      "text": "Tay trái bốn nhịp giống như soi gương của tay phải. Bắt đầu ở mặt trái và nhớ hai nhịp đầu là ngược.",
       "role": "group",
+      "groupId": "left-up",
       "moves": [
         "L'",
         "U'",
         "L",
         "U"
-      ]
+      ],
+      "name": "Tay trái bốn nhịp"
+    },
+    "group-left-up-c": {
+      "id": "group-left-up-c",
+      "text": "Cùng đọc Tay trái bốn nhịp. Trái và trên luân phiên, hai nhịp sau đổi chiều so với hai nhịp đầu.",
+      "role": "group",
+      "groupId": "left-up",
+      "moves": [
+        "L'",
+        "U'",
+        "L",
+        "U"
+      ],
+      "name": "Tay trái bốn nhịp"
+    },
+    "recap-left-up": {
+      "id": "recap-left-up",
+      "text": "Nhớ Tay trái bốn nhịp: trái ngược, trên ngược, trái, trên.",
+      "role": "recap",
+      "groupId": "left-up",
+      "moves": [
+        "L'",
+        "U'",
+        "L",
+        "U"
+      ],
+      "name": "Tay trái bốn nhịp"
     },
     "group-right-up-inverse-a": {
       "id": "group-right-up-inverse-a",
-      "text": "Đoạn tiếp theo có bốn phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.",
+      "text": "Đây là Tay phải bốn nhịp đảo. Lần này bắt đầu ở mặt trên: trên, phải, trên ngược, phải ngược.",
       "role": "group",
+      "groupId": "right-up-inverse",
       "moves": [
         "U",
         "R",
         "U'",
         "R'"
-      ]
+      ],
+      "name": "Tay phải bốn nhịp đảo"
     },
     "group-right-up-inverse-b": {
       "id": "group-right-up-inverse-b",
-      "text": "Mình sẽ chia lời giải thành một cụm bốn bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.",
+      "text": "Tay phải bốn nhịp đảo: nghe chữ đảo, nhớ mặt trên đi trước mặt phải.",
       "role": "group",
+      "groupId": "right-up-inverse",
       "moves": [
         "U",
         "R",
         "U'",
         "R'"
-      ]
+      ],
+      "name": "Tay phải bốn nhịp đảo"
+    },
+    "group-right-up-inverse-c": {
+      "id": "group-right-up-inverse-c",
+      "text": "Đừng vội xoay mặt phải. Tay phải bốn nhịp đảo mở bằng mặt trên, rồi mới đến mặt phải.",
+      "role": "group",
+      "groupId": "right-up-inverse",
+      "moves": [
+        "U",
+        "R",
+        "U'",
+        "R'"
+      ],
+      "name": "Tay phải bốn nhịp đảo"
+    },
+    "recap-right-up-inverse": {
+      "id": "recap-right-up-inverse",
+      "text": "Tay phải bốn nhịp đảo mở ở mặt trên, không mở ở mặt phải.",
+      "role": "recap",
+      "groupId": "right-up-inverse",
+      "moves": [
+        "U",
+        "R",
+        "U'",
+        "R'"
+      ],
+      "name": "Tay phải bốn nhịp đảo"
     },
     "group-left-up-inverse-a": {
       "id": "group-left-up-inverse-a",
-      "text": "Đoạn tiếp theo có bốn phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.",
+      "text": "Đây là Tay trái bốn nhịp đảo: trên ngược, trái ngược, trên, trái.",
       "role": "group",
+      "groupId": "left-up-inverse",
       "moves": [
         "U'",
         "L'",
         "U",
         "L"
-      ]
+      ],
+      "name": "Tay trái bốn nhịp đảo"
     },
     "group-left-up-inverse-b": {
       "id": "group-left-up-inverse-b",
-      "text": "Mình sẽ chia lời giải thành một cụm bốn bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.",
+      "text": "Tay trái bốn nhịp đảo. Mặt trên đi trước; cả hai nhịp đầu đều ngược.",
       "role": "group",
+      "groupId": "left-up-inverse",
       "moves": [
         "U'",
         "L'",
         "U",
         "L"
-      ]
+      ],
+      "name": "Tay trái bốn nhịp đảo"
+    },
+    "group-left-up-inverse-c": {
+      "id": "group-left-up-inverse-c",
+      "text": "Nghe tên Tay trái bốn nhịp đảo, nhớ mở bằng trên ngược, rồi mới đến trái ngược.",
+      "role": "group",
+      "groupId": "left-up-inverse",
+      "moves": [
+        "U'",
+        "L'",
+        "U",
+        "L"
+      ],
+      "name": "Tay trái bốn nhịp đảo"
+    },
+    "recap-left-up-inverse": {
+      "id": "recap-left-up-inverse",
+      "text": "Tay trái bốn nhịp đảo mở bằng trên ngược, không mở ở mặt trái.",
+      "role": "recap",
+      "groupId": "left-up-inverse",
+      "moves": [
+        "U'",
+        "L'",
+        "U",
+        "L"
+      ],
+      "name": "Tay trái bốn nhịp đảo"
     },
     "group-front-sequence-a": {
       "id": "group-front-sequence-a",
-      "text": "Đoạn tiếp theo có sáu phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.",
+      "text": "Đây là Mở trước, tay phải, đóng. Mở mặt trước, làm Tay phải bốn nhịp, rồi trả mặt trước ngược lại.",
       "role": "group",
+      "groupId": "front-sequence",
       "moves": [
         "F",
         "R",
@@ -1447,12 +1568,14 @@
         "R'",
         "U'",
         "F'"
-      ]
+      ],
+      "name": "Mở trước, tay phải, đóng"
     },
     "group-front-sequence-b": {
       "id": "group-front-sequence-b",
-      "text": "Mình sẽ chia lời giải thành một cụm sáu bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.",
+      "text": "Cụm sáu bước có tên Mở trước, tay phải, đóng. Nhớ ba phần: mở, làm bốn nhịp, rồi đóng.",
       "role": "group",
+      "groupId": "front-sequence",
       "moves": [
         "F",
         "R",
@@ -1460,52 +1583,140 @@
         "R'",
         "U'",
         "F'"
-      ]
+      ],
+      "name": "Mở trước, tay phải, đóng"
+    },
+    "group-front-sequence-c": {
+      "id": "group-front-sequence-c",
+      "text": "Cứ tưởng mặt trước là cánh cửa. Mở cửa, làm Tay phải bốn nhịp ở giữa, rồi đóng cửa lại.",
+      "role": "group",
+      "groupId": "front-sequence",
+      "moves": [
+        "F",
+        "R",
+        "U",
+        "R'",
+        "U'",
+        "F'"
+      ],
+      "name": "Mở trước, tay phải, đóng"
+    },
+    "recap-front-sequence": {
+      "id": "recap-front-sequence",
+      "text": "Mở trước, tay phải, đóng: mặt trước bao hai đầu, Tay phải bốn nhịp ở giữa.",
+      "role": "recap",
+      "groupId": "front-sequence",
+      "moves": [
+        "F",
+        "R",
+        "U",
+        "R'",
+        "U'",
+        "F'"
+      ],
+      "name": "Mở trước, tay phải, đóng"
     },
     "group-right-double-a": {
       "id": "group-right-double-a",
-      "text": "Đoạn tiếp theo có ba phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.",
+      "text": "Cụm này gọi là Phải, nửa vòng, trả. Xoay mặt phải, xoay mặt trên nửa vòng rồi trả mặt phải.",
       "role": "group",
+      "groupId": "right-double",
       "moves": [
         "R",
         "U2",
         "R'"
-      ]
+      ],
+      "name": "Phải, nửa vòng, trả"
     },
     "group-right-double-b": {
       "id": "group-right-double-b",
-      "text": "Mình sẽ chia lời giải thành một cụm ba bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.",
+      "text": "Phải, nửa vòng, trả. Nhịp giữa là mặt trên xoay một trăm tám mươi độ, không phải chín mươi.",
       "role": "group",
+      "groupId": "right-double",
       "moves": [
         "R",
         "U2",
         "R'"
-      ]
+      ],
+      "name": "Phải, nửa vòng, trả"
+    },
+    "group-right-double-c": {
+      "id": "group-right-double-c",
+      "text": "Nhớ từ khóa Phải, nửa vòng, trả. Hai nhịp ngoài cùng cùng ở mặt phải nhưng ngược chiều nhau.",
+      "role": "group",
+      "groupId": "right-double",
+      "moves": [
+        "R",
+        "U2",
+        "R'"
+      ],
+      "name": "Phải, nửa vòng, trả"
+    },
+    "recap-right-double": {
+      "id": "recap-right-double",
+      "text": "Phải, nửa vòng, trả: nhớ mặt trên ở giữa phải xoay đủ nửa vòng.",
+      "role": "recap",
+      "groupId": "right-double",
+      "moves": [
+        "R",
+        "U2",
+        "R'"
+      ],
+      "name": "Phải, nửa vòng, trả"
     },
     "group-left-double-a": {
       "id": "group-left-double-a",
-      "text": "Đoạn tiếp theo có ba phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.",
+      "text": "Đây là Trái, nửa vòng, trả. Trái ngược trước, trên nửa vòng, rồi trả mặt trái.",
       "role": "group",
+      "groupId": "left-double",
       "moves": [
         "L'",
         "U2",
         "L"
-      ]
+      ],
+      "name": "Trái, nửa vòng, trả"
     },
     "group-left-double-b": {
       "id": "group-left-double-b",
-      "text": "Mình sẽ chia lời giải thành một cụm ba bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.",
+      "text": "Đọc tên Trái, nửa vòng, trả. Nhịp đầu mặt trái xoay ngược; nhịp cuối mặt trái xoay theo chiều.",
       "role": "group",
+      "groupId": "left-double",
       "moves": [
         "L'",
         "U2",
         "L"
-      ]
+      ],
+      "name": "Trái, nửa vòng, trả"
+    },
+    "group-left-double-c": {
+      "id": "group-left-double-c",
+      "text": "Trái, nửa vòng, trả. Đếm nhịp giữa thành hai phần tư vòng trên cùng một mặt.",
+      "role": "group",
+      "groupId": "left-double",
+      "moves": [
+        "L'",
+        "U2",
+        "L"
+      ],
+      "name": "Trái, nửa vòng, trả"
+    },
+    "recap-left-double": {
+      "id": "recap-left-double",
+      "text": "Trái, nửa vòng, trả: mặt trái xoay ngược ở đầu và trả lại ở cuối.",
+      "role": "recap",
+      "groupId": "left-double",
+      "moves": [
+        "L'",
+        "U2",
+        "L"
+      ],
+      "name": "Trái, nửa vòng, trả"
     },
     "group-front-inverse-a": {
       "id": "group-front-inverse-a",
-      "text": "Đoạn tiếp theo có sáu phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.",
+      "text": "Đây là Mở trước, tay phải đảo, đóng. Giữa hai lần xoay mặt trước là Tay phải bốn nhịp đảo.",
       "role": "group",
+      "groupId": "front-inverse",
       "moves": [
         "F",
         "U",
@@ -1513,12 +1724,14 @@
         "U'",
         "R'",
         "F'"
-      ]
+      ],
+      "name": "Mở trước, tay phải đảo, đóng"
     },
     "group-front-inverse-b": {
       "id": "group-front-inverse-b",
-      "text": "Mình sẽ chia lời giải thành một cụm sáu bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.",
+      "text": "Mở trước, tay phải đảo, đóng. Nhớ chữ đảo: ngay sau khi mở mặt trước, xoay mặt trên trước mặt phải.",
       "role": "group",
+      "groupId": "front-inverse",
       "moves": [
         "F",
         "U",
@@ -1526,7 +1739,290 @@
         "U'",
         "R'",
         "F'"
-      ]
+      ],
+      "name": "Mở trước, tay phải đảo, đóng"
+    },
+    "group-front-inverse-c": {
+      "id": "group-front-inverse-c",
+      "text": "Cũng là mở cửa rồi đóng cửa, nhưng ở giữa là Tay phải bốn nhịp đảo. Mặt trên đi đầu trong cụm giữa.",
+      "role": "group",
+      "groupId": "front-inverse",
+      "moves": [
+        "F",
+        "U",
+        "R",
+        "U'",
+        "R'",
+        "F'"
+      ],
+      "name": "Mở trước, tay phải đảo, đóng"
+    },
+    "recap-front-inverse": {
+      "id": "recap-front-inverse",
+      "text": "Mở trước, tay phải đảo, đóng: mặt trên đi trước trong bốn nhịp ở giữa.",
+      "role": "recap",
+      "groupId": "front-inverse",
+      "moves": [
+        "F",
+        "U",
+        "R",
+        "U'",
+        "R'",
+        "F'"
+      ],
+      "name": "Mở trước, tay phải đảo, đóng"
+    },
+    "group-sune-a": {
+      "id": "group-sune-a",
+      "text": "Đây là công thức Cá vàng, còn gọi là Su nê. Mẹo nhớ: phải, trên, phải ngược, trên; rồi phải, trên nửa vòng, phải ngược.",
+      "role": "group",
+      "groupId": "sune",
+      "moves": [
+        "R",
+        "U",
+        "R'",
+        "U",
+        "R",
+        "U2",
+        "R'"
+      ],
+      "name": "Cá vàng (Sune)"
+    },
+    "group-sune-b": {
+      "id": "group-sune-b",
+      "text": "Cá vàng, hay Su nê. Mặt trên đi hai nhịp ngắn, rồi mới đến nhịp nửa vòng.",
+      "role": "group",
+      "groupId": "sune",
+      "moves": [
+        "R",
+        "U",
+        "R'",
+        "U",
+        "R",
+        "U2",
+        "R'"
+      ],
+      "name": "Cá vàng (Sune)"
+    },
+    "group-sune-c": {
+      "id": "group-sune-c",
+      "text": "Thử gọi tên Cá vàng trước khi xoay. Cụm này kết bằng phải, trên nửa vòng, phải ngược.",
+      "role": "group",
+      "groupId": "sune",
+      "moves": [
+        "R",
+        "U",
+        "R'",
+        "U",
+        "R",
+        "U2",
+        "R'"
+      ],
+      "name": "Cá vàng (Sune)"
+    },
+    "recap-sune": {
+      "id": "recap-sune",
+      "text": "Cá vàng, hay Su nê: trên nửa vòng nằm gần cuối, ngay trước nhịp phải ngược.",
+      "role": "recap",
+      "groupId": "sune",
+      "moves": [
+        "R",
+        "U",
+        "R'",
+        "U",
+        "R",
+        "U2",
+        "R'"
+      ],
+      "name": "Cá vàng (Sune)"
+    },
+    "group-antisune-a": {
+      "id": "group-antisune-a",
+      "text": "Đây là Cá vàng đối xứng, còn gọi là An ti Su nê. Khác Cá vàng thường, mặt trên xoay nửa vòng ngay nhịp thứ hai.",
+      "role": "group",
+      "groupId": "antisune",
+      "moves": [
+        "R",
+        "U2",
+        "R'",
+        "U'",
+        "R",
+        "U'",
+        "R'"
+      ],
+      "name": "Cá vàng đối xứng (Anti-Sune)"
+    },
+    "group-antisune-b": {
+      "id": "group-antisune-b",
+      "text": "Cá vàng đối xứng: phải, trên nửa vòng, phải ngược; rồi trên ngược, phải, trên ngược, phải ngược.",
+      "role": "group",
+      "groupId": "antisune",
+      "moves": [
+        "R",
+        "U2",
+        "R'",
+        "U'",
+        "R",
+        "U'",
+        "R'"
+      ],
+      "name": "Cá vàng đối xứng (Anti-Sune)"
+    },
+    "group-antisune-c": {
+      "id": "group-antisune-c",
+      "text": "Mẹo phân biệt hai Cá vàng: ở bản đối xứng, nửa vòng đến sớm, ngay sau nhịp mặt phải đầu tiên.",
+      "role": "group",
+      "groupId": "antisune",
+      "moves": [
+        "R",
+        "U2",
+        "R'",
+        "U'",
+        "R",
+        "U'",
+        "R'"
+      ],
+      "name": "Cá vàng đối xứng (Anti-Sune)"
+    },
+    "recap-antisune": {
+      "id": "recap-antisune",
+      "text": "Cá vàng đối xứng, hay An ti Su nê: nhớ nửa vòng đến sớm, ở nhịp thứ hai.",
+      "role": "recap",
+      "groupId": "antisune",
+      "moves": [
+        "R",
+        "U2",
+        "R'",
+        "U'",
+        "R",
+        "U'",
+        "R'"
+      ],
+      "name": "Cá vàng đối xứng (Anti-Sune)"
+    },
+    "group-sledge-a": {
+      "id": "group-sledge-a",
+      "text": "Đây là Búa tạ: phải ngược, trước, phải, trước ngược.",
+      "role": "group",
+      "groupId": "sledge",
+      "moves": [
+        "R'",
+        "F",
+        "R",
+        "F'"
+      ],
+      "name": "Búa tạ"
+    },
+    "group-sledge-b": {
+      "id": "group-sledge-b",
+      "text": "Búa tạ chỉ dùng mặt phải và mặt trước. Mẹo nhớ là mặt phải bắt đầu bằng chiều ngược.",
+      "role": "group",
+      "groupId": "sledge",
+      "moves": [
+        "R'",
+        "F",
+        "R",
+        "F'"
+      ],
+      "name": "Búa tạ"
+    },
+    "group-sledge-c": {
+      "id": "group-sledge-c",
+      "text": "Cùng đọc Búa tạ. Luân phiên phải và trước; nhịp đầu và nhịp cuối đều là chiều ngược.",
+      "role": "group",
+      "groupId": "sledge",
+      "moves": [
+        "R'",
+        "F",
+        "R",
+        "F'"
+      ],
+      "name": "Búa tạ"
+    },
+    "recap-sledge": {
+      "id": "recap-sledge",
+      "text": "Búa tạ: phải ngược, trước, phải, trước ngược.",
+      "role": "recap",
+      "groupId": "sledge",
+      "moves": [
+        "R'",
+        "F",
+        "R",
+        "F'"
+      ],
+      "name": "Búa tạ"
+    },
+    "group-front-right-return-a": {
+      "id": "group-front-right-return-a",
+      "text": "Rubi gọi cụm này là Trước, phải ngược, trả. Mặt trước đi đầu, sau đó đến mặt phải ngược.",
+      "role": "group",
+      "groupId": "front-right-return",
+      "moves": [
+        "F",
+        "R'",
+        "F'",
+        "R"
+      ],
+      "name": "Trước, phải ngược, trả"
+    },
+    "group-front-right-return-b": {
+      "id": "group-front-right-return-b",
+      "text": "Trước, phải ngược, trả: trước, phải ngược, trước ngược, phải.",
+      "role": "group",
+      "groupId": "front-right-return",
+      "moves": [
+        "F",
+        "R'",
+        "F'",
+        "R"
+      ],
+      "name": "Trước, phải ngược, trả"
+    },
+    "group-front-right-return-c": {
+      "id": "group-front-right-return-c",
+      "text": "Nhớ Trước, phải ngược, trả. Hai nhịp đầu đưa hai mặt đi, rồi hai nhịp sau trả từng mặt.",
+      "role": "group",
+      "groupId": "front-right-return",
+      "moves": [
+        "F",
+        "R'",
+        "F'",
+        "R"
+      ],
+      "name": "Trước, phải ngược, trả"
+    },
+    "recap-front-right-return": {
+      "id": "recap-front-right-return",
+      "text": "Trước, phải ngược, trả. Đọc đủ: trước, phải ngược, trước ngược, phải.",
+      "role": "recap",
+      "groupId": "front-right-return",
+      "moves": [
+        "F",
+        "R'",
+        "F'",
+        "R"
+      ],
+      "name": "Trước, phải ngược, trả"
+    },
+    "intro-study-a": {
+      "id": "intro-study-a",
+      "text": "Trước khi bắt đầu, mình sẽ gọi tên những cụm công thức nhận ra được. Gặp lại cụm đó, bạn thử tự đọc tên trước Rubi nhé.",
+      "role": "intro"
+    },
+    "intro-study-b": {
+      "id": "intro-study-b",
+      "text": "Cầm khối đúng hướng như hình. Thay vì nhớ từng bước rời, mình sẽ gom những nhịp quen để bạn dễ nhớ hơn.",
+      "role": "intro"
+    },
+    "tip-inverse": {
+      "id": "tip-inverse",
+      "text": "Thấy dấu phẩy nhỏ cạnh chữ cái không? Đó là chiều ngược kim đồng hồ khi bạn nhìn thẳng vào mặt đang xoay.",
+      "role": "tip"
+    },
+    "tip-double": {
+      "id": "tip-double",
+      "text": "Số hai sau chữ cái nghĩa là nửa vòng, tức một trăm tám mươi độ. Không cần phân biệt chiều cho bước này.",
+      "role": "tip"
     },
     "face-U-a": {
       "id": "face-U-a",

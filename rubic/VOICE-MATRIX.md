@@ -12,3 +12,5 @@ Development only. Production V4 stays unchanged. This branch deliberately has no
 - OpenAI Realtime docs: https://developers.openai.com/api/docs/guides/realtime-conversations
 - This branch has no recorded OpenAI assets yet. The generated voice is AI, not a human or an exact copy of ChatGPT's app voice.
 - ChatGPT Read Aloud handoff: [voice-handoff/README.md](voice-handoff/README.md). Includes the full 229-clip catalog, an eight-line recording pilot, cut markers, and a draft-only MP3 importer. No recorded assets or approvals are included.
+
+Bản thử hiện có 265 đoạn; xem [kịch bản đọc tên 12 công thức](voice-handoff/TEN-CONG-THUC.md).

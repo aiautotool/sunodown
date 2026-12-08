@@ -350,6 +350,23 @@ console.log('3D mesh: 2/3/4/5 cubie bevels, exactly 6n² rounded caps, finite ve
 
 const voiceBank=videoVoiceBank();
 assert(Object.values(voiceBank).filter(c=>c.role==='move').length===180,'36 moves x 5 natural variants');
+const namedFormulas=Object.values(voiceBank).filter(c=>c.role==='group'&&c.id.endsWith('-a'));
+assert(Object.keys(voiceBank).length===265&&namedFormulas.length===12,'265 recordings and 12 named formulas');
+function fixtureVoicePlan(moves){const start=nxApply(3,nxSolved(3),nxInverse(moves));return videoVoicePlan(videoSnapshot(3,start,moves));}
+for(const g of namedFormulas){
+ const matches=fixtureVoicePlan(g.moves),named=matches.filter(s=>s.group);
+ assert(named.length===1&&named[0].title===g.name&&same(named[0].group,g.moves),'exact named formula '+g.groupId);
+ assert(['a','b','c'].every(v=>voiceBank['group-'+g.groupId+'-'+v]?.text)&&!!voiceBank['recap-'+g.groupId]?.text,'three introductions and recap '+g.groupId);
+ assert(same(matches.filter(s=>s.kind==='move').map(s=>s.m),g.moves),'named cues never replace moves');
+ const altered=[...g.moves];altered[0]=altered[0]==='B2'?'D2':'B2';
+ const wrong=fixtureVoicePlan(altered);
+ assert(!wrong.some(s=>s.key.startsWith('group-'+g.groupId+'-')||s.key==='recap-'+g.groupId),'no name for nearly matching formula '+g.groupId);
+ const double=fixtureVoicePlan([...g.moves,...g.moves]).filter(s=>s.key.startsWith('group-'+g.groupId+'-'));
+ if(double.length>=2)assert(double[0].key!==double[1].key,'repeat uses a different introduction');
+ assert(matches.filter(s=>s.recap).length<2&&matches.filter(s=>s.recap).every(s=>s.before===s.after&&s.index===g.moves.length),'recap never changes cube');
+}
+console.log('Named formulas: exact matches, near-miss rejection, alternate intros and zero-move recall passed');
+
 let scenarios=0;for(const n of PUZZLE_SIZES){
  const cases=[["R","U","R'","U'"],["F","R","U","R'","U'","F'"],...Array.from({length:30},()=>nxScramble(n,18))];
  if(n>=4)cases.push(["Rw","Uw2","Rw'","Fw2"]);
