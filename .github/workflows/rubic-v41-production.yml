@@ -5,6 +5,7 @@ on:
     paths: ['.github/workflows/rubic-v41-production.yml']
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: rubic-production-deploy
   cancel-in-progress: false
@@ -17,13 +18,35 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Require successful exact 3D preview before production
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: 86a698c26eaedba736722bb9f20d6cf1e043d4a1
+          PREVIEW_RUN: '48128858023'
+        run: |
+          set -euo pipefail
+          git diff --exit-code "$CANDIDATE" HEAD -- rubic
+          for attempt in $(seq 1 72); do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIEW_RUN" --jq '[.head_sha,.status,.conclusion // "pending"] | @tsv')
+            read -r sha status conclusion <<< "$result"
+            test "$sha" = "$CANDIDATE"
+            if [[ "$status" = completed ]]; then
+              test "$conclusion" = success
+              echo "Exact 3D preview passed including browser video export"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Preview verification did not finish; no production deployment"
+          exit 1
       - name: Confirm production still runs the expected prior release
         run: |
           curl --retry 3 --retry-all-errors --max-time 12 -fsS -H 'Cache-Control: no-cache' "https://rubic.aiautotool.com/?preflight=$GITHUB_SHA" -o /tmp/rubic-prior.html
-          grep -Eq '<meta name="rubic-release" content="(b810c2704a38bc5a6fc0f971629b8ee9802f9ef4|'${GITHUB_SHA}')">' /tmp/rubic-prior.html
+          grep -Eq '<meta name="rubic-release" content="(47d6b188db8abc0582fbdc05c879a460d2e34195|'${GITHUB_SHA}')">' /tmp/rubic-prior.html
       - name: Check solver and assemble release assets
         run: |
           node rubic/check.mjs
@@ -45,6 +68,7 @@ jobs:
           for attempt in $(seq 1 14); do
             if curl --max-time 15 -fsS -H 'Cache-Control: no-cache' "$u/?release=$GITHUB_SHA&attempt=$attempt" -o /tmp/rubic-release.html &&
                grep -Fq "$GITHUB_SHA" /tmp/rubic-release.html &&
+               grep -Fq 'rubic-mesh-2026-12-09' /tmp/rubic-release.html &&
                grep -Fq 'name="rubic-voice-release" content="hai-dang"' /tmp/rubic-release.html &&
                curl --max-time 15 -fsS "$u/$dir/manifest.json?v=$GITHUB_SHA" -o /tmp/rubic-release-manifest.json &&
                cmp -s /tmp/rubic-release-manifest.json "rubic/public/$dir/manifest.json" &&
@@ -71,5 +95,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rubic-v41-production-export
-          path: ${{ runner.temp }}/rubic-v41-test-export.*
+          path: |
+            ${{ runner.temp }}/rubic-v41-test-export.*
+            ${{ runner.temp }}/rubic-v41-mesh-*.png
           if-no-files-found: ignore
