@@ -205,6 +205,22 @@ for(let i=0;i<30;i++){
  if(r.status==='unique'){recovered++;assert(inferredPositions(faces,r.facelets).length>=6,'mark inferred cells')}
 }
 console.log('Adaptive white on yellow center: 8 cases; partial 48/54: '+recovered+' unique, remaining ambiguous');
+
+const screenshotFaces={U:'BRUDUUBUU',R:'LBBLRURLB',F:'RFFFFFFFU',D:'DBRDDULBU',L:'LBDBLBUUU',B:'DRDLBDBLB'};
+const bad=scanOutcome(screenshotFaces);
+assert(bad.action==='review'&&bad.status==='invalid','screenshot 54/54 must exit camera for review');
+assert(scanCounts(bad.draft).counts.B===13&&scanCounts(bad.draft).counts.U===12,'screenshot mismatch counts');
+assert(bad.low.length>0,'highlight surplus candidates');
+assert(scanOutcome({},true).action==='review','manual next step works even incomplete');
+for(let i=0;i<40;i++){
+ let s=toFacelets(apply(solved(),scramble())),faces=draftFaces(s);
+ let r=scanOutcome(faces);
+ assert(r.action==='solve'&&r.draft===s||r.action==='review'&&r.status==='ambiguous','full scan must solve or review');
+ let partial={...faces};delete partial.U;
+ let p=scanOutcome(partial,true);
+ assert(p.action==='review','inferred or missing cells require review');
+}
+console.log('Scan completion: real screenshot 54/54 invalid -> review; 40 full/partial transitions passed');
 console.log('Live vision: 36 raster images, physical color samples, 30 orientation reconstruction cases passed');
 console.log('Animation geometry: 1800 move comparisons, including all six 180-degree moves, passed');
 console.log('Quick scan 100 cases; all 24 orientations; inference 100 cases; move verification 100 cases passed');
