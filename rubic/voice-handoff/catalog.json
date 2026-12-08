@@ -1,0 +1,1637 @@
+{
+  "version": "vi-rubi-001",
+  "clips": {
+    "move-U-first": {
+      "id": "move-U-first",
+      "text": "Bắt đầu nhé! Xoay mặt trên một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "U",
+      "variant": "first"
+    },
+    "move-U-plain": {
+      "id": "move-U-plain",
+      "text": "Xoay mặt trên chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "U",
+      "variant": "plain"
+    },
+    "move-U-next": {
+      "id": "move-U-next",
+      "text": "Tiếp theo, bạn xoay mặt trên một phần tư vòng theo chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "U",
+      "variant": "next"
+    },
+    "move-U-flow": {
+      "id": "move-U-flow",
+      "text": "Rồi đến mặt trên. Xoay chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "U",
+      "variant": "flow"
+    },
+    "move-U-last": {
+      "id": "move-U-last",
+      "text": "Bước cuối cùng, xoay mặt trên một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "U",
+      "variant": "last"
+    },
+    "move-U-prime-first": {
+      "id": "move-U-prime-first",
+      "text": "Bắt đầu nhé! Xoay mặt trên một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "U'",
+      "variant": "first"
+    },
+    "move-U-prime-plain": {
+      "id": "move-U-prime-plain",
+      "text": "Xoay mặt trên chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "U'",
+      "variant": "plain"
+    },
+    "move-U-prime-next": {
+      "id": "move-U-prime-next",
+      "text": "Tiếp theo, bạn xoay mặt trên một phần tư vòng ngược chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "U'",
+      "variant": "next"
+    },
+    "move-U-prime-flow": {
+      "id": "move-U-prime-flow",
+      "text": "Rồi đến mặt trên. Xoay chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "U'",
+      "variant": "flow"
+    },
+    "move-U-prime-last": {
+      "id": "move-U-prime-last",
+      "text": "Bước cuối cùng, xoay mặt trên một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "U'",
+      "variant": "last"
+    },
+    "move-U2-first": {
+      "id": "move-U2-first",
+      "text": "Bắt đầu nhé! Xoay mặt trên nửa vòng.",
+      "role": "move",
+      "move": "U2",
+      "variant": "first"
+    },
+    "move-U2-plain": {
+      "id": "move-U2-plain",
+      "text": "Xoay mặt trên nửa vòng.",
+      "role": "move",
+      "move": "U2",
+      "variant": "plain"
+    },
+    "move-U2-next": {
+      "id": "move-U2-next",
+      "text": "Tiếp theo, bạn xoay mặt trên nửa vòng nhé.",
+      "role": "move",
+      "move": "U2",
+      "variant": "next"
+    },
+    "move-U2-flow": {
+      "id": "move-U2-flow",
+      "text": "Rồi đến mặt trên. Xoay nửa vòng.",
+      "role": "move",
+      "move": "U2",
+      "variant": "flow"
+    },
+    "move-U2-last": {
+      "id": "move-U2-last",
+      "text": "Bước cuối cùng, xoay mặt trên nửa vòng.",
+      "role": "move",
+      "move": "U2",
+      "variant": "last"
+    },
+    "move-Uw-first": {
+      "id": "move-Uw-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt trên một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Uw",
+      "variant": "first"
+    },
+    "move-Uw-plain": {
+      "id": "move-Uw-plain",
+      "text": "Xoay hai lớp phía mặt trên chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Uw",
+      "variant": "plain"
+    },
+    "move-Uw-next": {
+      "id": "move-Uw-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt trên một phần tư vòng theo chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "Uw",
+      "variant": "next"
+    },
+    "move-Uw-flow": {
+      "id": "move-Uw-flow",
+      "text": "Rồi đến hai lớp phía mặt trên. Xoay chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Uw",
+      "variant": "flow"
+    },
+    "move-Uw-last": {
+      "id": "move-Uw-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt trên một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Uw",
+      "variant": "last"
+    },
+    "move-Uw-prime-first": {
+      "id": "move-Uw-prime-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt trên một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Uw'",
+      "variant": "first"
+    },
+    "move-Uw-prime-plain": {
+      "id": "move-Uw-prime-plain",
+      "text": "Xoay hai lớp phía mặt trên chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Uw'",
+      "variant": "plain"
+    },
+    "move-Uw-prime-next": {
+      "id": "move-Uw-prime-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt trên một phần tư vòng ngược chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "Uw'",
+      "variant": "next"
+    },
+    "move-Uw-prime-flow": {
+      "id": "move-Uw-prime-flow",
+      "text": "Rồi đến hai lớp phía mặt trên. Xoay chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Uw'",
+      "variant": "flow"
+    },
+    "move-Uw-prime-last": {
+      "id": "move-Uw-prime-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt trên một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Uw'",
+      "variant": "last"
+    },
+    "move-Uw2-first": {
+      "id": "move-Uw2-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt trên nửa vòng.",
+      "role": "move",
+      "move": "Uw2",
+      "variant": "first"
+    },
+    "move-Uw2-plain": {
+      "id": "move-Uw2-plain",
+      "text": "Xoay hai lớp phía mặt trên nửa vòng.",
+      "role": "move",
+      "move": "Uw2",
+      "variant": "plain"
+    },
+    "move-Uw2-next": {
+      "id": "move-Uw2-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt trên nửa vòng nhé.",
+      "role": "move",
+      "move": "Uw2",
+      "variant": "next"
+    },
+    "move-Uw2-flow": {
+      "id": "move-Uw2-flow",
+      "text": "Rồi đến hai lớp phía mặt trên. Xoay nửa vòng.",
+      "role": "move",
+      "move": "Uw2",
+      "variant": "flow"
+    },
+    "move-Uw2-last": {
+      "id": "move-Uw2-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt trên nửa vòng.",
+      "role": "move",
+      "move": "Uw2",
+      "variant": "last"
+    },
+    "move-R-first": {
+      "id": "move-R-first",
+      "text": "Bắt đầu nhé! Xoay mặt bên phải một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "R",
+      "variant": "first"
+    },
+    "move-R-plain": {
+      "id": "move-R-plain",
+      "text": "Xoay mặt bên phải chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "R",
+      "variant": "plain"
+    },
+    "move-R-next": {
+      "id": "move-R-next",
+      "text": "Tiếp theo, bạn xoay mặt bên phải một phần tư vòng theo chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "R",
+      "variant": "next"
+    },
+    "move-R-flow": {
+      "id": "move-R-flow",
+      "text": "Rồi đến mặt bên phải. Xoay chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "R",
+      "variant": "flow"
+    },
+    "move-R-last": {
+      "id": "move-R-last",
+      "text": "Bước cuối cùng, xoay mặt bên phải một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "R",
+      "variant": "last"
+    },
+    "move-R-prime-first": {
+      "id": "move-R-prime-first",
+      "text": "Bắt đầu nhé! Xoay mặt bên phải một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "R'",
+      "variant": "first"
+    },
+    "move-R-prime-plain": {
+      "id": "move-R-prime-plain",
+      "text": "Xoay mặt bên phải chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "R'",
+      "variant": "plain"
+    },
+    "move-R-prime-next": {
+      "id": "move-R-prime-next",
+      "text": "Tiếp theo, bạn xoay mặt bên phải một phần tư vòng ngược chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "R'",
+      "variant": "next"
+    },
+    "move-R-prime-flow": {
+      "id": "move-R-prime-flow",
+      "text": "Rồi đến mặt bên phải. Xoay chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "R'",
+      "variant": "flow"
+    },
+    "move-R-prime-last": {
+      "id": "move-R-prime-last",
+      "text": "Bước cuối cùng, xoay mặt bên phải một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "R'",
+      "variant": "last"
+    },
+    "move-R2-first": {
+      "id": "move-R2-first",
+      "text": "Bắt đầu nhé! Xoay mặt bên phải nửa vòng.",
+      "role": "move",
+      "move": "R2",
+      "variant": "first"
+    },
+    "move-R2-plain": {
+      "id": "move-R2-plain",
+      "text": "Xoay mặt bên phải nửa vòng.",
+      "role": "move",
+      "move": "R2",
+      "variant": "plain"
+    },
+    "move-R2-next": {
+      "id": "move-R2-next",
+      "text": "Tiếp theo, bạn xoay mặt bên phải nửa vòng nhé.",
+      "role": "move",
+      "move": "R2",
+      "variant": "next"
+    },
+    "move-R2-flow": {
+      "id": "move-R2-flow",
+      "text": "Rồi đến mặt bên phải. Xoay nửa vòng.",
+      "role": "move",
+      "move": "R2",
+      "variant": "flow"
+    },
+    "move-R2-last": {
+      "id": "move-R2-last",
+      "text": "Bước cuối cùng, xoay mặt bên phải nửa vòng.",
+      "role": "move",
+      "move": "R2",
+      "variant": "last"
+    },
+    "move-Rw-first": {
+      "id": "move-Rw-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt bên phải một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Rw",
+      "variant": "first"
+    },
+    "move-Rw-plain": {
+      "id": "move-Rw-plain",
+      "text": "Xoay hai lớp phía mặt bên phải chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Rw",
+      "variant": "plain"
+    },
+    "move-Rw-next": {
+      "id": "move-Rw-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt bên phải một phần tư vòng theo chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "Rw",
+      "variant": "next"
+    },
+    "move-Rw-flow": {
+      "id": "move-Rw-flow",
+      "text": "Rồi đến hai lớp phía mặt bên phải. Xoay chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Rw",
+      "variant": "flow"
+    },
+    "move-Rw-last": {
+      "id": "move-Rw-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt bên phải một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Rw",
+      "variant": "last"
+    },
+    "move-Rw-prime-first": {
+      "id": "move-Rw-prime-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt bên phải một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Rw'",
+      "variant": "first"
+    },
+    "move-Rw-prime-plain": {
+      "id": "move-Rw-prime-plain",
+      "text": "Xoay hai lớp phía mặt bên phải chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Rw'",
+      "variant": "plain"
+    },
+    "move-Rw-prime-next": {
+      "id": "move-Rw-prime-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt bên phải một phần tư vòng ngược chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "Rw'",
+      "variant": "next"
+    },
+    "move-Rw-prime-flow": {
+      "id": "move-Rw-prime-flow",
+      "text": "Rồi đến hai lớp phía mặt bên phải. Xoay chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Rw'",
+      "variant": "flow"
+    },
+    "move-Rw-prime-last": {
+      "id": "move-Rw-prime-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt bên phải một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Rw'",
+      "variant": "last"
+    },
+    "move-Rw2-first": {
+      "id": "move-Rw2-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt bên phải nửa vòng.",
+      "role": "move",
+      "move": "Rw2",
+      "variant": "first"
+    },
+    "move-Rw2-plain": {
+      "id": "move-Rw2-plain",
+      "text": "Xoay hai lớp phía mặt bên phải nửa vòng.",
+      "role": "move",
+      "move": "Rw2",
+      "variant": "plain"
+    },
+    "move-Rw2-next": {
+      "id": "move-Rw2-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt bên phải nửa vòng nhé.",
+      "role": "move",
+      "move": "Rw2",
+      "variant": "next"
+    },
+    "move-Rw2-flow": {
+      "id": "move-Rw2-flow",
+      "text": "Rồi đến hai lớp phía mặt bên phải. Xoay nửa vòng.",
+      "role": "move",
+      "move": "Rw2",
+      "variant": "flow"
+    },
+    "move-Rw2-last": {
+      "id": "move-Rw2-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt bên phải nửa vòng.",
+      "role": "move",
+      "move": "Rw2",
+      "variant": "last"
+    },
+    "move-F-first": {
+      "id": "move-F-first",
+      "text": "Bắt đầu nhé! Xoay mặt phía trước một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "F",
+      "variant": "first"
+    },
+    "move-F-plain": {
+      "id": "move-F-plain",
+      "text": "Xoay mặt phía trước chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "F",
+      "variant": "plain"
+    },
+    "move-F-next": {
+      "id": "move-F-next",
+      "text": "Tiếp theo, bạn xoay mặt phía trước một phần tư vòng theo chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "F",
+      "variant": "next"
+    },
+    "move-F-flow": {
+      "id": "move-F-flow",
+      "text": "Rồi đến mặt phía trước. Xoay chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "F",
+      "variant": "flow"
+    },
+    "move-F-last": {
+      "id": "move-F-last",
+      "text": "Bước cuối cùng, xoay mặt phía trước một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "F",
+      "variant": "last"
+    },
+    "move-F-prime-first": {
+      "id": "move-F-prime-first",
+      "text": "Bắt đầu nhé! Xoay mặt phía trước một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "F'",
+      "variant": "first"
+    },
+    "move-F-prime-plain": {
+      "id": "move-F-prime-plain",
+      "text": "Xoay mặt phía trước chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "F'",
+      "variant": "plain"
+    },
+    "move-F-prime-next": {
+      "id": "move-F-prime-next",
+      "text": "Tiếp theo, bạn xoay mặt phía trước một phần tư vòng ngược chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "F'",
+      "variant": "next"
+    },
+    "move-F-prime-flow": {
+      "id": "move-F-prime-flow",
+      "text": "Rồi đến mặt phía trước. Xoay chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "F'",
+      "variant": "flow"
+    },
+    "move-F-prime-last": {
+      "id": "move-F-prime-last",
+      "text": "Bước cuối cùng, xoay mặt phía trước một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "F'",
+      "variant": "last"
+    },
+    "move-F2-first": {
+      "id": "move-F2-first",
+      "text": "Bắt đầu nhé! Xoay mặt phía trước nửa vòng.",
+      "role": "move",
+      "move": "F2",
+      "variant": "first"
+    },
+    "move-F2-plain": {
+      "id": "move-F2-plain",
+      "text": "Xoay mặt phía trước nửa vòng.",
+      "role": "move",
+      "move": "F2",
+      "variant": "plain"
+    },
+    "move-F2-next": {
+      "id": "move-F2-next",
+      "text": "Tiếp theo, bạn xoay mặt phía trước nửa vòng nhé.",
+      "role": "move",
+      "move": "F2",
+      "variant": "next"
+    },
+    "move-F2-flow": {
+      "id": "move-F2-flow",
+      "text": "Rồi đến mặt phía trước. Xoay nửa vòng.",
+      "role": "move",
+      "move": "F2",
+      "variant": "flow"
+    },
+    "move-F2-last": {
+      "id": "move-F2-last",
+      "text": "Bước cuối cùng, xoay mặt phía trước nửa vòng.",
+      "role": "move",
+      "move": "F2",
+      "variant": "last"
+    },
+    "move-Fw-first": {
+      "id": "move-Fw-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt phía trước một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Fw",
+      "variant": "first"
+    },
+    "move-Fw-plain": {
+      "id": "move-Fw-plain",
+      "text": "Xoay hai lớp phía mặt phía trước chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Fw",
+      "variant": "plain"
+    },
+    "move-Fw-next": {
+      "id": "move-Fw-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt phía trước một phần tư vòng theo chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "Fw",
+      "variant": "next"
+    },
+    "move-Fw-flow": {
+      "id": "move-Fw-flow",
+      "text": "Rồi đến hai lớp phía mặt phía trước. Xoay chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Fw",
+      "variant": "flow"
+    },
+    "move-Fw-last": {
+      "id": "move-Fw-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt phía trước một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Fw",
+      "variant": "last"
+    },
+    "move-Fw-prime-first": {
+      "id": "move-Fw-prime-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt phía trước một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Fw'",
+      "variant": "first"
+    },
+    "move-Fw-prime-plain": {
+      "id": "move-Fw-prime-plain",
+      "text": "Xoay hai lớp phía mặt phía trước chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Fw'",
+      "variant": "plain"
+    },
+    "move-Fw-prime-next": {
+      "id": "move-Fw-prime-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt phía trước một phần tư vòng ngược chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "Fw'",
+      "variant": "next"
+    },
+    "move-Fw-prime-flow": {
+      "id": "move-Fw-prime-flow",
+      "text": "Rồi đến hai lớp phía mặt phía trước. Xoay chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Fw'",
+      "variant": "flow"
+    },
+    "move-Fw-prime-last": {
+      "id": "move-Fw-prime-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt phía trước một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Fw'",
+      "variant": "last"
+    },
+    "move-Fw2-first": {
+      "id": "move-Fw2-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt phía trước nửa vòng.",
+      "role": "move",
+      "move": "Fw2",
+      "variant": "first"
+    },
+    "move-Fw2-plain": {
+      "id": "move-Fw2-plain",
+      "text": "Xoay hai lớp phía mặt phía trước nửa vòng.",
+      "role": "move",
+      "move": "Fw2",
+      "variant": "plain"
+    },
+    "move-Fw2-next": {
+      "id": "move-Fw2-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt phía trước nửa vòng nhé.",
+      "role": "move",
+      "move": "Fw2",
+      "variant": "next"
+    },
+    "move-Fw2-flow": {
+      "id": "move-Fw2-flow",
+      "text": "Rồi đến hai lớp phía mặt phía trước. Xoay nửa vòng.",
+      "role": "move",
+      "move": "Fw2",
+      "variant": "flow"
+    },
+    "move-Fw2-last": {
+      "id": "move-Fw2-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt phía trước nửa vòng.",
+      "role": "move",
+      "move": "Fw2",
+      "variant": "last"
+    },
+    "move-D-first": {
+      "id": "move-D-first",
+      "text": "Bắt đầu nhé! Xoay mặt dưới một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "D",
+      "variant": "first"
+    },
+    "move-D-plain": {
+      "id": "move-D-plain",
+      "text": "Xoay mặt dưới chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "D",
+      "variant": "plain"
+    },
+    "move-D-next": {
+      "id": "move-D-next",
+      "text": "Tiếp theo, bạn xoay mặt dưới một phần tư vòng theo chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "D",
+      "variant": "next"
+    },
+    "move-D-flow": {
+      "id": "move-D-flow",
+      "text": "Rồi đến mặt dưới. Xoay chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "D",
+      "variant": "flow"
+    },
+    "move-D-last": {
+      "id": "move-D-last",
+      "text": "Bước cuối cùng, xoay mặt dưới một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "D",
+      "variant": "last"
+    },
+    "move-D-prime-first": {
+      "id": "move-D-prime-first",
+      "text": "Bắt đầu nhé! Xoay mặt dưới một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "D'",
+      "variant": "first"
+    },
+    "move-D-prime-plain": {
+      "id": "move-D-prime-plain",
+      "text": "Xoay mặt dưới chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "D'",
+      "variant": "plain"
+    },
+    "move-D-prime-next": {
+      "id": "move-D-prime-next",
+      "text": "Tiếp theo, bạn xoay mặt dưới một phần tư vòng ngược chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "D'",
+      "variant": "next"
+    },
+    "move-D-prime-flow": {
+      "id": "move-D-prime-flow",
+      "text": "Rồi đến mặt dưới. Xoay chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "D'",
+      "variant": "flow"
+    },
+    "move-D-prime-last": {
+      "id": "move-D-prime-last",
+      "text": "Bước cuối cùng, xoay mặt dưới một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "D'",
+      "variant": "last"
+    },
+    "move-D2-first": {
+      "id": "move-D2-first",
+      "text": "Bắt đầu nhé! Xoay mặt dưới nửa vòng.",
+      "role": "move",
+      "move": "D2",
+      "variant": "first"
+    },
+    "move-D2-plain": {
+      "id": "move-D2-plain",
+      "text": "Xoay mặt dưới nửa vòng.",
+      "role": "move",
+      "move": "D2",
+      "variant": "plain"
+    },
+    "move-D2-next": {
+      "id": "move-D2-next",
+      "text": "Tiếp theo, bạn xoay mặt dưới nửa vòng nhé.",
+      "role": "move",
+      "move": "D2",
+      "variant": "next"
+    },
+    "move-D2-flow": {
+      "id": "move-D2-flow",
+      "text": "Rồi đến mặt dưới. Xoay nửa vòng.",
+      "role": "move",
+      "move": "D2",
+      "variant": "flow"
+    },
+    "move-D2-last": {
+      "id": "move-D2-last",
+      "text": "Bước cuối cùng, xoay mặt dưới nửa vòng.",
+      "role": "move",
+      "move": "D2",
+      "variant": "last"
+    },
+    "move-Dw-first": {
+      "id": "move-Dw-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt dưới một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Dw",
+      "variant": "first"
+    },
+    "move-Dw-plain": {
+      "id": "move-Dw-plain",
+      "text": "Xoay hai lớp phía mặt dưới chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Dw",
+      "variant": "plain"
+    },
+    "move-Dw-next": {
+      "id": "move-Dw-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt dưới một phần tư vòng theo chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "Dw",
+      "variant": "next"
+    },
+    "move-Dw-flow": {
+      "id": "move-Dw-flow",
+      "text": "Rồi đến hai lớp phía mặt dưới. Xoay chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Dw",
+      "variant": "flow"
+    },
+    "move-Dw-last": {
+      "id": "move-Dw-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt dưới một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Dw",
+      "variant": "last"
+    },
+    "move-Dw-prime-first": {
+      "id": "move-Dw-prime-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt dưới một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Dw'",
+      "variant": "first"
+    },
+    "move-Dw-prime-plain": {
+      "id": "move-Dw-prime-plain",
+      "text": "Xoay hai lớp phía mặt dưới chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Dw'",
+      "variant": "plain"
+    },
+    "move-Dw-prime-next": {
+      "id": "move-Dw-prime-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt dưới một phần tư vòng ngược chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "Dw'",
+      "variant": "next"
+    },
+    "move-Dw-prime-flow": {
+      "id": "move-Dw-prime-flow",
+      "text": "Rồi đến hai lớp phía mặt dưới. Xoay chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Dw'",
+      "variant": "flow"
+    },
+    "move-Dw-prime-last": {
+      "id": "move-Dw-prime-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt dưới một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Dw'",
+      "variant": "last"
+    },
+    "move-Dw2-first": {
+      "id": "move-Dw2-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt dưới nửa vòng.",
+      "role": "move",
+      "move": "Dw2",
+      "variant": "first"
+    },
+    "move-Dw2-plain": {
+      "id": "move-Dw2-plain",
+      "text": "Xoay hai lớp phía mặt dưới nửa vòng.",
+      "role": "move",
+      "move": "Dw2",
+      "variant": "plain"
+    },
+    "move-Dw2-next": {
+      "id": "move-Dw2-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt dưới nửa vòng nhé.",
+      "role": "move",
+      "move": "Dw2",
+      "variant": "next"
+    },
+    "move-Dw2-flow": {
+      "id": "move-Dw2-flow",
+      "text": "Rồi đến hai lớp phía mặt dưới. Xoay nửa vòng.",
+      "role": "move",
+      "move": "Dw2",
+      "variant": "flow"
+    },
+    "move-Dw2-last": {
+      "id": "move-Dw2-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt dưới nửa vòng.",
+      "role": "move",
+      "move": "Dw2",
+      "variant": "last"
+    },
+    "move-L-first": {
+      "id": "move-L-first",
+      "text": "Bắt đầu nhé! Xoay mặt bên trái một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "L",
+      "variant": "first"
+    },
+    "move-L-plain": {
+      "id": "move-L-plain",
+      "text": "Xoay mặt bên trái chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "L",
+      "variant": "plain"
+    },
+    "move-L-next": {
+      "id": "move-L-next",
+      "text": "Tiếp theo, bạn xoay mặt bên trái một phần tư vòng theo chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "L",
+      "variant": "next"
+    },
+    "move-L-flow": {
+      "id": "move-L-flow",
+      "text": "Rồi đến mặt bên trái. Xoay chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "L",
+      "variant": "flow"
+    },
+    "move-L-last": {
+      "id": "move-L-last",
+      "text": "Bước cuối cùng, xoay mặt bên trái một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "L",
+      "variant": "last"
+    },
+    "move-L-prime-first": {
+      "id": "move-L-prime-first",
+      "text": "Bắt đầu nhé! Xoay mặt bên trái một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "L'",
+      "variant": "first"
+    },
+    "move-L-prime-plain": {
+      "id": "move-L-prime-plain",
+      "text": "Xoay mặt bên trái chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "L'",
+      "variant": "plain"
+    },
+    "move-L-prime-next": {
+      "id": "move-L-prime-next",
+      "text": "Tiếp theo, bạn xoay mặt bên trái một phần tư vòng ngược chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "L'",
+      "variant": "next"
+    },
+    "move-L-prime-flow": {
+      "id": "move-L-prime-flow",
+      "text": "Rồi đến mặt bên trái. Xoay chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "L'",
+      "variant": "flow"
+    },
+    "move-L-prime-last": {
+      "id": "move-L-prime-last",
+      "text": "Bước cuối cùng, xoay mặt bên trái một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "L'",
+      "variant": "last"
+    },
+    "move-L2-first": {
+      "id": "move-L2-first",
+      "text": "Bắt đầu nhé! Xoay mặt bên trái nửa vòng.",
+      "role": "move",
+      "move": "L2",
+      "variant": "first"
+    },
+    "move-L2-plain": {
+      "id": "move-L2-plain",
+      "text": "Xoay mặt bên trái nửa vòng.",
+      "role": "move",
+      "move": "L2",
+      "variant": "plain"
+    },
+    "move-L2-next": {
+      "id": "move-L2-next",
+      "text": "Tiếp theo, bạn xoay mặt bên trái nửa vòng nhé.",
+      "role": "move",
+      "move": "L2",
+      "variant": "next"
+    },
+    "move-L2-flow": {
+      "id": "move-L2-flow",
+      "text": "Rồi đến mặt bên trái. Xoay nửa vòng.",
+      "role": "move",
+      "move": "L2",
+      "variant": "flow"
+    },
+    "move-L2-last": {
+      "id": "move-L2-last",
+      "text": "Bước cuối cùng, xoay mặt bên trái nửa vòng.",
+      "role": "move",
+      "move": "L2",
+      "variant": "last"
+    },
+    "move-Lw-first": {
+      "id": "move-Lw-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt bên trái một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Lw",
+      "variant": "first"
+    },
+    "move-Lw-plain": {
+      "id": "move-Lw-plain",
+      "text": "Xoay hai lớp phía mặt bên trái chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Lw",
+      "variant": "plain"
+    },
+    "move-Lw-next": {
+      "id": "move-Lw-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt bên trái một phần tư vòng theo chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "Lw",
+      "variant": "next"
+    },
+    "move-Lw-flow": {
+      "id": "move-Lw-flow",
+      "text": "Rồi đến hai lớp phía mặt bên trái. Xoay chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Lw",
+      "variant": "flow"
+    },
+    "move-Lw-last": {
+      "id": "move-Lw-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt bên trái một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Lw",
+      "variant": "last"
+    },
+    "move-Lw-prime-first": {
+      "id": "move-Lw-prime-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt bên trái một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Lw'",
+      "variant": "first"
+    },
+    "move-Lw-prime-plain": {
+      "id": "move-Lw-prime-plain",
+      "text": "Xoay hai lớp phía mặt bên trái chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Lw'",
+      "variant": "plain"
+    },
+    "move-Lw-prime-next": {
+      "id": "move-Lw-prime-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt bên trái một phần tư vòng ngược chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "Lw'",
+      "variant": "next"
+    },
+    "move-Lw-prime-flow": {
+      "id": "move-Lw-prime-flow",
+      "text": "Rồi đến hai lớp phía mặt bên trái. Xoay chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Lw'",
+      "variant": "flow"
+    },
+    "move-Lw-prime-last": {
+      "id": "move-Lw-prime-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt bên trái một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Lw'",
+      "variant": "last"
+    },
+    "move-Lw2-first": {
+      "id": "move-Lw2-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt bên trái nửa vòng.",
+      "role": "move",
+      "move": "Lw2",
+      "variant": "first"
+    },
+    "move-Lw2-plain": {
+      "id": "move-Lw2-plain",
+      "text": "Xoay hai lớp phía mặt bên trái nửa vòng.",
+      "role": "move",
+      "move": "Lw2",
+      "variant": "plain"
+    },
+    "move-Lw2-next": {
+      "id": "move-Lw2-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt bên trái nửa vòng nhé.",
+      "role": "move",
+      "move": "Lw2",
+      "variant": "next"
+    },
+    "move-Lw2-flow": {
+      "id": "move-Lw2-flow",
+      "text": "Rồi đến hai lớp phía mặt bên trái. Xoay nửa vòng.",
+      "role": "move",
+      "move": "Lw2",
+      "variant": "flow"
+    },
+    "move-Lw2-last": {
+      "id": "move-Lw2-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt bên trái nửa vòng.",
+      "role": "move",
+      "move": "Lw2",
+      "variant": "last"
+    },
+    "move-B-first": {
+      "id": "move-B-first",
+      "text": "Bắt đầu nhé! Xoay mặt phía sau một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "B",
+      "variant": "first"
+    },
+    "move-B-plain": {
+      "id": "move-B-plain",
+      "text": "Xoay mặt phía sau chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "B",
+      "variant": "plain"
+    },
+    "move-B-next": {
+      "id": "move-B-next",
+      "text": "Tiếp theo, bạn xoay mặt phía sau một phần tư vòng theo chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "B",
+      "variant": "next"
+    },
+    "move-B-flow": {
+      "id": "move-B-flow",
+      "text": "Rồi đến mặt phía sau. Xoay chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "B",
+      "variant": "flow"
+    },
+    "move-B-last": {
+      "id": "move-B-last",
+      "text": "Bước cuối cùng, xoay mặt phía sau một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "B",
+      "variant": "last"
+    },
+    "move-B-prime-first": {
+      "id": "move-B-prime-first",
+      "text": "Bắt đầu nhé! Xoay mặt phía sau một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "B'",
+      "variant": "first"
+    },
+    "move-B-prime-plain": {
+      "id": "move-B-prime-plain",
+      "text": "Xoay mặt phía sau chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "B'",
+      "variant": "plain"
+    },
+    "move-B-prime-next": {
+      "id": "move-B-prime-next",
+      "text": "Tiếp theo, bạn xoay mặt phía sau một phần tư vòng ngược chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "B'",
+      "variant": "next"
+    },
+    "move-B-prime-flow": {
+      "id": "move-B-prime-flow",
+      "text": "Rồi đến mặt phía sau. Xoay chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "B'",
+      "variant": "flow"
+    },
+    "move-B-prime-last": {
+      "id": "move-B-prime-last",
+      "text": "Bước cuối cùng, xoay mặt phía sau một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "B'",
+      "variant": "last"
+    },
+    "move-B2-first": {
+      "id": "move-B2-first",
+      "text": "Bắt đầu nhé! Xoay mặt phía sau nửa vòng.",
+      "role": "move",
+      "move": "B2",
+      "variant": "first"
+    },
+    "move-B2-plain": {
+      "id": "move-B2-plain",
+      "text": "Xoay mặt phía sau nửa vòng.",
+      "role": "move",
+      "move": "B2",
+      "variant": "plain"
+    },
+    "move-B2-next": {
+      "id": "move-B2-next",
+      "text": "Tiếp theo, bạn xoay mặt phía sau nửa vòng nhé.",
+      "role": "move",
+      "move": "B2",
+      "variant": "next"
+    },
+    "move-B2-flow": {
+      "id": "move-B2-flow",
+      "text": "Rồi đến mặt phía sau. Xoay nửa vòng.",
+      "role": "move",
+      "move": "B2",
+      "variant": "flow"
+    },
+    "move-B2-last": {
+      "id": "move-B2-last",
+      "text": "Bước cuối cùng, xoay mặt phía sau nửa vòng.",
+      "role": "move",
+      "move": "B2",
+      "variant": "last"
+    },
+    "move-Bw-first": {
+      "id": "move-Bw-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt phía sau một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Bw",
+      "variant": "first"
+    },
+    "move-Bw-plain": {
+      "id": "move-Bw-plain",
+      "text": "Xoay hai lớp phía mặt phía sau chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Bw",
+      "variant": "plain"
+    },
+    "move-Bw-next": {
+      "id": "move-Bw-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt phía sau một phần tư vòng theo chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "Bw",
+      "variant": "next"
+    },
+    "move-Bw-flow": {
+      "id": "move-Bw-flow",
+      "text": "Rồi đến hai lớp phía mặt phía sau. Xoay chín mươi độ theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Bw",
+      "variant": "flow"
+    },
+    "move-Bw-last": {
+      "id": "move-Bw-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt phía sau một phần tư vòng theo chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Bw",
+      "variant": "last"
+    },
+    "move-Bw-prime-first": {
+      "id": "move-Bw-prime-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt phía sau một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Bw'",
+      "variant": "first"
+    },
+    "move-Bw-prime-plain": {
+      "id": "move-Bw-prime-plain",
+      "text": "Xoay hai lớp phía mặt phía sau chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Bw'",
+      "variant": "plain"
+    },
+    "move-Bw-prime-next": {
+      "id": "move-Bw-prime-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt phía sau một phần tư vòng ngược chiều kim đồng hồ nhé.",
+      "role": "move",
+      "move": "Bw'",
+      "variant": "next"
+    },
+    "move-Bw-prime-flow": {
+      "id": "move-Bw-prime-flow",
+      "text": "Rồi đến hai lớp phía mặt phía sau. Xoay chín mươi độ ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Bw'",
+      "variant": "flow"
+    },
+    "move-Bw-prime-last": {
+      "id": "move-Bw-prime-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt phía sau một phần tư vòng ngược chiều kim đồng hồ.",
+      "role": "move",
+      "move": "Bw'",
+      "variant": "last"
+    },
+    "move-Bw2-first": {
+      "id": "move-Bw2-first",
+      "text": "Bắt đầu nhé! Xoay hai lớp phía mặt phía sau nửa vòng.",
+      "role": "move",
+      "move": "Bw2",
+      "variant": "first"
+    },
+    "move-Bw2-plain": {
+      "id": "move-Bw2-plain",
+      "text": "Xoay hai lớp phía mặt phía sau nửa vòng.",
+      "role": "move",
+      "move": "Bw2",
+      "variant": "plain"
+    },
+    "move-Bw2-next": {
+      "id": "move-Bw2-next",
+      "text": "Tiếp theo, bạn xoay hai lớp phía mặt phía sau nửa vòng nhé.",
+      "role": "move",
+      "move": "Bw2",
+      "variant": "next"
+    },
+    "move-Bw2-flow": {
+      "id": "move-Bw2-flow",
+      "text": "Rồi đến hai lớp phía mặt phía sau. Xoay nửa vòng.",
+      "role": "move",
+      "move": "Bw2",
+      "variant": "flow"
+    },
+    "move-Bw2-last": {
+      "id": "move-Bw2-last",
+      "text": "Bước cuối cùng, xoay hai lớp phía mặt phía sau nửa vòng.",
+      "role": "move",
+      "move": "Bw2",
+      "variant": "last"
+    },
+    "intro-2-a": {
+      "id": "intro-2-a",
+      "text": "Chào bạn! Cùng Rubi giải chính khối Rubik hai nhân hai này nhé. Hãy đặt khối cùng hướng như hình và làm theo từng chuyển động.",
+      "role": "intro",
+      "size": 2
+    },
+    "intro-2-b": {
+      "id": "intro-2-b",
+      "text": "Sẵn sàng chưa? Đây là lời giải dành riêng cho khối Rubik hai nhân hai của bạn. Đặt khối đúng hướng như lúc nhập màu, rồi chúng ta bắt đầu.",
+      "role": "intro",
+      "size": 2
+    },
+    "intro-2-c": {
+      "id": "intro-2-c",
+      "text": "Không cần vội đâu! Rubi sẽ cùng bạn giải khối hai nhân hai theo từng bước. Giữ nguyên hệ hướng ban đầu; hình minh họa có thể đổi góc để bạn dễ quan sát.",
+      "role": "intro",
+      "size": 2
+    },
+    "intro-3-a": {
+      "id": "intro-3-a",
+      "text": "Chào bạn! Cùng Rubi giải chính khối Rubik ba nhân ba này nhé. Hãy đặt khối cùng hướng như hình và làm theo từng chuyển động.",
+      "role": "intro",
+      "size": 3
+    },
+    "intro-3-b": {
+      "id": "intro-3-b",
+      "text": "Sẵn sàng chưa? Đây là lời giải dành riêng cho khối Rubik ba nhân ba của bạn. Đặt khối đúng hướng như lúc nhập màu, rồi chúng ta bắt đầu.",
+      "role": "intro",
+      "size": 3
+    },
+    "intro-3-c": {
+      "id": "intro-3-c",
+      "text": "Không cần vội đâu! Rubi sẽ cùng bạn giải khối ba nhân ba theo từng bước. Giữ nguyên hệ hướng ban đầu; hình minh họa có thể đổi góc để bạn dễ quan sát.",
+      "role": "intro",
+      "size": 3
+    },
+    "intro-4-a": {
+      "id": "intro-4-a",
+      "text": "Chào bạn! Cùng Rubi giải chính khối Rubik bốn nhân bốn này nhé. Hãy đặt khối cùng hướng như hình và làm theo từng chuyển động.",
+      "role": "intro",
+      "size": 4
+    },
+    "intro-4-b": {
+      "id": "intro-4-b",
+      "text": "Sẵn sàng chưa? Đây là lời giải dành riêng cho khối Rubik bốn nhân bốn của bạn. Đặt khối đúng hướng như lúc nhập màu, rồi chúng ta bắt đầu.",
+      "role": "intro",
+      "size": 4
+    },
+    "intro-4-c": {
+      "id": "intro-4-c",
+      "text": "Không cần vội đâu! Rubi sẽ cùng bạn giải khối bốn nhân bốn theo từng bước. Giữ nguyên hệ hướng ban đầu; hình minh họa có thể đổi góc để bạn dễ quan sát.",
+      "role": "intro",
+      "size": 4
+    },
+    "intro-5-a": {
+      "id": "intro-5-a",
+      "text": "Chào bạn! Cùng Rubi giải chính khối Rubik năm nhân năm này nhé. Hãy đặt khối cùng hướng như hình và làm theo từng chuyển động.",
+      "role": "intro",
+      "size": 5
+    },
+    "intro-5-b": {
+      "id": "intro-5-b",
+      "text": "Sẵn sàng chưa? Đây là lời giải dành riêng cho khối Rubik năm nhân năm của bạn. Đặt khối đúng hướng như lúc nhập màu, rồi chúng ta bắt đầu.",
+      "role": "intro",
+      "size": 5
+    },
+    "intro-5-c": {
+      "id": "intro-5-c",
+      "text": "Không cần vội đâu! Rubi sẽ cùng bạn giải khối năm nhân năm theo từng bước. Giữ nguyên hệ hướng ban đầu; hình minh họa có thể đổi góc để bạn dễ quan sát.",
+      "role": "intro",
+      "size": 5
+    },
+    "outro-a": {
+      "id": "outro-a",
+      "text": "Tuyệt vời! Tất cả các mặt đã về đúng trạng thái chuẩn. Bạn đã đi hết lời giải rồi!",
+      "role": "outro"
+    },
+    "outro-b": {
+      "id": "outro-b",
+      "text": "Xong rồi! Nhìn lại khối lúc đầu và bây giờ nào. Nếu muốn luyện thêm, bạn có thể lưu video hoặc tua lại từng bước.",
+      "role": "outro"
+    },
+    "outro-c": {
+      "id": "outro-c",
+      "text": "Chúc mừng bạn! Khối Rubik đã hoàn chỉnh. Hãy thử thực hiện lại lời giải một lần nữa để quen tay nhé.",
+      "role": "outro"
+    },
+    "group-right-up-a": {
+      "id": "group-right-up-a",
+      "text": "Đoạn tiếp theo có bốn phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.",
+      "role": "group",
+      "moves": [
+        "R",
+        "U",
+        "R'",
+        "U'"
+      ]
+    },
+    "group-right-up-b": {
+      "id": "group-right-up-b",
+      "text": "Mình sẽ chia lời giải thành một cụm bốn bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.",
+      "role": "group",
+      "moves": [
+        "R",
+        "U",
+        "R'",
+        "U'"
+      ]
+    },
+    "group-left-up-a": {
+      "id": "group-left-up-a",
+      "text": "Đoạn tiếp theo có bốn phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.",
+      "role": "group",
+      "moves": [
+        "L'",
+        "U'",
+        "L",
+        "U"
+      ]
+    },
+    "group-left-up-b": {
+      "id": "group-left-up-b",
+      "text": "Mình sẽ chia lời giải thành một cụm bốn bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.",
+      "role": "group",
+      "moves": [
+        "L'",
+        "U'",
+        "L",
+        "U"
+      ]
+    },
+    "group-right-up-inverse-a": {
+      "id": "group-right-up-inverse-a",
+      "text": "Đoạn tiếp theo có bốn phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.",
+      "role": "group",
+      "moves": [
+        "U",
+        "R",
+        "U'",
+        "R'"
+      ]
+    },
+    "group-right-up-inverse-b": {
+      "id": "group-right-up-inverse-b",
+      "text": "Mình sẽ chia lời giải thành một cụm bốn bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.",
+      "role": "group",
+      "moves": [
+        "U",
+        "R",
+        "U'",
+        "R'"
+      ]
+    },
+    "group-left-up-inverse-a": {
+      "id": "group-left-up-inverse-a",
+      "text": "Đoạn tiếp theo có bốn phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.",
+      "role": "group",
+      "moves": [
+        "U'",
+        "L'",
+        "U",
+        "L"
+      ]
+    },
+    "group-left-up-inverse-b": {
+      "id": "group-left-up-inverse-b",
+      "text": "Mình sẽ chia lời giải thành một cụm bốn bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.",
+      "role": "group",
+      "moves": [
+        "U'",
+        "L'",
+        "U",
+        "L"
+      ]
+    },
+    "group-front-sequence-a": {
+      "id": "group-front-sequence-a",
+      "text": "Đoạn tiếp theo có sáu phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.",
+      "role": "group",
+      "moves": [
+        "F",
+        "R",
+        "U",
+        "R'",
+        "U'",
+        "F'"
+      ]
+    },
+    "group-front-sequence-b": {
+      "id": "group-front-sequence-b",
+      "text": "Mình sẽ chia lời giải thành một cụm sáu bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.",
+      "role": "group",
+      "moves": [
+        "F",
+        "R",
+        "U",
+        "R'",
+        "U'",
+        "F'"
+      ]
+    },
+    "group-right-double-a": {
+      "id": "group-right-double-a",
+      "text": "Đoạn tiếp theo có ba phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.",
+      "role": "group",
+      "moves": [
+        "R",
+        "U2",
+        "R'"
+      ]
+    },
+    "group-right-double-b": {
+      "id": "group-right-double-b",
+      "text": "Mình sẽ chia lời giải thành một cụm ba bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.",
+      "role": "group",
+      "moves": [
+        "R",
+        "U2",
+        "R'"
+      ]
+    },
+    "group-left-double-a": {
+      "id": "group-left-double-a",
+      "text": "Đoạn tiếp theo có ba phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.",
+      "role": "group",
+      "moves": [
+        "L'",
+        "U2",
+        "L"
+      ]
+    },
+    "group-left-double-b": {
+      "id": "group-left-double-b",
+      "text": "Mình sẽ chia lời giải thành một cụm ba bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.",
+      "role": "group",
+      "moves": [
+        "L'",
+        "U2",
+        "L"
+      ]
+    },
+    "group-front-inverse-a": {
+      "id": "group-front-inverse-a",
+      "text": "Đoạn tiếp theo có sáu phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.",
+      "role": "group",
+      "moves": [
+        "F",
+        "U",
+        "R",
+        "U'",
+        "R'",
+        "F'"
+      ]
+    },
+    "group-front-inverse-b": {
+      "id": "group-front-inverse-b",
+      "text": "Mình sẽ chia lời giải thành một cụm sáu bước cho dễ nhớ. Giữ nguyên hướng khối trong cả cụm này nhé.",
+      "role": "group",
+      "moves": [
+        "F",
+        "U",
+        "R",
+        "U'",
+        "R'",
+        "F'"
+      ]
+    },
+    "face-U-a": {
+      "id": "face-U-a",
+      "text": "Bạn thấy không? Mặt trên trên hình đã đồng màu và đúng vị trí. Cùng tiếp tục các bước còn lại.",
+      "role": "milestone",
+      "face": "U"
+    },
+    "face-U-b": {
+      "id": "face-U-b",
+      "text": "Một tiến bộ nhỏ rồi! Mặt trên đang ở trạng thái chuẩn. Chúng ta vẫn còn các phép xoay tiếp theo.",
+      "role": "milestone",
+      "face": "U"
+    },
+    "face-R-a": {
+      "id": "face-R-a",
+      "text": "Bạn thấy không? Mặt bên phải trên hình đã đồng màu và đúng vị trí. Cùng tiếp tục các bước còn lại.",
+      "role": "milestone",
+      "face": "R"
+    },
+    "face-R-b": {
+      "id": "face-R-b",
+      "text": "Một tiến bộ nhỏ rồi! Mặt bên phải đang ở trạng thái chuẩn. Chúng ta vẫn còn các phép xoay tiếp theo.",
+      "role": "milestone",
+      "face": "R"
+    },
+    "face-F-a": {
+      "id": "face-F-a",
+      "text": "Bạn thấy không? Mặt phía trước trên hình đã đồng màu và đúng vị trí. Cùng tiếp tục các bước còn lại.",
+      "role": "milestone",
+      "face": "F"
+    },
+    "face-F-b": {
+      "id": "face-F-b",
+      "text": "Một tiến bộ nhỏ rồi! Mặt phía trước đang ở trạng thái chuẩn. Chúng ta vẫn còn các phép xoay tiếp theo.",
+      "role": "milestone",
+      "face": "F"
+    },
+    "face-D-a": {
+      "id": "face-D-a",
+      "text": "Bạn thấy không? Mặt dưới trên hình đã đồng màu và đúng vị trí. Cùng tiếp tục các bước còn lại.",
+      "role": "milestone",
+      "face": "D"
+    },
+    "face-D-b": {
+      "id": "face-D-b",
+      "text": "Một tiến bộ nhỏ rồi! Mặt dưới đang ở trạng thái chuẩn. Chúng ta vẫn còn các phép xoay tiếp theo.",
+      "role": "milestone",
+      "face": "D"
+    },
+    "face-L-a": {
+      "id": "face-L-a",
+      "text": "Bạn thấy không? Mặt bên trái trên hình đã đồng màu và đúng vị trí. Cùng tiếp tục các bước còn lại.",
+      "role": "milestone",
+      "face": "L"
+    },
+    "face-L-b": {
+      "id": "face-L-b",
+      "text": "Một tiến bộ nhỏ rồi! Mặt bên trái đang ở trạng thái chuẩn. Chúng ta vẫn còn các phép xoay tiếp theo.",
+      "role": "milestone",
+      "face": "L"
+    },
+    "face-B-a": {
+      "id": "face-B-a",
+      "text": "Bạn thấy không? Mặt phía sau trên hình đã đồng màu và đúng vị trí. Cùng tiếp tục các bước còn lại.",
+      "role": "milestone",
+      "face": "B"
+    },
+    "face-B-b": {
+      "id": "face-B-b",
+      "text": "Một tiến bộ nhỏ rồi! Mặt phía sau đang ở trạng thái chuẩn. Chúng ta vẫn còn các phép xoay tiếp theo.",
+      "role": "milestone",
+      "face": "B"
+    },
+    "checkpoint-a": {
+      "id": "checkpoint-a",
+      "text": "Đến đây, bạn có thể tạm dừng và đối chiếu các mặt nhìn thấy với khối trên màn hình. Khớp rồi thì mình tiếp tục.",
+      "role": "checkpoint"
+    },
+    "checkpoint-b": {
+      "id": "checkpoint-b",
+      "text": "Nếu bạn chưa xoay kịp, cứ tạm dừng nhé. Quan sát khối thật, sau đó phát tiếp từ vị trí này.",
+      "role": "checkpoint"
+    },
+    "checkpoint-c": {
+      "id": "checkpoint-c",
+      "text": "Giữ đúng hướng ban đầu của khối. Nếu chưa khớp hình, hãy tua lại bước trước để kiểm tra.",
+      "role": "checkpoint"
+    },
+    "view-B": {
+      "id": "view-B",
+      "text": "Để dễ quan sát mặt phía sau, hình minh họa sẽ đổi góc nhìn. Hãy giữ nguyên tên các mặt theo hướng ban đầu của khối.",
+      "role": "view",
+      "face": "B"
+    },
+    "view-D": {
+      "id": "view-D",
+      "text": "Để dễ quan sát mặt dưới, hình minh họa sẽ đổi góc nhìn. Hãy giữ nguyên tên các mặt theo hướng ban đầu của khối.",
+      "role": "view",
+      "face": "D"
+    },
+    "view-L": {
+      "id": "view-L",
+      "text": "Để dễ quan sát mặt bên trái, hình minh họa sẽ đổi góc nhìn. Hãy giữ nguyên tên các mặt theo hướng ban đầu của khối.",
+      "role": "view",
+      "face": "L"
+    }
+  }
+}

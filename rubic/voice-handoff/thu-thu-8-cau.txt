@@ -1,0 +1,17 @@
+Hãy lặp lại nguyên văn phần bên dưới, không thêm mở đầu, không đọc số thứ tự, giữ nguyên từng đoạn. Sau đó có thể dùng tính năng Đọc to trên câu trả lời.
+
+Chào bạn! Cùng Rubi giải chính khối Rubik ba nhân ba này nhé. Hãy đặt khối cùng hướng như hình và làm theo từng chuyển động.
+
+Bắt đầu nhé! Xoay mặt bên phải một phần tư vòng theo chiều kim đồng hồ.
+
+Tiếp theo, bạn xoay mặt trên một phần tư vòng theo chiều kim đồng hồ nhé.
+
+Rồi đến mặt bên phải. Xoay chín mươi độ ngược chiều kim đồng hồ.
+
+Bước cuối cùng, xoay mặt trên một phần tư vòng ngược chiều kim đồng hồ.
+
+Đoạn tiếp theo có bốn phép xoay liên tiếp. Hãy theo dõi công thức trên màn hình, rồi làm từng bước cùng Rubi.
+
+Đến đây, bạn có thể tạm dừng và đối chiếu các mặt nhìn thấy với khối trên màn hình. Khớp rồi thì mình tiếp tục.
+
+Tuyệt vời! Tất cả các mặt đã về đúng trạng thái chuẩn. Bạn đã đi hết lời giải rồi!

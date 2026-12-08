@@ -11,3 +11,4 @@ Development only. Production V4 stays unchanged. This branch deliberately has no
 - Review exact words, pronunciation, especially "ngược", "theo", half turn and wide turns; verify clip boundaries and loudness. Approve each manifest entry only after listening; publish the complete reviewed bank, set manifest.approved=true, then run actual browser export and mobile acceptance before production promotion.
 - OpenAI Realtime docs: https://developers.openai.com/api/docs/guides/realtime-conversations
 - This branch has no recorded OpenAI assets yet. The generated voice is AI, not a human or an exact copy of ChatGPT's app voice.
+- ChatGPT Read Aloud handoff: [voice-handoff/README.md](voice-handoff/README.md). Includes the full 229-clip catalog, an eight-line recording pilot, cut markers, and a draft-only MP3 importer. No recorded assets or approvals are included.
