@@ -61,6 +61,7 @@
 
 .nx-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.nx-picker button{display:grid;justify-items:center;gap:5px;padding:7px 3px;font-size:13px;min-height:72px}.nx-picker button.active{border-color:var(--cyan);background:#163540;color:var(--cyan)}.nx-mini{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:2px;width:42px;aspect-ratio:1;background:#0b1423;padding:3px;border-radius:5px;flex:none}.nx-mini i{aspect-ratio:1;border-radius:2px}.quest-hero>.nx-mini{width:85%;max-width:115px;justify-self:center}.quest-node .nx-mini{width:33px}.nx-cubie .side.F{transform:translateZ(var(--half))}.nx-cubie .side.B{transform:rotateY(180deg) translateZ(var(--half))}.nx-cubie .side.R{transform:rotateY(90deg) translateZ(var(--half))}.nx-cubie .side.L{transform:rotateY(-90deg) translateZ(var(--half))}.nx-cubie .side.U{transform:rotateX(90deg) translateZ(var(--half))}.nx-cubie .side.D{transform:rotateX(-90deg) translateZ(var(--half))}.nx-cubie .side.sticker:after{inset:1px;border-radius:3px}.nx-turns.wide-turns>div{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}.nx-turns.wide-turns button{font-size:11px;min-height:39px;padding:3px 0}.nx-faces .facegrid{gap:2px}.nx-scan #captured .nx-mini{width:100%;max-width:32px;gap:1px}.nx-solver .game-progress .actions{margin-top:5px}.nx-solver .game-progress .actions button{padding:5px;min-height:38px;font-size:12px}.nx-solver .game-dock .game-calculate{grid-column:1/-1}.nx-game .training-target p{font-size:11px}.nx-game .game-top-title strong{font-size:14px}.nx-game .training-turns button{min-height:44px}.nx-game .wide-turns button{min-height:38px}.nx-scan .camera{width:100%;height:100%}
 @media(max-height:600px) and (min-width:760px) and (pointer:coarse){.nx-solver .game-instruction{grid-column:2;grid-row:2}.nx-solver .game-progress{grid-column:2;grid-row:3}.nx-solver .game-dock{grid-column:2;grid-row:4}}
+.nx-control-block{min-width:0;min-height:0}.nx-layer-tabs{display:flex;gap:5px;margin-bottom:5px}.nx-layer-tabs button{flex:1;min-height:32px;padding:4px;font-size:11px}.nx-layer-tabs button[aria-pressed=true]{background:#16434b;border-color:var(--cyan);color:var(--cyan)}@media(max-height:600px) and (min-width:760px) and (pointer:coarse){.nx-game .nx-control-block{grid-column:2;grid-row:3}}@media(max-height:530px) and (max-width:759px){.nx-layer-tabs button{min-height:28px;font-size:10px}.nx-layer-tabs{margin-bottom:3px}}
 </style><title>RUBIC — Học giải Rubik 3×3</title></head><body><header><a class="brand" href="#home"><span class="logo">◈</span> RUBIC<span class="dot">.</span></a><div class="header-tools"><span class="pill academy-brand-pill">QUEST · V3</span><button class="music-control" data-action="music-toggle" aria-label="Nhạc nền">♫</button></div></header><main id="app"></main><nav id="nav" aria-label="Menu chính"></nav><div id="toast" role="status" aria-live="polite"></div><script type="module">const FACES='URFDLB';
 const COLORS={U:'#f4f5fa',R:'#f34b58',F:'#25c77e',D:'#f9d34f',L:'#ff963c',B:'#427df5'};
 const LABELS={U:'Trắng',R:'Đỏ',F:'Xanh lá',D:'Vàng',L:'Cam',B:'Xanh dương'};
@@ -935,8 +936,8 @@ function nxCases(n){
   add('edge','Tâm & cạnh','Khôi phục cụm cạnh','Mẫu luyện phối hợp lớp rộng, mặt trước và mặt trên.',"Rw U Rw' F R' F' R");
   add('inner','Tâm & cạnh','Tách lớp trong','Rw R′ chỉ xoay lớp thứ hai bên phải.',"Rw R' U R Rw' U'");
  }
- add('checker','Hình mẫu','Hình đối xứng','Tạo hình mẫu bằng sáu nửa vòng.','U2 D2 R2 L2 F2 B2',true);
- add('stripes','Hình mẫu','Sọc màu','Tạo hình sọc từ khối chuẩn.','F2 B2',true);
+ add('checker','Hình mẫu',n===2?'Hai nửa vòng':'Bàn cờ',n===2?'Tạo hình bằng hai nửa vòng khác trục.':'Tạo hình bàn cờ bằng sáu nửa vòng.',n===2?'R2 U2':'U2 D2 R2 L2 F2 B2',true);
+ add('stripes','Hình mẫu','Sọc màu','Tạo hình sọc từ khối chuẩn.',n===2?'F2':'F2 B2',true);
  if(n>=4)add('widepattern','Hình mẫu','Sọc lớp rộng','Tạo hình với các lớp trong.','Rw2 Uw2',true);
  return list;
 }
@@ -1233,6 +1234,7 @@ async function startVerify(){
 }
 
 
+let nxWide=false;
 let puzzleSize=3;try{const n=+localStorage.getItem('rubic-puzzle-size');if(PUZZLE_SIZES.includes(n))puzzleSize=n}catch{}
 let nxState=null,nxHistory=[],nxCase=null,nxInitial=null,nxSolution=[],nxCursor=0,nxDone=false,nxVisible=true,nxBusy=false,nxPage='',nxDraft='',nxSelected='U',nxFaces={},nxFace=0,nxStream=null,nxEpoch=0,nxMessage='',nxView=[-24,-34],nxStarted=0,nxHints=0,nxRecords={};
 try{nxRecords=JSON.parse(localStorage.getItem('rubic-multi-records')||'{}')||{}}catch{}
@@ -1258,7 +1260,7 @@ function nxCatalog(){
 function nxProfile(){const list=nxRecordsFor();return '<section class="academy-page"><h2>Thành tích '+nxSizeLabel()+'</h2>'+nxPicker()+'<div class="academy-score"><div><strong>'+list.length*100+'</strong><small>XP</small></div><div><strong>'+list.length+'</strong><small>Màn hoàn thành</small></div><div><strong>'+nxCases(puzzleSize).length+'</strong><small>Tổng số màn</small></div></div><div class="academy-records">'+list.map(t=>'<button data-nx-case="'+t.id+'"><span><strong>'+esc(t.title)+'</strong><small>'+nxRecords[nxRecordKey(t.id)].seconds+' giây</small></span><b>'+nxRecords[nxRecordKey(t.id)].moves+' bước</b></button>').join('')+'</div>'+soundSettings()+'</section>'}
 function nxBegin(id){
  const t=nxCases(puzzleSize).find(t=>t.id===id);if(!t)return;
- nxCase=t;nxState=t.start;nxHistory=[];nxSolution=[];nxCursor=0;nxDone=false;nxVisible=true;nxView=[-24,-34];nxPage='case';nxStarted=Date.now();nxHints=0;nxMessage='';go('practice');
+ nxWide=t.seq[0].includes('w');nxCase=t;nxState=t.start;nxHistory=[];nxSolution=[];nxCursor=0;nxDone=false;nxVisible=true;nxView=[-24,-34];nxPage='case';nxStarted=Date.now();nxHints=0;nxMessage='';go('practice');
 }
 function nxFormula(){
  const seq=nxCase?.seq||[],checkpoints=new Map([[nxCase.start,0]]);let s=nxCase.start;for(let i=0;i<seq.length;i++){s=nxTurn(puzzleSize,s,seq[i]);checkpoints.set(s,i+1)}
@@ -1266,7 +1268,7 @@ function nxFormula(){
  const route=[...nxInverse(nxHistory.slice(at)),...seq.slice(prefix)];return {prefix,route,deviated:at<nxHistory.length};
 }
 function nxControls(next=null){
- const n=puzzleSize,faces=[...FACES];return '<div class="training-turns nx-turns '+(n>=4?'wide-turns':'')+'">'+faces.map(f=>'<div>'+nxMoves(n).filter(m=>m[0]===f).map(m=>'<button data-nx-move="'+esc(m)+'" class="'+(m===next?'formula-next':'')+'" style="--face-color:'+COLORS[f]+'" '+(nxDone?'disabled':'')+'>'+notation(m)+'</button>').join('')+'</div>').join('')+'</div>';
+ const n=puzzleSize,faces=[...FACES];return '<div class="nx-control-block">'+(n>=4?'<div class="nx-layer-tabs"><button data-nx-action="outer" aria-pressed="'+!nxWide+'">Lớp ngoài</button><button data-nx-action="wide" aria-pressed="'+nxWide+'">Hai lớp (w)</button></div>':'')+'<div class="training-turns nx-turns">'+faces.map(f=>'<div>'+nxMoves(n).filter(m=>m[0]===f&&m.includes('w')=== (n>=4&&nxWide)).map(m=>'<button data-nx-move="'+esc(m)+'" class="'+(m===next?'formula-next':'')+'" style="--face-color:'+COLORS[f]+'" '+(nxDone?'disabled':'')+'>'+notation(m)+'</button>').join('')+'</div>').join('')+'</div></div>';
 }
 function nxGame(){
  const t=nxCase,s=nxFormula(),next=nxVisible?s.route[0]:null,completed=nxDone,formula=nxVisible?t.seq.map((m,i)=>'<span class="formula-chip '+(i<s.prefix?'past':i===s.prefix&&!s.deviated&&!completed?'current':'')+'">'+notation(m)+'</span>').join(''):'';
@@ -1287,7 +1289,7 @@ function nxEditor(){
 }
 function nxScan(){
  const n=puzzleSize,f=FACES[nxFace],total=Object.keys(nxFaces).length;
- return '<section class="game-shell scan-game nx-scan"><div class="game-top"><button data-action="home">‹</button><div class="game-top-title"><strong>Quét '+nxSizeLabel()+'</strong><small>Quét từng mặt có định hướng</small></div><span class="game-counter">'+total+'/6</span></div><div class="scan-hud"><div class="row"><strong>Mặt '+f+' · '+LABELS[f]+'</strong><span>'+total*n*n+'/'+6*n*n+' ô</span></div><div class="bar"><i style="width:'+total/6*100+'%"></i></div></div><div class="scan-stage"><div class="camera"><video autoplay muted playsinline></video><div class="scanframe" style="grid-template-columns:repeat('+n+',1fr);grid-template-rows:repeat('+n+',1fr)">'+'<i></i>'.repeat(n*n)+'</div></div></div><canvas hidden></canvas><div class="scan-note"><p id="nxScanStatus">'+esc(nxMessage||'Căn mặt '+f+' vào lưới. '+(n%2?'Giữ tâm đúng màu.':'Khối chẵn không có tâm cố định; xác định mặt theo hướng và phối màu.'))+'</p></div><div id="captured">'+[...FACES].map((face,i)=>'<button class="liveface '+(nxFaces[face]?'done':'')+'" data-nx-face="'+i+'"><small>'+face+'</small>'+nxMini(nxFaces[face]?nxFaces[face].repeat(6):'?'.repeat(6*n*n),n)+'</button>').join('')+'</div><div class="game-dock scan-dock"><button data-nx-action="camera">'+(nxStream?'Tắt':'Camera')+'</button><button data-nx-action="capture" '+(!nxStream?'disabled':'')+'>Chụp</button><button class="game-next" data-nx-action="review">Kiểm tra →</button></div></section>';
+ return '<section class="game-shell scan-game nx-scan"><div class="game-top"><button data-action="home">‹</button><div class="game-top-title"><strong>Quét '+nxSizeLabel()+'</strong><small>Quét từng mặt có định hướng</small></div><span class="game-counter">'+total+'/6</span></div><div class="scan-hud"><div class="row"><strong>Mặt '+f+' · '+LABELS[f]+'</strong><span>'+total*n*n+'/'+6*n*n+' ô</span></div><div class="bar"><i style="width:'+total/6*100+'%"></i></div></div><div class="scan-stage"><div class="camera"><video autoplay muted playsinline></video><div class="scanframe" style="grid-template-columns:repeat('+n+',1fr);grid-template-rows:repeat('+n+',1fr)">'+'<i></i>'.repeat(n*n)+'</div></div></div><canvas hidden></canvas><div class="scan-note"><p id="nxScanStatus">'+esc(nxMessage||'Căn mặt '+f+' vào lưới, cạnh trên hướng về mặt '+({U:'B',D:'F',R:'U',F:'U',L:'U',B:'U'}[f])+'. '+(n%2?'Giữ tâm đúng màu.':'Khối chẵn không có tâm cố định; xác định mặt theo hướng và phối màu.'))+'</p></div><div id="captured">'+[...FACES].map((face,i)=>'<button class="liveface '+(nxFaces[face]?'done':'')+'" data-nx-face="'+i+'"><small>'+face+'</small>'+nxMini(nxFaces[face]?nxFaces[face].repeat(6):'?'.repeat(6*n*n),n)+'</button>').join('')+'</div><div class="game-dock scan-dock"><button data-nx-action="camera">'+(nxStream?'Tắt':'Camera')+'</button><button data-nx-action="capture" '+(!nxStream?'disabled':'')+'>Chụp</button><button class="game-next" data-nx-action="review">Kiểm tra →</button></div></section>';
 }
 function nxStopCamera(){nxEpoch++;nxStream?.getTracks().forEach(t=>t.stop());nxStream=null}
 async function nxCamera(){
@@ -1320,7 +1322,7 @@ function nxRender(p){
  installSoundButtons();nxDraw();fitTrainingFormula();
  if(p==='scan'&&nxStream){const v=$('.nx-scan video');v.srcObject=nxStream;v.onloadedmetadata=nxFitCamera;v.play().then(nxFitCamera).catch(()=>{})}if(p==='solve')refreshGame();
 }
-function nxMove(m,record=true){nxState=nxTurn(puzzleSize,nxState,m);if(record)nxHistory.push(m);soundEffect('turn');if(nxPage==='case'&&current==='practice'&&!nxDone&&nxCompletion(puzzleSize,nxCase,nxState,nxHistory)){nxDone=true;const key=nxRecordKey(nxCase.id),rec={moves:nxHistory.length,seconds:Math.max(1,Math.round((Date.now()-nxStarted)/1000)),hints:nxHints};if(!nxRecords[key]||rec.moves<nxRecords[key].moves)nxRecords[key]=rec;try{localStorage.setItem('rubic-multi-records',JSON.stringify(nxRecords))}catch{}soundEffect('win');toast('Hoàn thành!')}nxRender(current)}
+function nxMove(m,record=true){nxState=nxTurn(puzzleSize,nxState,m);if(record)nxHistory.push(m);soundEffect('turn');if(nxPage==='case'&&current==='practice'&&!nxDone&&nxCompletion(puzzleSize,nxCase,nxState,nxHistory)){nxDone=true;const key=nxRecordKey(nxCase.id),rec={moves:nxHistory.length,seconds:Math.max(1,Math.round((Date.now()-nxStarted)/1000)),hints:nxHints};if(!nxRecords[key]||rec.moves<nxRecords[key].moves)nxRecords[key]=rec;try{localStorage.setItem('rubic-multi-records',JSON.stringify(nxRecords))}catch{}soundEffect('win');toast('Hoàn thành!')}if(nxCase&&nxPage==='case'&&current==='practice'&&nxVisible&&!nxDone)nxWide=!!nxFormula().route[0]?.includes('w');nxRender(current)}
 function nxHandle(b){
  if(b.dataset.puzzleSize){nxSwitch(+b.dataset.puzzleSize);return true}
  if(puzzleSize===3)return false;
@@ -1333,18 +1335,19 @@ function nxHandle(b){
  if(b.dataset.nxFace!==undefined){nxFace=+b.dataset.nxFace;nxRender('scan');return true}
  const a=b.dataset.nxAction;
  if(a==='catalog'){nxPage='';go('practice')}
- else if(a==='free'){nxPage='free';nxCase=null;nxDone=false;nxState=nxSolved(puzzleSize);nxHistory=[];go('practice')}
+ else if(a==='free'){nxPage='free';nxCase=null;nxDone=false;nxWide=false;nxState=nxSolved(puzzleSize);nxHistory=[];go('practice')}
  else if(a==='retry')nxBegin(nxCase.id);
  else if(a==='next-case'){const list=nxCases(puzzleSize),t=list[list.findIndex(t=>t.id===nxCase.id)+1];if(t)nxBegin(t.id);else{nxPage='';nxRender('practice')}}
  else if(a==='hide'){nxVisible=!nxVisible;nxRender(current)}
- else if(a==='hint'){nxVisible=true;nxHints++;nxRender(current)}
+ else if(a==='hint'){nxVisible=true;nxHints++;nxWide=!!nxFormula().route[0]?.includes('w');nxRender(current)}
  else if(a==='undo'&&nxHistory.length){const m=nxHistory.pop();nxMove(nxInverse([m])[0],false)}
  else if(a==='check')toast(nxDone?'Đã hoàn thành.':'Tiếp tục công thức.');
+ else if(a==='outer'||a==='wide'){nxWide=a==='wide';nxRender(current)}
  else if(a==='view'){nxView=[-24,-34];nxRender(current)}
  else if(a==='shuffle'||a==='reset'){nxHistory=a==='shuffle'?nxScramble(puzzleSize):[];nxState=nxApply(puzzleSize,nxSolved(puzzleSize),nxHistory);nxSolution=[];nxCursor=0;nxDone=false;nxMessage='';nxRender(current)}
  else if(a==='calculate')nxCalculate();
- else if(a==='step'&&nxCursor<nxSolution.length){nxState=nxTurn(puzzleSize,nxState,nxSolution[nxCursor++]);soundEffect('turn');if(nxCursor===nxSolution.length)soundEffect('win');nxRender('solve')}
- else if(a==='prev'&&nxCursor>0){nxState=nxTurn(puzzleSize,nxState,nxInverse([nxSolution[--nxCursor]])[0]);nxRender('solve')}
+ else if(a==='step'&&nxCursor<nxSolution.length){const m=nxSolution[nxCursor++];nxState=nxTurn(puzzleSize,nxState,m);nxHistory.push(m);soundEffect('turn');if(nxCursor===nxSolution.length)soundEffect('win');nxRender('solve')}
+ else if(a==='prev'&&nxCursor>0){const m=nxInverse([nxSolution[--nxCursor]])[0];nxState=nxTurn(puzzleSize,nxState,m);nxHistory.push(m);nxRender('solve')}
  else if(a==='camera')nxCamera();
  else if(a==='capture')nxCapture();
  else if(a==='review')nxReview();

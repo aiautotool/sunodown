@@ -194,6 +194,38 @@ try{
  await until(()=>evaluate("!!document.querySelector('[data-action=training-next]')"));
  assert(await evaluate("document.querySelector('.formula-head').textContent.includes('4/4')&&JSON.parse(localStorage.getItem('rubic-training-v1'))['corner-right'].formulaComplete===true"),'corner final move completes');
  console.log('Regression: corner 3/4 stays playable, manual check cannot skip, 4/4 completes even with hidden formula');
+
+ await evaluate("document.querySelector('[data-action=training-back]').click()");
+ await until(()=>evaluate("getComputedStyle(document.querySelector('nav')).display!=='none'"));
+ await evaluate("document.querySelector('nav [data-action=home]').click()");
+ await until(()=>evaluate("!!document.querySelector('[data-puzzle-size=\"2\"]')"));
+ for(const n of [2,4,5]){
+  await evaluate("document.querySelector('[data-puzzle-size=\""+n+"\"]').click()");
+  await until(()=>evaluate("document.querySelector('.nx-picker .active')?.textContent.includes('"+n+"×"+n+"')"));
+  await evaluate("document.querySelector('[data-nx-action=free]').click()");
+  await until(()=>evaluate("document.querySelectorAll('.nx-cubie').length==="+(n*n*n-(n-2)*(n-2)*(n-2))));
+  await evaluate("document.querySelector('[data-nx-action=shuffle]').click()");
+  if(n>=4){await evaluate("document.querySelector('[data-nx-action=wide]').click()");assert(await evaluate("!!document.querySelector('[data-nx-move=Rw]')"),'wide controls '+n);await evaluate("document.querySelector('[data-nx-move=Rw]').click()")}
+  await evaluate("document.querySelector('.nx-game [data-action=solve]').click()");
+  await until(()=>evaluate("!!document.querySelector('.nx-solver')"));
+  await evaluate("document.querySelector('[data-nx-action=calculate]').click()");
+  await until(()=>evaluate("!!document.querySelector('[data-nx-action=step]')"),30000);
+  await evaluate("document.querySelector('[data-nx-action=step]').click()");
+  assert(await evaluate("document.querySelector('.nx-solver .game-counter').textContent.startsWith('1/')"),'multi solve next '+n);
+  await evaluate("document.querySelector('[data-nx-action=prev]').click()");
+  assert(await evaluate("document.querySelector('.nx-solver .game-counter').textContent.startsWith('0/')"),'multi solve back '+n);
+  await evaluate("document.querySelector('.nx-solver [data-action=home]').click()");
+  await until(()=>evaluate("!!document.querySelector('.nx-picker')"));
+  await evaluate("document.querySelector('nav [data-action=scan]').click()");
+  await until(()=>evaluate("document.querySelectorAll('.nx-scan .scanframe i').length==="+n*n));
+  await evaluate("document.querySelector('[data-nx-action=review]').click()");
+  await until(()=>evaluate("document.querySelectorAll('[data-nx-cell]').length==="+6*n*n));
+  await evaluate("document.querySelector('nav [data-action=home]').click()");
+  await until(()=>evaluate("!!document.querySelector('.nx-picker')"));
+  console.log('Multi UI: '+n+'x'+n+' model, moves, solver, scan and '+6*n*n+'-cell editor passed');
+ }
+ await evaluate("document.querySelector('[data-puzzle-size=\"3\"]').click()");
+ await until(()=>evaluate("!!document.querySelector('.quest-hero')&&document.querySelector('.nx-picker .active').textContent.includes('3×3')"));
  assert(!errors.length,'browser JS errors: '+errors.join('; '));
  console.log('Mobile UI: next, previous, autoplay pause, restart and exit passed');
 }finally{ws?.close();proc.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
