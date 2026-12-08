@@ -30,3 +30,41 @@ jobs:
           node rubic/check.mjs
           node rubic/ui-check.mjs
 
+
+      - name: Stamp production release
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          p = Path("rubic/public/index.html")
+          p.write_text(p.read_text().replace("<head>", '<head><meta name="rubic-release" content="' + os.environ["GITHUB_SHA"] + '">', 1))
+          PY
+      - name: Check Cloudflare credentials
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+        run: |
+          if [ -z "$CF_TOKEN" ]; then echo "::error::Configure Cloudflare API token"; exit 1; fi
+      - name: Deploy production Rubic Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          accountId: '2de679b502c90e736abad750fd0415f7'
+          workingDirectory: rubic
+          command: deploy --config wrangler.toml
+      - name: Verify HTTPS V4 release and narration
+        run: |
+          for attempt in $(seq 1 12); do
+            if curl --max-time 15 -fsS -H 'Cache-Control: no-cache' "https://rubic.aiautotool.com/?release=$GITHUB_SHA&attempt=$attempt" -o /tmp/rubic-v4.html &&
+               grep -Fq "$GITHUB_SHA" /tmp/rubic-v4.html &&
+               grep -Fq 'RUBIC-SMART-VIDEO-V4' /tmp/rubic-v4.html &&
+               grep -Fq 'function vtExportVideo' /tmp/rubic-v4.html &&
+               curl --max-time 15 -fsS "https://rubic.aiautotool.com/video-audio/R-prime.mp3?release=$GITHUB_SHA&attempt=$attempt" -o /tmp/rubic-mc.mp3 &&
+               ffprobe -v error -select_streams a:0 -show_entries stream=codec_name -of csv=p=0 /tmp/rubic-mc.mp3 | grep -q mp3; then
+              echo "Verified live V4 release $GITHUB_SHA and real MC audio"
+              exit 0
+            fi
+            echo "Release not visible yet; verification attempt $attempt"
+            sleep 5
+          done
+          echo "::error::Could not verify exact V4 release and MC audio via production HTTPS"
+          exit 1
