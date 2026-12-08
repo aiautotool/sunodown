@@ -1,17 +1,19 @@
-name: Deploy Rubic demo
+name: Rollback Rubic V1 (manual only)
 on:
-  push:
-    branches: [rubic-demo]
-    paths: ['rubic/**', '.github/workflows/rubic-deploy.yml']
   workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type ROLLBACK to restore V1 to rubic.aiautotool.com'
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
-  group: rubic-demo-deploy
+  group: rubic-production-deploy
   cancel-in-progress: false
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/rubic-demo'
+    if: github.ref == 'refs/heads/rubic-demo' && inputs.confirm == 'ROLLBACK'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
