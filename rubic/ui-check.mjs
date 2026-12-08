@@ -107,8 +107,9 @@ try{
  await evaluate("document.querySelector('[data-training-move=R]').click()");
  await until(()=>evaluate("document.querySelector('.formula-status').classList.contains('deviation')"));
  assert(await evaluate("document.querySelector('.training-turns .formula-next').textContent==='R′'"),'wrong move recovery highlighted');
- await evaluate("document.querySelector('[data-action=training-undo]').click()");
+ await evaluate("document.querySelector('.training-turns .formula-next').click()");
  await until(()=>evaluate("document.querySelector('.formula-chip.current')?.textContent==='F2'"));
+ await evaluate("document.querySelector('[data-action=training-reset]').click()");
  await evaluate("document.querySelector('[data-action=training-hint]').click()");
  assert(await evaluate("document.querySelector('.training-target').textContent.includes('F2')"),'hint correct');
  await evaluate("document.querySelector('[data-training-move=F2]').click()");

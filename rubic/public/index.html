@@ -774,15 +774,23 @@ function trainingCases(){
  }
  return out;
 }
-function trainingHint(t,history){
- let i=0;while(i<history.length&&i<t.seq.length&&history[i]===t.seq[i])i++;
- return [...inverse(history.slice(i)),...t.seq.slice(i)];
+function trainingRoute(t,history){
+ const checkpoints=new Map();let c=t.start;
+ checkpoints.set(toFacelets(c),0);
+ for(let i=0;i<t.seq.length;i++){c=apply(c,[t.seq[i]]);checkpoints.set(toFacelets(c),i+1)}
+ let at=0,prefix=checkpoints.get(toFacelets(t.start))||0;c=t.start;
+ for(let i=0;i<history.length;i++){
+  c=apply(c,[history[i]]);
+  const step=checkpoints.get(toFacelets(c));
+  if(step!==undefined){at=i+1;prefix=step}
+ }
+ return {prefix,deviated:at<history.length,route:[...inverse(history.slice(at)),...t.seq.slice(prefix)]};
 }
+function trainingHint(t,history){return trainingRoute(t,history).route}
 
 
 function trainingFormulaState(t,history,done=false){
- let prefix=0;while(prefix<history.length&&prefix<t.seq.length&&history[prefix]===t.seq[prefix])prefix++;
- const deviated=history.length>prefix,route=trainingHint(t,history);
+ const {prefix,deviated,route}=trainingRoute(t,history);
  return {prefix,total:t.seq.length,deviated,next:done?null:route[0]||null,done};
 }
 

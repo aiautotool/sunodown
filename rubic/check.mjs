@@ -250,8 +250,10 @@ for(const t of academy){
   let state=trainingFormulaState(t,t.seq.slice(0,i));
   assert(state.prefix===i&&!state.deviated&&state.next===t.seq[i],'formula progress '+t.id);
  }
- let wrong=NAMES.find(m=>m!==t.seq[0]),state=trainingFormulaState(t,[wrong]);
+ let wrong=NAMES.find(m=>m!==t.seq[0]&&trainingFormulaState(t,[m]).deviated),state=trainingFormulaState(t,[wrong]);
  assert(state.prefix===0&&state.deviated&&state.next===inverse([wrong])[0],'formula recovery '+t.id);
+ let back=trainingFormulaState(t,[wrong,inverse([wrong])[0]]);
+ assert(back.prefix===0&&!back.deviated&&back.next===t.seq[0],'manual recovery '+t.id);
  assert(trainingFormulaState(t,t.seq,true).next===null,'formula completed '+t.id);
 }
 console.log('Academy formula: all 17 sequences and wrong-move recovery passed');
