@@ -124,6 +124,24 @@ try{
  await evaluate("document.querySelector('[data-action=training-list]').click()");
  assert(await evaluate("document.querySelector('[data-training-case=cross-one]').textContent.includes('Kỷ lục')"),'record on catalog');
  console.log('Training UI: 17 cards, filter, hint, real move completion, undo, next and saved progress passed');
+
+ await evaluate("document.querySelector('nav [data-action=home]').click()");
+ await until(()=>evaluate("!!document.querySelector('.quest-hero')"));
+ assert(await evaluate("document.querySelector('.academy-level').textContent.includes('100 XP')"),'quest XP from record');
+ await evaluate("document.querySelector('.quest-play').click()");
+ await until(()=>evaluate("!!document.querySelector('.training-game')"));
+ await evaluate("document.querySelector('[data-action=training-back]').click()");
+ await until(()=>evaluate("!!document.querySelector('.quest-hero')"));
+ await evaluate("document.querySelector('[data-world=\"2\"]').click()");
+ await until(()=>evaluate("document.querySelectorAll('.quest-node').length===17"));
+ await evaluate("document.querySelector('nav [data-action=profile]').click()");
+ await until(()=>evaluate("!!document.querySelector('.academy-score')"));
+ assert(await evaluate("document.querySelector('.academy-score').textContent.includes('100')"),'profile progress');
+ await evaluate("document.querySelector('nav [data-action=learn]').click()");
+ await until(()=>evaluate("!!document.querySelector('.academy-reference')"));
+ await evaluate("document.querySelector('.academy-reference').click()");
+ await until(()=>evaluate("document.querySelectorAll('[data-lesson]').length===9"));
+ console.log('Quest UI: home resume, chapter map, profile and original lesson reference passed');
  assert(!errors.length,'browser JS errors: '+errors.join('; '));
  console.log('Mobile UI: next, previous, autoplay pause, restart and exit passed');
 }finally{ws?.close();proc.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}

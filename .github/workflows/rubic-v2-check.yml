@@ -1,0 +1,20 @@
+name: Rubic V2 quality gate
+on:
+  push:
+    branches: [rubic-v2]
+    paths: ['rubic/**', '.github/workflows/rubic-v2-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.ref == 'refs/heads/rubic-v2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node rubic/check.mjs
+      - run: node rubic/ui-check.mjs

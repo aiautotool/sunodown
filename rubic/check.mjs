@@ -257,6 +257,14 @@ for(const t of academy){
  assert(trainingFormulaState(t,t.seq,true).next===null,'formula completed '+t.id);
 }
 console.log('Academy formula: all 17 sequences and wrong-move recovery passed');
+
+let emptyQuest=academyProgress(academy,{});
+assert(emptyQuest.total===17&&emptyQuest.done===0&&emptyQuest.xp===0&&emptyQuest.next.id===academy[0].id,'academy initial');
+let questRecords=Object.fromEntries(academy.slice(0,3).map(t=>[t.id,{moves:1}]));
+let qstate=academyProgress(academy,questRecords);
+assert(qstate.done===3&&qstate.xp===300&&qstate.level===2&&qstate.next.id===academy[3].id,'quest unlock progress');
+assert(academyProgress(academy,Object.fromEntries(academy.map(t=>[t.id,{}]))).next===null,'all missions completed');
+console.log('Quest progression: XP, level, next mission and complete worlds passed');
 console.log('Academy: 17 legal training cases, goal predicates, shape recognition and deviation hints passed');
 console.log('Scan completion: real screenshot 54/54 invalid -> review; 40 full/partial transitions passed');
 console.log('Live vision: 36 raster images, physical color samples, 30 orientation reconstruction cases passed');
