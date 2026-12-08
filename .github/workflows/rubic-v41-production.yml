@@ -25,13 +25,13 @@ jobs:
       - name: Require successful exact 3D preview before production
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: 86a698c26eaedba736722bb9f20d6cf1e043d4a1
-          PREVIEW_RUN: '48128858023'
+          CANDIDATE: f873cb6a451766cfe39b6605482c8d6e2869cc87
         run: |
           set -euo pipefail
           git diff --exit-code "$CANDIDATE" HEAD -- rubic
           for attempt in $(seq 1 72); do
-            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIEW_RUN" --jq '[.head_sha,.status,.conclusion // "pending"] | @tsv')
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/rubic-v41-preview.yml/runs?head_sha=$CANDIDATE&event=push&per_page=1" --jq '.workflow_runs[0] | select(. != null) | [.head_sha,.status,.conclusion // "pending"] | @tsv')
+            if [[ -z "$result" ]]; then sleep 5; continue; fi
             read -r sha status conclusion <<< "$result"
             test "$sha" = "$CANDIDATE"
             if [[ "$status" = completed ]]; then
