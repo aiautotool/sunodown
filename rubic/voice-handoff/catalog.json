@@ -1632,6 +1632,398 @@
       "text": "Để dễ quan sát mặt bên trái, hình minh họa sẽ đổi góc nhìn. Hãy giữ nguyên tên các mặt theo hướng ban đầu của khối.",
       "role": "view",
       "face": "L"
+    },
+    "name-U": {
+      "id": "name-U",
+      "text": "Ký hiệu u.",
+      "role": "notation",
+      "move": "U",
+      "notation": "U"
+    },
+    "name-U-prime": {
+      "id": "name-U-prime",
+      "text": "Ký hiệu u phẩy.",
+      "role": "notation",
+      "move": "U'",
+      "notation": "U'"
+    },
+    "name-U2": {
+      "id": "name-U2",
+      "text": "Ký hiệu u hai.",
+      "role": "notation",
+      "move": "U2",
+      "notation": "U2"
+    },
+    "name-Uw": {
+      "id": "name-Uw",
+      "text": "Ký hiệu u rộng.",
+      "role": "notation",
+      "move": "Uw",
+      "notation": "Uw"
+    },
+    "name-Uw-prime": {
+      "id": "name-Uw-prime",
+      "text": "Ký hiệu u rộng phẩy.",
+      "role": "notation",
+      "move": "Uw'",
+      "notation": "Uw'"
+    },
+    "name-Uw2": {
+      "id": "name-Uw2",
+      "text": "Ký hiệu u rộng hai.",
+      "role": "notation",
+      "move": "Uw2",
+      "notation": "Uw2"
+    },
+    "name-R": {
+      "id": "name-R",
+      "text": "Ký hiệu rờ.",
+      "role": "notation",
+      "move": "R",
+      "notation": "R"
+    },
+    "name-R-prime": {
+      "id": "name-R-prime",
+      "text": "Ký hiệu rờ phẩy.",
+      "role": "notation",
+      "move": "R'",
+      "notation": "R'"
+    },
+    "name-R2": {
+      "id": "name-R2",
+      "text": "Ký hiệu rờ hai.",
+      "role": "notation",
+      "move": "R2",
+      "notation": "R2"
+    },
+    "name-Rw": {
+      "id": "name-Rw",
+      "text": "Ký hiệu rờ rộng.",
+      "role": "notation",
+      "move": "Rw",
+      "notation": "Rw"
+    },
+    "name-Rw-prime": {
+      "id": "name-Rw-prime",
+      "text": "Ký hiệu rờ rộng phẩy.",
+      "role": "notation",
+      "move": "Rw'",
+      "notation": "Rw'"
+    },
+    "name-Rw2": {
+      "id": "name-Rw2",
+      "text": "Ký hiệu rờ rộng hai.",
+      "role": "notation",
+      "move": "Rw2",
+      "notation": "Rw2"
+    },
+    "name-F": {
+      "id": "name-F",
+      "text": "Ký hiệu ép.",
+      "role": "notation",
+      "move": "F",
+      "notation": "F"
+    },
+    "name-F-prime": {
+      "id": "name-F-prime",
+      "text": "Ký hiệu ép phẩy.",
+      "role": "notation",
+      "move": "F'",
+      "notation": "F'"
+    },
+    "name-F2": {
+      "id": "name-F2",
+      "text": "Ký hiệu ép hai.",
+      "role": "notation",
+      "move": "F2",
+      "notation": "F2"
+    },
+    "name-Fw": {
+      "id": "name-Fw",
+      "text": "Ký hiệu ép rộng.",
+      "role": "notation",
+      "move": "Fw",
+      "notation": "Fw"
+    },
+    "name-Fw-prime": {
+      "id": "name-Fw-prime",
+      "text": "Ký hiệu ép rộng phẩy.",
+      "role": "notation",
+      "move": "Fw'",
+      "notation": "Fw'"
+    },
+    "name-Fw2": {
+      "id": "name-Fw2",
+      "text": "Ký hiệu ép rộng hai.",
+      "role": "notation",
+      "move": "Fw2",
+      "notation": "Fw2"
+    },
+    "name-D": {
+      "id": "name-D",
+      "text": "Ký hiệu đê.",
+      "role": "notation",
+      "move": "D",
+      "notation": "D"
+    },
+    "name-D-prime": {
+      "id": "name-D-prime",
+      "text": "Ký hiệu đê phẩy.",
+      "role": "notation",
+      "move": "D'",
+      "notation": "D'"
+    },
+    "name-D2": {
+      "id": "name-D2",
+      "text": "Ký hiệu đê hai.",
+      "role": "notation",
+      "move": "D2",
+      "notation": "D2"
+    },
+    "name-Dw": {
+      "id": "name-Dw",
+      "text": "Ký hiệu đê rộng.",
+      "role": "notation",
+      "move": "Dw",
+      "notation": "Dw"
+    },
+    "name-Dw-prime": {
+      "id": "name-Dw-prime",
+      "text": "Ký hiệu đê rộng phẩy.",
+      "role": "notation",
+      "move": "Dw'",
+      "notation": "Dw'"
+    },
+    "name-Dw2": {
+      "id": "name-Dw2",
+      "text": "Ký hiệu đê rộng hai.",
+      "role": "notation",
+      "move": "Dw2",
+      "notation": "Dw2"
+    },
+    "name-L": {
+      "id": "name-L",
+      "text": "Ký hiệu e lờ.",
+      "role": "notation",
+      "move": "L",
+      "notation": "L"
+    },
+    "name-L-prime": {
+      "id": "name-L-prime",
+      "text": "Ký hiệu e lờ phẩy.",
+      "role": "notation",
+      "move": "L'",
+      "notation": "L'"
+    },
+    "name-L2": {
+      "id": "name-L2",
+      "text": "Ký hiệu e lờ hai.",
+      "role": "notation",
+      "move": "L2",
+      "notation": "L2"
+    },
+    "name-Lw": {
+      "id": "name-Lw",
+      "text": "Ký hiệu e lờ rộng.",
+      "role": "notation",
+      "move": "Lw",
+      "notation": "Lw"
+    },
+    "name-Lw-prime": {
+      "id": "name-Lw-prime",
+      "text": "Ký hiệu e lờ rộng phẩy.",
+      "role": "notation",
+      "move": "Lw'",
+      "notation": "Lw'"
+    },
+    "name-Lw2": {
+      "id": "name-Lw2",
+      "text": "Ký hiệu e lờ rộng hai.",
+      "role": "notation",
+      "move": "Lw2",
+      "notation": "Lw2"
+    },
+    "name-B": {
+      "id": "name-B",
+      "text": "Ký hiệu bê.",
+      "role": "notation",
+      "move": "B",
+      "notation": "B"
+    },
+    "name-B-prime": {
+      "id": "name-B-prime",
+      "text": "Ký hiệu bê phẩy.",
+      "role": "notation",
+      "move": "B'",
+      "notation": "B'"
+    },
+    "name-B2": {
+      "id": "name-B2",
+      "text": "Ký hiệu bê hai.",
+      "role": "notation",
+      "move": "B2",
+      "notation": "B2"
+    },
+    "name-Bw": {
+      "id": "name-Bw",
+      "text": "Ký hiệu bê rộng.",
+      "role": "notation",
+      "move": "Bw",
+      "notation": "Bw"
+    },
+    "name-Bw-prime": {
+      "id": "name-Bw-prime",
+      "text": "Ký hiệu bê rộng phẩy.",
+      "role": "notation",
+      "move": "Bw'",
+      "notation": "Bw'"
+    },
+    "name-Bw2": {
+      "id": "name-Bw2",
+      "text": "Ký hiệu bê rộng hai.",
+      "role": "notation",
+      "move": "Bw2",
+      "notation": "Bw2"
+    },
+    "named-group-right-up": {
+      "id": "named-group-right-up",
+      "text": "Tiếp theo là công thức tay phải. Hãy ghi nhớ tên và thứ tự các ký hiệu trên màn hình.",
+      "role": "named-group",
+      "moves": [
+        "R",
+        "U",
+        "R'",
+        "U'"
+      ],
+      "label": "Công thức tay phải"
+    },
+    "named-group-left-up": {
+      "id": "named-group-left-up",
+      "text": "Tiếp theo là công thức tay trái. Hãy ghi nhớ tên và thứ tự các ký hiệu trên màn hình.",
+      "role": "named-group",
+      "moves": [
+        "L'",
+        "U'",
+        "L",
+        "U"
+      ],
+      "label": "Công thức tay trái"
+    },
+    "named-group-right-up-inverse": {
+      "id": "named-group-right-up-inverse",
+      "text": "Tiếp theo là công thức tay phải đảo. Hãy ghi nhớ tên và thứ tự các ký hiệu trên màn hình.",
+      "role": "named-group",
+      "moves": [
+        "U",
+        "R",
+        "U'",
+        "R'"
+      ],
+      "label": "Công thức tay phải đảo"
+    },
+    "named-group-left-up-inverse": {
+      "id": "named-group-left-up-inverse",
+      "text": "Tiếp theo là công thức tay trái đảo. Hãy ghi nhớ tên và thứ tự các ký hiệu trên màn hình.",
+      "role": "named-group",
+      "moves": [
+        "U'",
+        "L'",
+        "U",
+        "L"
+      ],
+      "label": "Công thức tay trái đảo"
+    },
+    "named-group-front-sequence": {
+      "id": "named-group-front-sequence",
+      "text": "Tiếp theo là cụm mở mặt trước và tay phải. Hãy ghi nhớ tên và thứ tự các ký hiệu trên màn hình.",
+      "role": "named-group",
+      "moves": [
+        "F",
+        "R",
+        "U",
+        "R'",
+        "U'",
+        "F'"
+      ],
+      "label": "Cụm mở mặt trước và tay phải"
+    },
+    "named-group-right-double": {
+      "id": "named-group-right-double",
+      "text": "Tiếp theo là cụm tay phải xoay đôi. Hãy ghi nhớ tên và thứ tự các ký hiệu trên màn hình.",
+      "role": "named-group",
+      "moves": [
+        "R",
+        "U2",
+        "R'"
+      ],
+      "label": "Cụm tay phải xoay đôi"
+    },
+    "named-group-left-double": {
+      "id": "named-group-left-double",
+      "text": "Tiếp theo là cụm tay trái xoay đôi. Hãy ghi nhớ tên và thứ tự các ký hiệu trên màn hình.",
+      "role": "named-group",
+      "moves": [
+        "L'",
+        "U2",
+        "L"
+      ],
+      "label": "Cụm tay trái xoay đôi"
+    },
+    "named-group-front-inverse": {
+      "id": "named-group-front-inverse",
+      "text": "Tiếp theo là cụm mặt trước đảo. Hãy ghi nhớ tên và thứ tự các ký hiệu trên màn hình.",
+      "role": "named-group",
+      "moves": [
+        "F",
+        "U",
+        "R",
+        "U'",
+        "R'",
+        "F'"
+      ],
+      "label": "Cụm mặt trước đảo"
+    },
+    "stage-cross": {
+      "id": "stage-cross",
+      "text": "Đã tạo được dấu cộng trắng, với các viên cạnh khớp màu tâm bên cạnh. Hãy nhớ tên bước này là tạo dấu cộng.",
+      "role": "stage",
+      "label": "Dấu cộng trắng",
+      "stage": "cross"
+    },
+    "stage-layer-one": {
+      "id": "stage-layer-one",
+      "text": "Tầng một đã hoàn thành, cả mặt trắng và hàng bên cạnh đều khớp màu. Hãy nhớ bước hoàn thiện tầng một.",
+      "role": "stage",
+      "label": "Tầng một",
+      "stage": "layer-one"
+    },
+    "stage-layer-two": {
+      "id": "stage-layer-two",
+      "text": "Hai tầng đầu đã hoàn thành. Đây là mốc giải xong hai tầng đầu, còn phần tầng cuối ở phía đối diện.",
+      "role": "stage",
+      "label": "Hai tầng đầu",
+      "stage": "layer-two"
+    },
+    "stage-last-face": {
+      "id": "stage-last-face",
+      "text": "Mặt vàng đã đồng màu và hai tầng đầu vẫn đúng. Đây là mốc định hướng tầng cuối.",
+      "role": "stage",
+      "label": "Định hướng tầng cuối",
+      "stage": "last-face"
+    },
+    "stage-centers": {
+      "id": "stage-centers",
+      "text": "Các cụm tâm đã đúng màu theo từng mặt. Hãy nhớ bước hoàn thiện tâm của Rubik nhiều tầng.",
+      "role": "stage",
+      "label": "Hoàn thiện tâm",
+      "stage": "centers"
+    },
+    "stage-reduced": {
+      "id": "stage-reduced",
+      "text": "Các cụm tâm và cạnh đã ghép đúng nhóm màu. Khối đã được quy về dạng tương đương ba nhân ba. Đây là mốc ghép cạnh.",
+      "role": "stage",
+      "label": "Ghép cạnh",
+      "stage": "reduced"
     }
   }
 }

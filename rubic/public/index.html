@@ -1045,7 +1045,51 @@ function videoVoiceBank(){
  add('checkpoint-b','Nếu bạn chưa xoay kịp, cứ tạm dừng nhé. Quan sát khối thật, sau đó phát tiếp từ vị trí này.','checkpoint');
  add('checkpoint-c','Giữ đúng hướng ban đầu của khối. Nếu chưa khớp hình, hãy tua lại bước trước để kiểm tra.','checkpoint');
  for(const f of ['B','D','L'])add('view-'+f,'Để dễ quan sát mặt '+faces[f]+', hình minh họa sẽ đổi góc nhìn. Hãy giữ nguyên tên các mặt theo hướng ban đầu của khối.','view',{face:f});
+
+ const letters={U:'u',R:'rờ',F:'ép',D:'đê',L:'e lờ',B:'bê'};
+ for(const f of Object.keys(letters))for(const wide of [false,true])for(const suffix of ['', "'",'2']){
+  const move=f+(wide?'w':'')+suffix,id=move.replace("'","-prime"),name=letters[f]+(wide?' rộng':'')+(suffix==="'"?' phẩy':suffix==='2'?' hai':'');
+  add('name-'+id,'Ký hiệu '+name+'.','notation',{move,notation:move});
+ }
+ const names={
+ 'right-up':'Công thức tay phải','left-up':'Công thức tay trái','right-up-inverse':'Công thức tay phải đảo','left-up-inverse':'Công thức tay trái đảo',
+ 'front-sequence':'Cụm mở mặt trước và tay phải','right-double':'Cụm tay phải xoay đôi','left-double':'Cụm tay trái xoay đôi','front-inverse':'Cụm mặt trước đảo'
+ };
+ for(const [id,formula] of patterns){const label=names[id];add('named-group-'+id,'Tiếp theo là '+label.toLowerCase()+'. Hãy ghi nhớ tên và thứ tự các ký hiệu trên màn hình.','named-group',{moves:formula.split(' '),label})}
+ const stages=[
+ ['cross','Dấu cộng trắng','Đã tạo được dấu cộng trắng, với các viên cạnh khớp màu tâm bên cạnh. Hãy nhớ tên bước này là tạo dấu cộng.'],
+ ['layer-one','Tầng một','Tầng một đã hoàn thành, cả mặt trắng và hàng bên cạnh đều khớp màu. Hãy nhớ bước hoàn thiện tầng một.'],
+ ['layer-two','Hai tầng đầu','Hai tầng đầu đã hoàn thành. Đây là mốc giải xong hai tầng đầu, còn phần tầng cuối ở phía đối diện.'],
+ ['last-face','Định hướng tầng cuối','Mặt vàng đã đồng màu và hai tầng đầu vẫn đúng. Đây là mốc định hướng tầng cuối.'],
+ ['centers','Hoàn thiện tâm','Các cụm tâm đã đúng màu theo từng mặt. Hãy nhớ bước hoàn thiện tâm của Rubik nhiều tầng.'],
+ ['reduced','Ghép cạnh','Các cụm tâm và cạnh đã ghép đúng nhóm màu. Khối đã được quy về dạng tương đương ba nhân ba. Đây là mốc ghép cạnh.']
+ ];
+ for(const [id,label,text] of stages)add('stage-'+id,text,'stage',{label,stage:id});
+
  return bank;
+}
+function videoNamedMilestones(n,state){
+ const correct=(f,i)=>state[FACES.indexOf(f)*n*n+i]===f;
+ const face=f=>range(n*n).every(i=>correct(f,i)),sides=['R','F','L','B'];
+ const topRows=rows=>sides.every(f=>range(rows*n).every(i=>correct(f,i)));
+ if(n===2)return face('U')&&topRows(1)?['layer-one']:[];
+ if(n===3){
+  const cross=[1,3,5,7].every(i=>correct('U',i))&&sides.every(f=>correct(f,1));
+  const one=face('U')&&topRows(1),two=one&&topRows(2),last=two&&face('D');
+  return [...(cross?['cross']:[]),...(one?['layer-one']:[]),...(two?['layer-two']:[]),...(last?['last-face']:[])];
+ }
+ const centers=[...FACES].every(f=>range(n*n).every(i=>i%n===0||i%n===n-1||i<n||i>=n*(n-1)||correct(f,i)));
+ return [...(centers?['centers']:[]),...(centers&&nxReducedFacelets(n,state)!==null?['reduced']:[])];
+}
+function videoStableStageMap(snapshot){
+ // Report attained milestones only when true for the entire remaining verified solution.
+ const {n,states}=snapshot,all=states.map(s=>new Set(videoNamedMilestones(n,s))),future=new Set(all.at(-1)),map=new Map();
+ for(let i=all.length-2;i>=1;i--){
+  for(const id of [...future])if(!all[i].has(id))future.delete(id);
+  const newIds=[...future].filter(id=>!all[i-1].has(id));
+  if(newIds.length)map.set(i,newIds.at(-1));
+ }
+ return map;
 }
 function videoVoicePlan(snapshot){
  const {n,moves,states}=snapshot,bank=videoVoiceBank(),out=[],count=moves.length;
@@ -1059,10 +1103,11 @@ function videoVoicePlan(snapshot){
  const groupStarts=new Map();for(let i=0;i<count;){const g=pick[i];if(g){groupStarts.set(i,g);i+=g.moves.length}else i++}
  const uniform=(state,f)=>state.slice('URFDLB'.indexOf(f)*n*n,('URFDLB'.indexOf(f)+1)*n*n)===f.repeat(n*n);
  clip('intro-'+n+'-'+choose(['a','b','c'],0),0,'intro','Giải chính khối của bạn');
- let lastGuide=-10,lastVariant='',groupEnd=-1;const praised=new Set(),viewed=new Set();
+ let lastGuide=-10,lastVariant='',groupEnd=-1;const praised=new Set(),viewed=new Set(),stages=videoStableStageMap(snapshot);
  for(let i=0;i<count;i++){
   const m=moves[i],g=groupStarts.get(i),hidden=['B','D','L'].includes(m[0]);
-  if(g){groupEnd=i+g.moves.length;clip(g.id.slice(0,-1)+choose(['a','b'],i+31),i,'guide','Cụm '+g.moves.length+' phép xoay',{group:g.moves});lastGuide=i}
+  if(stages.has(i)){const id='stage-'+stages.get(i);clip(id,i,'guide',bank[id].label,{stage:stages.get(i)});lastGuide=i}
+  if(g){groupEnd=i+g.moves.length;const id='named-'+g.id.slice(0,-2);clip(id,i,'guide',bank[id].label,{group:g.moves});lastGuide=i}
   else if(i>=groupEnd&&i>=2&&i-lastGuide>=4&&hidden&&!viewed.has(m[0])){clip('view-'+m[0],i,'guide','Đổi góc nhìn',{viewFace:m[0]});viewed.add(m[0]);lastGuide=i}
   else if(i>=groupEnd&&i>=5&&i<=count-3&&i-lastGuide>=6){
    const face=[...'URFDLB'].find(f=>!praised.has(f)&&!uniform(states[i-1],f)&&uniform(states[i],f)&&uniform(states[i+1],f)&&uniform(states[i+2],f));
@@ -1070,7 +1115,7 @@ function videoVoicePlan(snapshot){
    else if(i%8===0){clip('checkpoint-'+choose(['a','b','c'],i+71),i,'guide','Đối chiếu khối thật');lastGuide=i}
   }
   let variant=i===0?'first':i===count-1?'last':choose(['plain','next','flow'].filter(v=>v!==lastVariant),i+11);
-  lastVariant=variant;clip('move-'+m.replace("'","-prime")+'-'+variant,i,'move','Bước '+(i+1)+' / '+count);
+  lastVariant=variant;const notation='name-'+m.replace("'","-prime");clip(notation,i,'guide','Ký hiệu '+m.replace("'","′"),{notation:m});clip('move-'+m.replace("'","-prime")+'-'+variant,i,'move','Bước '+(i+1)+' / '+count+' · '+m.replace("'","′"));
  }
  clip('outro-'+choose(['a','b','c'],count+19),count,'outro','Hoàn thành!');
  return out;
@@ -1704,6 +1749,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  vtText(c,aligning?'↻  Xoay cả khối · không đổi ô màu':'Góc nhìn: '+pose.view.label,360,699,21,aligning?'#ffd27c':'#a4c4d2','700','center');
  vtRound(c,40,725,640,88,20,'#162f43');
  if(aligning){vtWrap(c,pose.guide,64,736,590,23,30,2);}
+ else if(s.notation){vtText(c,s.notation.replace("'","′"),360,769,48,'#73eadf','800','center');}
  else if(m){vtText(c,m.replace("'","′"),80,769,45,'#73eadf','800');vtText(c,m.endsWith('2')?'180°':m.endsWith("'")?'90° · Ngược chiều':'90° · Theo chiều',660,769,27,'#f5fbff','700','right')}
  else vtText(c,s.kind==='intro'?project.snapshot.moves.length+' phép xoay · Cùng Rubi bắt đầu':s.kind==='guide'?(s.group?s.group.map(m=>m.replace("'","′")).join('  '):'Đã thực hiện '+s.index+' / '+project.snapshot.moves.length):'✓  '+project.snapshot.moves.length+' phép xoay hoàn tất',360,769,27,'#73eadf','700','center');
  if(!aligning&&m)vtText(c,pose.guide,360,823,17,'#b9d3df','600','center');

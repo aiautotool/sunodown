@@ -1,0 +1,3 @@
+# V4.2 — Named steps
+
+279 scripts (229 existing unchanged, plus 36 move names, 8 named formula groups and 6 verified milestones). A spoken notation scene precedes every move. Exact subsequence matching selects named formula groups; a state milestone is announced only at a confirmed persistent achievement, never from arbitrary solver index. White cross, first layer, two layers and last-face orientation are computed from facelets. 4/5 centers and paired edges use reduction checks. No assumed beginner/CFOP order for arbitrary solver. Existing Hai Dang files are reused by hash; record only the 50 missing clips with the same engine. CI retains the complete draft artifact; no production deploy until audio review and browser test.

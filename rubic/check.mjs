@@ -349,6 +349,11 @@ for(const n of PUZZLE_SIZES){
 console.log('3D mesh: 2/3/4/5 cubie bevels, exactly 6n² rounded caps, finite vertices, normalized normals and wide-layer membership passed');
 
 const voiceBank=videoVoiceBank();
+assert(Object.values(voiceBank).filter(c=>c.role==='notation').length===36,'all 36 spoken move names');
+assert(Object.values(voiceBank).filter(c=>c.role==='named-group').length===8,'eight named formula groups');
+assert(Object.values(voiceBank).filter(c=>c.role==='stage').length===6,'six state-based milestones');
+assert(videoNamedMilestones(3,nxSolved(3)).join(',')==='cross,layer-one,layer-two,last-face','solved stage predicates');
+assert(!videoNamedMilestones(3,nxTurn(3,nxSolved(3),'R')).includes('layer-one'),'broken first layer not announced');
 assert(Object.values(voiceBank).filter(c=>c.role==='move').length===180,'36 moves x 5 natural variants');
 let scenarios=0;for(const n of PUZZLE_SIZES){
  const cases=[["R","U","R'","U'"],["F","R","U","R'","U'","F'"],...Array.from({length:30},()=>nxScramble(n,18))];
@@ -356,6 +361,8 @@ let scenarios=0;for(const n of PUZZLE_SIZES){
  for(const seq of cases){const start=nxApply(n,nxSolved(n),nxInverse(seq)),snap=videoSnapshot(n,start,seq),plan=videoVoicePlan(snap),again=videoVoicePlan(snap);
   assert(same(plan,again),'deterministic narration plan');
   assert(same(plan.filter(p=>p.kind==='move').map(p=>p.m),seq),'exact move order, no hallucinations');
+  assert(same(plan.filter(p=>p.notation).map(p=>p.notation),seq),'spoken notation matches every move');
+  for(const p of plan.filter(p=>p.stage))assert(snap.states.slice(p.index).every(st=>videoNamedMilestones(n,st).includes(p.stage)),'stage remains achieved');
   for(const p of plan){const c=voiceBank[p.key];assert(!!c&&c.text===p.speech,'catalog match');assert(p.before===snap.states[p.index],'state snapshot');
    if(p.kind==='guide'){assert(p.before===p.after,'guide cannot move cube');if(p.group)assert(same(p.group,seq.slice(p.index,p.index+p.group.length)),'exact formula group');if(p.face){const k=FACES.indexOf(p.face)*n*n;assert(snap.states[p.index].slice(k,k+n*n)===p.face.repeat(n*n),'state milestone fact');}}
   }

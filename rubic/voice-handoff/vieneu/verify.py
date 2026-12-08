@@ -5,7 +5,7 @@ source=Path(sys.argv[2])
 catalog=json.loads(source.read_text())
 m=json.loads((p/'manifest.json').read_text())
 expected=set(catalog['clips'])
-assert len(expected)==229 and m['version']==catalog['version']
+assert len(expected)>=229 and m['version']==catalog['version']
 assert m['approved'] is False and set(m['clips'])==expected
 assert {f.stem for f in p.glob('*.mp3')}==expected
 for k in sorted(expected):
@@ -14,4 +14,4 @@ for k in sorted(expected):
     assert hashlib.sha256(catalog['clips'][k]['text'].encode()).hexdigest()==entry['sha256']
     data=(p/(k+'.mp3')).read_bytes()
     assert len(data)>1000 and hashlib.sha256(data).hexdigest()==entry['audio_sha256']
-print('PASS: 229 MP3, IDs, script/audio hashes and durations; draft-only.')
+print(f'PASS: {len(expected)} MP3, IDs, script/audio hashes and durations; draft-only.')

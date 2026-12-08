@@ -1,0 +1,39 @@
+name: V4.2 named steps — record and verify (no production)
+on:
+  push:
+    branches: ['rubic-v4.2']
+    paths: ['rubic/**', '.github/workflows/rubic-v42-steps.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify named steps and exact solver moves
+        run: |
+          node rubic/check.mjs
+          node rubic/voice-catalog.mjs > /tmp/rubic-steps.json
+          python3 -c 'import json; assert json.load(open("/tmp/rubic-steps.json")) == json.load(open("rubic/voice-handoff/catalog.json"))'
+      - name: Set up same local Vietnamese voice engine
+        run: |
+          sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=20 -qq update
+          sudo apt-get -y -qq install --no-install-recommends ffmpeg libsndfile1
+          python3 -m venv /tmp/rubic-vieneu
+          /tmp/rubic-vieneu/bin/pip install 'vieneu==3.8.7'
+      - name: Record only missing clips with Hai Dang
+        run: |
+          /tmp/rubic-vieneu/bin/python rubic/voice-handoff/vieneu/render.py --catalog rubic/voice-handoff/catalog.json --out rubic/voice-drafts/vi-rubi-001/hai-dang
+          python3 rubic/voice-handoff/vieneu/verify.py rubic/voice-drafts/vi-rubi-001/hai-dang rubic/voice-handoff/catalog.json
+          python3 rubic/preview-assets.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rubic-v42-named-steps-audio
+          path: rubic/voice-drafts/vi-rubi-001/hai-dang/
+          if-no-files-found: error
