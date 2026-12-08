@@ -1,0 +1,59 @@
+import { spawn, spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+const browser=['google-chrome','chromium','chromium-browser'].find(x=>spawnSync('which',[x]).status===0);
+if(!browser)throw Error('Chromium not installed');
+const dir=mkdtempSync(join(tmpdir(),'rubic-ui-'));
+const proc=spawn(browser,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:'ignore'});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const assert=(c,m)=>{if(!c)throw Error(m)};
+async function until(fn,ms=15000){let end=Date.now()+ms;while(Date.now()<end){try{let v=await fn();if(v)return v}catch{}await sleep(80)}throw Error('Browser condition timed out')}
+let ws;
+try{
+ const port=await until(()=>readFileSync(join(dir,'DevToolsActivePort'),'utf8').split('\n')[0]);
+ const tabs=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
+ ws=new WebSocket(tabs.find(x=>x.type==='page').webSocketDebuggerUrl);
+ await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',j,{once:true})});
+ let id=0;const pending=new Map(),errors=[];
+ ws.addEventListener('message',ev=>{const m=JSON.parse(ev.data);if(m.id){const cb=pending.get(m.id);if(cb){pending.delete(m.id);m.error?cb.reject(Error(m.error.message)):cb.resolve(m.result)}}else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.text+' '+(m.params.exceptionDetails.exception?.description||''))});
+ function send(method,params={}){return new Promise((resolve,reject)=>{let n=++id;pending.set(n,{resolve,reject});ws.send(JSON.stringify({id:n,method,params}))})}
+ async function evaluate(expression){const r=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value}
+ await send('Page.enable');await send('Runtime.enable');
+ await send('Emulation.setTouchEmulationEnabled',{enabled:true,configuration:'mobile'});
+ async function viewport(width,height){await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:true,screenWidth:width,screenHeight:height});await sleep(150)}
+ await viewport(390,600);
+ await send('Page.navigate',{url:pathToFileURL(resolve('rubic/public/index.html')).href+'#solve'});
+ await until(()=>evaluate("!!document.querySelector('.game-shell')"));
+ await evaluate("document.querySelector('[data-action=game-menu]').click()");
+ await evaluate("document.querySelector('.game-menu [data-action=shuffle]').click()");
+ await evaluate("document.querySelector('.game-calculate').click()");
+ await until(()=>evaluate("!!document.querySelector('.game-next')"),30000);
+ for(const [w,h] of [[390,600],[320,480],[430,760],[844,390]]){
+  await viewport(w,h);
+  const state=await evaluate("(()=>{const els=['.game-stage','.game-instruction','.game-strip','.game-dock','[data-action=prev]','.game-next','[data-action=play]'].map(s=>{const e=document.querySelector(s),r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return {s,x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height,hit:e===document.elementFromPoint(x,y)||e.contains(document.elementFromPoint(x,y))}});return {els,w:innerWidth,h:innerHeight,nav:getComputedStyle(document.querySelector('nav')).display,scroll:document.documentElement.scrollHeight,coarse:matchMedia('(pointer:coarse)').matches}})()");
+  assert(state.nav==='none','navigation hidden '+w+'x'+h+' '+JSON.stringify(state));
+  for(const e of state.els){assert(e.x>=-1&&e.y>=-1&&e.right<=state.w+1&&e.bottom<=state.h+1&&e.w>0&&e.h>0,'viewport bounds '+w+'x'+h+' '+JSON.stringify(e));if(e.s.includes('action')||e.s==='.game-next')assert(e.hit&&e.h>=44,'reachable control '+w+'x'+h+' '+JSON.stringify(e))}
+  console.log('Mobile viewport '+w+'x'+h+': cube, formula and all 3 controls visible');
+ }
+ await viewport(390,600);
+ const counter=()=>evaluate("document.querySelector('#solveCount').textContent");
+ await evaluate("document.querySelector('.game-next').click()");
+ await until(async()=> (await counter()).startsWith('1/'));
+ await evaluate("document.querySelector('[data-action=prev]').click()");
+ await until(async()=> (await counter()).startsWith('0/'));
+ await evaluate("document.querySelector('[data-action=play]').click()");
+ await until(async()=> (await counter()).startsWith('1/'));
+ await evaluate("document.querySelector('[data-action=play]').click()");
+ await sleep(900);
+ const paused=await counter();await sleep(850);assert(await counter()===paused,'pause must stop auto advance');
+ await evaluate("document.querySelector('[data-action=game-menu]').click()");
+ assert(await evaluate("!document.querySelector('.game-menu').hidden"),'menu opens');
+ await evaluate("document.querySelector('.game-menu [data-action=restart-solution]').click()");
+ assert((await counter()).startsWith('0/'),'restart sequence');
+ await evaluate("document.querySelector('.game-top [data-action=home]').click()");
+ await until(()=>evaluate("!document.body.classList.contains('game-solve')"));
+ assert(!errors.length,'browser JS errors: '+errors.join('; '));
+ console.log('Mobile UI: next, previous, autoplay pause, restart and exit passed');
+}finally{ws?.close();proc.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
