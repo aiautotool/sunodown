@@ -244,6 +244,17 @@ for(const t of academy){
  const moved=apply(t.start,history),route=trainingHint(t,history);
  assert(trainingGoal(apply(moved,route),t),'hint recovers deviation '+t.id);
 }
+
+for(const t of academy){
+ for(let i=0;i<t.seq.length;i++){
+  let state=trainingFormulaState(t,t.seq.slice(0,i));
+  assert(state.prefix===i&&!state.deviated&&state.next===t.seq[i],'formula progress '+t.id);
+ }
+ let wrong=NAMES.find(m=>m!==t.seq[0]),state=trainingFormulaState(t,[wrong]);
+ assert(state.prefix===0&&state.deviated&&state.next===inverse([wrong])[0],'formula recovery '+t.id);
+ assert(trainingFormulaState(t,t.seq,true).next===null,'formula completed '+t.id);
+}
+console.log('Academy formula: all 17 sequences and wrong-move recovery passed');
 console.log('Academy: 17 legal training cases, goal predicates, shape recognition and deviation hints passed');
 console.log('Scan completion: real screenshot 54/54 invalid -> review; 40 full/partial transitions passed');
 console.log('Live vision: 36 raster images, physical color samples, 30 orientation reconstruction cases passed');

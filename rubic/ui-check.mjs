@@ -86,7 +86,7 @@ try{
  await evaluate("document.querySelector('[data-training-case=cross-one]').click()");
  for(const [w,h] of [[390,600],[320,480],[430,760],[844,390]]){
   await viewport(w,h);
-  const state=await evaluate("(()=>{const a=[...document.querySelectorAll('.training-game .game-stage,.training-target,.training-turns button,.training-dock button')].map(e=>{let r=e.getBoundingClientRect();return {tag:e.tagName,x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}});return {a,w:innerWidth,h:innerHeight}})()");
+  const state=await evaluate("(()=>{const a=[...document.querySelectorAll('.training-game .game-stage,.training-target,.formula-strip,.training-turns button,.training-dock button')].map(e=>{let r=e.getBoundingClientRect();return {tag:e.tagName,x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}});return {a,w:innerWidth,h:innerHeight}})()");
   for(const e of state.a){assert(e.x>=-1&&e.y>=-1&&e.right<=state.w+1&&e.bottom<=state.h+1&&e.w>0&&e.h>0,'training bounds '+w+'x'+h+' '+JSON.stringify(e));if(e.tag==='BUTTON')assert(e.hit&&e.h>=44,'training reach '+JSON.stringify(e))}
   console.log('Training viewport '+w+'x'+h+' passed');
  }
@@ -99,6 +99,16 @@ try{
  assert(await evaluate("document.querySelector('[data-action=training-view-lock]').getAttribute('aria-pressed')==='false'"),'inspect view unlocked');
  await evaluate("document.querySelector('[data-action=training-view-reset]').click()");
  assert(await evaluate("document.querySelector('.cube').style.transform==='rotateX(-24deg) rotateY(-34deg)'"),'canonical reset');
+
+ assert(await evaluate("document.querySelector('.formula-chip.current').textContent==='F2'&&document.querySelector('.training-turns .formula-next').textContent==='F2'"),'formula visible by default');
+ await evaluate("document.querySelector('[data-action=training-formula-toggle]').click()");
+ assert(await evaluate("!document.querySelector('.formula-strip')&&!document.querySelector('.training-turns .formula-next')"),'memorization mode hides hints');
+ await evaluate("document.querySelector('[data-action=training-formula-toggle]').click()");
+ await evaluate("document.querySelector('[data-training-move=R]').click()");
+ await until(()=>evaluate("document.querySelector('.formula-status').classList.contains('deviation')"));
+ assert(await evaluate("document.querySelector('.training-turns .formula-next').textContent==='R′'"),'wrong move recovery highlighted');
+ await evaluate("document.querySelector('[data-action=training-undo]').click()");
+ await until(()=>evaluate("document.querySelector('.formula-chip.current')?.textContent==='F2'"));
  await evaluate("document.querySelector('[data-action=training-hint]').click()");
  assert(await evaluate("document.querySelector('.training-target').textContent.includes('F2')"),'hint correct');
  await evaluate("document.querySelector('[data-training-move=F2]').click()");
@@ -107,6 +117,7 @@ try{
  await evaluate("document.querySelector('[data-action=training-next]').click()");
  await evaluate("document.querySelector('[data-training-move=F2]').click()");
  await until(()=>evaluate("document.querySelector('.game-counter').textContent==='1 bước'"));
+ assert(await evaluate("document.querySelector('.formula-chip.past')?.textContent==='F2'&&document.querySelector('.formula-chip.current')?.textContent==='R2'"),'formula advances after actual move');
  await evaluate("document.querySelector('[data-action=training-undo]').click()");
  await until(()=>evaluate("document.querySelector('.game-counter').textContent==='0 bước'"));
  await evaluate("document.querySelector('[data-action=training-list]').click()");
