@@ -182,6 +182,29 @@ for(let n=0;n<12;n++){
 }
 assert(whiteFaceGrid(new Uint8ClampedArray(200*200*4),200,200,[])===null,'no false white on blank background');
 console.log('White plastic regression: 12 mixed-face images using measured RGB passed');
+
+const yellowPattern='DBRDDULBU',warmPalette={D:[240,204,46],B:[70,78,157],R:[210,75,63],U:[217,206,186],L:[216,107,26]};
+for(let n=0;n<8;n++){
+ const w=270,h=480,buf=new Uint8ClampedArray(w*h*4),cx=80+n%3*4,cy=200+n%4*5,spacing=50;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  let col=Math.round((x-cx)/spacing),row=Math.round((y-cy)/spacing),a=Math.abs(x-cx-col*spacing),b=Math.abs(y-cy-row*spacing),rgb=[74,85,102];
+  if(col>=0&&col<3&&row>=0&&row<3&&a<25&&b<25){let f=yellowPattern[row*3+col];rgb=a>24||b>24?[85,80,70]:a<20&&b<20?warmPalette[f]:[230,218,196]}
+  buf.set([...rgb,255],(y*w+x)*4);
+ }
+ const g=whiteFaceGrid(buf,w,h,stickerComponents(buf,w,h));
+ assert(g&&g.cells.map(c=>c.f).join('')===yellowPattern,'warm yellow center with white stickers '+n+' '+g?.cells.map(c=>c.f).join(''));
+}
+assert(adaptiveSticker([217,206,186],[230,218,196])==='U','warm white balance');
+assert(adaptiveSticker([173,169,170],[230,218,196])==='U','shadowed white balance');
+let recovered=0;
+for(let i=0;i<30;i++){
+ const s=toFacelets(apply(solved(),scramble())),faces={};
+ for(let j=0;j<6;j++){let a=[...s.slice(j*9,j*9+9)];a[(i+j)%2===0?0:8]='?';for(let k=0;k<(i+j)%4;k++)a=rotateGrid(a);faces[FACES[j]]=a.join('')}
+ let r=recoverPartialFaces(faces);
+ assert(r.status==='ambiguous'||r.status==='unique'&&r.facelets===s,'partial 48/54 no guessing');
+ if(r.status==='unique'){recovered++;assert(inferredPositions(faces,r.facelets).length>=6,'mark inferred cells')}
+}
+console.log('Adaptive white on yellow center: 8 cases; partial 48/54: '+recovered+' unique, remaining ambiguous');
 console.log('Live vision: 36 raster images, physical color samples, 30 orientation reconstruction cases passed');
 console.log('Animation geometry: 1800 move comparisons, including all six 180-degree moves, passed');
 console.log('Quick scan 100 cases; all 24 orientations; inference 100 cases; move verification 100 cases passed');
