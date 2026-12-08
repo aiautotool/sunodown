@@ -278,6 +278,11 @@ for(const n of PUZZLE_SIZES){
 }
 for(let i=0;i<30;i++){let seq=nxScramble(2,12),s=nxApply(2,nxSolved(2),seq),solution=nxSolveTwo(s);assert(nxApply(2,s,solution)===nxSolved(2),'2x2 solve '+i)}
 for(const m of NAMES)assert(nxTurn(3,nxSolved(3),m)===toFacelets(apply(solved(),[m])),'3x3 geometry equivalence '+m);
+
+for(const n of [4,5]){
+ for(let i=0;i<4;i++){const state=nxApply(n,nxSolved(n),nxScramble(n,4));let route=nxShallowSolve(n,state);assert(route&&nxApply(n,state,route)===nxSolved(n),'shallow imported cube '+n)}
+}
+console.log('Imported 4x4/5x5: 8 shallow scrambles solved and verified');
 console.log('Multi cube: 2/3/4/5 turn permutations, lessons, history and 30 independent 2x2 solutions passed');
 console.log('Training completion: all 17 formula prefixes checked; '+premature+' early goal cases guarded, including R U R-prime before final U-prime');
 console.log('Academy formula: all 17 sequences and wrong-move recovery passed');
