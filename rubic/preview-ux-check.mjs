@@ -81,8 +81,46 @@ try{
  await evaluate("(()=>{let el=document.querySelector('#vtSeek');el.value=el.max;el.dispatchEvent(new Event('input',{bubbles:true}))})()");
  assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 1/1'"),'deterministic seek to solved');
  await saveFrame('mesh-solved');
+ // Measure the PCM allocation inside the real browser export (not process RSS).
+ const moduleSource=readFileSync(new URL('./public/index.html',import.meta.url),'utf-8');
+ const mixerStart=moduleSource.indexOf('function vtAudioClips('),mixerEnd=moduleSource.indexOf('// Render and timestamp each frame',mixerStart);
+ assert(mixerStart>=0&&mixerEnd>mixerStart,'bounded mixer functions are present');
+ const mixCode=moduleSource.slice(mixerStart,mixerEnd);
+ const continuityTest=async code=>{
+  const [clipPlan,windowMix]=new Function(code+';return [vtAudioClips,vtAudioWindow]')();
+  const C=OfflineAudioContext,rate=48000,length=125781;
+  const baseline=new C(1,length,rate);
+  const create=(sr,n,cycles,amp,fade)=>{
+   const b=baseline.createBuffer(1,n,sr),p=b.getChannelData(0);
+   for(let i=0;i<n;i++)p[i]=Math.sin(2*Math.PI*cycles*i/n)*amp*(fade?Math.min(1,i/240,(n-1-i)/240):1);
+   return b;
+  };
+  const b=new Map([['a',create(48000,84000,147,.15,true)],['b',create(44100,64000,169,.12,true)]]);
+  const music=create(22050,16307,63,.05,false);
+  const clips=clipPlan([{start:.02,voiceAt:.17,key:'a'},{start:1.24,voiceAt:.015,key:'b'}],b,rate);
+  const gain=baseline.createGain();gain.gain.value=.85;gain.connect(baseline.destination);
+  for(const clip of clips){const n=baseline.createBufferSource();n.buffer=clip.buffer;n.connect(gain);n.start(clip.start/rate)}
+  const song=baseline.createBufferSource();song.buffer=music;song.loop=true;song.connect(gain);song.start(0);
+  const expected=(await baseline.startRendering()).getChannelData(0);
+  let sum=0,peak=0,count=0;
+  for(let first=0;first<length;first+=rate){
+   const last=Math.min(first+rate,length),actual=(await windowMix(C,clips,music,rate,first,last)).getChannelData(0);
+   if(actual.length!==last-first)throw Error('window length drift');
+   for(let i=0;i<actual.length;i++){
+    const d=actual[i]-expected[first+i];sum+=d*d;peak=Math.max(peak,Math.abs(d));count++;
+   }
+  }
+  return {rms:Math.sqrt(sum/count),peak,samples:count};
+ };
+ const comparison=await evaluate('('+continuityTest.toString()+')('+JSON.stringify(mixCode)+')');
+ assert(comparison.samples===125781&&comparison.rms<.003&&comparison.peak<.04,'mixed speech/music retains timing across windows: '+JSON.stringify(comparison));
+ console.log('Mixed voice and loop continuity @ 22.05/44.1/48 kHz: '+JSON.stringify(comparison));
+ await evaluate("(()=>{const C=window.OfflineAudioContext;window.rubicMixSizes=[];window.OfflineAudioContext=new Proxy(C,{construct(t,args){rubicMixSizes.push(args[1]);return Reflect.construct(t,args,t)}});})()");
  await clickTrusted('#vtExport');
  await until(()=>evaluate("document.querySelector('#vtCancel').hidden"),120000);
+ const mixSizes=await evaluate("window.rubicMixSizes");
+ assert(mixSizes.length>5&&mixSizes.every(n=>n<=48256),'export uses bounded audio windows: '+mixSizes);
+ console.log('Export allocation: '+mixSizes.length+' audio windows, max '+Math.max(...mixSizes)+' PCM frames ('+(Math.max(...mixSizes)*4/1024).toFixed(0)+' KiB per render)');
  assert(await evaluate("!document.querySelector('#vtDownload').hidden"),'Export failed: '+await evaluate("document.querySelector('#vtStatus').textContent"));
  const result=await evaluate("(async()=>{let r=await fetch(document.querySelector('#vtDownload').href),b=await r.blob(),a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return {base64:btoa(s),type:b.type}})()");
  const file=resolve(process.env.RUNNER_TEMP||dir,result.type.includes('mp4')?'rubic-v41-test-export.mp4':'rubic-v41-test-export.webm');writeFileSync(file,Buffer.from(result.base64,'base64'));

@@ -2083,6 +2083,33 @@ function vtSaveExport(project,blob){
  vtDownload={url:URL.createObjectURL(blob),name:'rubic-'+project.snapshot.n+'x'+project.snapshot.n+'-'+Date.now()+'.'+ext,bytes:blob.size};
  vtMessage='Video đã sẵn sàng · '+ext.toUpperCase()+' có giọng MC';
 }
+// Each mix window uses absolute sample coordinates. A short warm-up keeps
+// resampling continuous when a voice clip or loop crosses a window boundary.
+function vtAudioClips(scenes,buffers,rate){
+ return scenes.map(scene=>{
+  const buffer=buffers.get(scene.key);if(!buffer)throw Error('Thiếu đoạn MC');
+  const start=Math.round((scene.start+scene.voiceAt)*rate);
+  return {buffer,start,end:start+Math.ceil(buffer.duration*rate)};
+ });
+}
+async function vtAudioWindow(Offline,clips,music,rate,first,last){
+ const origin=Math.max(0,first-256),ctx=new Offline(1,last-origin,rate);
+ const master=ctx.createGain();master.gain.value=.85;master.connect(ctx.destination);
+ for(const clip of clips){
+  if(clip.start>=last)break;
+  if(clip.end<=origin)continue;
+  const src=ctx.createBufferSource();src.buffer=clip.buffer;src.connect(master);
+  src.start(Math.max(0,clip.start-origin)/rate,Math.max(0,origin-clip.start)/rate);
+ }
+ if(music){
+  const src=ctx.createBufferSource();src.buffer=music;src.loop=true;src.connect(master);
+  src.start(0,(origin/rate)%music.duration);
+ }
+ const mix=await ctx.startRendering();
+ if(first===origin)return mix;
+ const window=ctx.createBuffer(1,last-first,rate);
+ window.copyToChannel(mix.getChannelData(0).subarray(first-origin),0);return window;
+}
 // Render and timestamp each frame against the same lesson clock as the offline audio.
 async function vtExportOffline(project){
  const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
@@ -2105,14 +2132,8 @@ async function vtExportOffline(project){
   const [videoCodec,audioCodec,Format,mime]=chosen;
   const fps=24,total=project.timeline.total,rate=48000,frames=Math.ceil(total*fps);
   const canvas=document.createElement('canvas');canvas.width=720;canvas.height=1280;
-  const ctx=new Offline(1,Math.ceil(total*rate),rate),master=ctx.createGain();master.gain.value=.85;master.connect(ctx.destination);
-  for(const scene of project.timeline.scenes){
-   const buffer=vtBuffers.get(scene.key);if(!buffer)throw Error('Thiếu đoạn MC');
-   const src=ctx.createBufferSource();src.buffer=buffer;src.connect(master);src.start(scene.start+scene.voiceAt);
-  }
-  if(soundPrefs.music&&vtMusicBuffer){const src=ctx.createBufferSource();src.buffer=vtMusicBuffer;src.loop=true;src.connect(master);src.start(0)}
-  const mix=await ctx.startRendering();
-  if(job.cancelled||vt!==project)return true;
+  const audioFrames=Math.ceil(total*rate),clips=vtAudioClips(project.timeline.scenes,vtBuffers,rate);
+  const music=soundPrefs.music?vtMusicBuffer:null;
   const target=new mod.BufferTarget();
   out=new mod.Output({format:new Format(),target});
   const video=new mod.CanvasSource(canvas,{codec:videoCodec,bitrate:dims.bitrate,latencyMode:'quality',keyFrameInterval:2});
@@ -2122,9 +2143,9 @@ async function vtExportOffline(project){
   vtExportSurfaceKey='';
   for(let i=0;i<frames;){
    if(job.cancelled||vt!==project)return true;
-   const next=Math.min(i+fps,frames),audioStart=i*rate/fps,audioEnd=Math.min(mix.length,next*rate/fps);
-   const chunk=ctx.createBuffer(1,audioEnd-audioStart,rate);
-   chunk.copyToChannel(mix.getChannelData(0).subarray(audioStart,audioEnd),0);
+   const next=Math.min(i+fps,frames),audioStart=i*rate/fps,audioEnd=Math.min(audioFrames,next*rate/fps);
+   const chunk=await vtAudioWindow(Offline,clips,music,rate,audioStart,audioEnd);
+   if(job.cancelled||vt!==project)return true;
    // Feed audio and video together so long lessons do not queue an entire track.
    const videoPart=(async()=>{
     for(;i<next&&!job.cancelled;i++){
