@@ -40,16 +40,19 @@ jobs:
           set -euo pipefail
           u="${RUBIC_PREVIEW_URL%/}"
           [[ "$u" =~ ^https://rubic-v41-preview\.[a-z0-9-]+\.workers\.dev$ ]]
-          for attempt in $(seq 1 10); do
-            if curl --max-time 15 -fsS "$u/?release=$GITHUB_SHA&attempt=$attempt" -o /tmp/rubic-preview.html && grep -Fq "$GITHUB_SHA" /tmp/rubic-preview.html; then break; fi
-            sleep 4
-          done
-          grep -Fq "$GITHUB_SHA" /tmp/rubic-preview.html
           dir=voice-bank/vi-rubi-001
-          curl --max-time 20 -fsS "$u/$dir/manifest.json?v=$GITHUB_SHA" -o /tmp/rubic-preview-manifest.json
-          cmp /tmp/rubic-preview-manifest.json "rubic/public/$dir/manifest.json"
-          curl --max-time 20 -fsS "$u/$dir/move-R-prime-flow.mp3?v=$GITHUB_SHA" -o /tmp/rubic-preview.mp3
-          cmp /tmp/rubic-preview.mp3 "rubic/public/$dir/move-R-prime-flow.mp3"
+          ok=false
+          for attempt in $(seq 1 12); do
+            if curl --max-time 15 -fsS "$u/?release=$GITHUB_SHA&attempt=$attempt" -o /tmp/rubic-preview.html &&
+               grep -Fq "$GITHUB_SHA" /tmp/rubic-preview.html &&
+               curl --max-time 15 -fsS "$u/$dir/manifest.json?v=$GITHUB_SHA" -o /tmp/rubic-preview-manifest.json &&
+               cmp -s /tmp/rubic-preview-manifest.json "rubic/public/$dir/manifest.json" &&
+               curl --max-time 15 -fsS "$u/$dir/move-R-prime-flow.mp3?v=$GITHUB_SHA" -o /tmp/rubic-preview.mp3 &&
+               cmp -s /tmp/rubic-preview.mp3 "rubic/public/$dir/move-R-prime-flow.mp3"; then ok=true; break; fi
+            echo "Preview assets not ready, attempt $attempt"
+            sleep 5
+          done
+          "$ok"
           echo "Preview verified: $u" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Test playback and export as a user
         env:
