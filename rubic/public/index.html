@@ -261,81 +261,6 @@ function scanEvidence(state){
  return {known:raw.map(x=>x.good?x.f:'?').join(''),guess:raw.map((x,i)=>x.f==='?'?FACES[Math.floor(i/9)]:x.f).join(''),low:range(54).filter(i=>!raw[i].good)};
 }
 
-let soundPrefs=audioPrefs(null);try{soundPrefs=audioPrefs(JSON.parse(localStorage.getItem('rubic-sound-v2')||'null'))}catch{}
-let soundCtx=null,soundMaster=null,soundMusic=null,soundFx=null,soundTimer=null,soundNext=0,soundBar=0,soundEvent=0,soundEvents=questMusicEvents(0),soundUnlocked=false,soundDucked=false,soundPaused=false;
-const soundNodes=new Set(),soundBeat=60/QUEST_BPM;
-function saveSound(){try{localStorage.setItem('rubic-sound-v2',JSON.stringify(soundPrefs))}catch{}}
-function soundGain(node,value,seconds=.07){if(!node||!soundCtx)return;let p=node.gain,t=soundCtx.currentTime;p.cancelScheduledValues(t);p.setTargetAtTime(value,t,Math.max(.01,seconds))}
-function syncSoundUI(){
- const active=soundPrefs.music&&soundPrefs.volume>0;
- document.body.dataset.music=soundCtx?.state==='running'&&active&&!soundPaused?'playing':active?'ready':'muted';
- for(const b of document.querySelectorAll('[data-action=music-toggle]')){b.setAttribute('aria-pressed',String(soundPrefs.music));b.setAttribute('aria-label',soundPrefs.music?'Tắt nhạc nền':'Bật nhạc nền');b.title=soundPrefs.music?'Tắt nhạc nền':'Bật nhạc nền';b.textContent=soundPrefs.music?'♫':'♪';b.classList.toggle('muted-audio',!soundPrefs.music)}
- const fx=document.querySelector('[data-action=fx-toggle]');if(fx){fx.setAttribute('aria-pressed',String(soundPrefs.fx));fx.textContent=soundPrefs.fx?'Hiệu ứng: Bật':'Hiệu ứng: Tắt'}
- const label=$('#soundVolumeValue');if(label)label.textContent=Math.round(soundPrefs.volume*100)+'%';
-}
-function soundTone(bus,note,when,duration,amp,type='sine'){
- if(!soundCtx||soundCtx.state!=='running'||!bus||document.hidden||soundPaused)return;
- const o=soundCtx.createOscillator(),g=soundCtx.createGain(),start=Math.max(soundCtx.currentTime+.003,when),end=start+duration;
- o.type=type;o.frequency.value=440*Math.pow(2,(note-69)/12);
- g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(amp,start+Math.min(.024,duration*.18));g.gain.exponentialRampToValueAtTime(.0001,end);
- o.connect(g);g.connect(bus);const n={o,g,bus};soundNodes.add(n);o.onended=()=>{soundNodes.delete(n);try{o.disconnect();g.disconnect()}catch{}};o.start(start);o.stop(end+.02);
-}
-function clearMusic(){
- clearInterval(soundTimer);soundTimer=null;
- for(const n of soundNodes)if(n.bus===soundMusic){try{n.o.stop();n.g.disconnect()}catch{}soundNodes.delete(n)}
- soundBar=0;soundEvent=0;soundEvents=questMusicEvents(0);
-}
-function updateSoundGains(){
- soundGain(soundMaster,soundPrefs.volume,.045);
- soundGain(soundMusic,soundPrefs.music&&!soundPaused&&!document.hidden?(soundDucked?.18:.82):0,.055);
- soundGain(soundFx,soundPrefs.fx&&!soundPaused&&!document.hidden?(soundDucked?.40:.72):0,.035);
- syncSoundUI();
-}
-function soundTick(){
- if(!soundCtx||soundCtx.state!=='running'||soundPaused||document.hidden||!soundPrefs.music||!soundPrefs.volume)return;
- const duck=!!(window.speechSynthesis?.speaking||window.speechSynthesis?.pending);
- if(duck!==soundDucked){soundDucked=duck;updateSoundGains()}
- const now=soundCtx.currentTime;
- if(soundNext+soundEvents[soundEvent].at*soundBeat<now-.15)soundNext=now+.04-soundEvents[soundEvent].at*soundBeat;
- // Schedule one event at a time to avoid duplicate layers or bursts after tab throttling.
- while(soundNext+soundEvents[soundEvent].at*soundBeat<now+.22){
-  const e=soundEvents[soundEvent];soundTone(soundMusic,e.note,soundNext+e.at*soundBeat,e.duration*soundBeat,e.amp,e.type);
-  if(++soundEvent===soundEvents.length){soundEvent=0;soundNext+=4*soundBeat;soundEvents=questMusicEvents(++soundBar)}
- }
-}
-function startSoundLoop(){
- if(!soundCtx||soundCtx.state!=='running'||soundPaused||document.hidden||!soundPrefs.music||!soundPrefs.volume||soundTimer)return;
- soundNext=soundCtx.currentTime+.06;soundBar=0;soundEvent=0;soundEvents=questMusicEvents(0);soundTick();soundTimer=setInterval(soundTick,80);
-}
-async function unlockSound(){
- if(document.hidden||soundPaused||(!soundPrefs.music&&!soundPrefs.fx))return;
- try{
-  if(!soundCtx){
-   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
-   soundCtx=new Audio();soundMaster=soundCtx.createGain();soundMusic=soundCtx.createGain();soundFx=soundCtx.createGain();
-   soundMaster.gain.value=0;soundMusic.gain.value=0;soundFx.gain.value=0;soundMusic.connect(soundMaster);soundFx.connect(soundMaster);soundMaster.connect(soundCtx.destination);
-   soundCtx.onstatechange=()=>{syncSoundUI();if(soundCtx.state==='running'&&!soundPaused&&!document.hidden){updateSoundGains();startSoundLoop()}else clearMusic()};
-  }
-  if(soundCtx.state!=='running')await soundCtx.resume();
-  if(soundCtx.state!=='running'||document.hidden||soundPaused)return;
-  soundUnlocked=true;updateSoundGains();startSoundLoop();
- }catch{syncSoundUI()}
-}
-function pauseSound(){soundPaused=true;clearMusic();updateSoundGains();if(soundCtx?.state==='running')soundCtx.suspend().catch(()=>{});}
-function resumeSound(){soundPaused=false;syncSoundUI();if(soundUnlocked)unlockSound()}
-function setMusic(on){soundPrefs.music=on;saveSound();if(!on)clearMusic();updateSoundGains();if(on)unlockSound()}
-function soundEffect(kind){
- if(!soundPrefs.fx||!soundCtx||soundCtx.state!=='running'||soundPaused||document.hidden)return;
- const t=soundCtx.currentTime+.005,seq=kind==='win'?[[72,0,.17,.09],[76,.10,.18,.08],[79,.20,.20,.08],[84,.31,.38,.065]]:kind==='wrong'?[[58,0,.12,.055],[55,.085,.15,.045]]:[[69,0,.058,.04],[81,.02,.042,.017]];
- for(const [note,at,d,amp] of seq)soundTone(soundFx,note,t+at,d,amp,kind==='win'?'sine':'triangle');
-}
-function soundButton(){return '<button class="music-control" data-action="music-toggle" aria-pressed="'+soundPrefs.music+'" aria-label="'+(soundPrefs.music?'Tắt nhạc nền':'Bật nhạc nền')+'">'+(soundPrefs.music?'♫':'♪')+'</button>'}
-function soundSettings(){return '<section class="sound-settings"><h3>Âm thanh game</h3><div class="sound-setting-row"><span>Nhạc nền</span>'+soundButton()+'</div><div class="sound-setting-row"><span>Âm thanh thao tác</span><button data-action="fx-toggle" aria-pressed="'+soundPrefs.fx+'">'+(soundPrefs.fx?'Hiệu ứng: Bật':'Hiệu ứng: Tắt')+'</button></div><label class="sound-setting-row" for="soundVolume"><span>Âm lượng <b id="soundVolumeValue">'+Math.round(soundPrefs.volume*100)+'%</b></span><input type="range" id="soundVolume" min="0" max="100" step="5" value="'+Math.round(soundPrefs.volume*100)+'"></label><small>Nhạc gốc không lời · tự giảm khi có hướng dẫn giọng nói.</small></section>'}
-function installSoundButtons(){
- const top=$('.game-shell .game-top');if(top&&!top.querySelector('.music-control')){const b=document.createElement('template');b.innerHTML=soundButton();top.append(b.content)}
- syncSoundUI();
-}
-
 function speak(s,force=false){if(!voice||!('speechSynthesis'in window)||(!force&&spoken===s))return;spoken=s;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='vi-VN';u.rate=.9;u.onstart=()=>{soundDucked=true;updateSoundGains()};u.onend=u.onerror=()=>{soundDucked=false;updateSoundGains()};speechSynthesis.speak(u)}catch{}}
 function smartCapture(a){
  const info=identifyCorner(a,smart.refs);if(!info){$('#scanstatus').textContent='Chưa nhận diện được 3 màu tâm. Giữ đúng lưới và đủ sáng.';return}
@@ -913,6 +838,82 @@ function audioPrefs(raw){
 }
 
 const $=s=>document.querySelector(s), app=$('#app'), nav=$('#nav');let cube=solved(),draft=toFacelets(cube),low=[],selected='U',solution=[],cursor=0,initial=cube,busy=false,worker=null,run=0,playing=false,view=[-24,-34],stream=null,timer=null,scans=[],last=null,stable=0,auto=true,scanEpoch=0,lessonIndex=0,quiz=false,quizPos=0,practice=[],lessonStart=solved();let progress={};try{progress=JSON.parse(localStorage.getItem('rubic-progress')||'{}')}catch{}
+let soundPrefs=audioPrefs(null);try{soundPrefs=audioPrefs(JSON.parse(localStorage.getItem('rubic-sound-v2')||'null'))}catch{}
+let soundCtx=null,soundMaster=null,soundMusic=null,soundFx=null,soundTimer=null,soundNext=0,soundBar=0,soundEvent=0,soundEvents=questMusicEvents(0),soundUnlocked=false,soundDucked=false,soundPaused=false;
+const soundNodes=new Set(),soundBeat=60/QUEST_BPM;
+function saveSound(){try{localStorage.setItem('rubic-sound-v2',JSON.stringify(soundPrefs))}catch{}}
+function soundGain(node,value,seconds=.07){if(!node||!soundCtx)return;let p=node.gain,t=soundCtx.currentTime;p.cancelScheduledValues(t);p.setTargetAtTime(value,t,Math.max(.01,seconds))}
+function syncSoundUI(){
+ const active=soundPrefs.music&&soundPrefs.volume>0;
+ document.body.dataset.music=soundCtx?.state==='running'&&active&&!soundPaused?'playing':active?'ready':'muted';
+ for(const b of document.querySelectorAll('[data-action=music-toggle]')){b.setAttribute('aria-pressed',String(soundPrefs.music));b.setAttribute('aria-label',soundPrefs.music?'Tắt nhạc nền':'Bật nhạc nền');b.title=soundPrefs.music?'Tắt nhạc nền':'Bật nhạc nền';b.textContent=soundPrefs.music?'♫':'♪';b.classList.toggle('muted-audio',!soundPrefs.music)}
+ const fx=document.querySelector('[data-action=fx-toggle]');if(fx){fx.setAttribute('aria-pressed',String(soundPrefs.fx));fx.textContent=soundPrefs.fx?'Hiệu ứng: Bật':'Hiệu ứng: Tắt'}
+ const label=$('#soundVolumeValue');if(label)label.textContent=Math.round(soundPrefs.volume*100)+'%';
+}
+function soundTone(bus,note,when,duration,amp,type='sine'){
+ if(!soundCtx||soundCtx.state!=='running'||!bus||document.hidden||soundPaused)return;
+ const o=soundCtx.createOscillator(),g=soundCtx.createGain(),start=Math.max(soundCtx.currentTime+.003,when),end=start+duration;
+ o.type=type;o.frequency.value=440*Math.pow(2,(note-69)/12);
+ g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(amp,start+Math.min(.024,duration*.18));g.gain.exponentialRampToValueAtTime(.0001,end);
+ o.connect(g);g.connect(bus);const n={o,g,bus};soundNodes.add(n);o.onended=()=>{soundNodes.delete(n);try{o.disconnect();g.disconnect()}catch{}};o.start(start);o.stop(end+.02);
+}
+function clearMusic(){
+ clearInterval(soundTimer);soundTimer=null;
+ for(const n of soundNodes)if(n.bus===soundMusic){try{n.o.stop();n.g.disconnect()}catch{}soundNodes.delete(n)}
+ soundBar=0;soundEvent=0;soundEvents=questMusicEvents(0);
+}
+function updateSoundGains(){
+ soundGain(soundMaster,soundPrefs.volume,.045);
+ soundGain(soundMusic,soundPrefs.music&&!soundPaused&&!document.hidden?(soundDucked?.18:.82):0,.055);
+ soundGain(soundFx,soundPrefs.fx&&!soundPaused&&!document.hidden?(soundDucked?.40:.72):0,.035);
+ syncSoundUI();
+}
+function soundTick(){
+ if(!soundCtx||soundCtx.state!=='running'||soundPaused||document.hidden||!soundPrefs.music||!soundPrefs.volume)return;
+ const duck=!!(window.speechSynthesis?.speaking||window.speechSynthesis?.pending);
+ if(duck!==soundDucked){soundDucked=duck;updateSoundGains()}
+ const now=soundCtx.currentTime;
+ if(soundNext+soundEvents[soundEvent].at*soundBeat<now-.15)soundNext=now+.04-soundEvents[soundEvent].at*soundBeat;
+ // Schedule one event at a time to avoid duplicate layers or bursts after tab throttling.
+ while(soundNext+soundEvents[soundEvent].at*soundBeat<now+.22){
+  const e=soundEvents[soundEvent];soundTone(soundMusic,e.note,soundNext+e.at*soundBeat,e.duration*soundBeat,e.amp,e.type);
+  if(++soundEvent===soundEvents.length){soundEvent=0;soundNext+=4*soundBeat;soundEvents=questMusicEvents(++soundBar)}
+ }
+}
+function startSoundLoop(){
+ if(!soundCtx||soundCtx.state!=='running'||soundPaused||document.hidden||!soundPrefs.music||!soundPrefs.volume||soundTimer)return;
+ soundNext=soundCtx.currentTime+.06;soundBar=0;soundEvent=0;soundEvents=questMusicEvents(0);soundTick();soundTimer=setInterval(soundTick,80);
+}
+async function unlockSound(){
+ if(document.hidden||soundPaused||(!soundPrefs.music&&!soundPrefs.fx))return;
+ try{
+  if(!soundCtx){
+   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+   soundCtx=new Audio();soundMaster=soundCtx.createGain();soundMusic=soundCtx.createGain();soundFx=soundCtx.createGain();
+   soundMaster.gain.value=0;soundMusic.gain.value=0;soundFx.gain.value=0;soundMusic.connect(soundMaster);soundFx.connect(soundMaster);soundMaster.connect(soundCtx.destination);
+   soundCtx.onstatechange=()=>{syncSoundUI();if(soundCtx.state==='running'&&!soundPaused&&!document.hidden){updateSoundGains();startSoundLoop()}else clearMusic()};
+  }
+  if(soundCtx.state!=='running')await soundCtx.resume();
+  if(soundCtx.state!=='running'||document.hidden||soundPaused)return;
+  soundUnlocked=true;updateSoundGains();startSoundLoop();
+ }catch{syncSoundUI()}
+}
+function pauseSound(){soundPaused=true;clearMusic();updateSoundGains();if(soundCtx?.state==='running')soundCtx.suspend().catch(()=>{});}
+function resumeSound(){soundPaused=false;syncSoundUI();if(soundUnlocked)unlockSound()}
+function setMusic(on){soundPrefs.music=on;saveSound();if(!on)clearMusic();updateSoundGains();if(on)unlockSound()}
+function soundEffect(kind){
+ if(!soundPrefs.fx||!soundCtx||soundCtx.state!=='running'||soundPaused||document.hidden)return;
+ const t=soundCtx.currentTime+.005,seq=kind==='win'?[[72,0,.17,.09],[76,.10,.18,.08],[79,.20,.20,.08],[84,.31,.38,.065]]:kind==='wrong'?[[58,0,.12,.055],[55,.085,.15,.045]]:[[69,0,.058,.04],[81,.02,.042,.017]];
+ for(const [note,at,d,amp] of seq)soundTone(soundFx,note,t+at,d,amp,kind==='win'?'sine':'triangle');
+}
+function soundButton(){return '<button class="music-control" data-action="music-toggle" aria-pressed="'+soundPrefs.music+'" aria-label="'+(soundPrefs.music?'Tắt nhạc nền':'Bật nhạc nền')+'">'+(soundPrefs.music?'♫':'♪')+'</button>'}
+function soundSettings(){return '<section class="sound-settings"><h3>Âm thanh game</h3><div class="sound-setting-row"><span>Nhạc nền</span>'+soundButton()+'</div><div class="sound-setting-row"><span>Âm thanh thao tác</span><button data-action="fx-toggle" aria-pressed="'+soundPrefs.fx+'">'+(soundPrefs.fx?'Hiệu ứng: Bật':'Hiệu ứng: Tắt')+'</button></div><label class="sound-setting-row" for="soundVolume"><span>Âm lượng <b id="soundVolumeValue">'+Math.round(soundPrefs.volume*100)+'%</b></span><input type="range" id="soundVolume" min="0" max="100" step="5" value="'+Math.round(soundPrefs.volume*100)+'"></label><small>Nhạc gốc không lời · tự giảm khi có hướng dẫn giọng nói.</small></section>'}
+function installSoundButtons(){
+ const top=$('.game-shell .game-top');if(top&&!top.querySelector('.music-control')){const b=document.createElement('template');b.innerHTML=soundButton();top.append(b.content)}
+ syncSoundUI();
+}
+
+
 const pages=[['home','⌂','Trang chủ'],['learn','⚑','Hành trình'],['practice','◇','Luyện tập'],['scan','▣','Rubik thật'],['profile','★','Thành tích']];const go=p=>{if(location.hash==='#'+p)render();else location.hash=p};const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const notation=m=>m.replace("'",'′');const buttons=(a)=>a.map(([label,action,cls=''])=>`<button class="${cls}" data-action="${action}">${label}</button>`).join('');const scene=()=>'<div class="scene" aria-label="Mô hình Rubik 3D, kéo để đổi góc nhìn"><div class="cube"></div><div class="scenehint">Kéo để xoay góc nhìn · màu ô cập nhật theo từng bước</div></div>';
 function faceIndex(f,x,y,z){let rc={U:[z+1,x+1],D:[1-z,x+1],F:[y+1,x+1],B:[y+1,1-x],R:[y+1,1-z],L:[y+1,z+1]}[f];return FACES.indexOf(f)*9+rc[0]*3+rc[1]}
 function draw(c= cube,training=false){let root=$('.cube');if(!root)return;let fs=toFacelets(c);root.style.transform=`rotateX(${view[0]}deg) rotateY(${view[1]}deg)`;let palette=training?TRAIN_COLORS:COLORS;let showLabels=training;let html='';for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){if(!x&&!y&&!z)continue;html+=`<div class="cubie" data-x="${x}" data-y="${y}" data-z="${z}" style="transform:translate3d(${x*55}px,${y*55}px,${z*55}px)">`;for(let f of FACES){let on={U:y===-1,D:y===1,R:x===1,L:x===-1,F:z===1,B:z===-1}[f];let idx=on?faceIndex(f,x,y,z):-1;html+=`<div class="side ${f}${on?' sticker':''}"${on?` style="--sticker:${palette[fs[idx]]}"`:''}>${showLabels&&on&&idx%9===4?`<span class="face-letter ${f}">${f}</span>`:''}</div>`}html+='</div>'}root.innerHTML=html;const el=$('.scene');if(!el.dataset.bound){el.dataset.bound='1';let p;el.onpointerdown=e=>{if(current==='practice'&&trainingMode==='case'&&trainingViewLocked)return;p=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(!p)return;view[1]+=(e.clientX-p[0])*.6;view[0]-=(e.clientY-p[1])*.6;p=[e.clientX,e.clientY];root.style.transform=`rotateX(${view[0]}deg) rotateY(${view[1]}deg)`};el.onpointerup=el.onpointercancel=()=>p=null}}
