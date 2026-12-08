@@ -74,6 +74,18 @@ try{
   const png=await evaluate("document.querySelector('#videoCanvas').toDataURL('image/png').split(',')[1]");
   writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-fish.png'),Buffer.from(png,'base64'));
  }
+ const storyName=()=>evaluate("document.querySelector('.vt-top small').textContent");
+ const name1=await storyName();
+ await clickTrusted('#vtStory');
+ await until(async()=>await storyName()!==name1&&await evaluate("!document.querySelector('#vtStory').disabled"),45000);
+ const name2=await storyName();
+ await clickTrusted('#vtStory');
+ await until(async()=>await storyName()!==name2&&await evaluate("!document.querySelector('#vtStory').disabled"),45000);
+ assert(new Set([name1,name2,await storyName()]).size===3,'three different stories played on the same cube');
+ assert(mp3Responses.filter(x=>/story-(observe|coach|challenge)-open\.mp3/.test(x.url)).length===3,'actual separate story intros');
+ assert(mp3Responses.filter(x=>/story-quiz-(cross|fish)-[ab]\.mp3/.test(x.url)).length===2,'actual cross and fish challenge audio');
+ await evaluate("document.querySelector('#vtToggle').click()");
+ assert(await setChapter('fish')==='Bước 6/13','changing story preserves exact cube position and moves');
  await evaluate("document.querySelector('[data-vt=sync]').click()");
  await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='6/13'"));
  assert(!errors.length,'UI errors: '+errors.join('; '));

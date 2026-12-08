@@ -1702,6 +1702,48 @@
       "duration": 4.536,
       "audio_sha256": "40b756706014825606b41951b489c2d3488afd3bf43b0f253dd7b253d2781f59",
       "approved": false
+    },
+    "story-observe-open": {
+      "sha256": "b42fb686a0ac37e0bf3a8db3b24a73fd8b2a3b92e2e18bdb5f49ac397d997909",
+      "duration": 5.424,
+      "audio_sha256": "ece630f3a85815c0c9481333799c673132021bccb450bd340b41f71eae1458ee",
+      "approved": false
+    },
+    "story-coach-open": {
+      "sha256": "b4cfa9eb0564b03fb7528691030d11847a337c858f3c8ea89fc45448f72aecf9",
+      "duration": 5.016,
+      "audio_sha256": "84ed69f4208f77cfaed7a024aa8512d3cfc9097abd78fb1c9f29ec1b400ffdde",
+      "approved": false
+    },
+    "story-challenge-open": {
+      "sha256": "c76912896a0767450ab81f28cd439bd761376a26337d280853aff5d38f19c338",
+      "duration": 5.736,
+      "audio_sha256": "61febb6b68e0e0cec43b4c45ffcefb6ff8ffdf8fb9da2006229bf4c7063f7c10",
+      "approved": false
+    },
+    "story-quiz-cross-a": {
+      "sha256": "e15cb2d6fc78502a641c7755c20a38f2fcf010618d15152763550669e810a003",
+      "duration": 3.984,
+      "audio_sha256": "e3f7df302b2e56bcaf09671bb72a04a4dae29fe002c54eb9e39fa86e228a93fa",
+      "approved": false
+    },
+    "story-quiz-cross-b": {
+      "sha256": "047f02bc75532afac1dfd6b1e1751c69cd1b3b20d8164b624b9d797606d63259",
+      "duration": 4.944,
+      "audio_sha256": "ff0429a117f4aae7af83f09ee9a2e78c4a857338ecd55c931ae0de14a27cb850",
+      "approved": false
+    },
+    "story-quiz-fish-a": {
+      "sha256": "f78159150f4d61defaf5a2c7a253a66adcb5ab733849ecff0529137d0679a9eb",
+      "duration": 4.464,
+      "audio_sha256": "19a08d67bc45211f8af430b7e0c4307ee490df7ec0c8f483aad679e0316cd0dc",
+      "approved": false
+    },
+    "story-quiz-fish-b": {
+      "sha256": "083a7b85eb2ff523e09d74d1de3ab19577bf33b4bbce6e3a1645dbcd20de1fb6",
+      "duration": 4.536,
+      "audio_sha256": "61a2c53a7d44dffe22f5a7fe3a02073eb3dc4d576e64ca425e2256ac98aeff88",
+      "approved": false
     }
   }
 }

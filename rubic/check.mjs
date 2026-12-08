@@ -351,7 +351,7 @@ console.log('3D mesh: 2/3/4/5 cubie bevels, exactly 6n² rounded caps, finite ve
 const voiceBank=videoVoiceBank();
 assert(Object.values(voiceBank).filter(c=>c.role==='move').length===180,'36 moves x 5 natural variants');
 const namedFormulas=Object.values(voiceBank).filter(c=>c.role==='group'&&c.id.endsWith('-a'));
-assert(Object.keys(voiceBank).length===283&&namedFormulas.length===12,'283 recordings and 12 named formulas');
+assert(Object.keys(voiceBank).length===290&&namedFormulas.length===12,'290 recordings and 12 named formulas');
 let lessonSeed=0xcafed00d;
 function lessonRand(n){lessonSeed^=lessonSeed<<13;lessonSeed^=lessonSeed>>>17;lessonSeed^=lessonSeed<<5;return (lessonSeed>>>0)%n}
 const lessonGoals={'white-cross':teachWhiteCross,'white-layer':teachWhiteLayer,middle:teachF2L,
@@ -385,6 +385,19 @@ for(const c of lessonCases){
 }
 assert(Object.keys(lessonGoals).every(k=>lessonSeen.has(k)),'fixture set covers all beginner chapters');
 console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas verified');
+const storyStart=apply(solved(),["L","D2","L'","D'","L","D'","L'","F","D","L","D'","L'","F'"]);
+const storyRoute=teachBeginner(storyStart),storySnap={...videoSnapshot(3,toFacelets(storyStart),storyRoute.moves),chapters:storyRoute.chapters};
+const stories=range(3).map(story=>videoTimeline({...storySnap,story}));
+assert(new Set(stories.map(t=>t.scenes[0].key)).size===3,'different story intros for one cube');
+assert(new Set(stories.map(t=>t.total.toFixed(2))).size===3,'different pacing for one cube');
+for(const t of stories){
+ assert(same(t.scenes.filter(s=>s.kind==='move').map(s=>s.m),storyRoute.moves),'each story keeps exact turns');
+ assert(t.scenes.filter(s=>s.kind==='move').every(s=>s.turnStart+s.turnDuration<=s.length+.00001),'each move finishes before next scene');
+}
+const quizzes=stories[2].scenes.filter(s=>s.quiz);
+assert(quizzes.length===2&&quizzes.every(s=>s.length-s.audio>=2.99&&s.before===s.after),'recognition pauses before answer');
+for(const q of quizzes)assert(stories[2].scenes.some(s=>s.chapter&&s.index===q.index&&s.start===q.end),'quiz reveals the actual same position');
+console.log('Living video: three distinct pacing profiles, two real recognition reveals, exact turns preserved');
 function fixtureVoicePlan(moves){const start=nxApply(3,nxSolved(3),nxInverse(moves));return videoVoicePlan(videoSnapshot(3,start,moves));}
 for(const g of namedFormulas){
  const matches=fixtureVoicePlan(g.moves),named=matches.filter(s=>s.group);
