@@ -15,7 +15,16 @@ console.log('Rubic HTML module syntax OK');
 
 const source=script[1];
 const core=source.slice(0,source.indexOf('const $=s=>document.querySelector(s)'));
+const gameHelper=source.slice(source.indexOf('function gameStepInfo('),source.indexOf('function solvePage(){'));
 const suite=`
+const notation=m=>m.replace("'",'′');
+const gameAssert=(x,m)=>{if(!x)throw Error(m)};
+let steps=['U2','F2',"R'"];
+gameAssert(gameStepInfo(steps,0).move==='U2'&&!gameStepInfo(steps,0).prev,'first step');
+gameAssert(gameStepInfo(steps,1).move==='F2'&&gameStepInfo(steps,1).next&&gameStepInfo(steps,1).prev,'middle step');
+gameAssert(gameStepInfo(steps,3).done&&!gameStepInfo(steps,3).next&&gameStepInfo(steps,3).prev,'last step');
+gameAssert(!gameStepInfo([],0,true).next,'busy state');
+
 const assert=(x,m)=>{if(!x)throw Error(m)};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 for(const q of cornerQuads){assert(same(projectQuad(q,0,0),q[0]),'quad start');assert(projectQuad(q,1,1).every((v,i)=>Math.abs(v-q[2][i])<1e-8),'quad end');}
@@ -229,4 +238,4 @@ console.log('Quick scan 100 cases; all 24 orientations; inference 100 cases; mov
 
 `;
 const testDir=mkdtempSync(join(tmpdir(),'rubic-test-'));
-try{const file=join(testDir,'test.mjs');writeFileSync(file,core+'\n'+suite);execFileSync(process.execPath,[file],{stdio:'inherit'});}finally{rmSync(testDir,{recursive:true,force:true});}
+try{const file=join(testDir,'test.mjs');writeFileSync(file,core+'\n'+gameHelper+'\n'+suite);execFileSync(process.execPath,[file],{stdio:'inherit'});}finally{rmSync(testDir,{recursive:true,force:true});}
