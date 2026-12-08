@@ -104,14 +104,32 @@ try{
  }
  assert(await setChapter('fish')==='Bước 6/13','ready cue never advances the solution');
  const storyName=()=>evaluate("document.querySelector('.vt-top small').textContent");
+ async function captureHook(){
+  if(!(await storyName()).includes('Khám phá hình'))return;
+  const info=await evaluate(`(()=>{
+   const slider=document.querySelector('#vtSeek'),canvas=document.querySelector('#videoCanvas');
+   slider.value=0;slider.dispatchEvent(new Event('input',{bubbles:true}));
+   return {key:canvas.dataset.videoOpening,view:canvas.dataset.videoView,step:document.querySelector('#vtStep').textContent};
+  })()`);
+  assert(info.key==='story-open-yellow-cross-line'&&info.view==='2'&&info.step==='Bước 0/13','first shot shows true yellow line at step 0 '+JSON.stringify(info));
+  if(process.env.RUNNER_TEMP){
+   const png=await evaluate("document.querySelector('#videoCanvas').toDataURL('image/png').split(',')[1]");
+   writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-state-hook.png'),Buffer.from(png,'base64'));
+  }
+ }
  const name1=await storyName();
+ await captureHook();
  await clickTrusted('#vtStory');
  await until(async()=>await storyName()!==name1&&await evaluate("!document.querySelector('#vtStory').disabled"),45000);
  const name2=await storyName();
+ await captureHook();
  await clickTrusted('#vtStory');
  await until(async()=>await storyName()!==name2&&await evaluate("!document.querySelector('#vtStory').disabled"),45000);
+ await captureHook();
  assert(new Set([name1,name2,await storyName()]).size===3,'three different stories played on the same cube');
- assert(mp3Responses.filter(x=>/story-(observe|coach|challenge)-open\.mp3/.test(x.url)).length===3,'actual separate story intros');
+ const hooks=mp3Responses.filter(x=>/story-(open-yellow-cross-line|(coach|challenge)-open)\.mp3/.test(x.url));
+ assert(hooks.length===3&&hooks.every(x=>x.status===200&&x.mimeType==='audio/mpeg'),'state-specific line hook and two separate story recordings');
+ assert(!mp3Responses.some(x=>/story-observe-open\.mp3/.test(x.url)),'generic discovery intro not loaded for the yellow line');
  assert(mp3Responses.filter(x=>/story-quiz-(cross|fish)-[ab]\.mp3/.test(x.url)).length===2,'actual cross and fish challenge audio');
  await evaluate("document.querySelector('#vtToggle').click()");
  assert(await setChapter('fish')==='Bước 6/13','changing story preserves exact cube position and moves');

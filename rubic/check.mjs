@@ -351,7 +351,7 @@ console.log('3D mesh: 2/3/4/5 cubie bevels, exactly 6n² rounded caps, finite ve
 const voiceBank=videoVoiceBank();
 assert(Object.values(voiceBank).filter(c=>c.role==='move').length===180,'36 moves x 5 natural variants');
 const namedFormulas=Object.values(voiceBank).filter(c=>c.role==='group'&&c.id.endsWith('-a'));
-assert(Object.keys(voiceBank).length===290&&namedFormulas.length===12,'290 recordings and 12 named formulas');
+assert(Object.keys(voiceBank).length===300&&namedFormulas.length===12,'300 recordings and 12 named formulas');
 let lessonSeed=0xcafed00d;
 function lessonRand(n){lessonSeed^=lessonSeed<<13;lessonSeed^=lessonSeed>>>17;lessonSeed^=lessonSeed<<5;return (lessonSeed>>>0)%n}
 const lessonGoals={'white-cross':teachWhiteCross,'white-layer':teachWhiteLayer,middle:teachF2L,
@@ -380,6 +380,13 @@ for(const c of lessonCases){
    assert(same(ch.formula,route.moves.slice(ch.index+ch.cueOffset,ch.end)),'cross formula exactly matches moves');
    assert(plan.some(p=>p.key==='teach-yellow-cross-form-a'&&p.index===ch.index+ch.cueOffset),'cross formula has a spoken cue');
   }
+ }
+ if(route.chapters.length){
+  const start=route.chapters[0],open=videoTimeline({...snapshot,chapters:route.chapters,story:0}).scenes[0];
+  assert(open.coldOpen&&open.key==='story-open-'+start.id&&open.before===snapshot.start&&open.after===open.before,'hook describes only the starting state');
+  assert(open.start===0&&open.index===0&&open.fromView===open.toView,'no cut or delay before the first spoken line');
+  assert(open.viewFace===(start.viewFace||'U'),'start view shows correct face');
+  assert(['coach','challenge'].every((id,i)=>videoTeachPlan({...snapshot,chapters:route.chapters,story:i+1})[0].key==='story-'+id+'-open'),'other modes keep intent and avoid quiz spoilers');
  }
  for(const frame of plan){assert(voiceBank[frame.key]?.text===frame.speech,'lesson uses recorded line');if(frame.kind==='guide')assert(frame.before===frame.after,'guide does not move the cube')}
 }

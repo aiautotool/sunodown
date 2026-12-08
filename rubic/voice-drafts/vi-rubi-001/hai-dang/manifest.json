@@ -1744,6 +1744,66 @@
       "duration": 4.536,
       "audio_sha256": "61a2c53a7d44dffe22f5a7fe3a02073eb3dc4d576e64ca425e2256ac98aeff88",
       "approved": false
+    },
+    "story-open-white-cross": {
+      "sha256": "dcd40ca1ef49d36d773d0dacfd6b829e030f170bab1b9091b908d85c998249d0",
+      "duration": 5.736,
+      "audio_sha256": "7e5b94d733101bef51c7a324eeabd92faec75b98cabdffcdf89aba077975bced",
+      "approved": false
+    },
+    "story-open-white-layer": {
+      "sha256": "e024256721f08734f8a4dbd1d743c711e420e43ff24cbd93f382e4e22a4a0030",
+      "duration": 5.184,
+      "audio_sha256": "4d4d022f72741993e7380044a1e13ba162a1b4a5a262f332eed10941837b0a11",
+      "approved": false
+    },
+    "story-open-middle": {
+      "sha256": "f39001f51cf51466ed84b74255090b26f617daf98107a7155f419ce29c54a0ac",
+      "duration": 4.776,
+      "audio_sha256": "1af4b1dad4cb3a71c93018e6618245770cb77f8051034f8606e62970ff07598b",
+      "approved": false
+    },
+    "story-open-yellow-cross-dot": {
+      "sha256": "ba0271c7dde1594a610c39d0a674baf6aa8130aeee2d749f889db7103c4a045f",
+      "duration": 5.736,
+      "audio_sha256": "f4825f377c130314892fd7bc260b4f7f562a99a7979e514312bd690cd3d63f93",
+      "approved": false
+    },
+    "story-open-yellow-cross-el": {
+      "sha256": "0cfaac793d3a6ed0bfc142db98b05f22cb3d6cda4851ede6cc550c192c0ff129",
+      "duration": 5.496,
+      "audio_sha256": "f0fb152d5c79babf1df307f4723bf5f40686d4d47feedfadf4dad5c20befc13d",
+      "approved": false
+    },
+    "story-open-yellow-cross-line": {
+      "sha256": "6c69d50f07de820acd80cf9385c439091400b916d9f99abbcbefd6d288605924",
+      "duration": 5.256,
+      "audio_sha256": "829f0a8d48f830889c2ca0043660504ce60b87c1003c695653fe461f7d5b936e",
+      "approved": false
+    },
+    "story-open-fish-setup": {
+      "sha256": "69e1cf08bf4902c78bda5816b8c2fd01b5e859c6d0cce00f7cdf9e242eaa651a",
+      "duration": 5.328,
+      "audio_sha256": "c3b5cc17c4bbf79a8d9e928cb0205cb65de159d295291d138d72ae5ef0fe8f70",
+      "approved": false
+    },
+    "story-open-fish": {
+      "sha256": "3eecc09d542489ce441c947fb58ac56094539221f3251002987a6fbf5c23cec9",
+      "duration": 5.424,
+      "audio_sha256": "2b6dd71a622314f179cdee54df1af616c126949f3e18ade470876b60328c1410",
+      "approved": false
+    },
+    "story-open-fish-mirror": {
+      "sha256": "ac91c76d7c809f06465f93072dff24661f03a024e805dc924b512c0f0a0382be",
+      "duration": 6.144,
+      "audio_sha256": "78e813d825c682e77bda6d897af1df23466cb0fae5c244ebcc50f8fd02997497",
+      "approved": false
+    },
+    "story-open-last-permutation": {
+      "sha256": "63b5c0ceff1f727b3dab40db4131aad995490eb4eafa76af9497fe3e6819e333",
+      "duration": 5.904,
+      "audio_sha256": "1dc0eeebb10461d2c472a2621a183e8c8689046140deabead592703b06847da2",
+      "approved": false
     }
   }
 }

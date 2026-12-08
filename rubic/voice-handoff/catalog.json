@@ -1471,6 +1471,56 @@
       "text": "Chơi thử thách nhận hình nhé. Rubi sẽ cho bạn vài giây đoán trước khi bật mí. Giờ đặt khối đúng hướng theo hình.",
       "role": "intro"
     },
+    "story-open-white-cross": {
+      "id": "story-open-white-cross",
+      "text": "Mình bắt đầu bằng bốn viên cạnh trắng. Có một mẹo: nhìn thêm màu bên hông trước khi ghép, để dấu cộng không bị lệch.",
+      "role": "intro"
+    },
+    "story-open-white-layer": {
+      "id": "story-open-white-layer",
+      "text": "Dấu cộng trắng đã đúng, mình không làm lại. Lần này, thử tìm một góc trắng và đối chiếu đủ ba màu.",
+      "role": "intro"
+    },
+    "story-open-middle": {
+      "id": "story-open-middle",
+      "text": "Tầng trắng đã xong rồi. Tìm một viên cạnh không có màu vàng; đó là viên mình cần ghép ở tầng giữa.",
+      "role": "intro"
+    },
+    "story-open-yellow-cross-dot": {
+      "id": "story-open-yellow-cross-dot",
+      "text": "Mặt vàng đang có chấm: chưa cạnh nào hướng vàng ra ngoài. Ta sẽ tạo thêm các cạnh quanh tâm để thành dấu cộng.",
+      "role": "intro"
+    },
+    "story-open-yellow-cross-el": {
+      "id": "story-open-yellow-cross-el",
+      "text": "Thấy hai cạnh vàng nằm sát nhau không? Chữ L này là điểm xuất phát. Mục tiêu là biến nó thành dấu cộng vàng.",
+      "role": "intro"
+    },
+    "story-open-yellow-cross-line": {
+      "id": "story-open-yellow-cross-line",
+      "text": "Nhìn hai cạnh vàng ở hai phía của tâm: chúng tạo thành một vạch. Mình sẽ biến vạch này thành dấu cộng.",
+      "role": "intro"
+    },
+    "story-open-fish-setup": {
+      "id": "story-open-fish-setup",
+      "text": "Bốn cạnh vàng đã đúng hướng. Giờ hãy nhìn các góc: ta sẽ chuẩn bị hình Cá vàng trước khi làm vàng cả mặt.",
+      "role": "intro"
+    },
+    "story-open-fish": {
+      "id": "story-open-fish",
+      "text": "Chỉ một góc vàng nổi lên cạnh dấu cộng. Đây là Cá vàng, và mình có thể bắt đầu ngay với công thức Su nê.",
+      "role": "intro"
+    },
+    "story-open-fish-mirror": {
+      "id": "story-open-fish-mirror",
+      "text": "Khối này bắt đầu ở hình Cá vàng đối xứng. Ta dùng An ti Su nê. Để ý phép xoay mặt vàng đầu tiên là nửa vòng.",
+      "role": "intro"
+    },
+    "story-open-last-permutation": {
+      "id": "story-open-last-permutation",
+      "text": "Cả mặt vàng đã kín, nhưng nhìn các mặt bên xem: một vài viên vẫn sai chỗ. Mình bắt đầu ngay ở bước đổi chỗ.",
+      "role": "intro"
+    },
     "story-quiz-cross-a": {
       "id": "story-quiz-cross-a",
       "text": "Đố bạn: có mấy cạnh vàng chạm tâm vàng? Chỉ đếm cạnh thôi, đừng đếm các góc.",
