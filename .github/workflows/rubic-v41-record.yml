@@ -1,0 +1,70 @@
+name: Record Rubic V4.1 MP3 drafts (no deploy)
+on:
+  push:
+    branches: ['rubic-v4.1']
+    paths: ['.github/workflows/rubic-v41-record.yml']
+permissions:
+  contents: read
+concurrency:
+  group: rubic-v41-voice-bank
+  cancel-in-progress: false
+jobs:
+  record:
+    if: github.repository == 'aiautotool/sunodown'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check secure API credential
+        shell: bash
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          if [ -z "$OPENAI_API_KEY" ]; then
+            echo "::error::The OpenAI credential is not configured for this runner. No request was sent."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate narration catalog
+        run: |
+          node rubic/check.mjs
+          node rubic/voice-catalog.mjs > /tmp/rubic-catalog.json
+          python3 -c 'import json; assert len(json.load(open("/tmp/rubic-catalog.json"))["clips"]) == 229'
+      - name: Set up audio tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python3 -m venv /tmp/rubic-audio
+          /tmp/rubic-audio/bin/pip install 'openai[realtime]'
+      - name: Record up to 229 checked Vietnamese drafts
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: /tmp/rubic-audio/bin/python rubic/record-narration.py --record --limit 229 --voice marin
+      - name: Verify complete draft bank
+        run: |
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          catalog = json.loads(Path('/tmp/rubic-catalog.json').read_text())
+          out = Path('rubic/voice-drafts/vi-rubi-001/marin')
+          m = json.loads((out/'manifest.json').read_text())
+          assert not m['approved']
+          assert set(catalog['clips']) == set(m['clips'])
+          for key, clip in catalog['clips'].items():
+              info = m['clips'][key]
+              assert info['sha256'] == hashlib.sha256(clip['text'].encode()).hexdigest()
+              assert not info['approved'] and (out/(key+'.mp3')).stat().st_size > 0
+          print(f"Validated {len(m['clips'])} non-empty MP3 drafts.")
+          PY
+      - name: Retain drafts for review, never deploy
+        if: ${{ always() && !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: rubic-v41-marin-drafts
+          path: rubic/voice-drafts/vi-rubi-001/marin/
+          if-no-files-found: ignore
+          retention-days: 3
