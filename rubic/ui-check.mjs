@@ -91,6 +91,14 @@ try{
   console.log('Training viewport '+w+'x'+h+' passed');
  }
  await viewport(390,600);
+
+ assert(await evaluate("document.querySelectorAll('.cube .face-letter').length===6"),'six center labels');
+ assert(await evaluate("[...document.querySelectorAll('.cube .face-letter')].map(e=>e.textContent).sort().join('')==='BDFLRU'"),'center labels match axes');
+ assert(await evaluate("document.querySelector('[data-action=training-view-lock]').getAttribute('aria-pressed')==='true'"),'canonical view locked');
+ await evaluate("document.querySelector('[data-action=training-view-lock]').click()");
+ assert(await evaluate("document.querySelector('[data-action=training-view-lock]').getAttribute('aria-pressed')==='false'"),'inspect view unlocked');
+ await evaluate("document.querySelector('[data-action=training-view-reset]').click()");
+ assert(await evaluate("document.querySelector('.cube').style.transform==='rotateX(-24deg) rotateY(-34deg)'"),'canonical reset');
  await evaluate("document.querySelector('[data-action=training-hint]').click()");
  assert(await evaluate("document.querySelector('.training-target').textContent.includes('F2')"),'hint correct');
  await evaluate("document.querySelector('[data-training-move=F2]').click()");
