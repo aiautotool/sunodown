@@ -1,9 +1,9 @@
-name = "rubic"
+name = "rubic-v2"
 account_id = "2de679b502c90e736abad750fd0415f7"
 compatibility_date = "2026-12-08"
 workers_dev = false
 preview_urls = false
-routes = [{ pattern = "rubic.aiautotool.com", custom_domain = true }]
+routes = [{ pattern = "rubic-v2.aiautotool.com", custom_domain = true }]
 
 [assets]
 directory = "./public"

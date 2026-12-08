@@ -154,8 +154,8 @@ try{
  await until(()=>evaluate("!!document.querySelector('.quest-hero')"));
  await evaluate("document.querySelector('[data-action=training-free]').click()");
  await until(()=>evaluate("!!document.querySelector('.free-game')"));
- await evaluate("document.querySelector('[data-move=R]').click()");
- await until(()=>evaluate("document.querySelector('.free-game .training-target').textContent.includes('Tự xoay')"));
+ await evaluate("window.oldFreeCube=document.querySelector('.free-game .cube');document.querySelector('[data-move=R]').click()");
+ await until(()=>evaluate("!window.oldFreeCube.isConnected&&!!document.querySelector('.free-game .cube')"));
  console.log('Quest UI: home resume, chapter map, profile, lesson game and free play passed');
 
  const audioButton=()=>evaluate("(()=>{let e=document.querySelector('.game-top .music-control')||document.querySelector('header .music-control');let r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,pressed:e.getAttribute('aria-pressed')}})()");

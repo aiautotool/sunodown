@@ -1,4 +1,4 @@
-name: Rubic V2 quality gate
+name: Deploy Rubic V2
 on:
   push:
     branches: [rubic-v2]
@@ -6,8 +6,11 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: rubic-v2-deploy
+  cancel-in-progress: false
 jobs:
-  check:
+  deploy:
     if: github.ref == 'refs/heads/rubic-v2'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -16,5 +19,32 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node rubic/check.mjs
-      - run: node rubic/ui-check.mjs
+      - name: Check V2
+        run: |
+          test -s rubic/public/index.html
+          grep -q 'RUBIC' rubic/public/index.html
+          node rubic/check.mjs
+          node rubic/ui-check.mjs
+      - name: Check Cloudflare credentials
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+        run: |
+          if [ -z "$CF_TOKEN" ]; then
+            echo "::error::Configure CLOUDFLARE_API_TOKEN or CF_API_TOKEN for this repository."
+            exit 1
+          fi
+      - name: Deploy isolated Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          accountId: '2de679b502c90e736abad750fd0415f7'
+          workingDirectory: rubic
+          command: deploy --config wrangler.toml
+      - name: Verify HTTPS V2
+        run: |
+          curl --fail --retry 6 --retry-all-errors --retry-delay 5 https://rubic-v2.aiautotool.com/ -o /tmp/rubic.html
+          grep -q 'RUBIC QUEST' /tmp/rubic.html
+          grep -q 'QUEST_BPM=88' /tmp/rubic.html
+          curl --fail --retry 3 https://rubic.aiautotool.com/ -o /tmp/rubic-stable.html
+          grep -q 'RUBIC' /tmp/rubic-stable.html
+          if grep -q 'QUEST_BPM=88' /tmp/rubic-stable.html; then echo 'Stable V1 unexpectedly contains V2'; exit 1; fi
