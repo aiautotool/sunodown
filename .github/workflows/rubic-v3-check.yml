@@ -1,0 +1,27 @@
+name: Check Rubic V3 multi-puzzle
+on:
+  push:
+    branches: [rubic-v3]
+    paths: ['rubic/**', '.github/workflows/rubic-v3-check.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rubic-production-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/rubic-v3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check V3
+        run: |
+          test -s rubic/public/index.html
+          grep -q 'RUBIC' rubic/public/index.html
+          node rubic/check.mjs
+          node rubic/ui-check.mjs

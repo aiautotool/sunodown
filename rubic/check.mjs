@@ -269,6 +269,16 @@ const corner=academy.find(t=>t.id==='corner-right'),partialCorner=corner.seq.sli
 const corner3=trainingCompletion(apply(corner.start,partialCorner),corner,partialCorner);
 assert(corner3.goal&&!corner3.formula&&!corner3.complete&&corner3.remaining===1,'reported corner 3/4 must remain playable');
 assert(trainingCompletion(apply(corner.start,corner.seq),corner,corner.seq).complete,'corner 4/4 completes');
+
+for(const n of PUZZLE_SIZES){
+ const base=nxSolved(n);
+ for(const m of nxMoves(n)){const moved=nxTurn(n,base,m);assert(nxTurn(n,moved,nxInverse([m])[0])===base,'NxN inverse '+n+m);assert(nxApply(n,base,[m,m,m,m])===base,'NxN four turns '+n+m)}
+ for(let i=0;i<12;i++){const seq=nxScramble(n,10),s=nxApply(n,base,seq);assert(nxValidate(n,s),'NxN count '+n);assert(nxApply(n,s,nxKnownSolve(n,s,seq))===base,'NxN history solution '+n)}
+ if(n!==3)for(const t of nxCases(n)){assert(t.start!==t.target&&nxApply(n,t.start,t.seq)===t.target,'NxN lesson '+n+t.id)}
+}
+for(let i=0;i<30;i++){let seq=nxScramble(2,12),s=nxApply(2,nxSolved(2),seq),solution=nxSolveTwo(s);assert(nxApply(2,s,solution)===nxSolved(2),'2x2 solve '+i)}
+for(const m of NAMES)assert(nxTurn(3,nxSolved(3),m)===toFacelets(apply(solved(),[m])),'3x3 geometry equivalence '+m);
+console.log('Multi cube: 2/3/4/5 turn permutations, lessons, history and 30 independent 2x2 solutions passed');
 console.log('Training completion: all 17 formula prefixes checked; '+premature+' early goal cases guarded, including R U R-prime before final U-prime');
 console.log('Academy formula: all 17 sequences and wrong-move recovery passed');
 
