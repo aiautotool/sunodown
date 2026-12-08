@@ -89,6 +89,28 @@ for(let i=0;i<100;i++){
  assert(backStep(start,seq,0)===null,'first step boundary');
 }
 console.log('Previous step: 2600 reverse moves and all 18 inverse types passed');
+
+const physical={U:[238,238,228],R:[195,27,20],F:[25,145,66],D:[230,219,26],L:[235,105,12],B:[20,80,185]};
+for(const f of FACES)assert(pixelColor(...physical[f])===f,'physical RGB '+f);
+for(let i=0;i<36;i++){
+ const w=340,h=260,buf=new Uint8ClampedArray(w*h*4),s=toFacelets(apply(solved(),scramble())).slice(i%6*9,i%6*9+9);
+ const angle=(i%9-4)*.12,c=Math.cos(angle),q=Math.sin(angle),size=19+i%3*3,spacing=size+6,cx=100+i%5*25,cy=100+i%4*15;
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  let xx=(x-cx)*c+(y-cy)*q,yy=-(x-cx)*q+(y-cy)*c;
+  let col=Math.round(xx/spacing)+1,row=Math.round(yy/spacing)+1;
+  if(col<0||col>2||row<0||row>2||Math.abs(xx-(col-1)*spacing)>size/2||Math.abs(yy-(row-1)*spacing)>size/2)continue;
+  let rgb=physical[s[row*3+col]],k=(y*w+x)*4;buf.set([...rgb,255],k);
+ }
+ const p=stickerComponents(buf,w,h),g=fitStickerGrids(p);
+ assert(g.length===1,'raster grid '+i+' components '+p.length);
+ assert(faceVariants(s).includes(g[0].cells.map(c=>c.f).join('')),'raster colors '+i);
+}
+for(let i=0;i<30;i++){
+ let s=toFacelets(apply(solved(),scramble())),faces={};
+ for(let j=0;j<6;j++){let a=[...s.slice(j*9,j*9+9)];for(let n=0;n<(i+j)%4;n++)a=rotateGrid(a);faces[FACES[j]]=a.join('')}
+ let r=resolveLiveFaces(faces);assert(r.status==='ambiguous'||r.status==='unique'&&r.facelets===s,'arbitrary face rotations');
+}
+console.log('Live vision: 36 raster images, physical color samples, 30 orientation reconstruction cases passed');
 console.log('Animation geometry: 1800 move comparisons, including all six 180-degree moves, passed');
 console.log('Quick scan 100 cases; all 24 orientations; inference 100 cases; move verification 100 cases passed');
 
