@@ -1607,10 +1607,16 @@ async function vtLoadAudio(epoch){
   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('Thiết bị không hỗ trợ Web Audio');
   if(!vtCtx)vtCtx=new Audio();await vtCtx.resume();
   const keys=[...new Set(vt.timeline.scenes.map(s=>s.key))];
-  const manifest=await fetch('./voice-bank/'+VIDEO_VOICE_BANK_VERSION+'/manifest.json',{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('Voice bank not published');return r.json()});
-  if(manifest.version!==VIDEO_VOICE_BANK_VERSION||manifest.approved!==true||keys.some(k=>manifest.clips?.[k]?.approved!==true))throw Error('Voice bank not reviewed');
+  const previewHost=/^rubic-v41-preview\.[a-z0-9-]+\.workers\.dev$/.test(location.hostname);
+  const voicePreview=previewHost&&document.querySelector('meta[name=rubic-voice-preview]')?.content==='hai-dang';
+  const release=document.querySelector('meta[name=rubic-release]')?.content||'v4';
+  const manifest=await fetch('./voice-bank/'+VIDEO_VOICE_BANK_VERSION+'/manifest.json?v='+encodeURIComponent(release),{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('Voice bank not published');return r.json()});
+  const accepted=voicePreview
+    ?manifest.preview===true&&manifest.approved===false&&manifest.voice==='Hải Đăng'&&keys.every(k=>manifest.clips?.[k]?.audio_sha256)
+    :manifest.approved===true&&keys.every(k=>manifest.clips?.[k]?.approved===true);
+  if(manifest.version!==VIDEO_VOICE_BANK_VERSION||!accepted)throw Error('Voice bank not reviewed');
   await Promise.all(keys.map(async key=>{if(vtBuffers.has(key))return;const version=document.querySelector('meta[name=rubic-release]')?.content||'v4';const r=await fetch('./voice-bank/'+VIDEO_VOICE_BANK_VERSION+'/'+key+'.mp3?v='+encodeURIComponent(version),{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('Thiếu audio MC');vtBuffers.set(key,await vtCtx.decodeAudioData(await r.arrayBuffer()))}));
-  if(soundPrefs.music)await vtBuildMusic().catch(()=>{});if(epoch!==vtEpoch||!vt)return;vtAudioReady=true;vt.timeline=videoTimeline(vt.snapshot,Object.fromEntries(keys.map(k=>[k,vtBuffers.get(k).duration])));vtTime=0;vtMessage='Giọng MC tiếng Việt · tự động phát';
+  if(soundPrefs.music)await vtBuildMusic().catch(()=>{});if(epoch!==vtEpoch||!vt)return;vtAudioReady=true;vt.timeline=videoTimeline(vt.snapshot,Object.fromEntries(keys.map(k=>[k,vtBuffers.get(k).duration])));vtTime=0;vtMessage=voicePreview?'Giọng AI Hải Đăng · bản thử · tự động phát':'Giọng MC tiếng Việt · tự động phát';
  }catch(e){if(epoch!==vtEpoch||!vt)return;vtAudioReady=false;vtMessage='Chưa có bộ giọng AI đã duyệt. Có thể xem mô phỏng không tiếng; chưa thể xuất video.'}
  finally{if(epoch===vtEpoch&&vt){vtLoading=false;vtPlay()}}
 }

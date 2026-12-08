@@ -1,0 +1,70 @@
+name: Deploy and test Rubic V4.1 preview
+on:
+  push:
+    branches: ['rubic-v4.1']
+    paths: ['rubic/public/**', 'rubic/voice-drafts/vi-rubi-001/hai-dang/**', 'rubic/preview-*', 'rubic/wrangler.preview.toml', '.github/workflows/rubic-v41-preview.yml']
+permissions:
+  contents: read
+concurrency:
+  group: rubic-v41-preview-deploy
+  cancel-in-progress: true
+jobs:
+  preview:
+    if: github.repository == 'aiautotool/sunodown' && github.ref == 'refs/heads/rubic-v4.1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check solver and assemble preview assets
+        run: |
+          node rubic/check.mjs
+          python3 rubic/voice-handoff/vieneu/verify.py rubic/voice-drafts/vi-rubi-001/hai-dang rubic/voice-handoff/catalog.json
+          python3 rubic/preview-assets.py
+      - name: Deploy isolated preview only
+        id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          accountId: '2de679b502c90e736abad750fd0415f7'
+          workingDirectory: rubic
+          command: deploy --config wrangler.preview.toml
+      - name: Verify exact live preview and real audio bytes
+        env:
+          RUBIC_PREVIEW_URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          set -euo pipefail
+          u="${RUBIC_PREVIEW_URL%/}"
+          [[ "$u" =~ ^https://rubic-v41-preview\.[a-z0-9-]+\.workers\.dev$ ]]
+          for attempt in $(seq 1 10); do
+            if curl --max-time 15 -fsS "$u/?release=$GITHUB_SHA&attempt=$attempt" -o /tmp/rubic-preview.html && grep -Fq "$GITHUB_SHA" /tmp/rubic-preview.html; then break; fi
+            sleep 4
+          done
+          grep -Fq "$GITHUB_SHA" /tmp/rubic-preview.html
+          dir=voice-bank/vi-rubi-001
+          curl --max-time 20 -fsS "$u/$dir/manifest.json?v=$GITHUB_SHA" -o /tmp/rubic-preview-manifest.json
+          cmp /tmp/rubic-preview-manifest.json "rubic/public/$dir/manifest.json"
+          curl --max-time 20 -fsS "$u/$dir/move-R-prime-flow.mp3?v=$GITHUB_SHA" -o /tmp/rubic-preview.mp3
+          cmp /tmp/rubic-preview.mp3 "rubic/public/$dir/move-R-prime-flow.mp3"
+          echo "Preview verified: $u" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Test playback and export as a user
+        env:
+          RUBIC_PREVIEW_URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          command -v google-chrome || command -v chromium
+          if ! command -v ffprobe >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -y -qq install ffmpeg
+          fi
+          node rubic/preview-ux-check.mjs
+      - name: Attach the actual exported test video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rubic-v41-preview-export
+          path: ${{ runner.temp }}/rubic-v41-test-export.*
+          if-no-files-found: ignore
