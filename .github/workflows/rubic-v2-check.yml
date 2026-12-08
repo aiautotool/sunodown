@@ -1,4 +1,4 @@
-name: Deploy Rubic V2
+name: Deploy Rubic V2 production
 on:
   push:
     branches: [rubic-v2]
@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: rubic-v2-deploy
+  group: rubic-production-deploy
   cancel-in-progress: false
 jobs:
   deploy:
@@ -33,7 +33,7 @@ jobs:
             echo "::error::Configure CLOUDFLARE_API_TOKEN or CF_API_TOKEN for this repository."
             exit 1
           fi
-      - name: Deploy isolated Worker
+      - name: Deploy production Rubic Worker
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
@@ -42,9 +42,7 @@ jobs:
           command: deploy --config wrangler.toml
       - name: Verify HTTPS V2
         run: |
-          curl --fail --retry 6 --retry-all-errors --retry-delay 5 https://rubic-v2.aiautotool.com/ -o /tmp/rubic.html
+          curl --fail --retry 6 --retry-all-errors --retry-delay 5 https://rubic.aiautotool.com/ -o /tmp/rubic.html
           grep -q 'RUBIC QUEST' /tmp/rubic.html
           grep -q 'QUEST_BPM=88' /tmp/rubic.html
-          curl --fail --retry 3 https://rubic.aiautotool.com/ -o /tmp/rubic-stable.html
-          grep -q 'RUBIC' /tmp/rubic-stable.html
-          if grep -q 'QUEST_BPM=88' /tmp/rubic-stable.html; then echo 'Stable V1 unexpectedly contains V2'; exit 1; fi
+          grep -q 'function academyProgress' /tmp/rubic.html
