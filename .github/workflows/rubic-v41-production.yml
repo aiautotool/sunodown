@@ -25,7 +25,7 @@ jobs:
       - name: Require successful exact 3D preview before production
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: f873cb6a451766cfe39b6605482c8d6e2869cc87
+          CANDIDATE: 24e286b88b87f8855d942ea0bab49b5f8b698cc3
         run: |
           set -euo pipefail
           git diff --exit-code "$CANDIDATE" HEAD -- rubic
@@ -46,7 +46,7 @@ jobs:
       - name: Confirm production still runs the expected prior release
         run: |
           curl --retry 3 --retry-all-errors --max-time 12 -fsS -H 'Cache-Control: no-cache' "https://rubic.aiautotool.com/?preflight=$GITHUB_SHA" -o /tmp/rubic-prior.html
-          grep -Eq '<meta name="rubic-release" content="(47d6b188db8abc0582fbdc05c879a460d2e34195|'${GITHUB_SHA}')">' /tmp/rubic-prior.html
+          grep -Eq '<meta name="rubic-release" content="(733c32cf56e27635949d6966c6c6013f4a8f11d9|'${GITHUB_SHA}')">' /tmp/rubic-prior.html
       - name: Check solver and assemble release assets
         run: |
           node rubic/check.mjs
@@ -68,12 +68,16 @@ jobs:
           for attempt in $(seq 1 14); do
             if curl --max-time 15 -fsS -H 'Cache-Control: no-cache' "$u/?release=$GITHUB_SHA&attempt=$attempt" -o /tmp/rubic-release.html &&
                grep -Fq "$GITHUB_SHA" /tmp/rubic-release.html &&
-               grep -Fq 'rubic-mesh-2026-12-09' /tmp/rubic-release.html &&
+               grep -Fq 'rubic-mesh-continuous-v1' /tmp/rubic-release.html &&
                grep -Fq 'name="rubic-voice-release" content="hai-dang"' /tmp/rubic-release.html &&
                curl --max-time 15 -fsS "$u/$dir/manifest.json?v=$GITHUB_SHA" -o /tmp/rubic-release-manifest.json &&
                cmp -s /tmp/rubic-release-manifest.json "rubic/public/$dir/manifest.json" &&
                curl --max-time 15 -fsS "$u/$dir/move-R-prime-flow.mp3?v=$GITHUB_SHA" -o /tmp/rubic-release.mp3 &&
-               cmp -s /tmp/rubic-release.mp3 "rubic/public/$dir/move-R-prime-flow.mp3"; then ok=true; break; fi
+               cmp -s /tmp/rubic-release.mp3 "rubic/public/$dir/move-R-prime-flow.mp3" &&
+               curl --max-time 15 -fsS "$u/$dir/group-right-up-c.mp3?v=$GITHUB_SHA" -o /tmp/rubic-formula.mp3 &&
+               cmp -s /tmp/rubic-formula.mp3 "rubic/public/$dir/group-right-up-c.mp3" &&
+               curl --max-time 15 -fsS "$u/vendor/mediabunny.min.mjs?v=1.66.5" -o /tmp/rubic-encoder.mjs &&
+               cmp -s /tmp/rubic-encoder.mjs "rubic/public/vendor/mediabunny.min.mjs"; then ok=true; break; fi
             echo "Release assets not ready, attempt $attempt"
             sleep 5
           done
