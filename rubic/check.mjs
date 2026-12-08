@@ -305,6 +305,26 @@ for(const n of PUZZLE_SIZES){
 }
 assert(videoAudioKey("Rw'")==='Rw-prime'&&videoNarration("Rw'").includes('hai lớp')&&videoNarration("Rw'").includes('ngược'),'wide voice');
 
+
+for(const n of PUZZLE_SIZES){
+ const state=nxApply(n,nxSolved(n),nxScramble(n,8));
+ for(const move of [null,'R',"B'",'U2',...(n>=4?['Rw',"Dw'"]:[])]){
+  const mesh=videoCubeMesh(n,state,move);
+  assert(mesh instanceof Float32Array&&mesh.length%33===0&&mesh.length>1000,'valid beveled mesh '+n);
+  let caps=0,active=0;
+  for(let i=0;i<mesh.length;i+=11){
+   assert(Number.isFinite(mesh[i])&&Number.isFinite(mesh[i+1])&&Number.isFinite(mesh[i+2]),'finite position');
+   assert(Math.abs(Math.hypot(mesh[i+3],mesh[i+4],mesh[i+5])-1)<.0001,'unit surface normal');
+   assert(mesh[i+6]>=0&&mesh[i+6]<=1&&mesh[i+7]>=0&&mesh[i+7]<=1&&mesh[i+8]>=0&&mesh[i+8]<=1,'valid sticker RGB');
+   assert(mesh[i+9]===0||mesh[i+9]===1,'material id');if(mesh[i+9]===1)caps++;
+   if(mesh[i+10]===1)active++;
+  }
+  assert(caps===6*n*n*16*9,'exact rounded sticker count '+n);
+  assert(move?active>0&&active<mesh.length/11:active===0,'valid turning-layer membership');
+ }
+}
+console.log('3D mesh: 2/3/4/5 cubie bevels, exactly 6n² rounded caps, finite vertices, normalized normals and wide-layer membership passed');
+
 const voiceBank=videoVoiceBank();
 assert(Object.values(voiceBank).filter(c=>c.role==='move').length===180,'36 moves x 5 natural variants');
 let scenarios=0;for(const n of PUZZLE_SIZES){

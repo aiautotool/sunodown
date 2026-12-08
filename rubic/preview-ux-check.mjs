@@ -8,7 +8,7 @@ const browser=['google-chrome','chromium','chromium-browser'].find(x=>spawnSync(
 if(!browser)throw Error('Chromium not installed');
 const dir=mkdtempSync(join(tmpdir(),'rubic-ui-'));
 let proc;let browserLog='';
-function launchBrowser(){browserLog='';proc=spawn(browser,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});proc.stderr.on('data',b=>{browserLog=(browserLog+b.toString()).slice(-4000)});return proc;}
+function launchBrowser(){browserLog='';proc=spawn(browser,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-first-run','--no-default-browser-check','--disable-background-networking','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});proc.stderr.on('data',b=>{browserLog=(browserLog+b.toString()).slice(-4000)});return proc;}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const assert=(c,m)=>{if(!c)throw Error(m)};
 async function until(fn,ms=15000){let end=Date.now()+ms;while(Date.now()<end){try{let v=await fn();if(v)return v}catch{}await sleep(80)}throw Error('Browser condition timed out')}
@@ -60,11 +60,21 @@ try{
  assert(await evaluate("document.querySelector('#vtStatus').textContent.includes('Hải Đăng')"),'real preview narrator');
  assert(mp3Responses.length>=3&&mp3Responses.every(r=>r.status===200&&r.mimeType==='audio/mpeg'),'MP3 playback from deployed HTTPS');
  console.log('Fetched '+mp3Responses.length+' real narration clips: HTTP 200 audio/mpeg');
+
+ const renderer=await evaluate("document.querySelector('#videoCanvas').dataset.cubeRenderer");
+ assert(renderer==='webgl','Real mesh renderer expected, got '+renderer);
+ const pixels=await evaluate("(()=>{const c=document.querySelector('#videoCanvas'),d=c.getContext('2d').getImageData(145,242,430,410).data;let saturated=0,unique=new Set();for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(Math.max(r,g,b)-Math.min(r,g,b)>68&&Math.max(r,g,b)>125){saturated++;unique.add(((r>>3)<<10)|((g>>3)<<5)|(b>>3))}}return {saturated,shades:unique.size}})()");
+ assert(pixels.saturated>12000&&pixels.shades>40,'visible shaded colored cube '+JSON.stringify(pixels));
+ const saveFrame=async name=>{const data=await evaluate("document.querySelector('#videoCanvas').toDataURL('image/png').split(',')[1]");writeFileSync(resolve(process.env.RUNNER_TEMP||dir,'rubic-v41-'+name+'.png'),Buffer.from(data,'base64'))};
+ await saveFrame('mesh-intro');
+ console.log('Visual mesh: real WebGL, '+pixels.saturated+' colored pixels, '+pixels.shades+' quantized shades');
+
  await evaluate("document.querySelector('#vtToggle').click()");
  await evaluate("document.querySelector('[data-vt=next]').click()");
  assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 0/1'&&document.querySelector('#videoCanvas').width===720"),'video step and canvas');
  await evaluate("(()=>{let el=document.querySelector('#vtSeek');el.value=el.max;el.dispatchEvent(new Event('input',{bubbles:true}))})()");
  assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 1/1'"),'deterministic seek to solved');
+ await saveFrame('mesh-solved');
  await clickTrusted('#vtExport');
  await until(()=>evaluate("!document.querySelector('#vtDownload').hidden"),120000);
  const result=await evaluate("(async()=>{let r=await fetch(document.querySelector('#vtDownload').href),b=await r.blob(),a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return {base64:btoa(s),type:b.type}})()");

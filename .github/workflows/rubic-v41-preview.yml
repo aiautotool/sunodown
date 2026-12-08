@@ -69,5 +69,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: rubic-v41-preview-export
-          path: ${{ runner.temp }}/rubic-v41-test-export.*
+          path: |
+            ${{ runner.temp }}/rubic-v41-test-export.*
+            ${{ runner.temp }}/rubic-v41-mesh-*.png
           if-no-files-found: ignore
