@@ -25,7 +25,7 @@ jobs:
       - name: Require successful exact 3D preview before production
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: 24e286b88b87f8855d942ea0bab49b5f8b698cc3
+          CANDIDATE: f9bb6ebb2d8940f185844bf40725879873316c67
         run: |
           set -euo pipefail
           git diff --exit-code "$CANDIDATE" HEAD -- rubic
@@ -46,7 +46,7 @@ jobs:
       - name: Confirm production still runs the expected prior release
         run: |
           curl --retry 3 --retry-all-errors --max-time 12 -fsS -H 'Cache-Control: no-cache' "https://rubic.aiautotool.com/?preflight=$GITHUB_SHA" -o /tmp/rubic-prior.html
-          grep -Eq '<meta name="rubic-release" content="(733c32cf56e27635949d6966c6c6013f4a8f11d9|'${GITHUB_SHA}')">' /tmp/rubic-prior.html
+          grep -Eq '<meta name="rubic-release" content="(8b11e1ccf92f8cc5207de80062f4163e264a34d2|'${GITHUB_SHA}')">' /tmp/rubic-prior.html
       - name: Check solver and assemble release assets
         run: |
           node rubic/check.mjs
@@ -74,8 +74,8 @@ jobs:
                cmp -s /tmp/rubic-release-manifest.json "rubic/public/$dir/manifest.json" &&
                curl --max-time 15 -fsS "$u/$dir/move-R-prime-flow.mp3?v=$GITHUB_SHA" -o /tmp/rubic-release.mp3 &&
                cmp -s /tmp/rubic-release.mp3 "rubic/public/$dir/move-R-prime-flow.mp3" &&
-               curl --max-time 15 -fsS "$u/$dir/group-right-up-c.mp3?v=$GITHUB_SHA" -o /tmp/rubic-formula.mp3 &&
-               cmp -s /tmp/rubic-formula.mp3 "rubic/public/$dir/group-right-up-c.mp3" &&
+               curl --max-time 15 -fsS "$u/$dir/teach-fish-a.mp3?v=$GITHUB_SHA" -o /tmp/rubic-formula.mp3 &&
+               cmp -s /tmp/rubic-formula.mp3 "rubic/public/$dir/teach-fish-a.mp3" &&
                curl --max-time 15 -fsS "$u/vendor/mediabunny.min.mjs?v=1.66.5" -o /tmp/rubic-encoder.mjs &&
                cmp -s /tmp/rubic-encoder.mjs "rubic/public/vendor/mediabunny.min.mjs"; then ok=true; break; fi
             echo "Release assets not ready, attempt $attempt"
@@ -94,6 +94,7 @@ jobs:
             sudo apt-get -y -qq install ffmpeg
           fi
           node rubic/preview-ux-check.mjs
+          node rubic/preview-teach-check.mjs
       - name: Save actual exported test video
         if: always()
         uses: actions/upload-artifact@v4
