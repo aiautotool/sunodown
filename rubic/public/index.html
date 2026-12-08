@@ -296,7 +296,7 @@ function soundTick(){
  const duck=!!(window.speechSynthesis?.speaking||window.speechSynthesis?.pending);
  if(duck!==soundDucked){soundDucked=duck;updateSoundGains()}
  const now=soundCtx.currentTime;
- if(soundNext<now-.15)soundNext=now+.04;
+ if(soundNext+soundEvents[soundEvent].at*soundBeat<now-.15)soundNext=now+.04-soundEvents[soundEvent].at*soundBeat;
  // Schedule one event at a time to avoid duplicate layers or bursts after tab throttling.
  while(soundNext+soundEvents[soundEvent].at*soundBeat<now+.22){
   const e=soundEvents[soundEvent];soundTone(soundMusic,e.note,soundNext+e.at*soundBeat,e.duration*soundBeat,e.amp,e.type);
@@ -336,7 +336,7 @@ function installSoundButtons(){
  syncSoundUI();
 }
 
-function speak(s,force=false){if(!voice||!('speechSynthesis'in window)||(!force&&spoken===s))return;spoken=s;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='vi-VN';u.rate=.9;speechSynthesis.speak(u)}catch{}}
+function speak(s,force=false){if(!voice||!('speechSynthesis'in window)||(!force&&spoken===s))return;spoken=s;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='vi-VN';u.rate=.9;u.onstart=()=>{soundDucked=true;updateSoundGains()};u.onend=u.onerror=()=>{soundDucked=false;updateSoundGains()};speechSynthesis.speak(u)}catch{}}
 function smartCapture(a){
  const info=identifyCorner(a,smart.refs);if(!info){$('#scanstatus').textContent='Chưa nhận diện được 3 màu tâm. Giữ đúng lưới và đủ sáng.';return}
  addCorner(smart,a,info);last=null;stable=0;const e=scanEvidence(smart);
