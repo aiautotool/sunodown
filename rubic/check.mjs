@@ -75,6 +75,20 @@ for(let i=0;i<100;i++){
   if(m.endsWith('2'))assert(spec.duration>=turnSpec(m[0]).duration*1.5,'half turn timing');
  }
 }
+
+for(let i=0;i<100;i++){
+ let start=apply(solved(),scramble()),seq=[...NAMES,...scramble(8)],c=apply(start,seq);
+ for(let at=seq.length;at>0;at--){
+  let b=backStep(start,seq,at);
+  assert(b.cursor===at-1,'previous cursor');
+  assert(toFacelets(apply(c,[b.move]))===toFacelets(b.state),'previous inverse '+seq[at-1]);
+  assert(geometryTurn(toFacelets(c),b.move)===toFacelets(b.state),'previous visual '+seq[at-1]);
+  c=b.state;
+ }
+ assert(toFacelets(c)===toFacelets(start),'rewind initial');
+ assert(backStep(start,seq,0)===null,'first step boundary');
+}
+console.log('Previous step: 2600 reverse moves and all 18 inverse types passed');
 console.log('Animation geometry: 1800 move comparisons, including all six 180-degree moves, passed');
 console.log('Quick scan 100 cases; all 24 orientations; inference 100 cases; move verification 100 cases passed');
 
