@@ -28,7 +28,30 @@ for(let i=0;i<100;i++){
  assert(classify(cornerToScans(views)).facelets===s,'corner orientation reconstruction');
  assert(same(fromFacelets(classify(cornerToScans(views)).facelets),c),'cubie validation');
 }
-console.log('Quick scan: 100 synthetic cube orientations passed');
+
+let orientations=0;
+for(let t of FACES)for(let l of FACES)for(let r of FACES){
+ const order=[t,l,r], map=cornerMap(order);if(!map)continue;orientations++;
+ assert(new Set(map.flat()).size===27,'27 distinct cells');
+ const s=toFacelets(apply(solved(),scramble()));
+ const a=map.map(ids=>ids.map(i=>rgb(s[i])));
+ const info=identifyCorner(a);assert(info&&same(info.order,order),'center order');
+ const st=newScan();addCorner(st,a,info);
+ assert(map.flat().every(i=>same(st.samples[i][0],rgb(s[i]))),'mapped sample');
+}
+assert(orientations===24,'24 proper rotations');
+for(let i=0;i<100;i++){
+ const c=apply(solved(),scramble()),s=toFacelets(c);
+ const a=s.split('');a[cf[i%8][0]]='?';a[ef[i%12][0]]='?';
+ const found=inferUnique(a.join(''));assert(found.status==='unique'&&found.facelets===s,'unique missing stickers');
+ const state=newScan();
+ for(const order of cornerOrders){let map=cornerMap(order),a=map.map(ids=>ids.map(i=>rgb(s[i])));addCorner(state,a,identifyCorner(a,state.refs));}
+ const e=scanEvidence(state);assert(e.known===s&&inferUnique(e.known).facelets===s,'two arbitrary corners');
+}
+let unknown=range(54).map(i=>i%9===4?FACES[Math.floor(i/9)]:'?').join('');
+assert(['ambiguous','unknown'].includes(inferUnique(unknown).status),'no blind guesses');
+console.log('Quick scan 100 cases; all 24 orientations; inference and evidence 100 cases passed');
+
 `;
 const testDir=mkdtempSync(join(tmpdir(),'rubic-test-'));
 try{const file=join(testDir,'test.mjs');writeFileSync(file,core+'\n'+suite);execFileSync(process.execPath,[file],{stdio:'inherit'});}finally{rmSync(testDir,{recursive:true,force:true});}
