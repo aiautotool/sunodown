@@ -87,6 +87,14 @@ try{
  const file=resolve(process.env.RUNNER_TEMP||dir,result.type.includes('mp4')?'rubic-v41-test-export.mp4':'rubic-v41-test-export.webm');writeFileSync(file,Buffer.from(result.base64,'base64'));
  const probe=spawnSync('ffprobe',['-v','error','-show_entries','stream=codec_type,width,height','-show_entries','format=duration','-of','json',file],{encoding:'utf8'});assert(probe.status===0,'export ffprobe '+probe.stderr);
  const meta=JSON.parse(probe.stdout);assert(meta.streams.some(s=>s.codec_type==='video'&&s.width===720&&s.height===1280)&&meta.streams.some(s=>s.codec_type==='audio')&&+meta.format.duration>5,'real export video+audio '+JSON.stringify(meta));
+ function mediaEnd(select){
+  const out=spawnSync('ffprobe',['-v','error','-select_streams',select,'-show_entries','packet=pts_time,duration_time','-of','json',file],{encoding:'utf8'});
+  assert(out.status===0,'packet probe '+select);
+  return Math.max(0,...JSON.parse(out.stdout).packets.map(x=>Number(x.pts_time)+(Number(x.duration_time)||0)).filter(Number.isFinite));
+ }
+ const videoEnd=mediaEnd('v:0'),audioEnd=mediaEnd('a:0');
+ assert(videoEnd>5&&audioEnd>5&&Math.abs(videoEnd-audioEnd)<1.0,'video/audio must finish together: '+videoEnd.toFixed(2)+' / '+audioEnd.toFixed(2));
+ console.log('Video/audio endpoints: '+videoEnd.toFixed(2)+' / '+audioEnd.toFixed(2)+' seconds');
  const vol=spawnSync('ffmpeg',['-hide_banner','-i',file,'-vn','-af','volumedetect','-f','null','-'],{encoding:'utf8'});const peak=vol.stderr.match(/max_volume:\s*(-?[\d.]+)\s*dB/);assert(peak&&+peak[1]>-40,'recording must contain audible narration');
  console.log('Smart Video export: real '+result.type+'; '+meta.format.duration+' s; 720x1280; both tracks; peak '+peak[1]+' dB');
  await evaluate("document.querySelector('[data-vt=sync]').click()");

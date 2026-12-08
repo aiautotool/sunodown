@@ -1769,7 +1769,7 @@ function vtBack(sync){
  if(sync){if(n===3){cursor=step;cube=apply(initial,solution.slice(0,step))}else{nxCursor=step;nxState=vt.snapshot.states[step];nxHistory=[...vt.originalHistory,...nxInverse(vt.snapshot.moves.slice(0,vt.originalCursor)),...vt.snapshot.moves.slice(0,step)]}}
  vtDispose();go('solve');
 }
-function vtMime(){if(typeof MediaRecorder==='undefined')return '';return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||''}
+function vtMime(){if(typeof MediaRecorder==='undefined')return '';return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t))||''}
 async function vtExportVideo(){
  if(!vt||vtExport||!vtAudioReady)return;vtPause();
  const mime=vtMime();if(!mime||!HTMLCanvasElement.prototype.captureStream){vtMessage='Trình duyệt này chưa hỗ trợ xuất video trực tiếp.';vtUI();return}
@@ -1778,7 +1778,8 @@ async function vtExportVideo(){
  try{
   const Audio=window.AudioContext||window.webkitAudioContext;ctx=new Audio();await ctx.resume();if(vt!==project){await ctx.close();return}
   const dest=ctx.createMediaStreamDestination(),master=ctx.createGain();master.gain.value=.85;master.connect(dest);
-  vtDraw(canvas,0,project);stream=canvas.captureStream(30);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  vtDraw(canvas,0,project);stream=canvas.captureStream(0);let track=stream.getVideoTracks()[0];if(typeof track?.requestFrame!=='function'){track?.stop();stream=canvas.captureStream(30);track=stream.getVideoTracks()[0]}
+  const capture=()=>track?.requestFrame?.();dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
   record=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2400000,audioBitsPerSecond:96000});
   const job={ctx,stream,record,canvas,project,time:0,parts:[],cancelled:false,raf:0};vtExport=job;record.ondataavailable=e=>{if(e.data.size)job.parts.push(e.data)};
   function cleanup(){cancelAnimationFrame(job.raf);stream.getTracks().forEach(t=>t.stop());ctx.close().catch(()=>{});if(vtExport===job)vtExport=null}
@@ -1790,8 +1791,8 @@ async function vtExportVideo(){
   const start=ctx.currentTime+.12;
   for(const s of project.timeline.scenes){const buffer=vtBuffers.get(s.key);if(!buffer)throw Error('Thiếu đoạn MC');const src=ctx.createBufferSource();src.buffer=buffer;src.connect(master);src.start(start+s.start+s.voiceAt)}
   if(soundPrefs.music&&vtMusicBuffer){const src=ctx.createBufferSource();src.buffer=vtMusicBuffer;src.loop=true;src.connect(master);src.start(start);src.stop(start+project.timeline.total)}
-  record.start(500);vtMessage='Đang dựng video có tiếng. Giữ màn hình mở.';vtUI();
-  const tick=()=>{if(job.cancelled)return;job.time=Math.max(0,Math.min(project.timeline.total,ctx.currentTime-start));vtDraw(canvas,job.time,project);$('#vtExport')&&( $('#vtExport').textContent='Đang xuất '+Math.floor(job.time/project.timeline.total*100)+'%');if(job.time>=project.timeline.total){record.stop();return}job.raf=requestAnimationFrame(tick)};job.raf=requestAnimationFrame(tick);
+  record.start(500);capture();vtMessage='Đang dựng video có tiếng. Giữ màn hình mở.';vtUI();
+  const tick=()=>{if(job.cancelled)return;job.time=Math.max(0,Math.min(project.timeline.total,ctx.currentTime-start));vtDraw(canvas,job.time,project);capture();$('#vtExport')&&( $('#vtExport').textContent='Đang xuất '+Math.floor(job.time/project.timeline.total*100)+'%');if(ctx.currentTime>=start+project.timeline.total+.16){record.stop();return}job.raf=requestAnimationFrame(tick)};job.raf=requestAnimationFrame(tick);
  }catch(e){if(record?.state==='recording')record.stop();stream?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{});vtExport=null;vtMessage='Không xuất được video: '+e.message;vtUI()}
 }
 function vtCancelExport(){const j=vtExport;if(!j)return;j.cancelled=true;cancelAnimationFrame(j.raf);if(j.record.state!=='inactive')j.record.stop();else{j.stream.getTracks().forEach(t=>t.stop());j.ctx.close().catch(()=>{});vtExport=null}vtUI()}
