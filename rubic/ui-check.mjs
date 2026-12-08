@@ -121,7 +121,7 @@ try{
  assert(await evaluate("document.querySelector('.formula-chip.past')?.textContent==='F2'&&document.querySelector('.formula-chip.current')?.textContent==='R2'"),'formula advances after actual move');
  await evaluate("document.querySelector('[data-action=training-undo]').click()");
  await until(()=>evaluate("document.querySelector('.game-counter').textContent==='0 bước'"));
- await evaluate("document.querySelector('[data-action=training-list]').click()");
+ await evaluate("document.querySelector('[data-action=training-back]').click()");
  assert(await evaluate("document.querySelector('[data-training-case=cross-one]').textContent.includes('Kỷ lục')"),'record on catalog');
  console.log('Training UI: 17 cards, filter, hint, real move completion, undo, next and saved progress passed');
 
@@ -141,7 +141,22 @@ try{
  await until(()=>evaluate("!!document.querySelector('.academy-reference')"));
  await evaluate("document.querySelector('.academy-reference').click()");
  await until(()=>evaluate("document.querySelectorAll('[data-lesson]').length===9"));
- console.log('Quest UI: home resume, chapter map, profile and original lesson reference passed');
+ 
+ await evaluate("document.querySelector('[data-lesson=\"0\"]').click()");
+ await until(()=>evaluate("!!document.querySelector('.guide-game')"));
+ await evaluate("document.querySelector('[data-action=lesson-next]').click()");
+ await until(()=>evaluate("document.querySelector('.game-counter').textContent==='1/4'"));
+ await evaluate("document.querySelector('[data-action=lesson-prev]').click()");
+ await until(()=>evaluate("document.querySelector('.game-counter').textContent==='0/4'"));
+ await evaluate("document.querySelector('[data-action=guide]').click()");
+ await until(()=>evaluate("!!document.querySelector('[data-lesson]')"));
+ await evaluate("document.querySelector('nav [data-action=home]').click()");
+ await until(()=>evaluate("!!document.querySelector('.quest-hero')"));
+ await evaluate("document.querySelector('[data-action=training-free]').click()");
+ await until(()=>evaluate("!!document.querySelector('.free-game')"));
+ await evaluate("document.querySelector('[data-move=R]').click()");
+ await until(()=>evaluate("document.querySelector('.free-game .training-target').textContent.includes('Tự xoay')"));
+ console.log('Quest UI: home resume, chapter map, profile, lesson game and free play passed');
  assert(!errors.length,'browser JS errors: '+errors.join('; '));
  console.log('Mobile UI: next, previous, autoplay pause, restart and exit passed');
 }finally{ws?.close();proc.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
