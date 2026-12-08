@@ -229,6 +229,22 @@ for(let i=0;i<40;i++){
  let p=scanOutcome(partial,true);
  assert(p.action==='review','inferred or missing cells require review');
 }
+
+const academy=trainingCases();assert(academy.length===17,'17 training cases');
+for(const t of academy){
+ assert(!trainingGoal(t.start,t),'initial unsolved '+t.id);
+ assert(trainingGoal(apply(t.start,t.seq),t),'goal achieved '+t.id);
+ assert(same(fromFacelets(toFacelets(t.start)),t.start),'legal training case '+t.id);
+ if(t.group==='Tầng 2')assert(trainLayer(t.start),'first layer intact '+t.id);
+ if(t.group==='Tầng cuối')assert(trainF2L(t.start),'two layers intact '+t.id);
+ if(t.shape)assert(yellowShape(t.start)===t.shape,'correct OLL shape '+t.id);
+ if(t.id.startsWith('sune')||t.id==='antisune')assert(trainYellowCross(t.start),'cross intact '+t.id);
+ if(t.id.startsWith('edge-cycle'))assert(trainYellow(t.start),'yellow face intact '+t.id);
+ const history=[t.seq[0], 'D2','R'];
+ const moved=apply(t.start,history),route=trainingHint(t,history);
+ assert(trainingGoal(apply(moved,route),t),'hint recovers deviation '+t.id);
+}
+console.log('Academy: 17 legal training cases, goal predicates, shape recognition and deviation hints passed');
 console.log('Scan completion: real screenshot 54/54 invalid -> review; 40 full/partial transitions passed');
 console.log('Live vision: 36 raster images, physical color samples, 30 orientation reconstruction cases passed');
 console.log('Animation geometry: 1800 move comparisons, including all six 180-degree moves, passed');
