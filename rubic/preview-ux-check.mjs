@@ -8,7 +8,7 @@ const browser=['google-chrome','chromium','chromium-browser'].find(x=>spawnSync(
 if(!browser)throw Error('Chromium not installed');
 const dir=mkdtempSync(join(tmpdir(),'rubic-ui-'));
 let proc;let browserLog='';
-function launchBrowser(){browserLog='';proc=spawn(browser,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-first-run','--no-default-browser-check','--disable-background-networking','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});proc.stderr.on('data',b=>{browserLog=(browserLog+b.toString()).slice(-4000)});return proc;}
+function launchBrowser(){browserLog='';proc=spawn(browser,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--no-first-run','--no-default-browser-check','--disable-background-networking','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--remote-debugging-port=0','--user-data-dir='+dir,'about:blank'],{stdio:['ignore','ignore','pipe']});proc.stderr.on('data',b=>{browserLog=(browserLog+b.toString()).slice(-4000)});return proc;}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const assert=(c,m)=>{if(!c)throw Error(m)};
 async function until(fn,ms=15000){let end=Date.now()+ms;while(Date.now()<end){try{let v=await fn();if(v)return v}catch{}await sleep(80)}throw Error('Browser condition timed out')}
@@ -62,7 +62,10 @@ try{
  console.log('Fetched '+mp3Responses.length+' real narration clips: HTTP 200 audio/mpeg');
 
  const renderer=await evaluate("document.querySelector('#videoCanvas').dataset.cubeRenderer");
- assert(renderer==='webgl','Real mesh renderer expected, got '+renderer);
+ const diagnostic=await evaluate("(()=>{const el=document.querySelector('#videoCanvas'),c=document.createElement('canvas'),gl=c.getContext('webgl',{failIfMajorPerformanceCaveat:false});return {renderer:el.dataset.cubeRenderer,error:el.dataset.cubeRendererError,version:el.dataset.cubeRendererVersion,webgl:!!gl}})()");
+ console.log('Renderer diagnostics: '+JSON.stringify(diagnostic));
+ assert(diagnostic.version==='rubic-mesh-2026-12-09','Updated renderer version');
+ assert(renderer==='webgl','Real mesh renderer expected, got '+JSON.stringify(diagnostic)+'; browser: '+browserLog);
  const pixels=await evaluate("(()=>{const c=document.querySelector('#videoCanvas'),d=c.getContext('2d').getImageData(145,242,430,410).data;let saturated=0,unique=new Set();for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];if(Math.max(r,g,b)-Math.min(r,g,b)>68&&Math.max(r,g,b)>125){saturated++;unique.add(((r>>3)<<10)|((g>>3)<<5)|(b>>3))}}return {saturated,shades:unique.size}})()");
  assert(pixels.saturated>12000&&pixels.shades>40,'visible shaded colored cube '+JSON.stringify(pixels));
  const saveFrame=async name=>{const data=await evaluate("document.querySelector('#videoCanvas').toDataURL('image/png').split(',')[1]");writeFileSync(resolve(process.env.RUNNER_TEMP||dir,'rubic-v41-'+name+'.png'),Buffer.from(data,'base64'))};

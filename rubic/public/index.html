@@ -1588,15 +1588,16 @@ function vtWrap(ctx,text,x,y,w,size,lineHeight,maxLines=6,color='#deebf3'){
  ctx.font='500 '+size+'px system-ui,sans-serif';let line='',lines=[];for(const word of text.split(/\s+/)){const next=line?line+' '+word:word;if(ctx.measureText(next).width>w&&line){lines.push(line);line=word}else line=next}if(line)lines.push(line);lines.slice(0,maxLines).forEach((v,i)=>vtText(ctx,v,x,y+i*lineHeight,size,color,'500'));return lines.length;
 }
 
-let vtGL=null,vtGLUnavailable=false,vtRenderKind='canvas',vtRenderFrameKey='',vtGLMeshKey='';
+let vtGL=null,vtGLUnavailable=false,vtRenderKind='canvas',vtRenderFrameKey='',vtGLMeshKey='',vtGLError='';
 function vtGLCreate(){
  if(vtGLUnavailable)return null;
  if(vtGL)return vtGL;
  try{
   const canvas=document.createElement('canvas');canvas.width=canvas.height=640;
-  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'low-power'});
+  const options={alpha:true,antialias:true,depth:true,premultipliedAlpha:true,preserveDrawingBuffer:true,failIfMajorPerformanceCaveat:false};
+  const gl=canvas.getContext('webgl',options)||canvas.getContext('experimental-webgl',options);
   if(!gl)throw Error('WebGL unavailable');
-  const vs='attribute vec3 aPos;attribute vec3 aNormal;attribute vec3 aColor;attribute float aMaterial;attribute float aActive;uniform vec3 uX,uY,uZ,uAxis;uniform float uAngle;varying vec3 vPos,vNormal,vColor;varying float vMat,vActive;vec3 turn(vec3 p){float c=cos(uAngle),s=sin(uAngle);return p*c+cross(uAxis,p)*s+uAxis*dot(uAxis,p)*(1.0-c);}void main(){vec3 p=aPos,n=aNormal;if(aActive>.5){p=turn(p);n=turn(n);}float d=6.0-dot(p,uZ);gl_Position=vec4(3.55*dot(p,uX),-3.55*dot(p,uY),(13.0/11.0)*d-24.0/11.0,d);vPos=p;vNormal=n;vColor=aColor;vMat=aMaterial;vActive=aActive;}';
+  const vs='precision mediump float;attribute vec3 aPos;attribute vec3 aNormal;attribute vec3 aColor;attribute float aMaterial;attribute float aActive;uniform vec3 uX,uY,uZ,uAxis;uniform float uAngle;varying vec3 vPos,vNormal,vColor;varying float vMat,vActive;vec3 turn(vec3 p){float c=cos(uAngle),s=sin(uAngle);return p*c+cross(uAxis,p)*s+uAxis*dot(uAxis,p)*(1.0-c);}void main(){vec3 p=aPos,n=aNormal;if(aActive>.5){p=turn(p);n=turn(n);}float d=6.0-dot(p,uZ);gl_Position=vec4(3.1*dot(p,uX),-3.1*dot(p,uY),(13.0/11.0)*d-24.0/11.0,d);vPos=p;vNormal=n;vColor=aColor;vMat=aMaterial;vActive=aActive;}';
   const fs='precision mediump float;uniform vec3 uX,uY,uZ;varying vec3 vPos,vNormal,vColor;varying float vMat,vActive;void main(){vec3 n=normalize(vNormal);vec3 eye=normalize(uZ*6.0-vPos);vec3 key=normalize(uZ*.55-uX*.62-uY*.88);vec3 fill=normalize(uZ*.75+uX*.9-uY*.2);vec3 rim=normalize(-uZ*.4+uX*.45-uY*.75);float a=max(dot(n,key),0.0),b=max(dot(n,fill),0.0),r=max(dot(n,rim),0.0);float lit=.54+.48*a+.19*b;vec3 rgb=vColor*lit;float shine=pow(max(dot(n,normalize(key+eye)),0.0),26.0);float soft=pow(max(dot(n,normalize(fill+eye)),0.0),12.0);float fresnel=pow(1.0-max(dot(n,eye),0.0),3.0);rgb+=vec3(.84,.92,1.0)*shine*mix(.28,.17,vMat);rgb+=vec3(.56,.72,.88)*soft*.055;rgb+=vec3(.3,.5,.7)*r*fresnel*mix(.13,.045,vMat);if(vMat<.5){rgb+=vec3(.012,.027,.035)*vActive;rgb+=vec3(.025,.033,.04)*r;}gl_FragColor=vec4(clamp(rgb,0.0,1.0),1.0);}';
   const shader=(type,src)=>{const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};
   const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
@@ -1606,7 +1607,7 @@ function vtGLCreate(){
   gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.clearColor(0,0,0,0);gl.viewport(0,0,canvas.width,canvas.height);
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();vtGLUnavailable=true;vtGL=null;vtGLMeshKey='';vtRenderFrameKey=''});
   vtGL={canvas,gl,uniforms,program,buffer,count:0};return vtGL;
- }catch(e){console.warn('RUBIC mesh fallback:',e.message);vtGLUnavailable=true;return null}
+ }catch(e){vtGLError=e.message;console.warn('RUBIC mesh fallback:',e.message);vtGLUnavailable=true;return null}
 }
 function vtGLFrame(n,state,move,progress){
  const r=vtGLCreate();if(!r)return null;
@@ -1619,7 +1620,7 @@ function vtGLFrame(n,state,move,progress){
   const cam=videoCamera(move),spec=move?nxSpec(n,move):null,axis=[0,0,0];axis[spec?.index??0]=1;
   gl.uniform3fv(u.uX,cam.x);gl.uniform3fv(u.uY,cam.y);gl.uniform3fv(u.uZ,cam.z);gl.uniform3fv(u.uAxis,axis);gl.uniform1f(u.uAngle,spec?spec.angle*Math.PI/180*(progress*progress*(3-2*progress)):0);
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.drawArrays(gl.TRIANGLES,0,r.count);gl.flush();vtRenderFrameKey=frameKey;return canvas;
- }catch(e){console.warn('RUBIC mesh frame fallback:',e.message);vtGLUnavailable=true;return null}
+ }catch(e){vtGLError=e.message;console.warn('RUBIC mesh frame fallback:',e.message);vtGLUnavailable=true;return null}
 }
 function vtShade(hex,light){
  const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16));
@@ -1630,7 +1631,7 @@ function vtRoundedPoly(ctx,corners,r=.12){
  ctx.beginPath();for(let i=0;i<corners.length;i++){const p=corners[i],before=mix(p,corners[(i+corners.length-1)%corners.length],r),after=mix(p,corners[(i+1)%corners.length],r);if(i)ctx.lineTo(...before);else ctx.moveTo(...before);ctx.quadraticCurveTo(...p,...after)}ctx.closePath();
 }
 function vtCubeFallback(ctx,n,state,move,progress,cx,cy,size){
- const k=n-1,cam=videoCamera(move),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),proj=p=>{const d=6-dot(p,cam.z)/n,f=size*1.775/(n*d);return [cx+dot(p,cam.x)*f,cy+dot(p,cam.y)*f]},spec=move?nxSpec(n,move):null,angle=spec?spec.angle*(progress*progress*(3-2*progress)):0,faces=[];
+ const k=n-1,cam=videoCamera(move),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),proj=p=>{const d=6-dot(p,cam.z)/n,f=size*1.55/(n*d);return [cx+dot(p,cam.x)*f,cy+dot(p,cam.y)*f]},spec=move?nxSpec(n,move):null,angle=spec?spec.angle*(progress*progress*(3-2*progress)):0,faces=[];
  const coords=range(n).map(i=>2*i-k),rot=(p,active)=>active?rotateVector(p,spec,angle):p;
  for(const x of coords)for(const y of coords)for(const z of coords){
   const p=[x,y,z];if(!p.some(v=>Math.abs(v)===k))continue;const active=!!spec&&spec.includes(p);
@@ -1650,7 +1651,7 @@ function vtCube(ctx,n,state,move,progress,cx,cy,size){
  const extent=size*1.36,frame=vtGLFrame(n,state,move,progress);vtRenderKind=frame?'webgl':'canvas';
  if(frame){ctx.drawImage(frame,cx-extent/2,cy-extent/2,extent,extent)}
  else vtCubeFallback(ctx,n,state,move,progress,cx,cy,extent);
- ctx.canvas.dataset.cubeRenderer=vtRenderKind;ctx.canvas.dataset.cubeRendererVersion=VIDEO_RENDERER_VERSION;
+ ctx.canvas.dataset.cubeRenderer=vtRenderKind;ctx.canvas.dataset.cubeRendererVersion=VIDEO_RENDERER_VERSION;ctx.canvas.dataset.cubeRendererError=vtGLError;
 }
 
 function vtRobot(ctx,x,y,talking,t){
