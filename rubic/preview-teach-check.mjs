@@ -154,7 +154,9 @@ try{
   for(const [chapter,expectedStep] of [['yellow-cross-line','Bước 0/13'],['fish','Bước 6/13']]){
    assert(await setChapter(chapter)===expectedStep,'quiz opens at requested chapter');
    const beforeAfter=await evaluate(`(()=>{
-    const e=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas'),t=+e.value;
+    const picker=document.querySelector('#vtChapters'),e=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas');
+    picker.value=${JSON.stringify(chapter)};picker.dispatchEvent(new Event('change',{bubbles:true}));
+    const t=+e.value;
     const at=x=>{e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));return {
      phase:c.dataset.videoQuiz,choices:c.dataset.videoQuizChoices.split('|'),answer:c.dataset.videoQuizAnswer,
      timer:c.dataset.videoCountdown,pattern:c.dataset.videoPatternSlots,step:document.querySelector('#vtStep').textContent};};
