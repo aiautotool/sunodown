@@ -92,6 +92,35 @@ try{
   writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-video-library.png'),Buffer.from(screenshot.data,'base64'));
  }
  assert(await evaluate("!!document.querySelector('.video-library-own [data-action=scan]')&&!!document.querySelector('.video-library-own [data-action=edit]')"),'original scan and manual color routes accessible from library');
+
+ await clickTrusted('.video-library a[href="#turn-drill"]');
+ const getTurn=()=>evaluate("(()=>{const q=document.querySelector('#turnDrillQuestion'),v=q?.querySelector('svg');return q?{round:+q.dataset.round,result:q.dataset.result,before:v.dataset.before,after:v.dataset.after,angle:+v.querySelector('g').dataset.angle,text:q.textContent}:null})()");
+ await until(async()=>(await getTurn())?.round===0);
+ let d=await getTurn();assert(d.text.includes('R′')&&d.text.includes('mặt phải'),'first question identifies notation and physical face');
+ await clickTrusted('[data-turn-answer="90"]');
+ d=await getTurn();assert(d.result==='retry'&&d.angle===0&&d.after===''&&d.text.includes('Dấu ′'),'wrong answer gives a hint and does not turn the face');
+ const correct=[-90,90,180,90,-90,180];
+ function rotatedFace(face,angle){return [...face].reduce((out,c,i)=>{const x=i%3,y=Math.floor(i/3);out[angle===90?x*3+2-y:angle===-90?(2-x)*3+y:8-i]=c;return out},[]).join('')}
+ for(let i=0;i<correct.length;i++){
+  await clickTrusted('[data-turn-answer="'+correct[i]+'"]');
+  d=await getTurn();
+  assert(d.round===i&&d.result==='correct'&&d.angle===correct[i]&&d.before!==d.after&&d.after===rotatedFace(d.before,d.angle),'display matches actual Rubik permutation on every face '+JSON.stringify(d));
+  if(i===0){
+   await until(()=>evaluate("document.querySelector('#turnDemoFace')?.style.transform==='rotate(-90deg)'"));
+   await clickTrusted('[data-turn-command="replay"]');
+   await until(()=>evaluate("document.querySelector('#turnDemoFace')?.style.transform==='rotate(-90deg)'"));
+  }
+  if(i===3||i===5)assert(d.text.includes('nhìn trực diện')||d.text.includes('hướng về bạn'),'rear and bottom have face-on setup');
+  await clickTrusted('[data-turn-command="next"]');
+ }
+ await until(()=>evaluate("document.querySelector('.turn-drill h2')?.textContent.startsWith('5/6 đúng ngay lần đầu')"));
+ await clickTrusted('[data-turn-command="restart"]');
+ await until(async()=>(await getTurn())?.result==='waiting');
+ assert((await getTurn()).text.includes('0 đúng lần đầu'),'restart clears score');
+ await clickTrusted('.turn-drill a[href="#video-lessons"]');
+ await until(()=>evaluate("location.hash==='#video-lessons'&&document.querySelectorAll('[data-classic-id]').length===9"));
+ console.log('Turn notation: all 6 face snapshots match the animated angles; wrong answer does not move the face, score and retry verified on phone width');
+
  await clickTrusted('[data-classic-id=middle]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
  if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
