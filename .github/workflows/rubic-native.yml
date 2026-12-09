@@ -38,6 +38,13 @@ jobs:
           flutter analyze
           flutter test
           flutter build apk --debug
+          python3 - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('build/app/outputs/flutter-apk/app-debug.apk') as apk:
+              dex = [apk.read(f) for f in apk.namelist() if f.startswith('classes') and f.endswith('.dex')]
+              assert any(b'com.aiautotool.rubic/platform' in f for f in dex), 'native audio bridge missing in APK'
+              assert any(f.endswith('/move-U-plain.mp3') for f in apk.namelist()), 'bundled Vietnamese audio missing'
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: Rubic-Android-debug
