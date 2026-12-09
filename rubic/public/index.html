@@ -2515,7 +2515,6 @@ function vtStartPlaybackCapture(){
    vtCapture=null;vtSaveExport(job.project,file);vtUI();
   };
   recorder.start(500);vtCapture=job;
-  if(mime.startsWith('video/webm'))void vtLoadWebMTools();
  }catch{
   if(job){job.invalid=true;try{if(job.recorder.state!=='inactive')job.recorder.stop()}catch{}}
   stream?.getTracks().forEach(track=>track.stop());destination?.stream.getTracks().forEach(track=>track.stop());
