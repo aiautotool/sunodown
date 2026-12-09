@@ -275,6 +275,31 @@ assert(bad.action==='review'&&bad.status==='invalid','screenshot 54/54 must exit
 assert(scanCounts(bad.draft).counts.B===13&&scanCounts(bad.draft).counts.U===12,'screenshot mismatch counts');
 assert(bad.low.length>0,'highlight surplus candidates');
 assert(scanOutcome({},true).action==='review','manual next step works even incomplete');
+{
+ const synthetic=solved();
+ for(const i of [0,2,5,7])synthetic.eo[i]=1;
+ const solution=toFacelets(synthetic),raw=draftFaces(solution);
+ for(const [i,f] of [...FACES].entries())raw[f]=faceVariants(raw[f]).at(i%faceVariants(raw[f]).length);
+ const read=scanOutcome(raw,true),review=beginOrientation(read.draft);
+ assert(read.status==='ambiguous'&&review?.history[0].length>2,'ambiguous scan exposes all legal orientations');
+ for(const t of review.history[0]){
+  let pool=review.history[0],count=0;
+  while(pool.length>1){
+   const q=scanOrientationQuestion(pool);
+   const next=pool.filter(s=>s[q.at]===t[q.at]);
+   assert(next.length>0&&next.length<pool.length,'every valid answer strictly narrows options');
+   pool=next;
+   assert(++count<12,'orientation questions converge');
+  }
+  assert(pool[0]===t,'only the physically observed state is selected');
+ }
+ assert(!beginOrientation('?'+read.draft.slice(1))&&!scanOrientationQuestion([solution]),'never quiz an incomplete or resolved scan');
+ const one=solved(),two=solved();two.co[0]=1;two.co[2]=2;
+ const q=scanOrientationQuestion([toFacelets(one),toFacelets(two)]);
+ assert(q&&(q.slot===0||q.slot===2),'different corner states are still distinguishable and specify the side');
+}
+console.log('Orientation review: exhaustive candidates, every answer path resolves without guessing, corner-only fallback');
+
 for(let i=0;i<40;i++){
  let s=toFacelets(apply(solved(),scramble())),faces=draftFaces(s);
  let r=scanOutcome(faces);
