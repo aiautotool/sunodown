@@ -113,6 +113,25 @@ try{
  console.log('Middle lesson: actual orange and green edge, outlined both stickers, targets matching centers at '+mid.time+' s');
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('[data-classic-id=fish-mirror]')"));
+ await clickTrusted('[data-classic-id=last-permutation]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
+ const pllCue=await evaluate(`(()=>{
+  const p=document.querySelector('#vtChapters'),seek=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas');
+  const at=t=>{seek.value=t;seek.dispatchEvent(new Event('input',{bubbles:true}));return {count:c.dataset.pllMatches,rows:c.dataset.pllRows,view:c.dataset.videoView,outline:c.dataset.pllOutlined||'',spoken:document.querySelector('#vtPllStatus').textContent,png:c.toDataURL('image/png').split(',')[1]}};
+  const opening=at(0).count;
+  p.value='last-permutation';p.dispatchEvent(new Event('change',{bubbles:true}));
+  const guideTime=+seek.value+1.35,start=at(guideTime),endTime=+seek.max-.07,end=at(endTime);
+  return {opening,start,end,guideTime,endTime};
+ })()`);
+ assert(!pllCue.opening&&pllCue.start.count==='1/4'&&pllCue.start.rows==='FLF,RFR,BBB,LRL'&&pllCue.start.outline==='F7,R7','PLL shows real nonmatching stickers with one side fixed');
+ assert(pllCue.end.count==='4/4'&&pllCue.end.rows==='FFF,RRR,BBB,LLL'&&pllCue.end.view===pllCue.start.view&&!pllCue.end.outline&&pllCue.end.spoken.includes('4 trên 4'),'PLL ends with all four real rows matched');
+ const pllAudio=mp3Responses.filter(x=>x.status===200&&/teach-last-permutation-[ab]\.mp3/.test(x.url));
+ assert(pllAudio.length>0,'keeps actual PLL narration');
+ if(process.env.RUNNER_TEMP)for(const k of ['start','end'])writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-pll-'+k+'.png'),Buffer.from(pllCue[k].png,'base64'));
+ console.log('PLL side rows: 1/4 to 4/4 from the actual cube, at '+pllCue.guideTime+' and '+pllCue.endTime+' seconds');
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('[data-classic-id=fish-mirror]')"));
  const warmLesson='[data-classic-id=fish-mirror]';
  await clickTrusted(warmLesson);
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));

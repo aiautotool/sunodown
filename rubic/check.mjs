@@ -512,6 +512,16 @@ for(const card of shelf){
 }
 console.log('Classic video library: nine real fixtures, correct chapter, verified solution and voice coverage');
 {
+ const lesson=videoClassicSnapshot('last-permutation'),before=videoPllSides(lesson.start),after=videoPllSides(lesson.states.at(-1));
+ assert(before.matching===1&&same(before.rows.map(r=>r.stickers.join('')),['FLF','RFR','BBB','LRL']),'PLL checks exact side row against its own center');
+ assert(after.matching===4&&after.rows.every(r=>r.stickers.every(c=>c===r.center)),'PLL finished cue matches all four rows');
+ assert(!videoPllSides(videoClassicSnapshot('fish').start),'do not suggest a PLL checkpoint before the yellow face is finished');
+ const seq=videoTeachPlan(lesson).filter(s=>s.pllSides);
+ assert(seq.length===2&&seq[0].chapter==='last-permutation'&&seq[0].kind==='guide'&&seq[1].kind==='outro','only before and after the real last layer chapter');
+}
+console.log('PLL side rows: 1/4 to 4/4, confirms exact stickers and no premature notice');
+
+{
  const snap=videoClassicSnapshot('middle'),ch=snap.chapters[0],cue=videoMiddleEdgeCue(snap,ch);
  assert(same(cue.target,['F','L'])&&same(cue.stickers,[{face:'D',slot:1,color:'L'},{face:'F',slot:7,color:'F'}]),'middle cue points to the true two stickers and matching centers');
  const plan=videoTeachPlan(snap),guide=plan.filter(s=>s.middleEdge);

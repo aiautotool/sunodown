@@ -97,6 +97,7 @@
 .pll-list{display:grid;gap:12px}.pll-link{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;text-align:left;text-decoration:none}.pll-link small{display:block;margin-top:3px;color:inherit;opacity:.82}.pll-card{display:grid;grid-template-columns:minmax(88px,115px) minmax(0,1fr);align-items:center;gap:12px;text-align:left;width:100%;padding:10px 12px}.pll-card strong,.pll-card small,.pll-card code{display:block}.pll-card strong{font-size:17px}.pll-card small{font-weight:500;margin:4px 0;line-height:1.45}.pll-card code{font-size:12px;color:var(--cyan);white-space:normal;line-height:1.5}.pll-map{width:100%;max-width:140px;height:auto;flex-shrink:0;display:block}.pll-help{position:absolute;z-index:8;top:6px;left:50%;transform:translateX(-50%);max-width:calc(100% - 16px);padding:6px 9px;border:1px solid var(--line);border-radius:10px;background:#101e31;color:var(--text);font-size:12px}.pll-help .pll-map{width:105px;margin:auto}.pll-help summary{cursor:pointer;padding:4px;white-space:nowrap}.pll-library{max-width:630px}
 .review-orient{padding:12px;margin:10px 0;border:1px solid #3d7782;border-radius:13px;background:#112b3a;scroll-margin-top:12px}.review-orient h3{margin:0 0 5px;color:#a1f4e6}.review-orient p{font-size:14px}.review-orient p strong{color:var(--text)}.review-orient>button{margin-top:7px;font-size:13px}.orient-picture{display:grid;justify-items:center;gap:5px;margin:9px auto 10px}.orient-preview{display:grid;grid-template-columns:repeat(3,25px);gap:3px}.orient-preview i{width:25px;height:25px;border:1px solid #506272;background:#1e3648;border-radius:4px;display:grid;place-items:center}.orient-preview i.ask{background:var(--cyan);color:#102631;font-weight:900;font-style:normal}.orient-label{display:inline-flex;gap:6px;align-items:center}.orient-label i{width:14px;height:14px;border-radius:3px;border:1px solid #abc6d366;flex:none}.orient-answers{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.orient-answers button{padding:9px;font-size:13px}.review-orient .actions button{min-width:128px} 
 .scan-resume{padding:7px 9px;border:1px solid #3a6f7c;border-radius:12px;background:#112b3a}.scan-resume[hidden]{display:none}.scan-resume strong{display:block;font-size:13px}.scan-resume small{font-size:11px}.scan-resume .actions{margin:5px 0 0}.scan-resume button{font-size:12px;padding:5px 7px;min-height:40px}
+.pll-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style><title>RUBIC — Học giải Rubik 3×3</title></head><body><header><a class="brand" href="#home"><span class="logo">◈</span> RUBIC<span class="dot">.</span></a><div class="header-tools"><span class="pill academy-brand-pill">VOICE · V4.1</span><button class="music-control" data-action="music-toggle" aria-label="Nhạc nền">♫</button></div></header><main id="app"></main><nav id="nav" aria-label="Menu chính"></nav><div id="toast" role="status" aria-live="polite"></div><script type="module">const FACES='URFDLB';
 const COLORS={U:'#f4f5fa',R:'#f34b58',F:'#25c77e',D:'#f9d34f',L:'#ff963c',B:'#427df5'};
 const LABELS={U:'Trắng',R:'Đỏ',F:'Xanh lá',D:'Vàng',L:'Cam',B:'Xanh dương'};
@@ -1422,6 +1423,17 @@ const VIDEO_ERROR_CARDS=[
  ['white-check-a','Dấu cộng trắng lệch tâm','Mặt trên đã trắng. Thử kiểm tra bốn mặt bên.',"U"],
  ['white-check-b','Dấu cộng trắng: ca thứ hai','Cùng hình dấu cộng, nhưng cần một nước sửa khác.',"U2"]
 ];
+// The yellow face is D in narrated lessons. Check the entire adjacent
+// three-sticker row against its own center, not just the yellow face.
+function videoPllSides(state){
+ const d=FACES.indexOf('D')*9;
+ if(state?.length!==54||state.slice(d,d+9)!=='DDDDDDDDD')return null;
+ const rows=['F','R','B','L'].map(face=>{
+  const offset=FACES.indexOf(face)*9,center=state[offset+4],stickers=[...state.slice(offset+6,offset+9)];
+  return {face,center,stickers,match:stickers.every(color=>color===center)};
+ });
+ return {rows,matching:rows.filter(r=>r.match).length};
+}
 function videoWhiteCrossPairs(state){
  if(![1,3,4,5,7].every(i=>state[i]==='U'))return null;
  return ['F','R','B','L'].map(face=>{
@@ -1686,7 +1698,7 @@ function videoTeachPlan(snapshot){
   }
   const middleEdge=videoMiddleEdgeCue(snapshot,ch);
   guide(ch.id,ch.index,{chapter:ch.id,viewFace:middleEdge?'D':face,shapeFace:showPattern?face:null,patternMark:fish?'fish':showPattern?'cross':null,
-   focus:fish?'corner':showPattern?'edge':null,group:ch.cueOffset===undefined?ch.formula:null,quizAnswer:quizCard,middleEdge});
+   focus:fish?'corner':showPattern?'edge':null,group:ch.cueOffset===undefined?ch.formula:null,quizAnswer:quizCard,middleEdge,pllSides:ch.id==='last-permutation'?videoPllSides(states[ch.index]):null});
   for(let i=ch.index;i<ch.end;i++){
    if(ch.cueOffset!==undefined&&i===ch.index+ch.cueOffset)guide('yellow-cross-form',i,{viewFace:'D',shapeFace:'D',patternMark:'cross',focus:'edge',group:ch.formula});
    const v=i===0?'first':i===moves.length-1?'last':['plain','next','flow'][(seed+i)%3];
@@ -1695,7 +1707,10 @@ function videoTeachPlan(snapshot){
   if(ch.id==='white-cross'&&ch.end<moves.length)celebrate(ch.end,'guide');
  }
  const crossDone=chapters.at(-1)?.id==='white-cross';
- if(!crossDone||!celebrate(moves.length,'outro'))put('outro-'+['a','b','c'][seed%3],moves.length,'outro','Hoàn thành!');
+ if(!crossDone||!celebrate(moves.length,'outro')){
+  const pllSides=chapters.at(-1)?.id==='last-permutation'?videoPllSides(states.at(-1)):null;
+  put('outro-'+['a','b','c'][seed%3],moves.length,'outro','Hoàn thành!',{pllSides:pllSides?.matching===4?pllSides:null,viewFace:pllSides?.matching===4?'D':undefined});
+ }
  return out;
 }
 
@@ -2731,6 +2746,9 @@ function vtDraw(canvas,time,project=vt,recording=false){
  const marks=n===3&&s.shapeFace&&!m&&quizBeat?.phase!=='question'?videoPatternMarks(s.before,s.shapeFace,s.patternMark):[];
  const markColor={center:'#edf8ff',edge:'#85edff',corner:'#ffd27c'};
  const middle=s.middleEdge&&!aligning&&!comparing?s.middleEdge:null;
+ const pll=s.pllSides&&!aligning&&!comparing?s.pllSides:null;
+ canvas.dataset.pllMatches=pll?pll.matching+'/4':'';
+ canvas.dataset.pllRows=pll?.rows.map(r=>r.stickers.join('')).join(',')||'';
  const title=s.title;
  canvas.dataset.orientPhase=s.orient?.phase||'';
  canvas.dataset.videoStage=s.crossConfirmed?'white-cross-done':'';
@@ -2746,6 +2764,20 @@ function vtDraw(canvas,time,project=vt,recording=false){
  const glow=c.createRadialGradient(340,420,35,360,455,340);glow.addColorStop(0,'rgba(107,191,220,.17)');glow.addColorStop(.65,'rgba(64,118,151,.06)');glow.addColorStop(1,'rgba(10,20,34,0)');c.fillStyle=glow;c.fillRect(16,214,688,496);
  c.save();c.translate(360,661);c.scale(1,.135);const shade=c.createRadialGradient(0,0,16,0,0,218);shade.addColorStop(0,'rgba(0,0,0,.65)');shade.addColorStop(.55,'rgba(0,0,0,.30)');shade.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=shade;c.beginPath();c.arc(0,0,218,0,Math.PI*2);c.fill();c.restore();
  vtCube(c,n,comparing?.state??pose.state,comparing?null:pose.move,comparing?0:progress,360,433,349,comparing?.camera??pose.camera,recording);
+ const pllMarks=[];
+ if(pll&&pll.matching<4){
+  c.save();c.lineJoin='round';
+  for(const row of pll.rows)for(const [i,color] of row.stickers.entries()){
+   if(color===row.center)continue;
+   const trace=videoStickerTrace(row.face,6+i,pose.camera,360,433,349*1.36);
+   if(!trace)continue;
+   pllMarks.push(row.face+(6+i));
+   vtRoundedPoly(c,trace,.17);c.strokeStyle='#0a1726';c.lineWidth=8;c.stroke();
+   c.strokeStyle='#ffd781';c.lineWidth=4;c.stroke();
+  }
+  c.restore();
+ }
+ canvas.dataset.pllOutlined=pllMarks.join(',');
  const middleMarks=[];
  if(middle){
   c.save();c.lineJoin='round';
@@ -2842,6 +2874,23 @@ function vtDraw(canvas,time,project=vt,recording=false){
   vtText(c,'✓ Đáp án: '+a.label,360,752,28,accent,'800','center');
   vtText(c,a.kind==='white-sides'?'Đủ màu trắng vẫn chưa đủ':a.kind==='corner'?(s.chapter==='fish-mirror'?'Cá vàng đối xứng · Anti-Sune':'Cá vàng · Sune'):'Tiếp theo: hoàn thành Dấu cộng vàng',360,785,20,'#e5f6ff','700','center');
  }
+ else if(pll){
+  const complete=pll.matching===4;
+  vtText(c,complete?'✓  HÔNG ĐÃ KHỚP TÂM':'MẶT VÀNG ĐỦ · KIỂM TRA HÔNG',61,745,19,'#f2f8fc','800');
+  vtText(c,pll.matching+'/4 mặt khớp',656,745,19,complete?'#a0f2cd':'#ffd781','800','right');
+  for(const [i,row] of pll.rows.entries()){
+   const x=61+i*151;
+   vtRound(c,x,761,145,36,8,row.match?'#274c48':'#263b51');
+   vtRound(c,x+8,771,14,15,3,COLORS[row.center]);
+   vtText(c,'→',x+34,779,14,'#c3d8e3','700','center');
+   row.stickers.forEach((color,j)=>{
+    const b=x+49+j*22;
+    if(color!==row.center)vtRound(c,b-2,768,21,22,4,'#ffe29d');
+    vtRound(c,b,770,17,18,3,COLORS[color]);
+   });
+   if(row.match)vtText(c,'✓',x+130,779,16,'#bcf8d7','800','center');
+  }
+ }
  else if(middle){
   vtText(c,'CẠNH CẦN GHÉP',63,747,15,'#b0cad7','800');
   middle.stickers.forEach((m,i)=>{
@@ -2907,6 +2956,8 @@ function vtUI(){
   chapterNotice.hidden=!msg||!!vtExport;
  }
  vtPracticeUI();vtErrorUI(a);vtOrientationUI(a);
+ const pll=a.scene.pllSides&&!a.aligning?a.scene.pllSides:null,status=$('#vtPllStatus');
+ if(status){const label=pll?'Mặt vàng đủ. '+pll.matching+' trên 4 mặt bên khớp tâm.':'';if(status.textContent!==label)status.textContent=label;}
  $('#vtTime').textContent=vtClock(vtTime)+' / '+vtClock(vt.timeline.total);$('#vtStep').textContent='Bước '+a.step+'/'+vt.snapshot.moves.length;$('#vtSeek').max=vt.timeline.total;$('#vtSeek').value=vtTime;$('#vtToggle').textContent=vtPlaying?'Ⅱ Tạm dừng':vt.practice?.phase==='wait'?'▶ Xem nước này':vt.practice?.phase==='compare'?'▶ Tiếp tục':hold&&!vt.practice?'▶ Phát mốc tiếp theo':'▶ Phát';$('#vtMute').textContent=vtMuted?'🔇':'🔊';$('#vtSpeed').textContent=vtRate+'×';$('#vtStatus').textContent=vtMessage;$('#vtExport').disabled=!!vtExport||vtLoading||!vtAudioReady||!!vtCapture?.finishing;$('#vtExport').hidden=!!vtDownload;$('#vtCaptureStatus').textContent=vtCapture?(vtCapture.finishing?'Đang hoàn tất tệp đã ghi…':vtCapture.recorder.state==='paused'?'Đã tạm dừng ghi · Phát tiếp để lưu':'Đang ghi trong lúc phát · Xem hết để tải ngay') : '';$('#vtExport').textContent=vtExport?'Đang xuất '+Math.floor(vtExport.time/vt.timeline.total*100)+'%':'⬇ Xuất video';$('#vtCancel').hidden=!vtExport;const link=$('#vtDownload');link.hidden=!vtDownload;if(vtDownload){link.href=vtDownload.url;link.download=vtDownload.name;link.textContent='Lưu '+vtDownload.name.split('.').at(-1).toUpperCase()+' · '+(vtDownload.bytes/1048576).toFixed(1)+' MB'}vtDraw($('#videoCanvas'),vtTime);
 }
 function vtOrientationUI(frame){
@@ -3154,7 +3205,7 @@ function vtRender(){
  const chapterPause=chapters.length>1?'<button type="button" class="secondary wide vt-chapter-hold" id="vtChapterPause" data-vt="chapter-pause" aria-pressed="false">Tự dừng ở mỗi mốc</button><div role="status" id="vtChapterNotice" hidden></div>':'';
  const lessonShare=vt.lessonId?'<button type="button" class="secondary wide" data-vt="copy-lesson">Sao chép link bài học</button><label class="vt-share-link" id="vtShareField" hidden>Chạm giữ để sao chép link<input id="vtShareUrl" readonly inputmode="none" aria-label="Link bài học"></label>':'';
  const chapterPicker=chapters.length?'<select id="vtChapters" class="vt-chapters" aria-label="Đến mốc trong bài"><option value="">Đến mốc trong bài…</option>'+chapters.map(s=>'<option value="'+s.chapter+'">'+esc(s.title)+'</option>').join('')+'</select>':'';
- app.innerHTML='<section class="video-player"><div class="vt-top"><button data-vt="back" aria-label="Quay lại">‹</button><div><strong>Video hướng dẫn</strong><small>Rubik '+vt.snapshot.n+'×'+vt.snapshot.n+(story?' · '+esc(story.name):chapters.length?' · theo hình và công thức':' · lời giải của bạn')+'</small></div><button data-vt="fullscreen" aria-label="Toàn màn hình">⛶</button></div><div class="vt-screen"><canvas id="videoCanvas" width="720" height="1280" aria-label="Video Rubik 3D và phụ đề"></canvas></div><div class="vt-controls">'+(story&&!vt.snapshot.errorLesson&&!vt.snapshot.yellowOrientation?'<div class="vt-chapter-row">'+chapterPicker+'<button id="vtStory" data-vt="story" aria-label="Đổi kịch bản">↻ Đổi cách kể</button></div>':chapterPicker)+'<input id="vtSeek" type="range" min="0" step=".02" value="0" aria-label="Tua video"><div class="vt-times"><span id="vtTime"></span><span id="vtStep"></span></div><div class="vt-transport"><button data-vt="mute" id="vtMute">🔊</button><button data-vt="prev" aria-label="Cảnh trước">⏮</button><button data-vt="toggle" id="vtToggle">▶ Phát</button><button data-vt="next" aria-label="Cảnh sau">⏭</button><button data-vt="speed" id="vtSpeed">1×</button></div>'+orientTool+errorTool+practiceTool+chapterPause+vtThemeMenu()+lessonShare+'<button id="vtThemeReplay" class="secondary wide" data-vt="theme-replay" hidden>↺ Phát từ đầu để lưu nền này</button><button class="primary wide" data-vt="export" id="vtExport">⬇ Xuất video</button><button data-vt="cancel" id="vtCancel" hidden>Hủy xuất</button><a class="vt-download" id="vtDownload" hidden>Lưu video</a><small id="vtCaptureStatus"></small><small id="vtStatus" role="status"></small>'+(vt.classic?'':'<button class="vt-back" data-vt="sync">Giải từng bước tại vị trí này →</button>')+'</div></section>';
+ app.innerHTML='<section class="video-player"><div class="vt-top"><button data-vt="back" aria-label="Quay lại">‹</button><div><strong>Video hướng dẫn</strong><small>Rubik '+vt.snapshot.n+'×'+vt.snapshot.n+(story?' · '+esc(story.name):chapters.length?' · theo hình và công thức':' · lời giải của bạn')+'</small></div><button data-vt="fullscreen" aria-label="Toàn màn hình">⛶</button></div><div class="vt-screen"><canvas id="videoCanvas" width="720" height="1280" aria-label="Video Rubik 3D và phụ đề"></canvas></div><div class="vt-controls">'+(story&&!vt.snapshot.errorLesson&&!vt.snapshot.yellowOrientation?'<div class="vt-chapter-row">'+chapterPicker+'<button id="vtStory" data-vt="story" aria-label="Đổi kịch bản">↻ Đổi cách kể</button></div>':chapterPicker)+'<input id="vtSeek" type="range" min="0" step=".02" value="0" aria-label="Tua video"><div class="vt-times"><span id="vtTime"></span><span id="vtStep"></span></div><div class="vt-transport"><button data-vt="mute" id="vtMute">🔊</button><button data-vt="prev" aria-label="Cảnh trước">⏮</button><button data-vt="toggle" id="vtToggle">▶ Phát</button><button data-vt="next" aria-label="Cảnh sau">⏭</button><button data-vt="speed" id="vtSpeed">1×</button></div>'+orientTool+errorTool+practiceTool+chapterPause+vtThemeMenu()+lessonShare+'<button id="vtThemeReplay" class="secondary wide" data-vt="theme-replay" hidden>↺ Phát từ đầu để lưu nền này</button><button class="primary wide" data-vt="export" id="vtExport">⬇ Xuất video</button><button data-vt="cancel" id="vtCancel" hidden>Hủy xuất</button><a class="vt-download" id="vtDownload" hidden>Lưu video</a><small id="vtCaptureStatus"></small><span id="vtPllStatus" class="pll-sr" role="status"></span><small id="vtStatus" role="status"></small>'+(vt.classic?'':'<button class="vt-back" data-vt="sync">Giải từng bước tại vị trí này →</button>')+'</div></section>';
  $('#vtSeek').addEventListener('input',e=>vtSeek(+e.target.value));
  $('#vtChapters')?.addEventListener('change',e=>{const chapter=vt.timeline.scenes.find(s=>s.chapter===e.target.value);if(chapter)vtSeek(chapter.start);e.target.value=''});vtUI();
 }
