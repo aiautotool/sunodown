@@ -43,6 +43,45 @@ try{
  ws.addEventListener('message',ev=>{const m=JSON.parse(ev.data);if(m.method==='Network.responseReceived'&&m.params.response.url.includes('/voice-bank/')&&m.params.response.url.includes('.mp3'))mp3Responses.push(m.params.response)});
  await send('Page.navigate',{url:target.href});
  if(process.env.RUBIC_EXPECTED_RELEASE)await until(()=>evaluate("document.querySelector('meta[name=rubic-release]')?.content==="+JSON.stringify(process.env.RUBIC_EXPECTED_RELEASE)),25000);
+ async function clickTrusted(selector){const p=await evaluate("(()=>{let r=document.querySelector("+JSON.stringify(selector)+");r.scrollIntoView({block:'center'});r=r.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");await send('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',clickCount:1})}
+ await until(()=>evaluate("!!document.querySelector('nav [data-action=practice]')"));
+ await clickTrusted('nav [data-action=practice]');
+ await until(()=>evaluate("!!document.querySelector('.pll-link')"));
+ await clickTrusted('.pll-link');
+ await until(()=>evaluate("!!document.querySelector('.pll-library')"));
+ const diagrams=await evaluate(`[...document.querySelectorAll('.pll-card')].map(b=>({id:b.dataset.trainingCase,arrows:[...b.querySelectorAll('[data-pll-to]')].map(x=>+x.dataset.pllTo),fixed:b.querySelector('[data-pll-fixed]').dataset.pllFixed,contained:b.getBoundingClientRect().right<=window.innerWidth}))`);
+ assert(JSON.stringify(diagrams)===JSON.stringify([
+  {id:'edge-cycle',arrows:[2,0,1],fixed:'3',contained:true},
+  {id:'edge-cycle-inverse',arrows:[1,2,0],fixed:'3',contained:true}
+ ]),'PLL diagrams show opposite verified edges and fit mobile: '+JSON.stringify(diagrams));
+ if(process.env.RUBIC_PLL_EVIDENCE)writeFileSync(process.env.RUBIC_PLL_EVIDENCE+'/catalog.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+ for(const {id} of diagrams){
+  await clickTrusted('[data-training-case="'+id+'"]');
+  await until(()=>evaluate("!!document.querySelector('.training-game .pll-help')"));
+  assert(await evaluate("document.querySelectorAll('.training-game .cubie').length===26"),'real 3D practice cube');
+  await clickTrusted('.pll-help summary');
+  assert(await evaluate("document.querySelector('.pll-help').open"),'open start pattern on demand');
+  await clickTrusted('.pll-help summary');
+  if(process.env.RUBIC_PLL_EVIDENCE&&id==='edge-cycle')writeFileSync(process.env.RUBIC_PLL_EVIDENCE+'/drill.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+  for(let i=1;i<=11;i++){
+   await clickTrusted('.training-game [data-training-move].formula-next');
+   await until(()=>evaluate("document.querySelector('.formula-head .muted').textContent==="+JSON.stringify(i+'/11')));
+  }
+  assert(await evaluate("document.querySelector('.training-target').textContent.includes('✓ Hoàn thành!')"),'finish '+id);
+  await clickTrusted('[data-action=training-list]');
+  await until(()=>evaluate("location.hash==='#pll'&&!!document.querySelector('.pll-library')"));
+ }
+ await clickTrusted('[data-training-case=edge-cycle]');
+ await until(()=>evaluate("!!document.querySelector('.training-game')"));
+ await clickTrusted('[data-action=training-formula-toggle]');
+ assert(await evaluate("!document.querySelector('.formula-strip')&&!document.querySelector('.formula-next')"),'hide hints for memory practice');
+ await clickTrusted('[data-action=training-back]');
+ await until(()=>evaluate("!!document.querySelector('.pll-library')"));
+ await clickTrusted('.pll-library a');
+ await until(()=>evaluate("location.hash==='#practice'&&!!document.querySelector('.pll-link')"));
+ console.log('PLL Ua/Ub: reached from Practice, visual diagrams, 22 real turns, hidden formula and navigation passed');
+ await clickTrusted('nav [data-action=home]');
+
  await until(()=>evaluate("!!document.querySelector('[data-puzzle-size=\"2\"]')"));
  await evaluate("document.querySelector('[data-puzzle-size=\"2\"]').click()");
  await until(()=>evaluate("!!document.querySelector('[data-nx-action=free]')"));
@@ -54,7 +93,6 @@ try{
  await until(()=>evaluate("!!document.querySelector('[data-nx-action=calculate]')"));
  await evaluate("document.querySelector('[data-nx-action=calculate]').click()");
  await until(()=>evaluate("!!document.querySelector('[data-vt=open]')"),30000);
- async function clickTrusted(selector){const p=await evaluate("(()=>{let r=document.querySelector("+JSON.stringify(selector)+");r.scrollIntoView({block:'center'});r=r.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");await send('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',clickCount:1})}
  await clickTrusted('[data-vt=open]');
  await until(()=>evaluate("!!document.querySelector('#vtExport')&&!document.querySelector('#vtExport').disabled&&document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"),30000);
  assert(await evaluate("document.querySelector('#vtStatus').textContent.includes('Hải Đăng')"),'real preview narrator');
@@ -192,44 +230,6 @@ try{
  assert(noise&&+noise[1]>-35,'muting speaker preserves narration in the file');
  console.log('Ready to save after play, no second render: '+av.toFixed(3)+' / '+aa.toFixed(3)+' s; narration peak '+noise[1]+' dB');
 
-
- await send('Page.navigate',{url:new URL('#home',target).href});
- await until(()=>evaluate("!!document.querySelector('nav [data-action=practice]')"));
- await clickTrusted('nav [data-action=practice]');
- await until(()=>evaluate("!!document.querySelector('.pll-link')"));
- await clickTrusted('.pll-link');
- await until(()=>evaluate("!!document.querySelector('.pll-library')"));
- const diagrams=await evaluate(`[...document.querySelectorAll('.pll-card')].map(b=>({id:b.dataset.trainingCase,arrows:[...b.querySelectorAll('[data-pll-to]')].map(x=>+x.dataset.pllTo),fixed:b.querySelector('[data-pll-fixed]').dataset.pllFixed,contained:b.getBoundingClientRect().right<=window.innerWidth}))`);
- assert(JSON.stringify(diagrams)===JSON.stringify([
-  {id:'edge-cycle',arrows:[2,0,1],fixed:'3',contained:true},
-  {id:'edge-cycle-inverse',arrows:[1,2,0],fixed:'3',contained:true}
- ]),'PLL diagrams show opposite verified edges and fit mobile: '+JSON.stringify(diagrams));
- if(process.env.RUBIC_PLL_EVIDENCE)writeFileSync(process.env.RUBIC_PLL_EVIDENCE+'/catalog.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
- for(const {id} of diagrams){
-  await clickTrusted('[data-training-case="'+id+'"]');
-  await until(()=>evaluate("!!document.querySelector('.training-game .pll-help')"));
-  assert(await evaluate("document.querySelectorAll('.training-game .cubie').length===26"),'real 3D practice cube');
-  await clickTrusted('.pll-help summary');
-  assert(await evaluate("document.querySelector('.pll-help').open"),'open start pattern on demand');
-  await clickTrusted('.pll-help summary');
-  if(process.env.RUBIC_PLL_EVIDENCE&&id==='edge-cycle')writeFileSync(process.env.RUBIC_PLL_EVIDENCE+'/drill.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
-  for(let i=1;i<=11;i++){
-   await clickTrusted('.training-game [data-training-move].formula-next');
-   await until(()=>evaluate("document.querySelector('.formula-head .muted').textContent==="+JSON.stringify(i+'/11')));
-  }
-  assert(await evaluate("document.querySelector('.training-target').textContent.includes('✓ Hoàn thành!')"),'finish '+id);
-  await clickTrusted('[data-action=training-list]');
-  await until(()=>evaluate("location.hash==='#pll'&&!!document.querySelector('.pll-library')"));
- }
- await clickTrusted('[data-training-case=edge-cycle]');
- await until(()=>evaluate("!!document.querySelector('.training-game')"));
- await clickTrusted('[data-action=training-formula-toggle]');
- assert(await evaluate("!document.querySelector('.formula-strip')&&!document.querySelector('.formula-next')"),'hide hints for memory practice');
- await clickTrusted('[data-action=training-back]');
- await until(()=>evaluate("!!document.querySelector('.pll-library')"));
- await clickTrusted('.pll-library a');
- await until(()=>evaluate("location.hash==='#practice'&&!!document.querySelector('.pll-link')"));
- console.log('PLL Ua/Ub: reached from Practice, visual diagrams, 22 real turns, hidden formula and navigation passed');
 
  assert(!errors.length,'browser JS errors: '+errors.join('; '));
  console.log('Preview UX: one-turn cube solved, video autoplay, scene seek, accessible download and return to solved step passed');
