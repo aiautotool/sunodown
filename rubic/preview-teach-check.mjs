@@ -168,6 +168,26 @@ try{
  console.log('White-corner guide compares the three colors at each slot: '+JSON.stringify(cornerCue));
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('[data-classic-id=fish-mirror]')"));
+
+ await clickTrusted('[data-classic-id=white-cross]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
+ assert(await evaluate("document.querySelector('#vtNextLesson').hidden"),'there is no recommendation interrupting the lesson');
+ await evaluate("(()=>{const e=document.querySelector('#vtSeek');e.value=e.max;e.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert(await evaluate("document.querySelector('#vtNextLesson').hidden"),'seeking directly to end does not trigger the lesson recommendation');
+ await evaluate("(()=>{const e=document.querySelector('#vtSeek');e.value=Number(e.max)-.46;e.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await clickTrusted('#vtToggle');
+ await until(()=>evaluate("!document.querySelector('#vtNextLesson')?.hidden&&document.querySelector('#vtToggle').textContent==='▶ Phát'"));
+ const nextTip=await evaluate("(()=>{const e=document.querySelector('#vtNextLesson'),b=e.querySelector('button');return {id:b.dataset.nextLesson,copy:e.textContent,height:b.getBoundingClientRect().height}})()");
+ assert(nextTip.id==='white-layer'&&nextTip.copy.includes('Góc trắng')&&nextTip.copy.includes('KHỐI MẪU MỚI')&&nextTip.height>=44,'completed cross specifically recommends a different corner sample on mobile');
+ assert(await evaluate("location.hash==='#video'&&document.querySelector('#vtChapters').options[1].value==='white-cross'"),'never automatically changes the current lesson');
+ await clickTrusted('[data-next-lesson=white-layer]');
+ await until(()=>evaluate("document.querySelector('#vtChapters')?.options[1]?.value==='white-layer'&&document.querySelector('#vtStatus').textContent.includes('Hải Đăng')"));
+ assert(await evaluate("document.querySelector('#vtNextLesson').hidden&&document.querySelector('#vtStep').textContent==='Bước 0/4'"),'opens the fresh four-move corner sample at its own starting state, not the completed cube');
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('[data-classic-id=fish-mirror]')"));
+ console.log('Next lesson: real playback ending, deliberate click into a new validated corner sample, no jump on scrub');
+
  const warmLesson='[data-classic-id=fish-mirror]';
  await clickTrusted(warmLesson);
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));

@@ -521,6 +521,16 @@ console.log('Classic video library: nine real fixtures, correct chapter, verifie
 }
 console.log('PLL side rows: 1/4 to 4/4, confirms exact stickers and no premature notice');
 {
+ const from=videoClassicSnapshot('white-cross'),to=videoClassicSnapshot(videoNextLesson('white-cross')[0]);
+ assert(from.states.at(-1)!==to.start&&videoNextLesson('white-cross')[0]==='white-layer','next recommendation is a different validated sample');
+ assert(videoNextLesson('white-layer')[0]==='middle'&&videoNextLesson('fish')[0]==='fish-mirror'&&!videoNextLesson('last-permutation')&&!videoNextLesson(null),'progression respects classic stages and stops after last');
+ for(const [id,next] of VIDEO_LESSON_NEXT){
+  assert(id!==next&&videoNextLesson(id)?.[0]===next,'recommendation points to a valid classic');
+  const seen=new Set();for(let k=id;k;k=videoNextLesson(k)?.[0]){assert(!seen.has(k),'next lesson cannot cycle');seen.add(k)}
+ }
+}
+console.log('Next lesson: verified sample transitions without loops');
+{
  const solvedColors=nxSolved(3),wrong=[...solvedColors];
  for(let i=0;i<3;i++)cf[i].forEach((at,j)=>{wrong[at]=solvedColors[cf[(i+1)%3][j]]});
  const stillWhite=wrong.join('');fromFacelets(stillWhite);
