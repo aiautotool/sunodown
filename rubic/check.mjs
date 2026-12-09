@@ -420,6 +420,17 @@ for(const [i,[id]] of VIDEO_ERROR_CARDS.entries()){
 
 }
 console.log('White-cross errors: two legal fixtures, real side matches, 90° and 180° repairs.');
+{
+ const snap=videoYellowOrientationSnapshot(),plan=videoTeachPlan(snap),[start,aligned]=snap.states;
+ assert(same(videoYellowArms(start),[3,7])&&same(videoYellowArms(aligned),[5,7]),'yellow L really rotates to the required target');
+ assert(snap.moves[0]==="D'"&&same(snap.moves.slice(1),VIDEO_YELLOW_L_FORMULA),'one layer adjustment then the explicitly displayed formula');
+ assert(!teachYellowCross(apply(fromFacelets(start),VIDEO_YELLOW_L_FORMULA)),'the fixed formula must not solve the unaligned sample');
+ assert(teachF2L(fromFacelets(start))&&teachF2L(fromFacelets(aligned))&&snap.states.at(-1)===nxSolved(3),'alignment does not scramble two layers and formula fully solves the sample');
+ assert(plan.find(s=>s.orient?.phase==='aligned').before===aligned&&plan.at(-1).orient.sides.length===4,'labels and diagrams use actual snapshots');
+ assert(plan.every(s=>voiceBank[s.key]?.text===s.speech),'correct audio keys for both guides and every turn');
+}
+console.log('Yellow L: demonstrate real wrong orientation, D prime aligns, fixed six turns make cross and solve.');
+
 
 for(const card of videoClassicCards()){
  const snap=videoClassicSnapshot(card[0]),scene=videoTimeline(snap).scenes[0];

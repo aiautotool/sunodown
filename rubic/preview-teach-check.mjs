@@ -107,7 +107,7 @@ try{
  assert(await evaluate("document.querySelector('#vtPractice').hidden&&document.querySelector('#vtPracticeToggle').getAttribute('aria-pressed')==='false'"),'can return to normal playback');
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("location.hash==='#video-lessons'"));
- await until(()=>evaluate("document.querySelectorAll('[data-error-id]').length===2"));
+ await until(()=>evaluate("document.querySelectorAll('[data-error-id]').length===3"));
  await clickTrusted('[data-error-id=white-check-a]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
  const errorQuestion=await evaluate(`(()=>{
@@ -303,6 +303,37 @@ try{
  await clickTrusted('[data-action=validate]');
  await until(()=>evaluate("!!document.querySelector('[data-vt=open]')"),30000);
  assert(await evaluate("document.querySelector('#solveCount').textContent!=='0/0'"),'explicit fast solve remains available');
+ await evaluate("location.hash='home'");
+ await clickTrusted('[data-vt=library]');
+ await clickTrusted('[data-error-id=yellow-l-orient]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ const orientation=await evaluate(`(()=>{
+  const e=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas');
+  e.value=0;e.dispatchEvent(new Event('input',{bubbles:true}));
+  return {phase:c.dataset.orientPhase,side:c.dataset.orientSides,target:c.dataset.orientTarget,fit:getComputedStyle(c).objectFit,panels:document.querySelector('#vtOrientDiagrams').children.length};
+ })()`);
+ assert(orientation.phase==='start'&&orientation.side==='3,7'&&orientation.target==='5,7'&&orientation.fit==='cover'&&orientation.panels===2,'phone shows the true L beside the different target');
+ await clickTrusted('#vtOrientMore');
+ assert(await evaluate("document.querySelector('#vtExport').getBoundingClientRect().height>0&&!document.querySelector('#vtStory')"),'can export the short orientation lesson');
+ const aligned=await evaluate(`(()=>{
+  const e=document.querySelector('#vtChapters'),c=document.querySelector('#videoCanvas');
+  e.value='yellow-l-formula';e.dispatchEvent(new Event('change',{bubbles:true}));
+  return {phase:c.dataset.orientPhase,side:c.dataset.orientSides,step:document.querySelector('#vtStep').textContent};
+ })()`);
+ assert(aligned.phase==='aligned'&&aligned.side==='5,7'&&aligned.step==='Bước 1/7','only one adjustment before the six-turn formula');
+ await clickTrusted('#vtOrientMore');
+ if(process.env.RUNNER_TEMP){
+  const screenshot=await send('Page.captureScreenshot',{format:'png'});
+  writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-yellow-l-align.png'),Buffer.from(screenshot.data,'base64'));
+ }
+ const finalL=await evaluate(`(()=>{
+  const e=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas');
+  e.value=Number(e.max)-.25;e.dispatchEvent(new Event('input',{bubbles:true}));
+  return {phase:c.dataset.orientPhase,side:c.dataset.orientSides,step:document.querySelector('#vtStep').textContent};
+ })()`);
+ assert(finalL.phase==='done'&&finalL.side==='1,3,5,7'&&finalL.step==='Bước 7/7','actual end has four arms after all seven turns');
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("location.hash==='#video-lessons'"));
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
