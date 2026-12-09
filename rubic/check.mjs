@@ -254,6 +254,17 @@ for(let i=0;i<40;i++){
 }
 
 const academy=trainingCases();assert(academy.length===17,'17 training cases');
+const pll=academy.filter(t=>t.pll);
+assert(pll.length===2,'two PLL training cases');
+for(const [i,t] of pll.entries()){
+ assert(trainYellow(t.start)&&t.start.cp.every((j,k)=>j===k),'PLL holds yellow and all corners');
+ assert(t.start.ep[3]===3&&pllEdgeCycle(t.start).length===3,'back edge fixed, three moving edges');
+ assert(same(pllEdgeCycle(t.start).map(x=>x.to),i===0?[2,0,1]:[1,2,0]),'correct arrow endpoints and direction '+t.pll.name);
+ assert(isSolved(apply(t.start,t.seq))&&t.seq.length===11,'exact 11 turns solve '+t.pll.name);
+}
+assert(same(pll[0].seq,inverse(pll[1].seq)),'Ua and Ub are inverse in the common orientation');
+console.log('PLL: both source sequences solve, back fixed and arrows agree with three real edge destinations');
+
 for(const t of academy){
  assert(!trainingGoal(t.start,t),'initial unsolved '+t.id);
  assert(trainingGoal(apply(t.start,t.seq),t),'goal achieved '+t.id);

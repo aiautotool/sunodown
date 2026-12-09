@@ -193,6 +193,44 @@ try{
  console.log('Ready to save after play, no second render: '+av.toFixed(3)+' / '+aa.toFixed(3)+' s; narration peak '+noise[1]+' dB');
 
 
+ await send('Page.navigate',{url:new URL('#home',target).href});
+ await until(()=>evaluate("!!document.querySelector('nav [data-action=practice]')"));
+ await clickTrusted('nav [data-action=practice]');
+ await until(()=>evaluate("!!document.querySelector('.pll-link')"));
+ await clickTrusted('.pll-link');
+ await until(()=>evaluate("!!document.querySelector('.pll-library')"));
+ const diagrams=await evaluate(`[...document.querySelectorAll('.pll-card')].map(b=>({id:b.dataset.trainingCase,arrows:[...b.querySelectorAll('[data-pll-to]')].map(x=>+x.dataset.pllTo),fixed:b.querySelector('[data-pll-fixed]').dataset.pllFixed,contained:b.getBoundingClientRect().right<=window.innerWidth}))`);
+ assert(JSON.stringify(diagrams)===JSON.stringify([
+  {id:'edge-cycle',arrows:[2,0,1],fixed:'3',contained:true},
+  {id:'edge-cycle-inverse',arrows:[1,2,0],fixed:'3',contained:true}
+ ]),'PLL diagrams show opposite verified edges and fit mobile: '+JSON.stringify(diagrams));
+ if(process.env.RUBIC_PLL_EVIDENCE)writeFileSync(process.env.RUBIC_PLL_EVIDENCE+'/catalog.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+ for(const {id} of diagrams){
+  await clickTrusted('[data-training-case="'+id+'"]');
+  await until(()=>evaluate("!!document.querySelector('.training-game .pll-help')"));
+  assert(await evaluate("document.querySelectorAll('.training-game .cubie').length===26"),'real 3D practice cube');
+  await clickTrusted('.pll-help summary');
+  assert(await evaluate("document.querySelector('.pll-help').open"),'open start pattern on demand');
+  await clickTrusted('.pll-help summary');
+  if(process.env.RUBIC_PLL_EVIDENCE&&id==='edge-cycle')writeFileSync(process.env.RUBIC_PLL_EVIDENCE+'/drill.png',Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+  for(let i=1;i<=11;i++){
+   await clickTrusted('.training-game [data-training-move].formula-next');
+   await until(()=>evaluate("document.querySelector('.formula-head .muted').textContent==="+JSON.stringify(i+'/11')));
+  }
+  assert(await evaluate("document.querySelector('.training-target').textContent.includes('✓ Hoàn thành!')"),'finish '+id);
+  await clickTrusted('[data-action=training-list]');
+  await until(()=>evaluate("location.hash==='#pll'&&!!document.querySelector('.pll-library')"));
+ }
+ await clickTrusted('[data-training-case=edge-cycle]');
+ await until(()=>evaluate("!!document.querySelector('.training-game')"));
+ await clickTrusted('[data-action=training-formula-toggle]');
+ assert(await evaluate("!document.querySelector('.formula-strip')&&!document.querySelector('.formula-next')"),'hide hints for memory practice');
+ await clickTrusted('[data-action=training-back]');
+ await until(()=>evaluate("!!document.querySelector('.pll-library')"));
+ await clickTrusted('.pll-library a');
+ await until(()=>evaluate("location.hash==='#practice'&&!!document.querySelector('.pll-link')"));
+ console.log('PLL Ua/Ub: reached from Practice, visual diagrams, 22 real turns, hidden formula and navigation passed');
+
  assert(!errors.length,'browser JS errors: '+errors.join('; '));
  console.log('Preview UX: one-turn cube solved, video autoplay, scene seek, accessible download and return to solved step passed');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
