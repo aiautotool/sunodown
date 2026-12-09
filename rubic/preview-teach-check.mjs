@@ -126,6 +126,25 @@ try{
  })()`);
  assert(!pllCue.opening&&pllCue.start.count==='1/4'&&pllCue.start.rows==='FLF,RFR,BBB,LRL'&&pllCue.start.outline==='F7,R7','PLL shows real nonmatching stickers with one side fixed');
  assert(pllCue.end.count==='4/4'&&pllCue.end.rows==='FFF,RRR,BBB,LLL'&&pllCue.end.view===pllCue.start.view&&!pllCue.end.outline&&pllCue.end.spoken.includes('4 trên 4'),'PLL ends with all four real rows matched');
+
+ const holdGuide=await evaluate(`(()=>{
+  const e=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas'),q=k=>c.dataset[k];
+  const at=t=>{e.value=t;e.dispatchEvent(new Event('input',{bubbles:true}));return {
+   view:q('videoView'),centers:q('videoCenters'),mode:q('videoCenterMode'),layer:q('videoLayer'),
+   status:document.querySelector('#vtViewCentersStatus').textContent,
+   swatches:[72,278,484].map(x=>Array.from(c.getContext('2d').getImageData(x,699,1,1).data).slice(0,3).join(','))
+  }};
+  const final=at(+e.max-.1);
+  let transition=null;
+  for(let t=1;t<Math.min(+e.max,32);t+=.43){
+   const x=at(t);
+   if(x.mode==='target'&&x.view==='1'){transition=x;break}
+  }
+  return {final,transition};
+ })()`);
+ assert(holdGuide.final.view==='2'&&holdGuide.final.centers==='D:D,F:F,R:R'&&holdGuide.final.mode==='view'&&holdGuide.final.swatches.join('|')==='249,211,79|37,199,126|243,75,88','lower-front-right view renders real yellow, green and red center chips: '+JSON.stringify(holdGuide.final));
+ assert(holdGuide.transition?.centers==='U:U,B:B,L:L'&&holdGuide.transition.swatches.join('|')==='244,245,250|66,125,245|255,150,60'&&!holdGuide.transition.layer&&holdGuide.transition.status.includes('chưa xoay tầng'),'rear-left target presents white, blue and orange before any layer motion: '+JSON.stringify(holdGuide.transition));
+ console.log('Camera hold guide: actual canvas RGB swatches for DFR and UBL, drawn before the layer turns');
  const pllAudio=mp3Responses.filter(x=>x.status===200&&/teach-last-permutation-[ab]\.mp3/.test(x.url));
  assert(pllAudio.length>0,'keeps actual PLL narration');
  if(process.env.RUNNER_TEMP)for(const k of ['start','end'])writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-pll-'+k+'.png'),Buffer.from(pllCue[k].png,'base64'));
