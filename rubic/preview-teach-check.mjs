@@ -495,6 +495,57 @@ try{
  await clickTrusted('[data-vt=recall-video]');
  await until(()=>evaluate("location.hash==='#video'&&document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
  assert(await evaluate("document.querySelector('#vtChapters').options[1].value==='fish-mirror'"),'opens the correct narrated mirror lesson');
+
+ // Camera fallback at a compact phone viewport. Seed only the interrupted scan for the mixed-input case.
+ await evaluate("localStorage.removeItem('rubic-scan-review-v1');location.hash='scan'");
+ await until(()=>evaluate("!!document.querySelector('[data-action=manual-scan]')"));
+ await viewport(390,500);
+ const bounds=await evaluate("(()=>{const b=document.querySelector('[data-action=manual-scan]').getBoundingClientRect();const n=document.querySelector('.scan-dock').getBoundingClientRect();return [b.top,b.bottom,b.height,n.top,n.bottom,innerHeight]})()");
+ assert(bounds[2]>=44&&bounds[0]>=0&&bounds[1]<=bounds[3]&&bounds[4]<=bounds[5]+1,'manual fallback and scanner dock fit compact phone: '+bounds);
+ await clickTrusted('[data-action=manual-scan]');
+ await until(()=>evaluate("!!document.querySelector('.manual-grid')"));
+ assert(await evaluate("document.querySelector('[data-manual-face=U]').getAttribute('aria-pressed')==='true'&&document.querySelector('[data-manual-cell=\"4\"]').disabled&&document.querySelector('[data-manual-command=save]').disabled"),'entry works without opening camera, fixed center and incomplete save guard');
+ for(let i=0;i<9;i++)if(i!==4)await clickTrusted('[data-manual-cell="'+i+'"]');
+ await clickTrusted('[data-manual-command=save]');
+ const checkpoint=key=>"JSON.parse(localStorage.getItem('rubic-scan-review-v1'))?."+key;
+ assert(await evaluate(checkpoint("manual")+'&&'+checkpoint("colors")+".slice(0,9)==='UUUUUUUUU'"),'single saved face persists locally even before 45 stickers');
+ await send('Page.reload',{ignoreCache:true});
+ await until(()=>evaluate("!!document.querySelector('[data-review-manual=U]')"));
+ await clickTrusted('[data-action=resume-scan]');
+ await until(()=>evaluate("document.querySelector('#scancount')?.textContent.includes('1/6 mặt · 9/54 ô')"));
+ const realColors='UUUUUUBDDLBBLRRDRRDFFDFFRRRFFFDDBDDBFFRLLRLLULLLUBBUBB'; // solved + R U F2
+ const incomplete=realColors.slice(0,26)+'?'+ '????D????'+realColors.slice(36);
+ await evaluate("localStorage.setItem('rubic-scan-review-v1',JSON.stringify({v:1,at:Date.now(),colors:"+JSON.stringify(incomplete)+",low:[26],picks:[]}));location.hash='edit'");
+ await send('Page.reload',{ignoreCache:true});
+ await until(()=>evaluate("!!document.querySelector('[data-review-manual=F]')"));
+ await clickTrusted('[data-review-manual=F]');
+ assert(await evaluate("document.querySelector('[data-manual-cell=\"8\"]').textContent==='?'&&document.querySelector('[data-manual-face=F]').textContent.includes('8/9')"),'missing sticker is blank while eight scanned stickers remain');
+ await clickTrusted('[data-manual-command=clear]');
+ await clickTrusted('[data-manual-command=back]');
+ await clickTrusted('[data-review-manual=F]');
+ assert(await evaluate("document.querySelector('[data-manual-face=F]').textContent.includes('8/9')"),'discard does not delete scanned colors');
+ await clickTrusted('[data-manual-color='+realColors[26]+']');
+ await clickTrusted('[data-manual-cell="8"]');
+ await clickTrusted('[data-manual-command=save]');
+ await clickTrusted('[data-review-manual=D]');
+ assert(await evaluate("document.querySelector('.manual-top').textContent.includes('Xanh lá')"),'correct adjacent center guide for the blank yellow face');
+ for(let i=0;i<9;i++)if(i!==4){
+  await clickTrusted('[data-manual-color='+realColors[27+i]+']');
+  await clickTrusted('[data-manual-cell="'+i+'"]');
+ }
+ await clickTrusted('[data-manual-command=save]');
+ assert(await evaluate(checkpoint("colors")+'==='+JSON.stringify(realColors)),'exactly reconstructs all 54 stickers without changing the scanned faces');
+ await clickTrusted('[data-action=validate]');
+ await until(()=>evaluate("location.hash==='#solve'||!!document.querySelector('#scanOrientation')"));
+ for(let i=0;i<20&&await evaluate("location.hash!=='#solve'");i++){
+  const q=await evaluate("document.querySelector('#scanOrientation')?.dataset.edge??null");
+  if(q===null)await clickTrusted('#scanOrientation [data-action=validate]');
+  else await clickTrusted('[data-orient-color='+realColors[+q]+']');
+  await sleep(60);
+ }
+ await until(()=>evaluate("location.hash==='#solve'&&!!document.querySelector('#solveCount')"));
+ await evaluate("localStorage.removeItem('rubic-scan-review-v1')");
+ console.log('Manual scanner fallback: no camera, partial face, discard, reload, camera resume and mixed-input solve');
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
