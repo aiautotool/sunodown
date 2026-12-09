@@ -520,6 +520,17 @@ console.log('Classic video library: nine real fixtures, correct chapter, verifie
  assert(seq.length===2&&seq[0].chapter==='last-permutation'&&seq[0].kind==='guide'&&seq[1].kind==='outro','only before and after the real last layer chapter');
 }
 console.log('PLL side rows: 1/4 to 4/4, confirms exact stickers and no premature notice');
+{
+ const solvedColors=nxSolved(3),wrong=[...solvedColors];
+ for(let i=0;i<3;i++)cf[i].forEach((at,j)=>{wrong[at]=solvedColors[cf[(i+1)%3][j]]});
+ const stillWhite=wrong.join('');fromFacelets(stillWhite);
+ const mismatch=videoWhiteCornerCheck(stillWhite);
+ assert(mismatch.whiteUp===4&&mismatch.matching===1&&mismatch.corners.filter(x=>!x.match).map(x=>x.slot).join(',')==='8,6,0','legal corner 3-cycle: 4 white on top is not 4 matching corners');
+ const classic=videoClassicSnapshot('white-layer'),plan=videoTeachPlan(classic),checked=plan.filter(s=>s.whiteCorners);
+ assert(checked.length===2&&checked[0].chapter==='white-layer'&&checked[0].whiteCorners.matching<4&&checked[1].kind==='outro'&&checked[1].whiteCorners.matching===4,'Guide and outro only; all three colors match on completion');
+ assert(videoTeachPlan(videoClassicSnapshot('middle')).every(s=>!s.whiteCorners),'other tracks stay independent');
+}
+console.log('White corners: a legal three-corner cycle is white on top but not in the correct slots');
 
 {
  const snap=videoClassicSnapshot('middle'),ch=snap.chapters[0],cue=videoMiddleEdgeCue(snap,ch);

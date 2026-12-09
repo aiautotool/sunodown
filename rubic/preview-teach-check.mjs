@@ -151,6 +151,23 @@ try{
  console.log('PLL side rows: 1/4 to 4/4 from the actual cube, at '+pllCue.guideTime+' and '+pllCue.endTime+' seconds');
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('[data-classic-id=fish-mirror]')"));
+ await clickTrusted('[data-classic-id=white-layer]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
+ const cornerCue=await evaluate(`(()=>{
+  const p=document.querySelector('#vtChapters'),e=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas');
+  const take=()=>({count:c.dataset.whiteCornerMatches,up:c.dataset.whiteCornerUp,colors:c.dataset.whiteCornerColors,outline:c.dataset.whiteCornerOutlined,spoken:document.querySelector('#vtPllStatus').textContent});
+  const at=t=>{e.value=t;e.dispatchEvent(new Event('input',{bubbles:true}));return take()};
+  const intro=at(0);p.value='white-layer';p.dispatchEvent(new Event('change',{bubbles:true}));
+  const before=at(+e.value+1.35),end=at(+e.max-.07);
+  return {intro,before,end};
+ })()`);
+ assert(!cornerCue.intro.count&&cornerCue.before.count==='3/4'&&cornerCue.before.up==='3/4'&&cornerCue.before.outline==='U6'&&cornerCue.before.colors==='URF,FDL,ULB,UBR','shows the actual unresolved white corners at the guide: '+JSON.stringify(cornerCue.before));
+ assert(cornerCue.end.count==='4/4'&&cornerCue.end.up==='4/4'&&cornerCue.end.colors==='URF,UFL,ULB,UBR'&&!cornerCue.end.outline&&cornerCue.end.spoken.includes('4 trên 4 góc đúng khe'),'resolved positions match all three stickers: '+JSON.stringify(cornerCue.end));
+ assert(mp3Responses.some(x=>x.status===200&&/teach-white-layer-[ab]\.mp3/.test(x.url)),'retains actual white-layer narration');
+ console.log('White-corner guide compares the three colors at each slot: '+JSON.stringify(cornerCue));
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('[data-classic-id=fish-mirror]')"));
  const warmLesson='[data-classic-id=fish-mirror]';
  await clickTrusted(warmLesson);
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
