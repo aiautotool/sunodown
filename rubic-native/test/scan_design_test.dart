@@ -4,10 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rubic/camera_scan.dart';
 import 'package:rubic/cube.dart';
 import 'package:rubic/main.dart';
+import 'package:rubic/language.dart';
 import 'package:rubic/scan_color.dart';
 import 'package:rubic/web_design.dart';
 
 void main() {
+  setUp(() => RubicLanguage.current = 'vi');
   testWidgets('camera fallback keeps progress and entry action on screen', (
     t,
   ) async {

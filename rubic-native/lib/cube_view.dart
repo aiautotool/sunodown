@@ -1,7 +1,11 @@
 // ignore_for_file: deprecated_member_use
+import 'language.dart';
+
 // Keep the SDK Material library until the separate package is adopted.
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import 'cube.dart';
 
 const stickerColors = [
@@ -58,8 +62,10 @@ class _CubeViewState extends State<CubeView> {
     }),
     onDoubleTap: () => setState(_camera),
     child: Semantics(
-      label:
-          'Khối Rubik ${widget.cube.size} nhân ${widget.cube.size}. Kéo để xoay góc nhìn.',
+      label: tx(
+        'Khối Rubik ${widget.cube.size} nhân ${widget.cube.size}. Kéo để xoay góc nhìn.',
+        '${widget.cube.size} by ${widget.cube.size} Rubik cube. Drag to orbit.',
+      ),
       child: CustomPaint(
         painter: CubePainter(
           widget.cube,

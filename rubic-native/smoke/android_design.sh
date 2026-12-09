@@ -61,38 +61,72 @@ capture() {
   a exec-out screencap -p >"$out/$1.png"
   cp "$out/current.xml" "$out/$1.xml"
 }
-wait_point 'Chọn bài video' >/dev/null
+wait_point 'Choose a video lesson' >/dev/null
 capture home
-tap 'Chọn bài video'
-wait_point 'Bắt đầu luyện Cá vàng' >/dev/null
+tap 'Choose a video lesson'
+wait_point 'Practice Sune patterns' >/dev/null
 capture library
-if ! point 'Dấu cộng trắng lệch tâm' >/dev/null; then
+if ! point 'Misaligned white cross' >/dev/null; then
   a shell input swipe 400 890 400 470 400
   sleep 1
 fi
-tap 'Dấu cộng trắng lệch tâm'
-wait_point 'Video hướng dẫn' >/dev/null
-wait_point 'Nước 1/1' >/dev/null
+tap 'Misaligned white cross'
+wait_point 'Video lesson' >/dev/null
+wait_point 'Move 1/1' >/dev/null
 capture lesson
-wait_point 'Nước tiếp theo' >/dev/null
-tap 'Nước tiếp theo'
-wait_point 'Đã hoàn thành' >/dev/null
+wait_point 'Next move' >/dev/null
+tap 'Next move'
+wait_point 'Completed' >/dev/null
 capture lesson-complete
+tap 'Export MP4'
+for _ in $(seq 1 45); do
+  if dump && point 'The MP4 video is ready on this device.' >/dev/null; then break; fi
+  sleep 2
+done
+wait_point 'The MP4 video is ready on this device.' >/dev/null
+capture export-ready
+file=$(a shell run-as com.aiautotool.rubic ls -1 cache/rubic_exports | tr -d '\r' | tail -n 1)
+[[ "$file" == Rubic-*.mp4 ]]
+a exec-out run-as com.aiautotool.rubic cat "cache/rubic_exports/$file" >"$out/Rubic-English-demo.mp4"
+ffprobe -v error -show_entries stream=codec_name,codec_type,width,height,duration -of json "$out/Rubic-English-demo.mp4" >"$out/english-video.json"
+python3 - "$out/english-video.json" <<'PY'
+import json,sys
+streams=json.load(open(sys.argv[1]))['streams']
+v=next(x for x in streams if x['codec_type']=='video')
+a=next(x for x in streams if x['codec_type']=='audio')
+assert v['codec_name']=='h264' and (v['width'],v['height'])==(432,768)
+assert a['codec_name']=='aac' and abs(float(v['duration'])-float(a['duration']))<.10
+PY
 a shell input keyevent 4
-tap 'Rubik thật'
-tap 'Quét sáu mặt Rubik'
-wait_point '0/6 mặt · 0/54 ô' >/dev/null
-wait_point 'Chụp mặt này' >/dev/null
-wait_point 'Khung căn đủ 9 ô' >/dev/null
+a shell input keyevent 4
+tap 'Your cube'
+tap 'Scan six cube faces'
+wait_point '0/6 faces · 0/54 stickers' >/dev/null
+wait_point 'Capture this face' >/dev/null
+wait_point 'Nine-sticker alignment grid' >/dev/null
 capture scanner
-tap 'Chụp mặt này'
-wait_point 'Dùng mặt này' >/dev/null
+tap 'Capture this face'
+wait_point 'Use this face' >/dev/null
 capture scanner-sample
-tap 'Dùng mặt này'
-wait_point '1/6 mặt · 9/54 ô' >/dev/null
+tap 'Use this face'
+wait_point '1/6 faces · 9/54 stickers' >/dev/null
 capture scanner-progress
-tap 'Về nhập tay'
-wait_point 'Kiểm tra 54 ô màu' >/dev/null
-wait_point 'Xác nhận & giải nhanh' >/dev/null
-wait_point 'Ô 9: Trắng' >/dev/null
+tap 'Enter colors by hand'
+wait_point 'Check all 54 stickers' >/dev/null
+wait_point 'Confirm and solve' >/dev/null
+wait_point 'Sticker 9: White' >/dev/null
 capture color-review
+a shell input keyevent 4
+tap 'Settings'
+if ! point 'Language · English' >/dev/null; then
+  a shell input swipe 400 915 400 460 350
+  sleep 1
+fi
+tap 'Language · English'
+tap 'Tiếng Việt'
+wait_point 'Trang chủ' >/dev/null
+capture vietnamese-option
+a shell am force-stop com.aiautotool.rubic
+a shell am start -W -n com.aiautotool.rubic/.MainActivity
+wait_point 'Chọn bài video' >/dev/null
+capture vietnamese-after-relaunch

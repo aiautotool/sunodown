@@ -37,6 +37,13 @@ import UIKit
         self.screenWanted = call.arguments as? Bool ?? true
         UIApplication.shared.isIdleTimerDisabled = self.screenWanted && UIApplication.shared.applicationState == .active
         result(nil)
+      case "getLanguage":
+        result(UserDefaults.standard.string(forKey: "rubic.language"))
+      case "setLanguage":
+        if let language = call.arguments as? String, ["en", "vi"].contains(language) {
+          UserDefaults.standard.set(language, forKey: "rubic.language")
+        }
+        result(nil)
       case "silence":
         self.player?.stop()
         self.player = nil

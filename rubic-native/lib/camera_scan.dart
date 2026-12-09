@@ -1,4 +1,6 @@
 // ignore_for_file: deprecated_member_use
+import 'language.dart';
+
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -23,21 +25,21 @@ class CameraScanPage extends StatefulWidget {
 
 class _CameraScanPageState extends State<CameraScanPage>
     with WidgetsBindingObserver {
-  static const faceNames = [
-    'Trắng',
-    'Đỏ',
-    'Xanh lá',
-    'Vàng',
-    'Cam',
-    'Xanh dương',
+  static List<String> get faceNames => [
+    tx('Trắng', 'White'),
+    tx('Đỏ', 'Red'),
+    tx('Xanh lá', 'Green'),
+    tx('Vàng', 'Yellow'),
+    tx('Cam', 'Orange'),
+    tx('Xanh dương', 'Blue'),
   ];
-  static const topNames = [
-    'Xanh dương',
-    'Trắng',
-    'Trắng',
-    'Xanh lá',
-    'Trắng',
-    'Trắng',
+  static List<String> get topNames => [
+    tx('Xanh dương', 'Blue'),
+    tx('Trắng', 'White'),
+    tx('Trắng', 'White'),
+    tx('Xanh lá', 'Green'),
+    tx('Trắng', 'White'),
+    tx('Trắng', 'White'),
   ];
   final samples = <List<Rgb>>[];
   List<Rgb>? candidate;
@@ -92,7 +94,10 @@ class _CameraScanPageState extends State<CameraScanPage>
       final rear = all.where(
         (c) => c.lensDirection == CameraLensDirection.back,
       );
-      if (rear.isEmpty) throw StateError('Không tìm thấy camera sau.');
+      if (rear.isEmpty)
+        throw StateError(
+          tx('Không tìm thấy camera sau.', 'No rear camera found.'),
+        );
       newCamera = CameraController(
         rear.first,
         ResolutionPreset.medium,
@@ -110,8 +115,14 @@ class _CameraScanPageState extends State<CameraScanPage>
       if (mounted && run == generation)
         setState(
           () => error = e is CameraException && e.code.contains('Access')
-              ? 'Camera chưa được cấp quyền. Bạn có thể cấp trong Cài đặt hoặc nhập màu.'
-              : 'Không mở được camera sau. Về nhập màu hoặc thử lại.',
+              ? tx(
+                  'Camera chưa được cấp quyền. Bạn có thể cấp trong Cài đặt hoặc nhập màu.',
+                  'Camera access is off. Allow it in Settings or enter colors by hand.',
+                )
+              : tx(
+                  'Không mở được camera sau. Về nhập màu hoặc thử lại.',
+                  'The rear camera could not open. Enter colors by hand or try again.',
+                ),
         );
     } finally {
       if (mounted && run == generation) setState(() => opening = false);
@@ -135,7 +146,10 @@ class _CameraScanPageState extends State<CameraScanPage>
     } catch (_) {
       if (mounted && run == generation)
         setState(
-          () => error = 'Chưa đọc được ô màu. Căn lưới và thử chụp lại.',
+          () => error = tx(
+            'Chưa đọc được ô màu. Căn lưới và thử chụp lại.',
+            'Could not read the colors. Align the grid and retake the photo.',
+          ),
         );
     } finally {
       if (photo != null) {
@@ -166,9 +180,12 @@ class _CameraScanPageState extends State<CameraScanPage>
     final idx = samples.length.clamp(0, 5);
     return Scaffold(
       appBar: AppBar(
-        title: const Column(
+        title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [Text('Quét Rubik'), RubicKicker('RUBIC · TỪNG MẶT')],
+          children: [
+            Text(tx('Quét Rubik', 'Scan your cube')),
+            RubicKicker(tx('RUBIC · TỪNG MẶT', 'RUBIC · ONE FACE AT A TIME')),
+          ],
         ),
       ),
       bottomNavigationBar: SafeArea(
@@ -181,7 +198,11 @@ class _CameraScanPageState extends State<CameraScanPage>
               FilledButton.icon(
                 onPressed: accept,
                 icon: const Icon(Icons.check),
-                label: Text(idx == 5 ? 'Kiểm tra & giải' : 'Dùng mặt này'),
+                label: Text(
+                  idx == 5
+                      ? tx('Kiểm tra & giải', 'Review and solve')
+                      : tx('Dùng mặt này', 'Use this face'),
+                ),
               )
             else if (c != null &&
                 c.value.isInitialized &&
@@ -189,17 +210,21 @@ class _CameraScanPageState extends State<CameraScanPage>
               FilledButton.icon(
                 onPressed: busy ? null : capture,
                 icon: const Icon(Icons.camera_alt_outlined),
-                label: Text(busy ? 'Đang đọc màu…' : 'Chụp mặt này'),
+                label: Text(
+                  busy
+                      ? tx('Đang đọc màu…', 'Reading colors…')
+                      : tx('Chụp mặt này', 'Capture this face'),
+                ),
               )
             else if (!opening && c == null)
               OutlinedButton(
                 onPressed: start,
-                child: const Text('Mở lại camera'),
+                child: Text(tx('Mở lại camera', 'Retry camera')),
               ),
             TextButton(
               onPressed: () =>
                   Navigator.of(ctx).pop<ScanResult>((review: null)),
-              child: const Text('Về nhập tay'),
+              child: Text(tx('Về nhập tay', 'Enter colors by hand')),
             ),
           ],
         ),
@@ -213,7 +238,10 @@ class _CameraScanPageState extends State<CameraScanPage>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${samples.length}/6 mặt · ${samples.length * 9}/54 ô',
+                    tx(
+                      '${samples.length}/6 mặt · ${samples.length * 9}/54 ô',
+                      '${samples.length}/6 faces · ${samples.length * 9}/54 stickers',
+                    ),
                     key: const ValueKey('scan-progress'),
                   ),
                   const SizedBox(height: 8),
@@ -232,10 +260,10 @@ class _CameraScanPageState extends State<CameraScanPage>
                         Semantics(
                           label:
                               '${faceNames[i]}: ${i < idx
-                                  ? 'Đã chụp'
+                                  ? tx('Đã chụp', 'Captured')
                                   : i == idx
-                                  ? 'Đang quét'
-                                  : 'Chưa chụp'}',
+                                  ? tx('Đang quét', 'Current face')
+                                  : tx('Chưa chụp', 'Not captured')}',
                           child: Container(
                             width: 28,
                             height: 28,
@@ -267,11 +295,17 @@ class _CameraScanPageState extends State<CameraScanPage>
             ),
             const SizedBox(height: 12),
             Text(
-              'Mặt ${idx + 1}/6 · tâm ${faceNames[idx]}',
+              tx(
+                'Mặt ${idx + 1}/6 · tâm ${faceNames[idx]}',
+                'Face ${idx + 1}/6 · ${faceNames[idx]} center',
+              ),
               style: Theme.of(ctx).textTheme.headlineSmall,
             ),
             Text(
-              'Đặt phía giáp tâm ${topNames[idx]} ở trên cùng trong hình. Căn chín ô trong lưới, giữ máy thẳng.',
+              tx(
+                'Đặt phía giáp tâm ${topNames[idx]} ở trên cùng trong hình. Căn chín ô trong lưới, giữ máy thẳng.',
+                'Keep the ${topNames[idx]} center on the side above the face you scan. Hold your phone straight and align all nine stickers.',
+              ),
             ),
             if (error != null) ...[
               const SizedBox(height: 8),
@@ -304,8 +338,11 @@ class _CameraScanPageState extends State<CameraScanPage>
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'So hướng chín ô đã chụp với khối thật. Sau sáu mặt bạn sẽ kiểm tra và chỉnh lại màu nếu cần.',
+              Text(
+                tx(
+                  'So hướng chín ô đã chụp với khối thật. Sau sáu mặt bạn sẽ kiểm tra và chỉnh lại màu nếu cần.',
+                  'Compare the orientation of these nine stickers with your cube. After all six faces, review and correct the colors if needed.',
+                ),
               ),
               Wrap(
                 spacing: 8,
@@ -313,17 +350,22 @@ class _CameraScanPageState extends State<CameraScanPage>
                   OutlinedButton(
                     onPressed: () =>
                         setState(() => candidate = rotateSample(candidate!)),
-                    child: const Text('Xoay ảnh 90°'),
+                    child: Text(tx('Xoay ảnh 90°', 'Rotate photo 90°')),
                   ),
                   TextButton(
                     onPressed: () => setState(() => candidate = null),
-                    child: const Text('Chụp lại'),
+                    child: Text(tx('Chụp lại', 'Retake')),
                   ),
                 ],
               ),
             ] else if (c != null && c.value.isInitialized) ...[
               if (MediaQuery.orientationOf(ctx) != Orientation.portrait)
-                const Text('Giữ điện thoại dọc để căn đúng lưới.')
+                Text(
+                  tx(
+                    'Giữ điện thoại dọc để căn đúng lưới.',
+                    'Hold your phone upright to align the grid.',
+                  ),
+                )
               else ...[
                 CameraScanFraming(
                   portraitAspect: 1 / c.value.aspectRatio,
@@ -336,7 +378,7 @@ class _CameraScanPageState extends State<CameraScanPage>
             ] else if (opening)
               const Center(child: CircularProgressIndicator())
             else
-              const _ScanPanel(
+              _ScanPanel(
                 child: Column(
                   children: [
                     Icon(
@@ -345,13 +387,16 @@ class _CameraScanPageState extends State<CameraScanPage>
                       color: RubicDesign.cyan,
                     ),
                     SizedBox(height: 8),
-                    Text('Camera chưa mở'),
+                    Text(tx('Camera chưa mở', 'Camera is not open')),
                   ],
                 ),
               ),
             const SizedBox(height: 10),
-            const Text(
-              'Ảnh chỉ dùng để đọc màu trên máy và được xóa sau khi đọc. Không gửi ảnh lên mạng.',
+            Text(
+              tx(
+                'Ảnh chỉ dùng để đọc màu trên máy và được xóa sau khi đọc. Không gửi ảnh lên mạng.',
+                'Photos are only used to read colors on this device and are deleted afterward. Nothing is uploaded.',
+              ),
             ),
           ],
         ),
@@ -381,7 +426,7 @@ class CameraScanFraming extends StatelessWidget {
       final side = math.min(available, constraints.maxWidth);
       return Center(
         child: Semantics(
-          label: 'Khung căn đủ 9 ô',
+          label: tx('Khung căn đủ 9 ô', 'Nine-sticker alignment grid'),
           child: SizedBox.square(
             dimension: side,
             child: ClipRRect(

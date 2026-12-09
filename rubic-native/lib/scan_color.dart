@@ -1,6 +1,10 @@
+import 'language.dart';
+
 import 'dart:math' as math;
 import 'dart:typed_data';
+
 import 'package:image/image.dart' as img;
+
 import 'cube.dart';
 
 typedef Rgb = (int, int, int);
@@ -8,7 +12,10 @@ typedef Rgb = (int, int, int);
 const gridFraction = .70;
 List<Rgb> sampleCubeFace(Uint8List bytes) {
   final raw = img.decodeImage(bytes);
-  if (raw == null) throw const FormatException('Ảnh không đọc được.');
+  if (raw == null)
+    throw FormatException(
+      tx('Ảnh không đọc được.', 'The photo could not be read.'),
+    );
   final photo = img.bakeOrientation(raw);
   final size = math.min(photo.width, photo.height) * gridFraction;
   final cell = size / 3;
@@ -68,7 +75,9 @@ class ColorReview {
 /// Minimum-cost assignment, with an equal quota of eight non-center stickers per color.
 ColorReview assignFaceColors(List<List<Rgb>> images) {
   if (images.length != 6 || images.any((a) => a.length != 9))
-    throw ArgumentError('Cần chụp đủ sáu mặt.');
+    throw ArgumentError(
+      tx('Cần chụp đủ sáu mặt.', 'Capture all six faces first.'),
+    );
   final all = images.expand((a) => a).map(_lab).toList();
   final centers = List.generate(6, (i) => all[9 * i + 4]);
   final free = List.generate(54, (i) => i).where((i) => i % 9 != 4).toList();

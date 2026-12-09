@@ -28,7 +28,13 @@ void main() {
   ) async {
     await t.binding.setSurfaceSize(const Size(430, 900));
     addTearDown(() => t.binding.setSurfaceSize(null));
-    await t.pumpWidget(RubicApp(lessonSource: () async => fixture));
+    await t.pumpWidget(
+      RubicApp(
+        initialLanguage: 'vi',
+        persistLanguage: false,
+        lessonSource: () async => fixture,
+      ),
+    );
     await t.pumpAndSettle();
     await t.tap(find.text('Chọn bài video'));
     await t.pumpAndSettle();
@@ -52,7 +58,13 @@ void main() {
   ) async {
     await t.binding.setSurfaceSize(const Size(390, 600));
     addTearDown(() => t.binding.setSurfaceSize(null));
-    await t.pumpWidget(RubicApp(lessonSource: () async => fixture));
+    await t.pumpWidget(
+      RubicApp(
+        initialLanguage: 'vi',
+        persistLanguage: false,
+        lessonSource: () async => fixture,
+      ),
+    );
     await t.pumpAndSettle();
     final cta = find.byKey(const ValueKey('home-video-cta'));
     final nav = find.byType(RubicNav);
@@ -121,7 +133,13 @@ void main() {
         t.platformDispatcher.clearTextScaleFactorTestValue();
         return t.binding.setSurfaceSize(null);
       });
-      await t.pumpWidget(RubicApp(lessonSource: () async => fixture));
+      await t.pumpWidget(
+        RubicApp(
+          initialLanguage: 'vi',
+          persistLanguage: false,
+          lessonSource: () async => fixture,
+        ),
+      );
       await t.pumpAndSettle();
       await t.ensureVisible(find.byKey(const ValueKey('home-video-cta')));
       await t.pumpAndSettle();

@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Rubic dùng camera để đọc màu sáu mặt Rubik trên thiết bị.</string>
+	<string>Rubic uses the camera to read the colors on all six cube faces on this device.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

@@ -13,11 +13,14 @@
     "stages": [
       {
         "index": 0,
-        "title": "Dấu cộng trắng"
+        "title": "Dấu cộng trắng",
+        "title_en": "White cross"
       }
     ],
     "opener": "story-open-white-cross.mp3",
-    "finisher": "teach-white-cross-done.mp3"
+    "finisher": "teach-white-cross-done.mp3",
+    "title_en": "White cross",
+    "detail_en": "Match the white edges and their side colors."
   },
   {
     "id": "white-layer",
@@ -34,11 +37,14 @@
     "stages": [
       {
         "index": 0,
-        "title": "Góc trắng · Tầng thứ nhất"
+        "title": "Góc trắng · Tầng thứ nhất",
+        "title_en": "White corners · First layer"
       }
     ],
     "opener": "story-open-white-layer.mp3",
-    "finisher": "outro-b.mp3"
+    "finisher": "outro-b.mp3",
+    "title_en": "White corners",
+    "detail_en": "Place each corner in its matching three-color slot."
   },
   {
     "id": "middle",
@@ -59,11 +65,14 @@
     "stages": [
       {
         "index": 0,
-        "title": "Cạnh tầng giữa"
+        "title": "Cạnh tầng giữa",
+        "title_en": "Middle-layer edges"
       }
     ],
     "opener": "story-open-middle.mp3",
-    "finisher": "outro-c.mp3"
+    "finisher": "outro-c.mp3",
+    "title_en": "Middle-layer edges",
+    "detail_en": "Match both colors of each edge with their centers."
   },
   {
     "id": "yellow-cross-dot",
@@ -94,11 +103,14 @@
     "stages": [
       {
         "index": 0,
-        "title": "Chấm vàng → Dấu cộng"
+        "title": "Chấm vàng → Dấu cộng",
+        "title_en": "Yellow dot → Yellow cross"
       }
     ],
     "opener": "story-open-yellow-cross-dot.mp3",
-    "finisher": "outro-b.mp3"
+    "finisher": "outro-b.mp3",
+    "title_en": "Yellow dot",
+    "detail_en": "Go from no yellow edges to a yellow cross."
   },
   {
     "id": "yellow-cross-el",
@@ -123,11 +135,14 @@
     "stages": [
       {
         "index": 0,
-        "title": "Chữ L vàng → Dấu cộng"
+        "title": "Chữ L vàng → Dấu cộng",
+        "title_en": "Yellow L → Yellow cross"
       }
     ],
     "opener": "story-open-yellow-cross-el.mp3",
-    "finisher": "outro-a.mp3"
+    "finisher": "outro-a.mp3",
+    "title_en": "Yellow L",
+    "detail_en": "Recognize two yellow edges next to each other."
   },
   {
     "id": "yellow-cross-line",
@@ -146,11 +161,14 @@
     "stages": [
       {
         "index": 0,
-        "title": "Vạch vàng → Dấu cộng"
+        "title": "Vạch vàng → Dấu cộng",
+        "title_en": "Yellow line → Yellow cross"
       }
     ],
     "opener": "story-open-yellow-cross-line.mp3",
-    "finisher": "outro-a.mp3"
+    "finisher": "outro-a.mp3",
+    "title_en": "Yellow line",
+    "detail_en": "Turn two opposite yellow edges into a cross."
   },
   {
     "id": "fish",
@@ -170,11 +188,14 @@
     "stages": [
       {
         "index": 0,
-        "title": "Cá vàng · Sune"
+        "title": "Cá vàng · Sune",
+        "title_en": "Yellow fish · Sune"
       }
     ],
     "opener": "story-open-fish.mp3",
-    "finisher": "outro-b.mp3"
+    "finisher": "outro-b.mp3",
+    "title_en": "Yellow fish · Sune",
+    "detail_en": "Recognize the single yellow corner and practice Sune."
   },
   {
     "id": "fish-mirror",
@@ -194,11 +215,14 @@
     "stages": [
       {
         "index": 0,
-        "title": "Cá vàng đối xứng · Anti-Sune"
+        "title": "Cá vàng đối xứng · Anti-Sune",
+        "title_en": "Mirror fish · Anti-Sune"
       }
     ],
     "opener": "story-open-fish-mirror.mp3",
-    "finisher": "outro-b.mp3"
+    "finisher": "outro-b.mp3",
+    "title_en": "Mirror fish · Anti-Sune",
+    "detail_en": "Spot the mirror pattern and the early half turn."
   },
   {
     "id": "last-permutation",
@@ -222,11 +246,14 @@
     "stages": [
       {
         "index": 0,
-        "title": "Đổi chỗ tầng cuối"
+        "title": "Đổi chỗ tầng cuối",
+        "title_en": "Last-layer permutation"
       }
     ],
     "opener": "story-open-last-permutation.mp3",
-    "finisher": "outro-c.mp3"
+    "finisher": "outro-c.mp3",
+    "title_en": "Last-layer permutation",
+    "detail_en": "Yellow is complete. Match the side colors next."
   },
   {
     "id": "white-check-a",
@@ -240,11 +267,14 @@
     "stages": [
       {
         "index": 0,
-        "title": "Kiểm tra màu cạnh và tâm"
+        "title": "Kiểm tra màu cạnh và tâm",
+        "title_en": "Check the edge and center colors"
       }
     ],
     "opener": "story-open-white-cross.mp3",
-    "finisher": "teach-white-cross-done.mp3"
+    "finisher": "teach-white-cross-done.mp3",
+    "title_en": "Misaligned white cross",
+    "detail_en": "The top cross is white. Check the four side colors."
   },
   {
     "id": "white-check-b",
@@ -258,11 +288,14 @@
     "stages": [
       {
         "index": 0,
-        "title": "Kiểm tra màu cạnh và tâm"
+        "title": "Kiểm tra màu cạnh và tâm",
+        "title_en": "Check the edge and center colors"
       }
     ],
     "opener": "story-open-white-cross.mp3",
-    "finisher": "teach-white-cross-done.mp3"
+    "finisher": "teach-white-cross-done.mp3",
+    "title_en": "White cross: second case",
+    "detail_en": "The same cross shape needs a different correction."
   },
   {
     "id": "yellow-l-orient",
@@ -282,14 +315,18 @@
     "stages": [
       {
         "index": 0,
-        "title": "Căn hai cạnh vàng trước"
+        "title": "Căn hai cạnh vàng trước",
+        "title_en": "Align the yellow edges first"
       },
       {
         "index": 1,
-        "title": "Đã đúng hướng · áp dụng công thức"
+        "title": "Đã đúng hướng · áp dụng công thức",
+        "title_en": "Aligned · Apply the algorithm"
       }
     ],
     "opener": "story-open-yellow-cross-el.mp3",
-    "finisher": "outro-b.mp3"
+    "finisher": "outro-b.mp3",
+    "title_en": "Yellow L: align it first",
+    "detail_en": "Align both yellow edges before applying the algorithm."
   }
 ]

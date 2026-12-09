@@ -1,4 +1,6 @@
 // ignore_for_file: deprecated_member_use
+import 'language.dart';
+
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -162,12 +164,12 @@ class RubicNav extends StatelessWidget {
   const RubicNav(this.index, this.onSelect, {super.key});
   final int index;
   final ValueChanged<int> onSelect;
-  static const labels = [
-    'Trang chủ',
-    'Hành trình',
-    'Luyện tập',
-    'Rubik thật',
-    'Thành tích',
+  static List<String> get labels => [
+    tx('Trang chủ', 'Home'),
+    tx('Hành trình', 'Journey'),
+    tx('Luyện tập', 'Practice'),
+    tx('Rubik thật', 'Your cube'),
+    tx('Thành tích', 'Achievements'),
   ];
   static const icons = [
     Icons.home_outlined,
@@ -282,10 +284,15 @@ class RubicHero extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const RubicKicker('VIDEO 3×3 · BÀI CỔ ĐIỂN'),
+                          RubicKicker(
+                            tx(
+                              'VIDEO 3×3 · BÀI CỔ ĐIỂN',
+                              '3×3 VIDEOS · CLASSIC LESSONS',
+                            ),
+                          ),
                           const SizedBox(height: 7),
-                          const Text(
-                            'Học giải theo video',
+                          Text(
+                            tx('Học giải theo video', 'Learn with videos'),
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w800,
@@ -295,8 +302,14 @@ class RubicHero extends StatelessWidget {
                           const SizedBox(height: 8),
                           Text(
                             compact
-                                ? 'Chọn mẫu Rubik. Nghe tên công thức và xem cách xoay.'
-                                : 'Chọn một mẫu quen thuộc: dấu cộng, chữ L, vạch vàng hay cá vàng. Rubi đọc tên công thức và chỉ đúng tầng cần xoay.',
+                                ? tx(
+                                    'Chọn mẫu Rubik. Nghe tên công thức và xem cách xoay.',
+                                    'Choose a Rubik pattern. Hear the algorithm name and see how to turn.',
+                                  )
+                                : tx(
+                                    'Chọn một mẫu quen thuộc: dấu cộng, chữ L, vạch vàng hay cá vàng. Rubi đọc tên công thức và chỉ đúng tầng cần xoay.',
+                                    'Start with a familiar pattern: a cross, an L, a line or Sune. Rubi names the algorithm and highlights the layer to turn.',
+                                  ),
                             style: const TextStyle(
                               color: Color(0xffc0d9eb),
                               fontSize: 14,
@@ -317,13 +330,13 @@ class RubicHero extends StatelessWidget {
                           vertical: 8,
                         ),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
                           Icon(Icons.play_circle_fill_rounded, size: 18),
                           SizedBox(width: 6),
                           Expanded(
                             child: Text(
-                              'Chọn bài video',
+                              tx('Chọn bài video', 'Choose a video lesson'),
                               style: TextStyle(fontSize: 16),
                             ),
                           ),

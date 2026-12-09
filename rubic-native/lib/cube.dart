@@ -1,3 +1,5 @@
+import 'language.dart';
+
 import 'dart:math' as math;
 
 const faces = 'URFDLB';
@@ -45,7 +47,7 @@ class Move {
   factory Move.parse(String raw) {
     final s = raw.replaceAll('′', "'");
     if (!RegExp(r"^[URFDLB]w?['2]?$").hasMatch(s)) {
-      throw FormatException('Nước xoay không hợp lệ', raw);
+      throw FormatException(tx('Nước xoay không hợp lệ', 'Invalid move'), raw);
     }
     return Move(
       faces.indexOf(s[0]),
@@ -75,12 +77,28 @@ class Move {
           : '');
   String get ascii => notation.replaceAll('′', "'");
   String get speechAsset => 'move-${ascii.replaceAll("'", "-prime")}-plain.mp3';
-  String get instruction =>
-      'Xoay mặt ${const ['trên', 'phải', 'trước', 'dưới', 'trái', 'sau'][face]} ${quarter == 2
-          ? 'nửa vòng'
-          : quarter < 0
-          ? '90° ngược chiều kim đồng hồ'
-          : '90° theo chiều kim đồng hồ'}';
+  String get instruction {
+    final viFace = const ['trên', 'phải', 'trước', 'dưới', 'trái', 'sau'][face];
+    final enFace = const [
+      'top',
+      'right',
+      'front',
+      'bottom',
+      'left',
+      'back',
+    ][face];
+    final viTurn = quarter == 2
+        ? 'nửa vòng'
+        : quarter < 0
+        ? '90° ngược chiều kim đồng hồ'
+        : '90° theo chiều kim đồng hồ';
+    final enTurn = quarter == 2
+        ? '180°'
+        : quarter < 0
+        ? '90° counterclockwise'
+        : '90° clockwise';
+    return tx('Xoay mặt $viFace $viTurn', 'Turn the $enFace face $enTurn');
+  }
 }
 
 Vec stickerPosition(int n, int face, int i) {
@@ -126,7 +144,12 @@ class RubikCube {
 
   RubikCube turn(Move move) {
     if (move.width == 2 && size < 4)
-      throw ArgumentError('Xoay rộng chỉ dùng cho khối 4×4 và 5×5.');
+      throw ArgumentError(
+        tx(
+          'Xoay rộng chỉ dùng cho khối 4×4 và 5×5.',
+          'Wide turns are only available for 4×4 and 5×5 cubes.',
+        ),
+      );
     final perm = _permutations.putIfAbsent((size, move.ascii), () {
       final n = size, p = List<int>.generate(stickers.length, (i) => i);
       for (var index = 0; index < p.length; index++) {

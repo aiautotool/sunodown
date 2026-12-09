@@ -1,9 +1,12 @@
 // ignore_for_file: deprecated_member_use
+import 'language.dart';
+
 import 'dart:convert';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import 'cube.dart';
 import 'cube_view.dart';
 import 'lesson.dart';
@@ -68,10 +71,17 @@ class LessonMovie {
       Move? move,
       String? voice,
     }) {
-      final cue = voice?.replaceFirst(RegExp(r'\.mp3$'), '.m4a');
+      final cue = RubicLanguage.audioName(
+        voice,
+      )?.replaceFirst(RegExp(r'\.mp3$'), '.m4a');
       final measured = cue == null ? null : lengths[cue];
       if (cue != null && measured == null)
-        throw FormatException('Thiếu thời lượng lời đọc: $cue');
+        throw FormatException(
+          tx(
+            'Thiếu thời lượng lời đọc: $cue',
+            'Missing narration timing: $cue',
+          ),
+        );
       final speech = measured ?? 1000000, turnAt = position + speech + 100000;
       final end = audioGrid(turnAt + (move == null ? 410000 : turnUs + 180000));
       shots.add(
@@ -98,7 +108,10 @@ class LessonMovie {
       final m = lesson.moves[i], face = faces[m.face];
       final v = const ['B', 'L', 'D'].contains(face) ? face : lesson.view;
       shot(
-        'Nước ${i + 1} / ${lesson.moves.length} · ${m.notation}',
+        tx(
+          'Nước ${i + 1} / ${lesson.moves.length} · ${m.notation}',
+          'Move ${i + 1} / ${lesson.moves.length} · ${m.notation}',
+        ),
         m.instruction,
         v,
         move: m,
@@ -107,9 +120,17 @@ class LessonMovie {
     }
     final goal =
         (lesson.id == 'white-cross' || lesson.id.startsWith('white-check-'))
-        ? 'Dấu cộng trắng đã đúng!'
-        : 'Đã hoàn thành!';
-    shot(goal, 'Rubic · Học và luyện từng nước', view, voice: lesson.finisher);
+        ? tx('Dấu cộng trắng đã đúng!', 'The white cross is aligned!')
+        : tx('Đã hoàn thành!', 'Well done!');
+    shot(
+      goal,
+      tx(
+        'Rubic · Học và luyện từng nước',
+        'Rubic · Learn and practice one move at a time',
+      ),
+      view,
+      voice: lesson.finisher,
+    );
     return LessonMovie(shots, position);
   }
 }
@@ -136,7 +157,12 @@ class NativeMovieExport {
       lines: lines.cast<String, String>(),
     );
     if (movie.frames > 2100)
-      throw StateError('Bài quá dài để xuất trên thiết bị.');
+      throw StateError(
+        tx(
+          'Bài quá dài để xuất trên thiết bị.',
+          'This lesson is too long for on-device export.',
+        ),
+      );
     final channel = NativePlatform.channel;
     try {
       await channel.invokeMethod<void>('videoStart', {
@@ -148,7 +174,10 @@ class NativeMovieExport {
       });
       var shotIndex = 0;
       for (var frame = 0; frame < movie.frames; frame++) {
-        if (cancelled()) throw const FormatException('Đã hủy xuất video.');
+        if (cancelled())
+          throw FormatException(
+            tx('Đã hủy xuất video.', 'Video export canceled.'),
+          );
         final t = (frame * usPerSecond) ~/ exportFps;
         while (shotIndex + 1 < movie.shots.length &&
             t >= movie.shots[shotIndex].end) {
@@ -164,7 +193,13 @@ class NativeMovieExport {
             final buffer = await image.toByteData(
               format: ui.ImageByteFormat.rawRgba,
             );
-            if (buffer == null) throw StateError('Không vẽ được khung.');
+            if (buffer == null)
+              throw StateError(
+                tx(
+                  'Không vẽ được khung.',
+                  'A video frame could not be rendered.',
+                ),
+              );
             await channel.invokeMethod<void>(
               'videoFrame',
               buffer.buffer.asUint8List(
@@ -183,10 +218,14 @@ class NativeMovieExport {
           await Future<void>.delayed(Duration.zero);
         }
       }
-      if (cancelled()) throw const FormatException('Đã hủy xuất video.');
+      if (cancelled())
+        throw FormatException(
+          tx('Đã hủy xuất video.', 'Video export canceled.'),
+        );
       progress(.99);
       final path = await channel.invokeMethod<String>('videoFinish');
-      if (path == null || path.isEmpty) throw StateError('Thiếu tệp MP4.');
+      if (path == null || path.isEmpty)
+        throw StateError(tx('Thiếu tệp MP4.', 'The MP4 file is missing.'));
       progress(1);
       return path;
     } catch (_) {
@@ -344,9 +383,9 @@ class _ExportPageState extends State<ExportPage> with WidgetsBindingObserver {
       if (mounted)
         setState(
           () => error = cancelled
-              ? 'Đã hủy.'
+              ? tx('Đã hủy.', 'Canceled.')
               : e is PlatformException
-              ? e.message ?? 'Chưa thể ghi MP4.'
+              ? e.message ?? tx('Chưa thể ghi MP4.', 'Could not save the MP4.')
               : e.toString(),
         );
     }
@@ -354,7 +393,7 @@ class _ExportPageState extends State<ExportPage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Xuất video Rubic')),
+    appBar: AppBar(title: Text(tx('Xuất video Rubic', 'Export Rubic video'))),
     body: SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -367,19 +406,31 @@ class _ExportPageState extends State<ExportPage> with WidgetsBindingObserver {
             ),
             const SizedBox(height: 12),
             if (file != null) ...[
-              const Text('Video MP4 đã ghi xong trên thiết bị.'),
+              Text(
+                tx(
+                  'Video MP4 đã ghi xong trên thiết bị.',
+                  'The MP4 video is ready on this device.',
+                ),
+              ),
               const SizedBox(height: 12),
               FilledButton.icon(
                 icon: const Icon(Icons.share_outlined),
-                label: const Text('Mở menu lưu hoặc chia sẻ'),
+                label: Text(
+                  tx('Mở menu lưu hoặc chia sẻ', 'Save or share video'),
+                ),
                 onPressed: () async {
                   try {
                     await NativeMovieExport.share(file!);
                   } catch (_) {
                     if (mounted)
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Không mở được menu lưu/chia sẻ.'),
+                        SnackBar(
+                          content: Text(
+                            tx(
+                              'Không mở được menu lưu/chia sẻ.',
+                              'Could not open the save or share menu.',
+                            ),
+                          ),
                         ),
                       );
                   }
@@ -388,8 +439,11 @@ class _ExportPageState extends State<ExportPage> with WidgetsBindingObserver {
             ] else if (error != null)
               Text(error!)
             else ...[
-              const Text(
-                'Đang dựng khối 3D và ghép lời đọc ngoại tuyến. Giữ Rubic hiển thị đến khi xong.',
+              Text(
+                tx(
+                  'Đang dựng khối 3D và ghép lời đọc ngoại tuyến. Giữ Rubic hiển thị đến khi xong.',
+                  'Rendering the 3D cube and adding offline narration. Keep Rubic open until the export finishes.',
+                ),
               ),
               const SizedBox(height: 16),
               LinearProgressIndicator(value: progress),
@@ -399,7 +453,7 @@ class _ExportPageState extends State<ExportPage> with WidgetsBindingObserver {
                 onPressed: cancelled
                     ? null
                     : () => setState(() => cancelled = true),
-                child: const Text('Hủy xuất'),
+                child: Text(tx('Hủy xuất', 'Cancel export')),
               ),
             ],
           ],

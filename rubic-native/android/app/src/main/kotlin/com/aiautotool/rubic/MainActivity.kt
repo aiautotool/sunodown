@@ -36,6 +36,14 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "screen" -> { keep = call.arguments as? Boolean ?: true; applyScreen(); result.success(null) }
+                    "getLanguage" -> result.success(getSharedPreferences("rubic", MODE_PRIVATE).getString("language", null))
+                    "setLanguage" -> {
+                        val language = call.arguments as? String
+                        if (language == "en" || language == "vi") {
+                            getSharedPreferences("rubic", MODE_PRIVATE).edit().putString("language", language).apply()
+                        }
+                        result.success(null)
+                    }
                     "silence" -> { releaseVoice(); result.success(null) }
                     "voice" -> playVoice(call.arguments as? String, result)
                     "videoStart" -> movieTask(result) {
