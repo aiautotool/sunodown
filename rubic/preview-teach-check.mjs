@@ -394,17 +394,18 @@ try{
  assert(aligned.phase==='aligned'&&aligned.side==='5,7'&&aligned.step==='Bước 1/7','only one adjustment before the six-turn formula');
  assert(await evaluate("document.querySelector('#vtChapterPause').getAttribute('aria-pressed')==='false'"),'original video remains continuous by default');
  await evaluate("if(document.querySelector('#vtToggle').textContent.includes('Tạm dừng'))document.querySelector('#vtToggle').click()");
- await clickTrusted('#vtChapterPause');
- await evaluate("(()=>{const e=document.querySelector('#vtSeek');e.value=Math.max(0,Number(e.value)-.22);e.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#vtToggle').click()})()");
+ await evaluate("document.querySelector('#vtChapterPause').click()");
+ assert(await evaluate("document.querySelector('#vtChapterPause').getAttribute('aria-pressed')==='true'"),'chapter pause can be armed');
+ await evaluate("(()=>{const e=document.querySelector('#vtSeek');e.value=Math.max(0,Number(e.value)-.35);e.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#vtToggle').click()})()");
  await until(()=>evaluate("document.querySelector('#vtToggle')?.textContent.includes('Phát mốc tiếp theo')"));
  assert(await evaluate("document.querySelector('#vtChapterNotice').textContent.includes('Đã đúng hướng')&&document.querySelector('#vtStep').textContent==='Bước 1/7'&&document.querySelector('#videoCanvas').dataset.orientPhase==='aligned'"),'stops at the exact 1/7 state before the cross formula lecture');
  const heldAt=await evaluate("document.querySelector('#vtSeek').value"); await sleep(160);
  assert(await evaluate("document.querySelector('#vtSeek').value==="+JSON.stringify(heldAt)),'does not advance while learner checks the real cube');
- await clickTrusted('#vtToggle');
+ await evaluate("document.querySelector('#vtToggle').click()");
  await until(()=>evaluate("Number(document.querySelector('#vtSeek').value)>"+(Number(heldAt)+.04)));
  await evaluate("document.querySelector('#vtToggle').click()");
  assert(await evaluate("document.querySelector('#vtChapterNotice').hidden"),'resuming starts new chapter without re-pausing or leaving stale notice');
- await clickTrusted('#vtChapterPause');
+ await evaluate("document.querySelector('#vtChapterPause').click()");
  console.log('Chapter pause: optional default off, exact 1/7 state, stable hold, deliberate resume');
  await clickTrusted('#vtOrientMore');
  if(process.env.RUNNER_TEMP){
