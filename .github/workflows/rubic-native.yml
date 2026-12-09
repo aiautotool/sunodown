@@ -25,6 +25,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
+          cache-dependency-path: |
+            rubic-native/android/**/*.gradle.kts
+            rubic-native/android/gradle/wrapper/gradle-wrapper.properties
+            rubic-native/pubspec.lock
       - name: Install pinned Flutter SDK
         shell: bash
         run: |
@@ -37,7 +42,16 @@ jobs:
           flutter pub get
           flutter analyze
           flutter test
-          flutter build apk --debug
+          set -o pipefail
+          for delay in 0 75 150; do
+            sleep "$delay"
+            if flutter build apk --debug 2>&1 | tee "$RUNNER_TEMP/rubic-gradle.log"; then
+              break
+            fi
+            if [ "$delay" -eq 150 ] || ! grep -q 'status code 429' "$RUNNER_TEMP/rubic-gradle.log"; then
+              exit 1
+            fi
+          done
           python3 - <<'PY'
           import zipfile
           with zipfile.ZipFile('build/app/outputs/flutter-apk/app-debug.apk') as apk:
@@ -51,7 +65,7 @@ jobs:
           path: rubic-native/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
       - name: Provision Android emulator for the design checkpoint
-        if: github.ref == 'refs/heads/rubic-native/v0.4.1-compact-player'
+        if: github.ref == 'refs/heads/rubic-native/v0.4.2-web-scanner'
         timeout-minutes: 7
         shell: bash
         run: |
@@ -67,13 +81,13 @@ jobs:
           echo "$tools" >> "$GITHUB_PATH"
           echo "$sdk/platform-tools" >> "$GITHUB_PATH"
       - name: Open home, video library and real lesson at 390 dp
-        if: github.ref == 'refs/heads/rubic-native/v0.4.1-compact-player'
+        if: github.ref == 'refs/heads/rubic-native/v0.4.2-web-scanner'
         timeout-minutes: 10
         working-directory: rubic-native
         shell: bash
         run: bash smoke/android_design.sh "$RUNNER_TEMP/rubic-design"
       - uses: actions/upload-artifact@v4
-        if: always() && github.ref == 'refs/heads/rubic-native/v0.4.1-compact-player'
+        if: always() && github.ref == 'refs/heads/rubic-native/v0.4.2-web-scanner'
         with:
           name: Rubic-Android-Web-Design
           path: ${{ runner.temp }}/rubic-design/

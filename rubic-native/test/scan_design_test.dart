@@ -1,0 +1,60 @@
+// ignore_for_file: deprecated_member_use
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:rubic/camera_scan.dart';
+import 'package:rubic/cube.dart';
+import 'package:rubic/main.dart';
+import 'package:rubic/scan_color.dart';
+import 'package:rubic/web_design.dart';
+
+void main() {
+  testWidgets('camera fallback keeps progress and entry action on screen', (
+    t,
+  ) async {
+    await t.binding.setSurfaceSize(const Size(320, 640));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    await t.pumpWidget(
+      MaterialApp(
+        theme: RubicDesign.theme(),
+        home: CameraScanPage(cameraSource: () async => []),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text('Quét Rubik'), findsOneWidget);
+    expect(find.text('0/6 mặt · 0/54 ô'), findsOneWidget);
+    expect(find.text('Về nhập tay').hitTestable(), findsOneWidget);
+    expect(find.text('Mở lại camera').hitTestable(), findsOneWidget);
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('review rotates an uncertain sticker without moving center', (
+    t,
+  ) async {
+    await t.binding.setSurfaceSize(const Size(390, 700));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    final source = RubikCube.solved(3).stickers.replaceRange(0, 1, 'R');
+    final labels = t.ensureSemantics();
+    await t.pumpWidget(
+      MaterialApp(
+        theme: RubicDesign.theme(),
+        home: ImportPage(review: ColorReview(source, const [0], false)),
+      ),
+    );
+    expect(find.bySemanticsLabel(RegExp('Ô 1: Đỏ')), findsOneWidget);
+    await t.tap(find.text('Xoay mặt 90°'));
+    await t.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp('Ô 3: Đỏ')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Ô 5: Trắng')), findsOneWidget);
+    expect(find.text('Xác nhận & giải nhanh').hitTestable(), findsOneWidget);
+    final button = find
+        .descendant(
+          of: find.bySemanticsLabel(RegExp('Ô 3: Đỏ')),
+          matching: find.byType(FilledButton),
+        )
+        .first;
+    final widget = t.widget<FilledButton>(button);
+    labels.dispose();
+    expect(widget.style!.side!.resolve({})!.width, 3);
+    expect(t.takeException(), isNull);
+  });
+}

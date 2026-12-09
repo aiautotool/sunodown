@@ -912,6 +912,20 @@ class _ImportPageState extends State<ImportPage> {
   String? error;
   final colors = const ['Trắng', 'Đỏ', 'Xanh lá', 'Vàng', 'Cam', 'Xanh dương'];
 
+  void rotateFace() {
+    setState(() {
+      final start = face * 9;
+      final original = cells.sublist(start, start + 9);
+      final flags = List.generate(9, (i) => uncertain.remove(start + i));
+      for (var i = 0; i < 9; i++) {
+        final previous = (2 - i % 3) * 3 + i ~/ 3;
+        cells[start + i] = original[previous];
+        if (flags[previous]) uncertain.add(start + i);
+      }
+      error = null;
+    });
+  }
+
   Future<void> solve() async {
     setState(() {
       busy = true;
@@ -955,15 +969,27 @@ class _ImportPageState extends State<ImportPage> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text(
-        widget.review == null ? 'Nhập màu 3×3' : 'Kiểm tra màu đã quét',
+        widget.review == null ? 'Kiểm tra 54 ô màu' : 'Kiểm tra kết quả quét',
+      ),
+    ),
+    bottomNavigationBar: SafeArea(
+      minimum: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+      child: FilledButton.icon(
+        onPressed: busy ? null : solve,
+        icon: const Icon(Icons.arrow_forward),
+        label: Text(
+          busy ? 'Đang tính trên thiết bị…' : 'Xác nhận & giải nhanh',
+        ),
       ),
     ),
     body: SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const RubicKicker('RUBIC · KIỂM TRA MÀU'),
+          const SizedBox(height: 6),
           const Text(
-            'Giữ trắng ở trên, xanh lá phía trước. Chọn từng mặt theo tâm, rồi tô đủ 54 ô. Vị trí tâm luôn cố định.',
+            'Giữ trắng ở trên, xanh lá phía trước. Chọn màu rồi chạm ô cần sửa. Viên tâm cố định.',
           ),
           if (widget.review != null)
             Padding(
@@ -986,11 +1012,20 @@ class _ImportPageState extends State<ImportPage> {
                 ),
             ],
           ),
-          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: Text('Mặt tâm ${colors[face]}')),
+              TextButton.icon(
+                onPressed: busy ? null : rotateFace,
+                icon: const Icon(Icons.rotate_right),
+                label: const Text('Xoay mặt 90°'),
+              ),
+            ],
+          ),
           Center(
             child: SizedBox(
-              width: 240,
-              height: 240,
+              width: 228,
+              height: 228,
               child: GridView.count(
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisCount: 3,
@@ -1021,6 +1056,7 @@ class _ImportPageState extends State<ImportPage> {
                             : () => setState(() {
                                 cells[face * 9 + i] = faces[color];
                                 uncertain.remove(face * 9 + i);
+                                error = null;
                               }),
                         child: Text(i == 4 ? 'Tâm' : ''),
                       ),
@@ -1043,14 +1079,19 @@ class _ImportPageState extends State<ImportPage> {
             ],
           ),
           const SizedBox(height: 10),
-          if (error != null)
-            Text(
-              error!,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              error ??
+                  (uncertain.isEmpty
+                      ? 'Kiểm tra đủ 54 ô trước khi giải.'
+                      : 'Còn ${uncertain.length} ô cần kiểm tra.'),
+              style: TextStyle(
+                color: error == null
+                    ? RubicDesign.muted
+                    : Theme.of(context).colorScheme.error,
+              ),
             ),
-          FilledButton(
-            onPressed: busy ? null : solve,
-            child: Text(busy ? 'Đang tính trên thiết bị…' : 'Kiểm tra và giải'),
           ),
         ],
       ),

@@ -8,9 +8,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'scan_color.dart';
+import 'cube_view.dart' show stickerColors;
+import 'web_design.dart';
 
 class CameraScanPage extends StatefulWidget {
-  const CameraScanPage({super.key});
+  const CameraScanPage({super.key, this.cameraSource = availableCameras});
+  final Future<List<CameraDescription>> Function() cameraSource;
   @override
   State<CameraScanPage> createState() => _CameraScanPageState();
 }
@@ -82,7 +85,7 @@ class _CameraScanPageState extends State<CameraScanPage>
     });
     CameraController? newCamera;
     try {
-      final all = await availableCameras();
+      final all = await widget.cameraSource();
       final rear = all.where(
         (c) => c.lensDirection == CameraLensDirection.back,
       );
@@ -157,11 +160,104 @@ class _CameraScanPageState extends State<CameraScanPage>
     final c = camera;
     final idx = samples.length.clamp(0, 5);
     return Scaffold(
-      appBar: AppBar(title: const Text('Quét 6 mặt · 3×3')),
+      appBar: AppBar(
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [Text('Quét Rubik'), RubicKicker('RUBIC · TỪNG MẶT')],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(16, 6, 16, 8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (candidate != null)
+              FilledButton.icon(
+                onPressed: accept,
+                icon: const Icon(Icons.check),
+                label: Text(idx == 5 ? 'Kiểm tra & giải' : 'Dùng mặt này'),
+              )
+            else if (c != null &&
+                c.value.isInitialized &&
+                MediaQuery.orientationOf(ctx) == Orientation.portrait)
+              FilledButton.icon(
+                onPressed: busy ? null : capture,
+                icon: const Icon(Icons.camera_alt_outlined),
+                label: Text(busy ? 'Đang đọc màu…' : 'Chụp mặt này'),
+              )
+            else if (!opening && c == null)
+              OutlinedButton(
+                onPressed: start,
+                child: const Text('Mở lại camera'),
+              ),
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(),
+              child: const Text('Về nhập tay'),
+            ),
+          ],
+        ),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            _ScanPanel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${samples.length}/6 mặt · ${samples.length * 9}/54 ô',
+                    key: const ValueKey('scan-progress'),
+                  ),
+                  const SizedBox(height: 8),
+                  LinearProgressIndicator(
+                    value: samples.length / 6,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 6,
+                    children: [
+                      for (var i = 0; i < 6; i++)
+                        Semantics(
+                          label:
+                              '${faceNames[i]}: ${i < idx
+                                  ? 'Đã chụp'
+                                  : i == idx
+                                  ? 'Đang quét'
+                                  : 'Chưa chụp'}',
+                          child: Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              color: stickerColors[i].withValues(
+                                alpha: i <= idx ? 1 : .22,
+                              ),
+                              border: Border.all(
+                                color: i == idx
+                                    ? RubicDesign.cyan
+                                    : RubicDesign.line,
+                                width: i == idx ? 2 : 1,
+                              ),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: i < idx
+                                ? const Icon(
+                                    Icons.check,
+                                    size: 17,
+                                    color: RubicDesign.ink,
+                                  )
+                                : null,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
             Text(
               'Mặt ${idx + 1}/6 · tâm ${faceNames[idx]}',
               style: Theme.of(ctx).textTheme.headlineSmall,
@@ -206,10 +302,6 @@ class _CameraScanPageState extends State<CameraScanPage>
               Wrap(
                 spacing: 8,
                 children: [
-                  FilledButton(
-                    onPressed: accept,
-                    child: Text(idx == 5 ? 'Kiểm tra màu' : 'Dùng mặt này'),
-                  ),
                   OutlinedButton(
                     onPressed: () =>
                         setState(() => candidate = rotateSample(candidate!)),
@@ -232,24 +324,24 @@ class _CameraScanPageState extends State<CameraScanPage>
                     child: const CustomPaint(painter: _ScanGrid()),
                   ),
                 ),
-                const SizedBox(height: 10),
-                FilledButton.icon(
-                  icon: const Icon(Icons.camera_alt),
-                  onPressed: busy ? null : capture,
-                  label: Text(busy ? 'Đang đọc màu…' : 'Chụp mặt này'),
-                ),
               ],
             ] else if (opening)
               const Center(child: CircularProgressIndicator())
             else
-              OutlinedButton(
-                onPressed: start,
-                child: const Text('Mở lại camera'),
+              const _ScanPanel(
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.center_focus_weak,
+                      size: 62,
+                      color: RubicDesign.cyan,
+                    ),
+                    SizedBox(height: 8),
+                    Text('Camera chưa mở'),
+                  ],
+                ),
               ),
-            TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
-              child: const Text('Về nhập tay'),
-            ),
+            const SizedBox(height: 10),
             const Text(
               'Ảnh chỉ dùng để đọc màu trên máy và được xóa sau khi đọc. Không gửi ảnh lên mạng.',
             ),
@@ -272,7 +364,7 @@ class _ScanGrid extends CustomPainter {
         );
     final p = Paint()
       ..style = PaintingStyle.stroke
-      ..color = const Color(0xff84f4d7)
+      ..color = RubicDesign.cyan
       ..strokeWidth = 2;
     c.drawRect(r, p);
     for (var i = 1; i < 3; i++) {
@@ -284,4 +376,20 @@ class _ScanGrid extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ScanGrid oldDelegate) => false;
+}
+
+class _ScanPanel extends StatelessWidget {
+  const _ScanPanel({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: RubicDesign.panel,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: RubicDesign.line),
+    ),
+    child: child,
+  );
 }

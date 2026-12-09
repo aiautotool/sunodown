@@ -21,7 +21,7 @@ a shell input keyevent 82
 a shell svc power stayon true
 a shell wm size 780x1200
 a shell wm density 320
-a install build/app/outputs/flutter-apk/app-debug.apk
+a install -g build/app/outputs/flutter-apk/app-debug.apk
 a shell am start -W -n com.aiautotool.rubic/.MainActivity
 dump() {
   timeout 15 adb -s emulator-5554 shell uiautomator dump /sdcard/rubic-view.xml >/dev/null 2>&1 &&
@@ -78,3 +78,14 @@ wait_point 'Nước tiếp theo' >/dev/null
 tap 'Nước tiếp theo'
 wait_point 'Đã hoàn thành' >/dev/null
 capture lesson-complete
+a shell input keyevent 4
+tap 'Rubik thật'
+tap 'Quét sáu mặt Rubik'
+wait_point '0/6 mặt · 0/54 ô' >/dev/null
+wait_point 'Về nhập tay' >/dev/null
+capture scanner
+tap 'Về nhập tay'
+tap 'Nhập màu khối thật'
+wait_point 'Kiểm tra 54 ô màu' >/dev/null
+wait_point 'Xác nhận & giải nhanh' >/dev/null
+capture color-review
