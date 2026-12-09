@@ -1227,6 +1227,8 @@ const VIDEO_CLASSICS=[
   ['last-permutation','Đổi chỗ tầng cuối','Mặt vàng đã kín; chỉnh màu bên hông.',"L2 D L D L' D' L' D' L' D L'"]
  ]}
 ];
+const VIDEO_WHITE_DONE='teach-white-cross-done';
+const VIDEO_WHITE_DONE_LINE='Dấu cộng trắng đã đúng. Cả bốn màu bên hông đều khớp với tâm.';
 const VIDEO_YELLOW_L_ID='yellow-l-orient';
 const VIDEO_YELLOW_L_FORMULA=["F","D","L","D'","L'","F'"];
 const VIDEO_YELLOW_L_CARD=[VIDEO_YELLOW_L_ID,'Chữ L vàng: đặt đúng hướng','Cùng là chữ L, nhưng phải căn hai cạnh trước khi chạy công thức.',''];
@@ -1255,6 +1257,9 @@ function videoWhiteCrossPairs(state){
 const VIDEO_ERROR_TURNS=[
  ['U','90° theo chiều','↻'],["U'",'90° ngược chiều','↺'],['U2','180° · nửa vòng','↔']
 ];
+function videoWhiteCrossConfirmed(state){
+ return videoWhiteCrossPairs(state)?.every(p=>p.match)===true;
+}
 function videoErrorAttempt(state,move){
  if(!videoWhiteCrossPairs(state)||!VIDEO_ERROR_TURNS.some(entry=>entry[0]===move))return null;
  const result=nxTurn(3,state,move),pairs=videoWhiteCrossPairs(result);
@@ -1439,6 +1444,11 @@ function videoTeachPlan(snapshot){
   put('outro-b',moves.length,'outro','Đã có dấu cộng vàng!',data('done',videoYellowArms(states.at(-1))));
   return out;
  }
+ const celebrate=(index,kind,extras={})=>{
+  if(!videoWhiteCrossConfirmed(states[index]))return false;
+  put(VIDEO_WHITE_DONE,index,kind,'Dấu cộng trắng đã đúng!',{viewFace:'U',shapeFace:'U',patternMark:'cross',focus:'edge',crossConfirmed:true,...extras});
+  return true;
+ };
  if(snapshot.errorLesson){
   const pairs=videoWhiteCrossPairs(states[0]),count=pairs.filter(p=>p.match).length;
   const answer=count+'/4';
@@ -1446,7 +1456,7 @@ function videoTeachPlan(snapshot){
   put('story-open-white-cross',0,'intro','Dấu cộng đã đúng chưa?',{coldOpen:true,viewFace:'U',shapeFace:'U',quiz:3,quizCard:card,errorPairs:pairs,errorMode:'question'});
   put('teach-white-cross-b',0,'guide','Kiểm tra màu cạnh và tâm',{chapter:'white-cross',viewFace:'U',shapeFace:'U',patternMark:'cross',focus:'edge',quizAnswer:card,errorPairs:pairs,errorMode:'check'});
   put('move-'+moves[0].replace("'","-prime")+'-first',0,'move','Chỉnh lại tầng trắng');
-  put('outro-a',1,'outro','Dấu cộng trắng đúng!',{viewFace:'U',shapeFace:'U',patternMark:'cross',focus:'edge',errorPairs:videoWhiteCrossPairs(states[1]),errorMode:'fixed'});
+  if(!celebrate(moves.length,'outro',{errorPairs:videoWhiteCrossPairs(states.at(-1)),errorMode:'fixed'}))throw Error('Dấu cộng trắng chưa khớp tâm.');
   return out;
  }
  const opener=chapters[0],hook='story-open-'+opener?.id;
@@ -1474,9 +1484,10 @@ function videoTeachPlan(snapshot){
    const v=i===0?'first':i===moves.length-1?'last':['plain','next','flow'][(seed+i)%3];
    put('move-'+moves[i].replace("'","-prime")+'-'+v,i,'move','Bước '+(i+1)+' / '+moves.length);
   }
+  if(ch.id==='white-cross'&&ch.end<moves.length)celebrate(ch.end,'guide');
  }
- const crossDone=chapters.length===1&&chapters[0].id==='white-cross';
- put('outro-'+['a','b','c'][seed%3],moves.length,'outro','Hoàn thành!',crossDone?{viewFace:'U',shapeFace:'U',patternMark:'cross',focus:'edge'}:{});
+ const crossDone=chapters.at(-1)?.id==='white-cross';
+ if(!crossDone||!celebrate(moves.length,'outro'))put('outro-'+['a','b','c'][seed%3],moves.length,'outro','Hoàn thành!');
  return out;
 }
 
@@ -1498,6 +1509,7 @@ function videoVoiceBank(){
  add('outro-c','Chúc mừng bạn! Khối Rubik đã hoàn chỉnh. Hãy thử thực hiện lại lời giải một lần nữa để quen tay nhé.','outro');
  for(const [stage,[, ...lines]] of Object.entries(VIDEO_TEACH_TEXT))lines.forEach((line,i)=>add('teach-'+stage+'-'+'ab'[i],line,'guide',{stage}));
  for(const [id,[line,role]] of Object.entries(VIDEO_STORY_AUDIO))add(id,line,role);
+ add(VIDEO_WHITE_DONE,VIDEO_WHITE_DONE_LINE,'guide',{stage:'white-cross-done'});
  const patterns=[
   ["right-up","R U R' U'","Tay phải bốn nhịp",["Đây là công thức Tay phải bốn nhịp. Đọc cùng Rubi: phải, trên, phải ngược, trên ngược.","Gặp Tay phải bốn nhịp nhé. Mẹo nhớ: hai nhịp đi, rồi hai nhịp ngược, vẫn theo thứ tự phải, trên.","Thử đọc tên trước khi xoay: Tay phải bốn nhịp. Hai mặt cần chú ý chỉ là mặt phải và mặt trên."],"Tay phải bốn nhịp: phải, trên, phải ngược, trên ngược. Nhắc lại một lần cho quen nhé."],
   ["left-up","L' U' L U","Tay trái bốn nhịp",["Đây là Tay trái bốn nhịp: trái ngược, trên ngược, trái, trên.","Tay trái bốn nhịp giống như soi gương của tay phải. Bắt đầu ở mặt trái và nhớ hai nhịp đầu là ngược.","Cùng đọc Tay trái bốn nhịp. Trái và trên luân phiên, hai nhịp sau đổi chiều so với hai nhịp đầu."],"Nhớ Tay trái bốn nhịp: trái ngược, trên ngược, trái, trên."],
@@ -2326,6 +2338,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  const markColor={center:'#edf8ff',edge:'#85edff',corner:'#ffd27c'};
  const title=s.title;
  canvas.dataset.orientPhase=s.orient?.phase||'';
+ canvas.dataset.videoStage=s.crossConfirmed?'white-cross-done':'';
  canvas.dataset.orientSides=s.orient?.sides.join(',')||'';
  canvas.dataset.orientTarget=s.orient?.target.join(',')||'';
 
@@ -2410,6 +2423,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
   vtText(c,'✓ Đáp án: '+a.label,360,752,28,accent,'800','center');
   vtText(c,a.kind==='white-sides'?'Đủ màu trắng vẫn chưa đủ':a.kind==='corner'?(s.chapter==='fish-mirror'?'Cá vàng đối xứng · Anti-Sune':'Cá vàng · Sune'):'Tiếp theo: hoàn thành Dấu cộng vàng',360,785,20,'#e5f6ff','700','center');
  }
+ else if(s.crossConfirmed){vtText(c,'✓  4/4 cạnh khớp tâm bên',360,769,26,'#a0f2cd','800','center')}
  else if(s.orient){
   const d=s.orient,target=d.phase==='done'?d.sides:d.target;
   for(const [i,[slots,label]] of [[d.sides,'ĐANG CÓ'],[target,d.phase==='done'?'DẤU CỘNG':'MẪU CẦN KHỚP']].entries()){

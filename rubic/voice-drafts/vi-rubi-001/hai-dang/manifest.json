@@ -1804,6 +1804,12 @@
       "duration": 5.904,
       "audio_sha256": "1dc0eeebb10461d2c472a2621a183e8c8689046140deabead592703b06847da2",
       "approved": false
+    },
+    "teach-white-cross-done": {
+      "sha256": "dfc78ca487527d4b1bf11b86334bca77e2150a17182e9eb4525557b4fb5ea887",
+      "duration": 3.096,
+      "audio_sha256": "f65f0f23d61c5ea638f549ef4e0661fabaf4076adfacb7bf1887f535d87c4d7a",
+      "approved": false
     }
   }
 }

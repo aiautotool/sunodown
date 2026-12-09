@@ -81,6 +81,7 @@ try{
  const practicePhase=phase=>evaluate("document.querySelector('#vtPractice')?.dataset.phase==="+JSON.stringify(phase));
  await until(()=>practicePhase('wait'),20000);
  const beforePractice=await evaluate("(()=>({step:document.querySelector('#vtStep').textContent,phase:document.querySelector('#videoCanvas').dataset.videoPhase,layer:document.querySelector('#videoCanvas').dataset.videoLayer,time:document.querySelector('#vtSeek').value,label:document.querySelector('#vtPracticeLabel').textContent}))()");
+ assert(mp3Responses.some(x=>x.status===200&&x.mimeType==='audio/mpeg'&&/teach-white-cross-done\.mp3/.test(x.url)),'live source downloads real new white-cross audio');
  assert(beforePractice.step.startsWith('Bước 0/')&&beforePractice.phase==='prepare'&&/^[URFDLB]$/.test(beforePractice.layer)&&beforePractice.label.startsWith('Nước 1/'),'practice stops before the real highlighted first move');
  assert(await evaluate("!document.querySelector('#vtCaptureStatus').textContent&&document.querySelector('.vt-screen').getBoundingClientRect().height>=245&&getComputedStyle(document.querySelector('#videoCanvas')).objectFit==='cover'"),'practice stops automatic recording and enlarges the cube on the phone');
  await clickTrusted('#vtPracticeMore');
@@ -134,9 +135,9 @@ try{
  const errorFixed=await evaluate(`(()=>{
   const e=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas');
   e.value=Number(e.max)-.3;e.dispatchEvent(new Event('input',{bubbles:true}));
-  return {phase:c.dataset.errorPhase,count:c.dataset.errorMatches,step:document.querySelector('#vtStep').textContent};
+  return {phase:c.dataset.errorPhase,count:c.dataset.errorMatches,stage:c.dataset.videoStage,step:document.querySelector('#vtStep').textContent};
  })()`);
- assert(errorFixed.phase==='fixed'&&errorFixed.count==='4'&&errorFixed.step==='Bước 1/1','one verified turn matches all four pairs');
+ assert(errorFixed.phase==='fixed'&&errorFixed.count==='4'&&errorFixed.stage==='white-cross-done'&&errorFixed.step==='Bước 1/1','the 4/4 frame names the completed white cross');
  const watchTrial=phase=>evaluate("document.querySelector('#vtErrorFeedback')?.dataset.result==="+JSON.stringify(phase));
  await clickTrusted('#vtTryFix');
  await until(()=>watchTrial('untried'));

@@ -1541,6 +1541,12 @@
       "text": "Góc nào đã vàng cùng mặt với dấu cộng? Tự chỉ vào góc đó trước khi Rubi bật mí nhé.",
       "role": "guide"
     },
+    "teach-white-cross-done": {
+      "id": "teach-white-cross-done",
+      "text": "Dấu cộng trắng đã đúng. Cả bốn màu bên hông đều khớp với tâm.",
+      "role": "guide",
+      "stage": "white-cross-done"
+    },
     "group-right-up-a": {
       "id": "group-right-up-a",
       "text": "Đây là công thức Tay phải bốn nhịp. Đọc cùng Rubi: phải, trên, phải ngược, trên ngược.",

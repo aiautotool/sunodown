@@ -355,7 +355,7 @@ console.log('Video backdrops: eight named palettes and safe persistence fallback
 const voiceBank=videoVoiceBank();
 assert(Object.values(voiceBank).filter(c=>c.role==='move').length===180,'36 moves x 5 natural variants');
 const namedFormulas=Object.values(voiceBank).filter(c=>c.role==='group'&&c.id.endsWith('-a'));
-assert(Object.keys(voiceBank).length===300&&namedFormulas.length===12,'300 recordings and 12 named formulas');
+assert(Object.keys(voiceBank).length===301&&namedFormulas.length===12,'301 recordings and 12 named formulas');
 let lessonSeed=0xcafed00d;
 function lessonRand(n){lessonSeed^=lessonSeed<<13;lessonSeed^=lessonSeed>>>17;lessonSeed^=lessonSeed<<5;return (lessonSeed>>>0)%n}
 const lessonGoals={'white-cross':teachWhiteCross,'white-layer':teachWhiteLayer,middle:teachF2L,
@@ -420,6 +420,20 @@ for(const [i,[id]] of VIDEO_ERROR_CARDS.entries()){
 
 }
 console.log('White-cross errors: two legal fixtures, real side matches, 90° and 180° repairs.');
+{
+ const fixtures=[videoClassicSnapshot('white-cross'),...VIDEO_ERROR_CARDS.map(c=>videoErrorSnapshot(c[0]))];
+ for(const snap of fixtures){
+  const scenes=videoTeachPlan(snap),announced=scenes.filter(x=>x.key===VIDEO_WHITE_DONE);
+  assert(announced.length===1&&announced[0]===scenes.at(-1)&&announced[0].speech===VIDEO_WHITE_DONE_LINE,'the three short lessons name the stage once at the verified end');
+  assert(!videoWhiteCrossConfirmed(snap.start)&&videoWhiteCrossConfirmed(announced[0].before),'4/4 before announcing completion');
+ }
+ const temporaryStart='UUBUUURRFDRRBRRRFUFFLFFRFFFLLDDDDDDRLLULLULLUDBBDBBBBB';
+ const transient=videoSnapshot(3,temporaryStart,"F R D R' D'".split(' '));
+ assert(videoWhiteCrossConfirmed(transient.states[1])&&!videoWhiteCrossConfirmed(transient.states[2])&&!videoWhiteCrossConfirmed(transient.states[3]),'negative fixture has a transient correct white cross before losing it');
+ assert(!videoVoicePlan(transient).some(s=>s.key===VIDEO_WHITE_DONE),'quick route must not announce the transient cross as a checkpoint');
+}
+console.log('Named white-cross checkpoint: only at verified 4/4 in guided lessons, never from a transient generic state.');
+
 {
  const snap=videoYellowOrientationSnapshot(),plan=videoTeachPlan(snap),[start,aligned]=snap.states;
  assert(same(videoYellowArms(start),[3,7])&&same(videoYellowArms(aligned),[5,7]),'yellow L really rotates to the required target');
