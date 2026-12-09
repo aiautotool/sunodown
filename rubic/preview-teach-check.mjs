@@ -188,6 +188,41 @@ try{
  await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('[data-classic-id=fish-mirror]')"));
  console.log('Next lesson: real playback ending, deliberate click into a new validated corner sample, no jump on scrub');
 
+
+ await evaluate("localStorage.removeItem('rubic-video-study-v1')");
+ await clickTrusted('[data-classic-id=white-layer]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ await clickTrusted('#vtStory');
+ await until(()=>evaluate("document.querySelector('.vt-top small')?.textContent.includes('Luyện cùng Rubi')&&document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ const stored="JSON.parse(localStorage.getItem('rubic-video-study-v1'))";
+ await until(()=>evaluate(stored+"?.id==='white-layer'&&"+stored+".step===1"),42000);
+ const originalMark=await evaluate(stored);
+ assert(originalMark.story===1&&originalMark.layout.length===54&&originalMark.clip.startsWith('move-'),'real watched turn stores only a sample bookmark and exact teaching variant');
+ await send('Page.reload',{ignoreCache:true});
+ await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('[data-vt=study-resume]')"));
+ assert(await evaluate("document.querySelector('.video-study-resume').textContent.includes('Tiếp tục từ nước 2')"),'reload during lesson brings back the library with the exact next turn');
+ await clickTrusted('[data-vt=study-resume]');
+ await until(()=>evaluate("location.hash==='#video'&&document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')&&document.querySelector('#vtStep')?.textContent==='Bước 1/4'"));
+ assert(await evaluate("document.querySelector('.vt-top small').textContent.includes('Luyện cùng Rubi')&&Number(document.querySelector('#vtSeek').value)>0&&document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"),'resumes at the start of turn two with the original story and real voice');
+ await clickTrusted('#vtToggle');
+ await evaluate("(()=>{const e=document.querySelector('#vtSeek');e.value=Number(e.max)-.5;e.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await clickTrusted('#vtToggle');
+ await until(()=>evaluate("!localStorage.getItem('rubic-video-study-v1')&&document.querySelector('#vtToggle')?.textContent==='▶ Phát'"));
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('[data-classic-id=fish-mirror]')"));
+ assert(await evaluate("!document.querySelector('[data-vt=study-resume]')"),'finished lesson removes its own bookmark');
+ const stale={...originalMark,at:Date.now()-8*24*60*60*1000};
+ await evaluate('localStorage.setItem("rubic-video-study-v1",'+JSON.stringify(JSON.stringify(stale))+')');
+ await send('Page.reload',{ignoreCache:true});
+ await until(()=>evaluate("!!document.querySelector('[data-classic-id=white-layer]')&&!localStorage.getItem('rubic-video-study-v1')"));
+ assert(await evaluate("!document.querySelector('[data-vt=study-resume]')"),'expired bookmark is removed instead of restoring a stale view');
+ await evaluate('localStorage.setItem("rubic-video-study-v1",'+JSON.stringify(JSON.stringify(originalMark))+')');
+ await send('Page.reload',{ignoreCache:true});
+ await until(()=>evaluate("!!document.querySelector('[data-vt=study-forget]')"));
+ await clickTrusted('[data-vt=study-forget]');
+ assert(await evaluate("!document.querySelector('[data-vt=study-resume]')&&!localStorage.getItem('rubic-video-study-v1')"),'forget removes the local checkpoint from UI and storage');
+ console.log('Video resume: actual narrated play → reload → verified next turn and original story; finished, expired and cleared records removed');
+
  const warmLesson='[data-classic-id=fish-mirror]';
  await clickTrusted(warmLesson);
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));

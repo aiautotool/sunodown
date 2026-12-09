@@ -2231,6 +2231,27 @@ function videoSharedCard(id){
  const error=[...VIDEO_ERROR_CARDS,VIDEO_YELLOW_L_CARD].find(card=>card[0]===id);
  return error?{card:error,error:true}:null;
 }
+const VIDEO_STUDY_KEY='rubic-video-study-v1',VIDEO_STUDY_TTL=7*24*60*60*1000;
+function videoStudyValue(r,now=Date.now()){
+ if(!r||r.v!==1||typeof r.id!=='string'||!videoSharedCard(r.id)||!Number.isFinite(r.at)||r.at>now+60000||now-r.at>=VIDEO_STUDY_TTL)return null;
+ if(!Number.isInteger(r.step)||r.step<1||r.step>300||!Number.isInteger(r.story)||r.story<0||r.story>=VIDEO_STORIES.length)return null;
+ if(typeof r.clip!=='string'||!/^move-[A-Za-z0-9-]{1,48}$/.test(r.clip)||typeof r.layout!=='string'||!/^[URFDLB]{54}$/.test(r.layout))return null;
+ return r;
+}
+function readVideoStudy(){
+ try{const raw=localStorage.getItem(VIDEO_STUDY_KEY);if(!raw)return null;
+  const val=videoStudyValue(JSON.parse(raw));if(!val)forgetVideoStudy();return val;
+ }catch{return null}
+}
+function forgetVideoStudy(){try{localStorage.removeItem(VIDEO_STUDY_KEY)}catch{}}
+function videoStudyScene(timeline,mark){
+ return timeline.scenes.find(s=>s.kind==='move'&&s.index===mark.step&&s.key===mark.clip&&s.before===mark.layout)||null;
+}
+function videoStudyPanel(){
+ const mark=readVideoStudy();if(!mark)return '';
+ const card=videoSharedCard(mark.id)?.card;if(!card)return '';
+ return '<section class="video-library-link video-study-resume" aria-labelledby="videoStudyTitle"><span class="academy-kicker">BÀI ĐANG XEM DỞ</span><h2 id="videoStudyTitle">'+esc(card[1])+'</h2><p>Tiếp tục từ nước '+(mark.step+1)+'. Chỉ lưu trên trình duyệt này, tối đa 7 ngày.</p><div class="actions"><button type="button" class="primary" data-vt="study-resume">▶ Tiếp tục bài này</button><button type="button" class="secondary" data-vt="study-forget">Xóa mốc</button></div></section>';
+}
 function videoSharedRoute(id){return 'video-lessons/'+id}
 function videoSharedId(){
  const match=location.hash.match(/^#video-lessons\/([a-z0-9-]{1,40})$/);
@@ -2248,7 +2269,7 @@ function videoLibrary(){
   const [id,title,detail]=card,sample=toFacelets(videoErrorCardCube(card));
   return '<button class="video-lesson-tile" data-vt="error-lesson" data-error-id="'+esc(id)+'">'+nxMini(sample,3,id===VIDEO_YELLOW_L_ID?'D':'U')+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small></span><span class="video-lesson-play" aria-hidden="true">▶</span></button>';
  }).join('')+'</div></section>';
- return '<section class="academy-page video-library"><button class="video-library-back" data-action="home">‹ Trang chủ</button><div class="academy-welcome"><div><span class="academy-kicker">9 BÀI CỔ ĐIỂN · LUYỆN LỖI</span><h1>Học giải theo video</h1></div><span class="academy-mark">3×3</span></div><p class="academy-intro">Chọn mẫu để nghe công thức và xem khối mẫu xoay. Không cần quét hoặc nhập màu.</p>'+entry+'<section class="fish-recall" id="fishRecall" aria-label="Luyện nhớ Cá vàng">'+fishRecallPanel()+'</section>'+errors+cards+'<section class="video-library-own"><h2>Bạn muốn giải khối thật?</h2><p>Dùng camera hoặc nhập màu. Các bài mẫu không thay dữ liệu khối của bạn.</p><div class="actions"><button data-action="scan">Quét khối '+nxSizeLabel()+'</button><button data-action="edit">Nhập màu</button></div></section></section>';
+ return '<section class="academy-page video-library"><button class="video-library-back" data-action="home">‹ Trang chủ</button><div class="academy-welcome"><div><span class="academy-kicker">9 BÀI CỔ ĐIỂN · LUYỆN LỖI</span><h1>Học giải theo video</h1></div><span class="academy-mark">3×3</span></div><p class="academy-intro">Chọn mẫu để nghe công thức và xem khối mẫu xoay. Không cần quét hoặc nhập màu.</p>'+videoStudyPanel()+entry+'<section class="fish-recall" id="fishRecall" aria-label="Luyện nhớ Cá vàng">'+fishRecallPanel()+'</section>'+errors+cards+'<section class="video-library-own"><h2>Bạn muốn giải khối thật?</h2><p>Dùng camera hoặc nhập màu. Các bài mẫu không thay dữ liệu khối của bạn.</p><div class="actions"><button data-action="scan">Quét khối '+nxSizeLabel()+'</button><button data-action="edit">Nhập màu</button></div></section></section>';
 }
 function home(){
  const a=academyStats(),t=a.next||getTraining()[0],chapter=a.worlds.find(w=>w.group===t.group);
@@ -3238,6 +3259,15 @@ function vtPlaySound(){
  if(soundPrefs.music&&vtMusicBuffer&&!vtMusicSource){const src=vtCtx.createBufferSource(),g=vtCtx.createGain();src.buffer=vtMusicBuffer;src.loop=true;src.playbackRate.value=vtRate;g.gain.value=.85;vtRoutePlayback(src,g);src.start(0,vtTime%vtMusicBuffer.duration);vtMusicSource=src}
 
 }
+function vtTrackStudy(){
+ if(!vt.classic||!vt.lessonId||vt.practice||vt.errorTrial||vt.chapterReplay||!vtAudioReady)return;
+ const step=videoAt(vt.timeline,vtTime).step;
+ if(step<1||step>=vt.snapshot.moves.length||vt.savedStudyStep===step)return;
+ const next=vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===step);
+ if(!next)return;
+ const mark={v:1,id:vt.lessonId,story:vt.snapshot.story??0,at:Date.now(),step,clip:next.key,layout:next.before};
+ try{localStorage.setItem(VIDEO_STUDY_KEY,JSON.stringify(mark));vt.savedStudyStep=step}catch{}
+}
 function vtReplayTarget(){
  return vt.chapterReplay||vt.chapterReplayed||videoChapterWindow(vt.timeline,vtTime,!!vt.chapterHold);
 }
@@ -3268,8 +3298,12 @@ function vtTick(now){
  const chapter=!rehearsal&&vt.pauseAtChapter&&!vt.practice?videoChapterBoundary(vt.timeline,vtTime,proposed):null;
  if(chapter){vtTime=chapter.start;vt.chapterHold=chapter;vtPause();return}
  vtTime=proposed;
- if(vtTime>=vt.timeline.total){vt.lessonEnded=true;vtPause(true);return}
- vtPlaySound();vtUI();vtFrame=requestAnimationFrame(vtTick);
+ if(vtTime>=vt.timeline.total){
+  vt.lessonEnded=true;
+  if(vt.classic&&!vt.practice&&readVideoStudy()?.id===vt.lessonId){forgetVideoStudy();vt.savedStudyStep=null}
+  vtPause(true);return;
+ }
+ vtTrackStudy();vtPlaySound();vtUI();vtFrame=requestAnimationFrame(vtTick);
 }
 function vtPlay(){
  if(!vt||vtLoading||vtExport||vtPlaying)return;
@@ -3324,7 +3358,16 @@ async function vtLoadAudio(epoch){
   }
   if(soundPrefs.music)await vtBuildMusic().catch(()=>{});if(epoch!==vtEpoch||!vt)return;vtAudioReady=true;vt.timeline=videoTimeline(vt.snapshot,Object.fromEntries(keys.map(k=>[k,vtBuffers.get(k).duration])));vtTime=0;vtMessage=voicePreview?'Giọng AI Hải Đăng · bản thử · tự động phát':releasedVoice?'Giọng AI Hải Đăng · tự động phát':'Giọng MC tiếng Việt · tự động phát';
  }catch(e){if(epoch!==vtEpoch||!vt)return;vtAudioReady=false;vtMessage='Chưa có bộ giọng AI đã duyệt. Có thể xem mô phỏng không tiếng; chưa thể xuất video.'}
- finally{if(epoch===vtEpoch&&vt){vtLoading=false;vtPlay()}}
+ finally{if(epoch===vtEpoch&&vt){
+  const mark=vt.resumeStudy;
+  if(mark){
+   const safe=videoStudyScene(vt.timeline,mark);
+   if(safe){vtTime=safe.start;vt.savedStudyStep=mark.step}
+   else if(readVideoStudy()?.at===mark.at){forgetVideoStudy();vtMessage+=' · Bài đã cập nhật, phát lại từ đầu.'}
+   vt.resumeStudy=null;
+  }
+  vtLoading=false;vtPlay()
+ }}
 }
 function vtOpen(teach=false,validatedEditor=false){
  if((current!=='solve'&&!(teach&&validatedEditor&&current==='edit'))||animating||nxMoving||busy||nxBusy)return false;
@@ -3353,6 +3396,16 @@ function vtOpenClassic(id){
 function vtOpenError(id){
  if(current!=='video-lessons'||animating||nxMoving||busy||nxBusy)return;
  try{vtStart(id===VIDEO_YELLOW_L_ID?videoYellowOrientationSnapshot():videoErrorSnapshot(id),{classic:true,lessonId:id,backRoute:videoSharedId()?videoSharedRoute(videoSharedId()):null})}catch(e){toast(e.message)}
+}
+function vtResumeStudy(){
+ if(current!=='video-lessons'||animating||nxMoving||busy||nxBusy)return;
+ const mark=readVideoStudy();if(!mark){render();return}
+ const selected=videoSharedCard(mark.id);if(!selected)return;
+ try{
+  const snapshot=selected.error?(mark.id===VIDEO_YELLOW_L_ID?videoYellowOrientationSnapshot():videoErrorSnapshot(mark.id)):videoClassicSnapshot(mark.id);
+  snapshot.story=mark.story;
+  vtStart(snapshot,{classic:true,lessonId:mark.id,backRoute:'video-lessons',resumeStudy:mark});
+ }catch(e){toast(e.message)}
 }
 function vtPlayNextLesson(id){
  const next=vt?.classic&&videoNextLesson(vt.lessonId);
@@ -3393,7 +3446,7 @@ function vtNextLessonCard(){
  return '<section id="vtNextLesson" class="vt-next-lesson" aria-label="Bài luyện kế tiếp" hidden><small>BÀI LUYỆN KẾ TIẾP · KHỐI MẪU MỚI</small><button type="button" class="video-lesson-tile" data-vt="next-lesson" data-next-lesson="'+esc(id)+'">'+nxMini(sample,3,videoNextFace(id))+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small></span><span class="video-lesson-play" aria-hidden="true">→</span></button></section>';
 }
 function vtRender(){
- if(!vt){go('solve');return}current='video';document.body.classList.remove('game-solve','game-scan','game-train');document.body.classList.add('game-video');
+ if(!vt){go(readVideoStudy()?'video-lessons':'solve');return}current='video';document.body.classList.remove('game-solve','game-scan','game-train');document.body.classList.add('game-video');
  const chapters=vt.timeline.scenes.filter(s=>s.chapter),story=videoStory(vt.snapshot);
  const orientTool=vt.snapshot.yellowOrientation?'<section class="vt-orient-panel" id="vtOrientPanel" aria-label="Đối chiếu hướng chữ L" hidden><strong id="vtOrientTitle"></strong><div class="vt-orient-diagrams" id="vtOrientDiagrams"></div><p id="vtOrientNotice"></p></section><button type="button" id="vtOrientMore" class="secondary wide" data-vt="orient-options" aria-expanded="false">Tùy chọn video</button>':'';
  const errorChoice='<div id="vtErrorChoices" class="vt-error-choices" hidden><div class="vt-error-options" role="group" aria-label="Chọn nước xoay mặt trắng">'+VIDEO_ERROR_TURNS.map(([move,label,arrow])=>'<button type="button" data-vt="error-pick" data-error-turn="'+esc(move)+'" aria-pressed="false"><span aria-hidden="true">'+arrow+'</span> '+esc(label)+'</button>').join('')+'</div><p id="vtErrorFeedback" class="vt-error-feedback" role="status"></p><div class="vt-error-choice-footer"><button type="button" class="secondary" data-vt="error-end">Quay lại video</button><button type="button" id="vtErrorApply" class="primary" data-vt="error-apply" hidden>Xem cách xoay</button></div></div>';
@@ -3646,7 +3699,7 @@ async function vtExportRealtime(){
 }
 function vtCancelExport(){const j=vtExport;if(!j)return;j.cancelled=true;if(j.offline){vtMessage='Đang hủy xuất video…';vtUI();return}cancelAnimationFrame(j.raf);if(j.record.state!=='inactive')j.record.stop();else{j.stream.getTracks().forEach(t=>t.stop());j.ctx.close().catch(()=>{});vtExport=null}vtUI()}
 function vtHandle(b){
- const a=b.dataset.vt;if(!a)return false;if(a==='library'){go('video-lessons');return true;}if(a==='classic-lesson'){vtOpenClassic(b.dataset.classicId);return true;}if(a==='error-lesson'){vtOpenError(b.dataset.errorId);return true;}if(a.startsWith('recall-')){handleFishRecall(b,a);return true;}if(a==='open'||a==='teach'){vtOpen(a==='teach');return true}if(!vt)return true;
+ const a=b.dataset.vt;if(!a)return false;if(a==='study-resume'){vtResumeStudy();return true}if(a==='study-forget'){if(current==='video-lessons'){forgetVideoStudy();render()}return true}if(a==='library'){go('video-lessons');return true;}if(a==='classic-lesson'){vtOpenClassic(b.dataset.classicId);return true;}if(a==='error-lesson'){vtOpenError(b.dataset.errorId);return true;}if(a.startsWith('recall-')){handleFishRecall(b,a);return true;}if(a==='open'||a==='teach'){vtOpen(a==='teach');return true}if(!vt)return true;
  if(a==='cancel'){vtCancelExport();return true}if(vtExport){toast('Đang xuất video.');return true}
  if(a==='back'||a==='sync')vtBack(a==='sync');
  else if(a==='next-lesson')vtPlayNextLesson(b.dataset.nextLesson);
