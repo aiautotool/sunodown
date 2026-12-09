@@ -68,6 +68,7 @@ class _CubeViewState extends State<CubeView> {
           widget.move,
           widget.progress,
           widget.prepared,
+          fitViewport: true,
         ),
         child: const SizedBox.expand(),
       ),
@@ -82,10 +83,12 @@ class CubePainter extends CustomPainter {
     this.pitch,
     this.move,
     this.progress,
-    this.prepared,
-  );
+    this.prepared, {
+    this.fitViewport = false,
+  });
   final RubikCube cube;
   final double yaw, pitch, progress;
+  final bool fitViewport;
   final Move? move, prepared;
 
   @override
@@ -102,8 +105,21 @@ class CubePainter extends CustomPainter {
       math.cos(pitch),
       -math.cos(yaw) * math.sin(pitch),
     );
-    final extent = math.min(size.width, size.height) * .345;
-    final center = Offset(size.width / 2, size.height * .47);
+    // A rotated cubie stays inside the same bounding sphere. The projection
+    // of that sphere at camera distance 5 fits within 1.85 × extent.
+    final edge = size.shortestSide;
+    final padding = math.min(12.0, edge * .05);
+    final extent = fitViewport
+        ? math.max(0.0, edge / 2 - padding) / 1.85
+        : edge * .345;
+    final center = Offset(
+      size.width / 2,
+      size.height * (fitViewport ? .5 : .47),
+    );
+    if (fitViewport) {
+      canvas.save();
+      canvas.clipRect(Offset.zero & size);
+    }
     Offset project(Vec p) {
       final s = extent / n * 5.0 / (5.0 - p.dot(camera) / n);
       return center + Offset(p.dot(right) * s, p.dot(down) * s);
@@ -189,6 +205,7 @@ class CubePainter extends CustomPainter {
             ..style = PaintingStyle.stroke,
         );
     }
+    if (fitViewport) canvas.restore();
   }
 
   @override
@@ -198,5 +215,6 @@ class CubePainter extends CustomPainter {
       old.pitch != pitch ||
       old.move != move ||
       old.progress != progress ||
+      old.fitViewport != fitViewport ||
       old.prepared != prepared;
 }

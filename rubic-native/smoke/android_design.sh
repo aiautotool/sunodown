@@ -74,3 +74,7 @@ tap 'Dấu cộng trắng lệch tâm'
 wait_point 'Video hướng dẫn' >/dev/null
 wait_point 'Nước 1/1' >/dev/null
 capture lesson
+wait_point 'Nước tiếp theo' >/dev/null
+tap 'Nước tiếp theo'
+wait_point 'Đã hoàn thành' >/dev/null
+capture lesson-complete

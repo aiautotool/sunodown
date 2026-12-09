@@ -675,7 +675,8 @@ class _CubePageState extends State<CubePage>
           padding: const EdgeInsets.all(14),
           children: [
             SizedBox(
-              height: (MediaQuery.sizeOf(c).height * .39).clamp(200.0, 380.0),
+              height: (MediaQuery.sizeOf(c).height * (l == null ? .39 : .32))
+                  .clamp(176.0, 360.0),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
@@ -824,31 +825,6 @@ class _CubePageState extends State<CubePage>
                 ),
               ),
               const SizedBox(height: 8),
-              if (l.chapters.isNotEmpty)
-                Wrap(
-                  spacing: 5,
-                  children: [
-                    for (final chapter in l.chapters)
-                      ActionChip(
-                        label: Text(chapter.title),
-                        onPressed: turning != null
-                            ? null
-                            : () => jump(chapter.index),
-                      ),
-                  ],
-                ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Tập theo từng nước'),
-                subtitle: const Text(
-                  'Chỉ xoay tầng được viền, rồi so với khối thật.',
-                ),
-                value: practice,
-                onChanged: (v) {
-                  pause();
-                  setState(() => practice = v);
-                },
-              ),
               Wrap(
                 spacing: 7,
                 runSpacing: 6,
@@ -857,7 +833,7 @@ class _CubePageState extends State<CubePage>
                     FilledButton.icon(
                       onPressed: turning != null && !running ? null : play,
                       icon: Icon(running ? Icons.pause : Icons.play_arrow),
-                      label: Text(running ? 'Tạm dừng' : 'Phát từng bước'),
+                      label: Text(running ? 'Tạm dừng' : 'Phát'),
                     ),
                   if (!complete)
                     OutlinedButton(
@@ -885,6 +861,32 @@ class _CubePageState extends State<CubePage>
                       child: const Text('Tập lại'),
                     ),
                 ],
+              ),
+              const SizedBox(height: 10),
+              if (l.chapters.isNotEmpty)
+                Wrap(
+                  spacing: 5,
+                  children: [
+                    for (final chapter in l.chapters)
+                      ActionChip(
+                        label: Text(chapter.title),
+                        onPressed: turning != null
+                            ? null
+                            : () => jump(chapter.index),
+                      ),
+                  ],
+                ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Tập theo từng nước'),
+                subtitle: const Text(
+                  'Chỉ xoay tầng được viền, rồi so với khối thật.',
+                ),
+                value: practice,
+                onChanged: (v) {
+                  pause();
+                  setState(() => practice = v);
+                },
               ),
             ],
           ],
