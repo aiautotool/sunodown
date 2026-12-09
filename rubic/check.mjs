@@ -348,6 +348,10 @@ for(const n of PUZZLE_SIZES){
 }
 console.log('3D mesh: 2/3/4/5 cubie bevels, exactly 6n² rounded caps, finite vertices, normalized normals and wide-layer membership passed');
 
+assert(VIDEO_THEMES.length===8&&new Set(VIDEO_THEMES.map(t=>t.id)).size===8,'eight distinct video backgrounds');
+assert(videoTheme(null).id==='studio'&&videoTheme('broken-preference').id==='studio','safe default for stale preferences');
+assert(VIDEO_THEMES.every(t=>['top','mid','base','glow','ink'].every(k=>/^#[0-9a-f]{6}$/.test(t[k]))),'safe native canvas theme colors');
+console.log('Video backdrops: eight named palettes and safe persistence fallback');
 const voiceBank=videoVoiceBank();
 assert(Object.values(voiceBank).filter(c=>c.role==='move').length===180,'36 moves x 5 natural variants');
 const namedFormulas=Object.values(voiceBank).filter(c=>c.role==='group'&&c.id.endsWith('-a'));

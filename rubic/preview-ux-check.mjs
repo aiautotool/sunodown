@@ -115,6 +115,25 @@ try{
  const comparison=await evaluate('('+continuityTest.toString()+')('+JSON.stringify(mixCode)+')');
  assert(comparison.samples===125781&&comparison.rms<.003&&comparison.peak<.04,'mixed speech/music retains timing across windows: '+JSON.stringify(comparison));
  console.log('Mixed voice and loop continuity @ 22.05/44.1/48 kHz: '+JSON.stringify(comparison));
+ // Pick every theme in the actual player and preserve the same lesson position.
+ if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
+ await clickTrusted('#vtThemePanel summary');
+ const palette=await evaluate(`(()=>{
+  const buttons=[...document.querySelectorAll('[data-video-theme-id]')],slider=document.querySelector('#vtSeek');
+  const time=slider.value,step=document.querySelector('#vtStep').textContent,canvas=document.querySelector('#videoCanvas');
+  const rgb=()=>Array.from(canvas.getContext('2d').getImageData(20,194,1,1).data).slice(0,3).join(',');
+  const records=buttons.map(b=>{b.click();return {id:canvas.dataset.videoTheme,rgb:rgb(),chosen:b.getAttribute('aria-pressed')}});
+  return {records,position:slider.value===time&&document.querySelector('#vtStep').textContent===step};
+ })()`);
+ assert(palette.position&&palette.records.length===8&&palette.records.every(x=>x.chosen==='true')&&new Set(palette.records.map(x=>x.rgb)).size===8,'backgrounds visibly vary without moving lesson '+JSON.stringify(palette));
+ await clickTrusted('[data-video-theme-id=sunset]');
+ const soft=await evaluate("Array.from(document.querySelector('#videoCanvas').getContext('2d').getImageData(20,194,1,1).data).slice(0,3)");
+ assert(await evaluate("document.querySelector('#vtThemeName').textContent==='Hoàng hôn'&&localStorage.getItem('rubic-video-background')==='sunset'"),'new theme is remembered');
+ await clickTrusted('#vtThemePanel summary');
+ function matchesTheme(file){
+  const crop=spawnSync('ffmpeg',['-v','error','-ss','1','-i',file,'-vf','crop=2:2:20:194','-frames:v','1','-threads','1','-f','rawvideo','-pix_fmt','rgb24','-'],{maxBuffer:100000});
+  return crop.status===0&&crop.stdout.length>=3&&soft.every((v,i)=>Math.abs(v-crop.stdout[i])<19);
+ }
  await evaluate("(()=>{const C=window.OfflineAudioContext;window.rubicMixSizes=[];window.OfflineAudioContext=new Proxy(C,{construct(t,args){rubicMixSizes.push(args[1]);return Reflect.construct(t,args,t)}});})()");
  await clickTrusted('#vtExport');
  await until(()=>evaluate("document.querySelector('#vtCancel').hidden"),120000);
@@ -124,6 +143,7 @@ try{
  assert(await evaluate("!document.querySelector('#vtDownload').hidden"),'Export failed: '+await evaluate("document.querySelector('#vtStatus').textContent"));
  const result=await evaluate("(async()=>{let r=await fetch(document.querySelector('#vtDownload').href),b=await r.blob(),a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return {base64:btoa(s),type:b.type}})()");
  const file=resolve(process.env.RUNNER_TEMP||dir,result.type.includes('mp4')?'rubic-v41-test-export.mp4':'rubic-v41-test-export.webm');writeFileSync(file,Buffer.from(result.base64,'base64'));
+ assert(matchesTheme(file),'manual export uses the selected sunset background');
  const probe=spawnSync('ffprobe',['-v','error','-show_entries','stream=codec_type,width,height','-show_entries','format=duration','-of','json',file],{encoding:'utf8'});assert(probe.status===0,'export ffprobe '+probe.stderr);
  const meta=JSON.parse(probe.stdout);assert(meta.streams.some(s=>s.codec_type==='video'&&s.width===720&&s.height===1280)&&meta.streams.some(s=>s.codec_type==='audio') ,'real export video+audio '+JSON.stringify(meta));
  function mediaEnd(select,mediaFile=file){
@@ -154,6 +174,7 @@ try{
  const auto=await evaluate("(async()=>{const b=await fetch(document.querySelector('#vtDownload').href).then(r=>r.blob()),a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return {base64:btoa(s),type:b.type}})()");
  const autoFile=resolve(process.env.RUNNER_TEMP||dir,'rubic-v41-playback-capture.'+(auto.type.includes('mp4')?'mp4':'webm'));
  writeFileSync(autoFile,Buffer.from(auto.base64,'base64'));
+ assert(matchesTheme(autoFile),'save after playback keeps the same selected sunset background');
  const av=mediaEnd('v:0',autoFile),aa=mediaEnd('a:0',autoFile);
  assert(Math.min(aa,av)>duration-.45&&Math.max(aa,av)<duration+.45&&Math.abs(av-aa)<.40,'whole real-time lesson '+JSON.stringify({duration,av,aa}));
  const stills=spawnSync('ffmpeg',['-v','error','-i',autoFile,'-an','-vf','crop=400:430:160:229,fps=1/2,scale=80:86','-f','framemd5','-'],{encoding:'utf8'});

@@ -74,6 +74,8 @@
 .video-library-back{margin:0 0 12px}.video-library-group{margin:20px 0}.video-library-group h2{font-size:20px;margin:0 0 10px}.video-library-grid{display:grid;gap:8px}.video-lesson-tile{display:grid;grid-template-columns:49px minmax(0,1fr) auto;gap:11px;align-items:center;min-height:68px;text-align:left;background:#16283b}.video-lesson-tile .nx-mini{width:44px;height:44px;justify-self:center}.video-lesson-tile strong,.video-lesson-tile small{display:block}.video-lesson-tile small{margin-top:2px;font-size:12px;line-height:1.35}.video-lesson-play{color:#6fe9dd;font-size:15px}.video-library-own{margin:18px 0;padding:16px;border:1px solid #2d4a61;border-radius:16px;background:#122235}
 @media(max-width:360px){.home-video{padding:16px}.home-video-copy{max-width:88%}.home-video-art{right:-35px;opacity:.36}.video-lesson-tile{padding:9px;gap:8px}}
 @media(min-width:760px){.home-video{padding:23px 24px}.home-video-art{width:182px;height:175px;right:18px;top:4px;opacity:.8}.home-video-play{max-width:320px}.video-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.vt-theme-panel{border:1px solid #2b495d;background:#122539;border-radius:14px;padding:0 10px;margin-top:2px}.vt-theme-panel>summary{min-height:44px;padding:10px 2px;cursor:pointer;font-size:13px;font-weight:800;color:#d5e8f6;list-style:none;display:flex;align-items:center;gap:8px}.vt-theme-panel>summary::-webkit-details-marker{display:none}.vt-theme-panel>summary::after{content:'⌄';color:#77e4df;font-size:17px}.vt-theme-panel[open]>summary::after{content:'⌃'}.vt-theme-panel>summary span{margin-left:auto;color:#79e5df;font-size:12px}.vt-theme-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 0 10px}.vt-theme-choice{min-height:59px;padding:5px 2px 4px;font-size:10px;line-height:1.2;display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;color:#dbeaf6;border-radius:9px}.vt-theme-choice i{display:block;width:80%;height:19px;border-radius:4px;background:radial-gradient(ellipse at 79% 29%,var(--swatch-ink),transparent 42%),linear-gradient(145deg,var(--swatch-top),var(--swatch-glow),var(--swatch-mid))}.vt-theme-choice[aria-pressed=true]{border-color:#79e5df;background:#25485a}
 </style><title>RUBIC — Học giải Rubik 3×3</title></head><body><header><a class="brand" href="#home"><span class="logo">◈</span> RUBIC<span class="dot">.</span></a><div class="header-tools"><span class="pill academy-brand-pill">VOICE · V4.1</span><button class="music-control" data-action="music-toggle" aria-label="Nhạc nền">♫</button></div></header><main id="app"></main><nav id="nav" aria-label="Menu chính"></nav><div id="toast" role="status" aria-live="polite"></div><script type="module">const FACES='URFDLB';
 const COLORS={U:'#f4f5fa',R:'#f34b58',F:'#25c77e',D:'#f9d34f',L:'#ff963c',B:'#427df5'};
 const LABELS={U:'Trắng',R:'Đỏ',F:'Xanh lá',D:'Vàng',L:'Cam',B:'Xanh dương'};
@@ -1219,6 +1221,17 @@ function videoClassicSnapshot(id){
  if(route.chapters[0]?.id!==id)throw Error('Trạng thái không khớp bài video.');
  return {...videoSnapshot(3,toFacelets(cube),route.moves),chapters:route.chapters,story:0};
 }
+const VIDEO_THEMES=[
+ {id:'studio',name:'Studio xanh',top:'#102f43',mid:'#0b192b',base:'#09111e',glow:'#477d9e',ink:'#70c0eb'},
+ {id:'aurora',name:'Cực quang',top:'#163b46',mid:'#121a36',base:'#101023',glow:'#38c8b7',ink:'#8fa7ff'},
+ {id:'arcade',name:'Lưới neon',top:'#25234a',mid:'#221340',base:'#120b25',glow:'#a84dbc',ink:'#62baff'},
+ {id:'sunset',name:'Hoàng hôn',top:'#452634',mid:'#342139',base:'#1b122a',glow:'#eb8053',ink:'#ffc17d'},
+ {id:'geometric',name:'Hình học',top:'#20364a',mid:'#182820',base:'#111b21',glow:'#a4bc4b',ink:'#73e0bf'},
+ {id:'orbit',name:'Quỹ đạo',top:'#111936',mid:'#19234d',base:'#101629',glow:'#5975ee',ink:'#bfd0ff'},
+ {id:'ink',name:'Mực tím',top:'#372637',mid:'#29192f',base:'#181121',glow:'#c34588',ink:'#ec86bd'},
+ {id:'ocean',name:'Đại dương',top:'#0c344e',mid:'#14374d',base:'#071c32',glow:'#2588c7',ink:'#8fe0ff'}
+];
+const videoTheme=id=>VIDEO_THEMES.find(t=>t.id===id)||VIDEO_THEMES[0];
 const VIDEO_STORIES=[
  {id:'observe',name:'Khám phá hình',hue:'#72eadf',light:'#123e4f',gap:.86,quiz:0},
  {id:'coach',name:'Luyện cùng Rubi',hue:'#a0d2ff',light:'#20345b',gap:1.25,quiz:0},
@@ -2019,7 +2032,8 @@ function nxHandle(b){
 }
 
 
-let vtCapture=null,vtMonitor=null;
+let vtCapture=null,vtMonitor=null,vtThemeCache=null,vtThemeKey='',vtSelectedTheme='studio';
+try{vtSelectedTheme=videoTheme(localStorage.getItem('rubic-video-background')).id}catch{}
 const VT_CAPTURE_LIMIT=72*1024*1024;
 let vt=null,vtFrame=0,vtPlaying=false,vtTime=0,vtStamp=0,vtRate=1,vtMuted=false,vtCtx=null,vtSource=null,vtKey='',vtBuffers=new Map(),vtAudioReady=false,vtLoading=false,vtMessage='',vtExport=null,vtDownload=null,vtEpoch=0,vtMusicNodes=[],vtMusicAt=0,vtMusicBuffer=null,vtMusicSource=null;
 const vtClock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -2119,9 +2133,92 @@ function vtRobot(ctx,x,y,talking,t){
  vtRound(ctx,x+23,y+46,20,talking?3+Math.abs(Math.sin(t*19))*7:3,4,'#6ce9db');
  ctx.strokeStyle='#d4e8f2';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x+35,y+8);ctx.lineTo(x+35,y-5);ctx.stroke();ctx.fillStyle='#f9cf56';ctx.beginPath();ctx.arc(x+35,y-8,6,0,Math.PI*2);ctx.fill();
 }
+function vtBackdrop(theme){
+ if(vtThemeCache&&vtThemeKey===theme.id)return vtThemeCache;
+ if(!vtThemeCache){vtThemeCache=document.createElement('canvas');vtThemeCache.width=720;vtThemeCache.height=1280;}
+ const c=vtThemeCache.getContext('2d'),w=720,h=1280;
+ const bg=c.createLinearGradient(0,0,theme.id==='studio'?0:w*.24,h);
+ bg.addColorStop(0,theme.top);bg.addColorStop(.60,theme.mid);bg.addColorStop(1,theme.base);c.fillStyle=bg;c.fillRect(0,0,w,h);
+ const bloom=(x,y,r,color,alpha)=>{
+  c.save();c.globalAlpha=alpha;const a=c.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,color);a.addColorStop(1,color+'00');
+  c.fillStyle=a;c.fillRect(x-r,y-r,r*2,r*2);c.restore();
+ };
+ const paint=(color,width,opacity,path)=>{
+  c.save();c.globalAlpha=opacity;c.strokeStyle=color;c.lineWidth=width;c.lineJoin='round';c.lineCap='round';c.beginPath();path(c);c.stroke();c.restore();
+ };
+ const shape=(color,opacity,points)=>{
+  c.save();c.globalAlpha=opacity;c.fillStyle=color;c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();c.restore();
+ };
+ const curl=(from,to,one,two)=>p=>{p.moveTo(...from);p.bezierCurveTo(...one,...two,...to)};
+ const orbit=(x,y,a,b,tilt)=>p=>p.ellipse(x,y,a,b,tilt,0,Math.PI*2);
+ const stars=(amount)=>{
+  c.save();c.fillStyle=theme.ink;
+  for(let i=0;i<amount;i++){
+   const x=(i*149+65)%700+10,y=(i*233+43)%695+10;
+   c.globalAlpha=(i%5+2)*.052;c.fillRect(x,y,i%7===0?3:1.5,i%7===0?3:1.5);
+  }c.restore();
+ };
+ switch(theme.id){
+  case 'aurora':
+   bloom(25,366,455,theme.glow,.25);bloom(683,165,358,theme.ink,.23);
+   for(let i=0;i<4;i++)paint(i%2?theme.ink:theme.glow,24-i*4,.085,curl([-80,421+i*25],[806,196+i*16],[232,82+i*37],[491,411+i*29]));
+   break;
+  case 'arcade':
+   bloom(358,578,540,theme.glow,.24);
+   for(let i=0;i<11;i++)paint(theme.ink,1.2,.21,p=>{p.moveTo(365+(i-5)*32,489);p.lineTo((i-5)*150+365,1090)});
+   for(let i=0;i<9;i++)paint(theme.glow,1.7,.34,p=>{p.moveTo(0,495+i*i*8.4);p.lineTo(w,495+i*i*8.4)});
+   paint(theme.ink,2,.16,p=>{p.moveTo(27,213);p.lineTo(74,213);p.lineTo(96,236);p.moveTo(693,213);p.lineTo(646,213);p.lineTo(624,236)});
+   break;
+  case 'sunset':{
+   bloom(555,415,505,theme.glow,.26);
+   const sun=c.createLinearGradient(0,180,0,510);sun.addColorStop(0,'#f4a67b63');sun.addColorStop(1,'#d6576b13');
+   c.fillStyle=sun;c.beginPath();c.arc(555,367,160,0,Math.PI*2);c.fill();
+   for(let i=0;i<7;i++)paint(theme.ink,1.3,.15,p=>{p.moveTo(18,520+i*19);p.lineTo(702,520+i*19)});
+   break;
+  }
+  case 'geometric':
+   bloom(687,239,510,theme.glow,.23);
+   shape(theme.ink,.11,[[0,184],[232,184],[0,566]]);shape(theme.glow,.16,[[720,201],[720,597],[481,616]]);
+   shape(theme.ink,.08,[[105,543],[230,571],[174,682],[38,642]]);
+   paint(theme.ink,2,.24,p=>{p.moveTo(-55,552);p.lineTo(179,247);p.moveTo(562,666);p.lineTo(773,398)});
+   break;
+  case 'orbit':
+   stars(63);bloom(400,425,422,theme.glow,.26);
+   paint(theme.ink,1.6,.33,orbit(360,437,332,155,-.44));
+   paint(theme.ink,1.1,.18,orbit(360,437,350,186,-.44));
+   paint(theme.glow,2.4,.38,orbit(372,460,277,129,.39));
+   bloom(83,553,30,theme.ink,.7);bloom(638,319,46,theme.glow,.8);
+   break;
+  case 'ink':
+   bloom(703,430,460,theme.glow,.38);bloom(21,570,355,theme.ink,.16);
+   for(let i=0;i<4;i++)paint(i%2?theme.ink:theme.glow,34-i*5,.11,curl([-90,570+i*21],[801,350+i*31],[234,629+i*21],[556,137+i*42]));
+   break;
+  case 'ocean':
+   bloom(174,284,495,theme.glow,.29);bloom(676,515,378,theme.ink,.12);
+   for(let i=0;i<6;i++)paint(theme.ink,2+i%2,.135,curl([-66,255+i*56],[787,286+i*56],[222,80+i*60],[401,540+i*12]));
+   break;
+ }
+ vtThemeKey=theme.id;return vtThemeCache;
+}
+function vtThemeMenu(){
+ const theme=videoTheme(vt?.theme);
+ return '<details id="vtThemePanel" class="vt-theme-panel"><summary>Nền video <span id="vtThemeName">'+esc(theme.name)+'</span></summary><div class="vt-theme-options" role="group" aria-label="Chọn nền video">'+VIDEO_THEMES.map(t=>'<button type="button" class="vt-theme-choice" data-vt="theme" data-video-theme-id="'+t.id+'" aria-pressed="'+(t.id===theme.id)+'"><i style="--swatch-top:'+t.top+';--swatch-mid:'+t.mid+';--swatch-glow:'+t.glow+';--swatch-ink:'+t.ink+'" aria-hidden="true"></i>'+esc(t.name)+'</button>').join('')+'</div></details>';
+}
+function vtChangeTheme(id){
+ if(!vt||vtExport||vtCapture?.finishing||!VIDEO_THEMES.some(t=>t.id===id)||vt.theme===id)return;
+ vtStopPlaybackCapture();
+ if(vtDownload){URL.revokeObjectURL(vtDownload.url);vtDownload=null}
+ vt.theme=id;vt.themeReplay=vtAudioReady&&vtTime>0;vtSelectedTheme=id;
+ try{localStorage.setItem('rubic-video-background',id)}catch{}
+ if(vtAudioReady)vtMessage=vt.themeReplay?'Đã đổi nền · Giữ nguyên vị trí đang xem':'Đã đổi nền';
+ vtUI();
+ if(vtPlaying&&vtTime===0)vtStartPlaybackCapture();
+}
 function vtDraw(canvas,time,project=vt,recording=false){
  if(!canvas||!project)return;const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,scale=w/720;const frame=videoAt(project.timeline,time),{scene:s,local,progress,step,aligning}=frame,n=project.snapshot.n,m=s.kind==='move'?s.m:null,pose=videoPose(frame);
- c.setTransform(scale,0,0,h/1280,0,0);const bg=c.createLinearGradient(0,0,720,1280);bg.addColorStop(0,'#102f43');bg.addColorStop(.6,'#0b192b');bg.addColorStop(1,'#09111e');c.fillStyle=bg;c.fillRect(0,0,720,1280);
+ const theme=videoTheme(project.theme);
+ c.setTransform(scale,0,0,h/1280,0,0);c.drawImage(vtBackdrop(theme),0,0);
+ canvas.dataset.videoTheme=theme.id;
  vtRound(c,35,34,650,70,23,videoStory(project.snapshot)?.light||'#183c4e');vtText(c,videoStory(project.snapshot)?.name||'◈ RUBIC  /  VIDEO TUTOR',58,69,25,videoStory(project.snapshot)?.hue||'#73eadf','800');vtText(c,n+' × '+n,660,69,26,'#ffffff','800','right');
  const story=videoStory(project.snapshot),accent=story?.hue||'#73eadf',layerCue=!!story&&frame.ready,quizBeat=videoQuizPresentation(s,local);
  const marks=n===3&&s.shapeFace&&!m&&quizBeat?.phase!=='question'?videoPatternMarks(s.before,s.shapeFace,s.patternMark):[];
@@ -2211,7 +2308,14 @@ function vtDraw(canvas,time,project=vt,recording=false){
  vtText(c,'rubic.aiautotool.com',360,1248,21,'#8cabbc','500','center');
 }
 function vtUI(){
- if(!vt||!$('#videoCanvas'))return;const storyButton=$('#vtStory');if(storyButton)storyButton.disabled=!!vtExport||vtLoading;const a=videoAt(vt.timeline,vtTime);$('#vtTime').textContent=vtClock(vtTime)+' / '+vtClock(vt.timeline.total);$('#vtStep').textContent='Bước '+a.step+'/'+vt.snapshot.moves.length;$('#vtSeek').max=vt.timeline.total;$('#vtSeek').value=vtTime;$('#vtToggle').textContent=vtPlaying?'Ⅱ Tạm dừng':'▶ Phát';$('#vtMute').textContent=vtMuted?'🔇':'🔊';$('#vtSpeed').textContent=vtRate+'×';$('#vtStatus').textContent=vtMessage;$('#vtExport').disabled=!!vtExport||vtLoading||!vtAudioReady||!!vtCapture?.finishing;$('#vtExport').hidden=!!vtDownload;$('#vtCaptureStatus').textContent=vtCapture?(vtCapture.finishing?'Đang hoàn tất tệp đã ghi…':vtCapture.recorder.state==='paused'?'Đã tạm dừng ghi · Phát tiếp để lưu':'Đang ghi trong lúc phát · Xem hết để tải ngay') : '';$('#vtExport').textContent=vtExport?'Đang xuất '+Math.floor(vtExport.time/vt.timeline.total*100)+'%':'⬇ Xuất video';$('#vtCancel').hidden=!vtExport;const link=$('#vtDownload');link.hidden=!vtDownload;if(vtDownload){link.href=vtDownload.url;link.download=vtDownload.name;link.textContent='Lưu '+vtDownload.name.split('.').at(-1).toUpperCase()+' · '+(vtDownload.bytes/1048576).toFixed(1)+' MB'}vtDraw($('#videoCanvas'),vtTime);
+ if(!vt||!$('#videoCanvas'))return;const storyButton=$('#vtStory');if(storyButton)storyButton.disabled=!!vtExport||vtLoading;const a=videoAt(vt.timeline,vtTime);
+ const activeTheme=videoTheme(vt.theme);const themeName=$('#vtThemeName');if(themeName)themeName.textContent=activeTheme.name;
+ const themePanel=$('#vtThemePanel');if(themePanel&&themePanel.dataset.activeTheme!==activeTheme.id+'/'+!!vtExport+'/'+!!vtCapture?.finishing){
+  themePanel.dataset.activeTheme=activeTheme.id+'/'+!!vtExport+'/'+!!vtCapture?.finishing;
+  themePanel.querySelectorAll('[data-video-theme-id]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.videoThemeId===activeTheme.id));button.disabled=!!vtExport||!!vtCapture?.finishing});
+ }
+ const replay=$('#vtThemeReplay');if(replay)replay.hidden=!vt.themeReplay||!!vtExport||!!vtCapture||!!vtDownload;
+ $('#vtTime').textContent=vtClock(vtTime)+' / '+vtClock(vt.timeline.total);$('#vtStep').textContent='Bước '+a.step+'/'+vt.snapshot.moves.length;$('#vtSeek').max=vt.timeline.total;$('#vtSeek').value=vtTime;$('#vtToggle').textContent=vtPlaying?'Ⅱ Tạm dừng':'▶ Phát';$('#vtMute').textContent=vtMuted?'🔇':'🔊';$('#vtSpeed').textContent=vtRate+'×';$('#vtStatus').textContent=vtMessage;$('#vtExport').disabled=!!vtExport||vtLoading||!vtAudioReady||!!vtCapture?.finishing;$('#vtExport').hidden=!!vtDownload;$('#vtCaptureStatus').textContent=vtCapture?(vtCapture.finishing?'Đang hoàn tất tệp đã ghi…':vtCapture.recorder.state==='paused'?'Đã tạm dừng ghi · Phát tiếp để lưu':'Đang ghi trong lúc phát · Xem hết để tải ngay') : '';$('#vtExport').textContent=vtExport?'Đang xuất '+Math.floor(vtExport.time/vt.timeline.total*100)+'%':'⬇ Xuất video';$('#vtCancel').hidden=!vtExport;const link=$('#vtDownload');link.hidden=!vtDownload;if(vtDownload){link.href=vtDownload.url;link.download=vtDownload.name;link.textContent='Lưu '+vtDownload.name.split('.').at(-1).toUpperCase()+' · '+(vtDownload.bytes/1048576).toFixed(1)+' MB'}vtDraw($('#videoCanvas'),vtTime);
 }
 function vtPlaySound(){
  if(!vt||!vtPlaying||!vtCtx||vtCtx.state!=='running')return;const a=videoAt(vt.timeline,vtTime),s=a.scene,key=s.key+':'+s.index+':'+s.kind;
@@ -2300,7 +2404,7 @@ function vtOpen(teach=false,validatedEditor=false){
 function vtStart(snapshot,context){
  const timeline=videoTimeline(snapshot);
  playing=false;nxPlaying=false;stopVerify();if('speechSynthesis'in window)speechSynthesis.cancel();pauseSound();
- vt={snapshot,timeline,...context};vtTime=0;vtRate=1;vtMuted=false;vtAudioReady=false;vtMessage='Đang chuẩn bị…';vtLoading=true;vtEpoch++;go('video');vtLoadAudio(vtEpoch);
+ vt={snapshot,timeline,theme:vtSelectedTheme,themeReplay:false,...context};vtTime=0;vtRate=1;vtMuted=false;vtAudioReady=false;vtMessage='Đang chuẩn bị…';vtLoading=true;vtEpoch++;go('video');vtLoadAudio(vtEpoch);
 }
 function vtOpenClassic(id){
  if(current!=='video-lessons'||animating||nxMoving||busy||nxBusy)return;
@@ -2311,14 +2415,14 @@ function vtRotateStory(){
  vtStopPlaybackCapture();vtPause();vtAudioStop();
  if(vtDownload){URL.revokeObjectURL(vtDownload.url);vtDownload=null}
  vt.snapshot={...vt.snapshot,story:(vt.snapshot.story+1)%VIDEO_STORIES.length};
- vt.timeline=videoTimeline(vt.snapshot);vtTime=0;vtEpoch++;vtLoading=true;vtAudioReady=false;vtMessage='Đang chuẩn bị cách kể mới…';
+ vt.timeline=videoTimeline(vt.snapshot);vt.themeReplay=false;vtTime=0;vtEpoch++;vtLoading=true;vtAudioReady=false;vtMessage='Đang chuẩn bị cách kể mới…';
  vtRender();vtLoadAudio(vtEpoch);
 }
 function vtRender(){
  if(!vt){go('solve');return}current='video';document.body.classList.remove('game-solve','game-scan','game-train');document.body.classList.add('game-video');
  const chapters=vt.timeline.scenes.filter(s=>s.chapter),story=videoStory(vt.snapshot);
  const chapterPicker=chapters.length?'<select id="vtChapters" class="vt-chapters" aria-label="Đến mốc trong bài"><option value="">Đến mốc trong bài…</option>'+chapters.map(s=>'<option value="'+s.chapter+'">'+esc(s.title)+'</option>').join('')+'</select>':'';
- app.innerHTML='<section class="video-player"><div class="vt-top"><button data-vt="back" aria-label="Quay lại">‹</button><div><strong>Video hướng dẫn</strong><small>Rubik '+vt.snapshot.n+'×'+vt.snapshot.n+(story?' · '+esc(story.name):chapters.length?' · theo hình và công thức':' · lời giải của bạn')+'</small></div><button data-vt="fullscreen" aria-label="Toàn màn hình">⛶</button></div><div class="vt-screen"><canvas id="videoCanvas" width="720" height="1280" aria-label="Video Rubik 3D và phụ đề"></canvas></div><div class="vt-controls">'+(story?'<div class="vt-chapter-row">'+chapterPicker+'<button id="vtStory" data-vt="story" aria-label="Đổi kịch bản">↻ Đổi cách kể</button></div>':chapterPicker)+'<input id="vtSeek" type="range" min="0" step=".02" value="0" aria-label="Tua video"><div class="vt-times"><span id="vtTime"></span><span id="vtStep"></span></div><div class="vt-transport"><button data-vt="mute" id="vtMute">🔊</button><button data-vt="prev" aria-label="Cảnh trước">⏮</button><button data-vt="toggle" id="vtToggle">▶ Phát</button><button data-vt="next" aria-label="Cảnh sau">⏭</button><button data-vt="speed" id="vtSpeed">1×</button></div><button class="primary wide" data-vt="export" id="vtExport">⬇ Xuất video</button><button data-vt="cancel" id="vtCancel" hidden>Hủy xuất</button><a class="vt-download" id="vtDownload" hidden>Lưu video</a><small id="vtCaptureStatus"></small><small id="vtStatus" role="status"></small>'+(vt.classic?'':'<button class="vt-back" data-vt="sync">Giải từng bước tại vị trí này →</button>')+'</div></section>';
+ app.innerHTML='<section class="video-player"><div class="vt-top"><button data-vt="back" aria-label="Quay lại">‹</button><div><strong>Video hướng dẫn</strong><small>Rubik '+vt.snapshot.n+'×'+vt.snapshot.n+(story?' · '+esc(story.name):chapters.length?' · theo hình và công thức':' · lời giải của bạn')+'</small></div><button data-vt="fullscreen" aria-label="Toàn màn hình">⛶</button></div><div class="vt-screen"><canvas id="videoCanvas" width="720" height="1280" aria-label="Video Rubik 3D và phụ đề"></canvas></div><div class="vt-controls">'+(story?'<div class="vt-chapter-row">'+chapterPicker+'<button id="vtStory" data-vt="story" aria-label="Đổi kịch bản">↻ Đổi cách kể</button></div>':chapterPicker)+'<input id="vtSeek" type="range" min="0" step=".02" value="0" aria-label="Tua video"><div class="vt-times"><span id="vtTime"></span><span id="vtStep"></span></div><div class="vt-transport"><button data-vt="mute" id="vtMute">🔊</button><button data-vt="prev" aria-label="Cảnh trước">⏮</button><button data-vt="toggle" id="vtToggle">▶ Phát</button><button data-vt="next" aria-label="Cảnh sau">⏭</button><button data-vt="speed" id="vtSpeed">1×</button></div>'+vtThemeMenu()+'<button id="vtThemeReplay" class="secondary wide" data-vt="theme-replay" hidden>↺ Phát từ đầu để lưu nền này</button><button class="primary wide" data-vt="export" id="vtExport">⬇ Xuất video</button><button data-vt="cancel" id="vtCancel" hidden>Hủy xuất</button><a class="vt-download" id="vtDownload" hidden>Lưu video</a><small id="vtCaptureStatus"></small><small id="vtStatus" role="status"></small>'+(vt.classic?'':'<button class="vt-back" data-vt="sync">Giải từng bước tại vị trí này →</button>')+'</div></section>';
  $('#vtSeek').addEventListener('input',e=>vtSeek(+e.target.value));
  $('#vtChapters')?.addEventListener('change',e=>{const chapter=vt.timeline.scenes.find(s=>s.chapter===e.target.value);if(chapter)vtSeek(chapter.start);e.target.value=''});vtUI();
 }
@@ -2521,6 +2625,9 @@ function vtHandle(b){
  if(a==='cancel'){vtCancelExport();return true}if(vtExport){toast('Đang xuất video.');return true}
  if(a==='back'||a==='sync')vtBack(a==='sync');
  else if(a==='story')vtRotateStory();
+ else if(a==='theme')vtChangeTheme(b.dataset.videoThemeId);
+ else if(a==='theme-replay'){vt.themeReplay=false;vtPause();vtSeek(0);vtPlay()}
+
  else if(a==='toggle')vtPlaying?vtPause():vtPlay();
  else if(a==='mute'){vtMuted=!vtMuted;vtEnsureMonitor();vtUI()}
  else if(a==='speed'){if(vtCapture&&!vtCapture.finishing)vtStopPlaybackCapture();vtRate=vtRate===1?.75:vtRate===.75?1.25:vtRate===1.25?1.5:1;vtStamp=performance.now();vtAudioStop();vtUI()}
