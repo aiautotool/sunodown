@@ -443,11 +443,23 @@ try{
  assert(await evaluate("document.querySelector('#vtChapterNotice').textContent.includes('Đã đúng hướng')&&document.querySelector('#vtStep').textContent==='Bước 1/7'&&document.querySelector('#videoCanvas').dataset.orientPhase==='aligned'"),'stops at the exact 1/7 state before the cross formula lecture');
  const heldAt=await evaluate("document.querySelector('#vtSeek').value"); await sleep(160);
  assert(await evaluate("document.querySelector('#vtSeek').value==="+JSON.stringify(heldAt)),'does not advance while learner checks the real cube');
+
+ const replayName=await evaluate("document.querySelector('#vtChapterReplay').textContent");
+ assert(replayName.includes('Căn hai cạnh vàng')&&!replayName.includes('Đã đúng hướng'),'stopped boundary offers the chapter the learner just watched, not the upcoming one: '+replayName);
+ await clickTrusted('#vtChapterReplay');
+ await until(()=>evaluate("document.querySelector('#vtChapterReplayStatus').textContent.includes('Đang xem lại')&&document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"));
+ assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 0/7'&&!document.querySelector('#vtCaptureStatus').textContent"),'real 3D state rewinds to the chapter start without recording a truncated export');
+ await evaluate("document.querySelector('#vtChapterPause').click()");
+ assert(await evaluate("document.querySelector('#vtChapterPause').getAttribute('aria-pressed')==='false'"),'one-shot replay never forces auto-pause on');
+ await until(()=>evaluate("document.querySelector('#vtChapterReplayStatus').textContent.includes('Đã xem lại xong')"),30000);
+ assert(await evaluate("document.querySelector('#vtSeek').value==="+JSON.stringify(heldAt)+"&&document.querySelector('#vtStep').textContent==='Bước 1/7'"),'replay stops at the chapter boundary, with the same aligned cube');
+ assert(await evaluate("document.querySelector('#vtChapterReplay').textContent==="+JSON.stringify(replayName)),'repeat keeps the previous chapter available');
+ console.log('Chapter replay: real angled L state rewinds then stops at the exact next boundary; full-capture protection remains active');
  await evaluate("document.querySelector('#vtToggle').click()");
  await until(()=>evaluate("Number(document.querySelector('#vtSeek').value)>"+(Number(heldAt)+.04)));
  await evaluate("document.querySelector('#vtToggle').click()");
  assert(await evaluate("document.querySelector('#vtChapterNotice').hidden"),'resuming starts new chapter without re-pausing or leaving stale notice');
- await evaluate("document.querySelector('#vtChapterPause').click()");
+ assert(await evaluate("document.querySelector('#vtChapterReplayStatus').hidden"),'normal resume clears the replay message');
  console.log('Chapter pause: optional default off, exact 1/7 state, stable hold, deliberate resume');
  await clickTrusted('#vtOrientMore');
  if(process.env.RUNNER_TEMP){
