@@ -50,6 +50,34 @@ jobs:
           name: Rubic-Android-debug
           path: rubic-native/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
+      - name: Provision Android emulator for the design checkpoint
+        if: github.ref == 'refs/heads/rubic-native/v0.4-web-design'
+        timeout-minutes: 7
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --max-time 180 https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o "$RUNNER_TEMP/android-cli.zip"
+          printf '%s  %s\n' '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258' "$RUNNER_TEMP/android-cli.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/android-cli.zip" -d "$RUNNER_TEMP/android-cli"
+          sdk="$ANDROID_HOME"
+          mv "$RUNNER_TEMP/android-cli/cmdline-tools" "$sdk/cmdline-tools/rubic-design"
+          tools="$sdk/cmdline-tools/rubic-design/bin"
+          "$tools/sdkmanager" --sdk_root="$sdk" --licenses < <(yes)
+          "$tools/sdkmanager" --sdk_root="$sdk" "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" < <(yes)
+          echo "$tools" >> "$GITHUB_PATH"
+          echo "$sdk/platform-tools" >> "$GITHUB_PATH"
+      - name: Open home, video library and real lesson at 390 dp
+        if: github.ref == 'refs/heads/rubic-native/v0.4-web-design'
+        timeout-minutes: 10
+        working-directory: rubic-native
+        shell: bash
+        run: bash smoke/android_design.sh "$RUNNER_TEMP/rubic-design"
+      - uses: actions/upload-artifact@v4
+        if: always() && github.ref == 'refs/heads/rubic-native/v0.4-web-design'
+        with:
+          name: Rubic-Android-Web-Design
+          path: ${{ runner.temp }}/rubic-design/
+          if-no-files-found: warn
   ios:
     runs-on: macos-15
     timeout-minutes: 35

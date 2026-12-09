@@ -13,11 +13,13 @@ import 'lesson.dart';
 import 'platform.dart';
 import 'solver.dart';
 import 'video_export.dart';
+import 'web_design.dart';
 
 void main() => runApp(const RubicApp());
 
 class RubicApp extends StatefulWidget {
-  const RubicApp({super.key});
+  const RubicApp({super.key, this.lessonSource = Lesson.load});
+  final Future<List<Lesson>> Function() lessonSource;
   @override
   State<RubicApp> createState() => _RubicAppState();
 }
@@ -50,16 +52,9 @@ class _RubicAppState extends State<RubicApp> with WidgetsBindingObserver {
   Widget build(BuildContext c) => MaterialApp(
     title: 'Rubic',
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      brightness: Brightness.dark,
-      useMaterial3: true,
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xff5ce7cf),
-        brightness: Brightness.dark,
-      ),
-      scaffoldBackgroundColor: const Color(0xff101925),
-    ),
+    theme: RubicDesign.theme(),
     home: HomePage(
+      lessonSource: widget.lessonSource,
       keepScreen: keepScreen,
       onKeep: (v) {
         setState(() => keepScreen = v);
@@ -70,7 +65,13 @@ class _RubicAppState extends State<RubicApp> with WidgetsBindingObserver {
 }
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.keepScreen, required this.onKeep});
+  const HomePage({
+    super.key,
+    required this.keepScreen,
+    required this.onKeep,
+    required this.lessonSource,
+  });
+  final Future<List<Lesson>> Function() lessonSource;
   final bool keepScreen;
   final ValueChanged<bool> onKeep;
   @override
@@ -78,170 +79,392 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  late final Future<List<Lesson>> lessons = Lesson.load();
-  var size = 3;
+  static const groups = <String, List<String>>{
+    'Luyện lỗi thường gặp': [
+      'white-check-a',
+      'white-check-b',
+      'yellow-l-orient',
+    ],
+    'Hai tầng đầu': ['white-cross', 'white-layer', 'middle'],
+    'Dấu cộng vàng': [
+      'yellow-cross-dot',
+      'yellow-cross-el',
+      'yellow-cross-line',
+    ],
+    'Cá vàng và bước cuối': ['fish', 'fish-mirror', 'last-permutation'],
+  };
+  late final Future<List<Lesson>> lessons = widget.lessonSource();
+  final seen = <String>{};
+  int size = 3, tab = 0, recallRound = 0;
+  bool library = false, recall = false;
+  String? recallChoice;
   void open(Widget page) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
 
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: const Text('RUBIC.'),
-      actions: [
-        IconButton(
-          tooltip: 'Cài đặt',
-          icon: const Icon(Icons.settings_outlined),
-          onPressed: () {
-            showModalBottomSheet<void>(
-              context: context,
-              builder: (context) {
-                var v = widget.keepScreen;
-                return StatefulBuilder(
-                  builder: (c, refresh) => SafeArea(
-                    child: SwitchListTile(
-                      title: const Text('Giữ màn hình sáng'),
-                      subtitle: const Text('Chỉ trong lúc đang dùng Rubic'),
-                      value: v,
-                      onChanged: (on) {
-                        refresh(() => v = on);
-                        widget.onKeep(on);
-                      },
-                    ),
-                  ),
-                );
-              },
-            );
-          },
-        ),
-      ],
-    ),
-    body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-        children: [
-          Card(
-            color: const Color(0xff183640),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    'Học giải Rubik 3D',
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Nghe lời hướng dẫn tiếng Việt và tập theo từng nước.',
-                  ),
-                  const SizedBox(height: 10),
-                  SizedBox(
-                    height: 142,
-                    child: CubeView(cube: RubikCube.solved(3)),
-                  ),
-                  FilledButton.icon(
-                    onPressed: () => open(LibraryPage(lessons)),
-                    icon: const Icon(Icons.play_lesson),
-                    label: const Text('Chọn bài học 3×3'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text('Chơi tự do', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 6,
-            children: [2, 3, 4, 5]
-                .map(
-                  (n) => ChoiceChip(
-                    label: Text('$n×$n'),
-                    selected: n == size,
-                    onSelected: (_) => setState(() => size = n),
-                  ),
-                )
-                .toList(),
-          ),
-          OutlinedButton.icon(
-            icon: const Icon(Icons.view_in_ar),
-            label: Text('Mở khối $size×$size'),
-            onPressed: () => open(CubePage(size: size)),
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.document_scanner_outlined),
-            title: const Text('Quét sáu mặt Rubik'),
-            subtitle: const Text('Chụp và rà màu trên thiết bị'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () async {
-              final result = await Navigator.of(context).push<ColorReview>(
-                MaterialPageRoute(builder: (_) => const CameraScanPage()),
-              );
-              if (mounted && result != null) open(ImportPage(review: result));
-            },
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.palette_outlined),
-            title: const Text('Nhập màu khối thật'),
-            subtitle: const Text('Giải 3×3 trực tiếp trên thiết bị'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => open(const ImportPage()),
-          ),
-        ],
-      ),
+  void select(int i) => setState(() {
+    tab = i;
+    library = false;
+    recall = false;
+    recallChoice = null;
+  });
+
+  void openLibrary() => setState(() {
+    tab = 0;
+    library = true;
+    recall = false;
+    recallChoice = null;
+  });
+
+  void runLesson(Lesson l, {bool practice = false}) => open(
+    CubePage(
+      size: 3,
+      lesson: l,
+      startPractice: practice,
+      onCompleted: () {
+        if (mounted && !seen.contains(l.id)) setState(() => seen.add(l.id));
+      },
     ),
   );
-}
 
-class LibraryPage extends StatelessWidget {
-  const LibraryPage(this.lessons, {super.key});
-  final Future<List<Lesson>> lessons;
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Học theo hình')),
-    body: FutureBuilder<List<Lesson>>(
-      future: lessons,
-      builder: (context, s) {
-        if (s.hasError)
-          return const Center(child: Text('Không mở được thư viện bài học.'));
-        if (!s.hasData) return const Center(child: CircularProgressIndicator());
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
-          children: [
-            for (final l in s.data!)
-              Card(
-                child: ListTile(
-                  leading: CircleAvatar(
-                    backgroundColor: const Color(0xff203849),
-                    child: Icon(
-                      l.id.contains('fish')
-                          ? Icons.lightbulb_outline
-                          : Icons.grid_view_rounded,
-                    ),
-                  ),
-                  title: Text(l.title),
-                  subtitle: Text(l.detail),
-                  trailing: const Icon(Icons.play_circle_outline),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => CubePage(size: 3, lesson: l),
-                    ),
+  Future<void> scan() async {
+    final result = await Navigator.of(context).push<ColorReview>(
+      MaterialPageRoute(builder: (_) => const CameraScanPage()),
+    );
+    if (mounted && result != null) open(ImportPage(review: result));
+  }
+
+  Widget tools() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      FilledButton.icon(
+        onPressed: scan,
+        icon: const Icon(Icons.document_scanner_outlined),
+        label: const Text('Quét sáu mặt Rubik'),
+      ),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
+        onPressed: () => open(const ImportPage()),
+        icon: const Icon(Icons.palette_outlined),
+        label: const Text('Nhập màu khối thật'),
+      ),
+    ],
+  );
+
+  Widget picker() => RubicSizePicker(size, (n) => setState(() => size = n));
+
+  Widget playground() => OutlinedButton.icon(
+    icon: const Icon(Icons.view_in_ar),
+    label: Text('Mở khối $size×$size'),
+    onPressed: () => open(CubePage(size: size)),
+  );
+
+  Widget lessonData(Widget Function(List<Lesson>) builder) =>
+      FutureBuilder<List<Lesson>>(
+        future: lessons,
+        builder: (context, s) {
+          if (s.hasError) return const Text('Không mở được thư viện bài học.');
+          if (!s.hasData)
+            return const Center(child: CircularProgressIndicator());
+          return builder(s.data!);
+        },
+      );
+
+  Widget groupList(
+    List<Lesson> lessons, {
+    bool practice = false,
+    bool errors = true,
+  }) {
+    final lessonsById = {for (final lesson in lessons) lesson.id: lesson};
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final group in groups.entries)
+          if (errors || group.key != 'Luyện lỗi thường gặp') ...[
+            const SizedBox(height: 24),
+            Text(
+              group.key,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 8),
+            for (final id in group.value)
+              if (lessonsById.containsKey(id))
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: RubicLessonTile(
+                    lessonsById[id]!,
+                    () => runLesson(lessonsById[id]!, practice: practice),
+                    key: ValueKey('lesson-$id'),
                   ),
                 ),
-              ),
           ],
-        );
-      },
+      ],
+    );
+  }
+
+  Widget recallCard(List<Lesson> lessons) {
+    final l = lessons.firstWhere(
+      (l) => l.id == (recallRound.isEven ? 'fish' : 'fish-mirror'),
+    );
+    final correct = recallChoice == l.id;
+    Widget message(String msg) =>
+        Text(msg, style: const TextStyle(color: RubicDesign.muted));
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xff1c2840),
+        border: Border.all(color: const Color(0xff485773)),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Nhìn Cá vàng, nhớ công thức',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 5),
+          message('Đoán tên từ khối thật trước khi nghe Rubi và xem dãy xoay.'),
+          const SizedBox(height: 9),
+          if (!recall)
+            FilledButton(
+              onPressed: () => setState(() {
+                recall = true;
+                recallChoice = null;
+              }),
+              child: const Text('Bắt đầu luyện Cá vàng'),
+            )
+          else ...[
+            Center(
+              child: StickerGrid(
+                size: 3,
+                width: 63,
+                stickers: l.start.stickers.substring(27, 36),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 8,
+              children: [
+                OutlinedButton(
+                  onPressed: () => setState(() => recallChoice = 'fish'),
+                  child: const Text('Sune'),
+                ),
+                OutlinedButton(
+                  onPressed: () => setState(() => recallChoice = 'fish-mirror'),
+                  child: const Text('Anti-Sune'),
+                ),
+              ],
+            ),
+            if (recallChoice != null) ...[
+              const SizedBox(height: 8),
+              Semantics(
+                liveRegion: true,
+                child: message(
+                  correct
+                      ? 'Đúng rồi! Mở bài để tập công thức.'
+                      : 'Chưa đúng. Nhìn lại vị trí góc vàng rồi thử lại.',
+                ),
+              ),
+            ],
+            if (correct)
+              FilledButton(
+                onPressed: () => runLesson(l),
+                child: const Text('Xem bài này'),
+              ),
+            TextButton(
+              onPressed: () => setState(() {
+                recallRound++;
+                recallChoice = null;
+              }),
+              child: const Text('Đổi mẫu Cá vàng'),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  List<Widget> page() {
+    if (library)
+      return [
+        OutlinedButton(
+          onPressed: () => select(0),
+          child: const Text('‹ Trang chủ'),
+        ),
+        const SizedBox(height: 24),
+        const RubicHeading(
+          '9 BÀI CỔ ĐIỂN · LUYỆN LỖI',
+          'Học giải theo video',
+          '3×3',
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Chọn mẫu để nghe công thức và xem khối mẫu xoay. Không cần quét hoặc nhập màu.',
+          style: TextStyle(color: RubicDesign.muted, fontSize: 13),
+        ),
+        const SizedBox(height: 22),
+        lessonData(
+          (ls) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              recallCard(ls),
+              const SizedBox(height: 16),
+              groupList(ls),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        const Text(
+          'Bạn muốn giải khối thật?',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800),
+        ),
+        const SizedBox(height: 8),
+        tools(),
+      ];
+    if (tab == 1)
+      return [
+        const RubicHeading('BẢN ĐỒ KỸ NĂNG', 'Hành trình học', '3×3'),
+        const SizedBox(height: 8),
+        const Text(
+          'Bắt đầu từ hai tầng đầu, nhận mặt vàng, rồi tập đổi chỗ tầng cuối.',
+          style: TextStyle(color: RubicDesign.muted),
+        ),
+        lessonData((ls) => groupList(ls, errors: false)),
+      ];
+    if (tab == 2)
+      return [
+        RubicHeading('CHƠI VÀ THỰC HÀNH', 'Luyện tập', '$size×$size'),
+        const SizedBox(height: 14),
+        picker(),
+        const SizedBox(height: 10),
+        playground(),
+        lessonData((ls) => groupList(ls, practice: true)),
+      ];
+    if (tab == 3)
+      return [
+        const RubicHeading('CAMERA · NHẬP MÀU', 'Rubik thật', '3×3'),
+        const SizedBox(height: 8),
+        const Text(
+          'Chụp sáu mặt hoặc tự chọn màu. Kiểm tra màu trên điện thoại trước khi giải.',
+          style: TextStyle(color: RubicDesign.muted),
+        ),
+        const SizedBox(height: 14),
+        tools(),
+      ];
+    if (tab == 4)
+      return [
+        const RubicHeading('HỒ SƠ NGƯỜI CHƠI', 'Thành tích', '★'),
+        const SizedBox(height: 12),
+        Text(
+          '${seen.length}/12 bài mẫu đã xem hết trong phiên này',
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Kết quả ở đây chỉ tính phiên đang mở.',
+          style: TextStyle(color: RubicDesign.muted),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton(
+          onPressed: openLibrary,
+          child: const Text('Chọn bài video'),
+        ),
+        const SizedBox(height: 18),
+        screenToggle(),
+      ];
+    return [
+      const RubicHeading('RUBIC QUEST', 'Hành trình\nchinh phục Rubik', '3×3'),
+      const SizedBox(height: 13),
+      RubicHero(openLibrary),
+      const SizedBox(height: 26),
+      picker(),
+      const SizedBox(height: 16),
+      playground(),
+      const SizedBox(height: 16),
+      const Text(
+        'Giải khối thật',
+        style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
+      ),
+      const SizedBox(height: 9),
+      tools(),
+    ];
+  }
+
+  Widget screenToggle() => SwitchListTile(
+    title: const Text('Giữ màn hình sáng'),
+    subtitle: const Text('Chỉ trong lúc đang dùng Rubic'),
+    value: widget.keepScreen,
+    onChanged: widget.onKeep,
+  );
+
+  @override
+  Widget build(BuildContext context) => PopScope(
+    canPop: !library && tab == 0,
+    onPopInvokedWithResult: (didPop, _) {
+      if (!didPop) select(0);
+    },
+    child: Scaffold(
+      appBar: AppBar(
+        toolbarHeight: 50,
+        titleSpacing: 12,
+        title: const FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.centerLeft,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.diamond_outlined, color: RubicDesign.cyan, size: 18),
+              SizedBox(width: 7),
+              Text(
+                'RUBIC',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 2,
+                  fontSize: 20,
+                ),
+              ),
+              Text(
+                '.',
+                style: TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: RubicDesign.cyan,
+                  fontSize: 21,
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          if (MediaQuery.sizeOf(context).width >= 350)
+            const RubicKicker('RUBIC MOBILE'),
+          const SizedBox(width: 5),
+          IconButton(
+            tooltip: 'Cài đặt màn hình',
+            icon: const Icon(Icons.settings_outlined, color: RubicDesign.cyan),
+            onPressed: () => select(4),
+          ),
+          const SizedBox(width: 5),
+        ],
+      ),
+      body: RubicPageBody(key: ValueKey('$tab/$library'), children: page()),
+      bottomNavigationBar: RubicNav(tab, select),
     ),
   );
 }
 
 class CubePage extends StatefulWidget {
-  const CubePage({super.key, required this.size, this.lesson});
+  const CubePage({
+    super.key,
+    required this.size,
+    this.lesson,
+    this.startPractice = false,
+    this.onCompleted,
+  });
   final int size;
   final Lesson? lesson;
+  final bool startPractice;
+  final VoidCallback? onCompleted;
   @override
   State<CubePage> createState() => _CubePageState();
 }
@@ -252,8 +475,10 @@ class _CubePageState extends State<CubePage>
   late final AnimationController anim;
   final history = <Move>[];
   Move? turning;
+  final playedMoves = <int>{};
   int cursor = 0, epoch = 0;
-  bool running = false, practice = false, muted = false, showBefore = false;
+  bool running = false, muted = false, showBefore = false;
+  late bool practice = widget.startPractice;
   List<RubikCube> get snapshots {
     final l = widget.lesson!;
     final state = [l.start];
@@ -329,9 +554,14 @@ class _CubePageState extends State<CubePage>
     if (!mounted || cursor != thisStep || autoplay != null && autoplay != epoch)
       return;
     if (await rotate(m) && mounted) {
-      setState(() => cursor++);
-      if (cursor == l.moves.length && !muted)
-        unawaited(NativePlatform.voice(l.finisher));
+      setState(() {
+        playedMoves.add(thisStep);
+        cursor++;
+      });
+      if (playedMoves.length == l.moves.length) widget.onCompleted?.call();
+      if (cursor == l.moves.length) {
+        if (!muted) unawaited(NativePlatform.voice(l.finisher));
+      }
     }
   }
 
@@ -392,7 +622,27 @@ class _CubePageState extends State<CubePage>
     final nextMove = l != null && !complete ? l.moves[cursor] : null;
     return Scaffold(
       appBar: AppBar(
-        title: Text(l?.title ?? 'Khối ${widget.size}×${widget.size}'),
+        title: l == null
+            ? Text('Khối ${widget.size}×${widget.size}')
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text(
+                    'Video hướng dẫn',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                  ),
+                  Text(
+                    l.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: RubicDesign.muted,
+                    ),
+                  ),
+                ],
+              ),
         actions: [
           if (l != null && l.moves.isNotEmpty)
             IconButton(
@@ -425,7 +675,7 @@ class _CubePageState extends State<CubePage>
           padding: const EdgeInsets.all(14),
           children: [
             SizedBox(
-              height: 325,
+              height: (MediaQuery.sizeOf(c).height * .39).clamp(200.0, 380.0),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(20),
@@ -451,6 +701,7 @@ class _CubePageState extends State<CubePage>
             const Text(
               'Kéo để xem các mặt · Chạm hai lần để về góc ban đầu',
               textAlign: TextAlign.center,
+              style: TextStyle(color: RubicDesign.muted, fontSize: 11),
             ),
             const SizedBox(height: 12),
             if (l == null) ...[
@@ -499,15 +750,80 @@ class _CubePageState extends State<CubePage>
                 ],
               ),
             ] else ...[
-              LinearProgressIndicator(value: length == 0 ? 1 : cursor / length),
-              const SizedBox(height: 8),
-              Text(
-                complete
-                    ? 'Đã hoàn thành'
-                    : 'Nước ${cursor + 1}/$length · ${nextMove!.notation}',
-                style: Theme.of(c).textTheme.titleLarge,
+              if (length > 0)
+                Slider(
+                  label: 'Nước $cursor/$length',
+                  value: cursor.toDouble(),
+                  min: 0,
+                  max: length.toDouble(),
+                  divisions: length,
+                  onChanged: turning == null && !running
+                      ? (at) {
+                          if (at.round() != cursor) jump(at.round());
+                        }
+                      : null,
+                ),
+              Container(
+                padding: const EdgeInsets.all(11),
+                decoration: BoxDecoration(
+                  color: const Color(0xff132536),
+                  border: Border.all(color: const Color(0xff2a4a58)),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    if (nextMove != null) ...[
+                      Container(
+                        constraints: const BoxConstraints(
+                          minWidth: 56,
+                          minHeight: 49,
+                        ),
+                        alignment: Alignment.center,
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xff153c48),
+                          border: Border.all(color: const Color(0xff3d8990)),
+                          borderRadius: BorderRadius.circular(11),
+                        ),
+                        child: Text(
+                          nextMove.notation,
+                          style: const TextStyle(
+                            color: RubicDesign.cyan,
+                            fontSize: 25,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                    ],
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            complete
+                                ? 'Đã hoàn thành'
+                                : 'Nước ${cursor + 1}/$length',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          if (nextMove != null)
+                            Text(
+                              nextMove.instruction,
+                              style: const TextStyle(
+                                fontSize: 13,
+                                color: RubicDesign.muted,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              if (!complete) Text(nextMove!.instruction),
+              const SizedBox(height: 8),
               if (l.chapters.isNotEmpty)
                 Wrap(
                   spacing: 5,
@@ -561,7 +877,7 @@ class _CubePageState extends State<CubePage>
                       onPressed: turning == null && !running
                           ? () => setState(() => showBefore = !showBefore)
                           : null,
-                      child: Text(showBefore ? 'Xem sau' : 'Xem trước'),
+                      child: Text(showBefore ? 'Sau xoay' : 'Trước xoay'),
                     ),
                   if (complete)
                     TextButton(
