@@ -107,6 +107,30 @@ try{
  if(process.env.RUNNER_TEMP)writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-pattern-fish.png'),Buffer.from(markedFish.png,'base64'));
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('.video-library-back')"));
+ // Open a copied Anti-Sune link as a recipient, including a fresh navigation.
+ const shared=new URL(target.href);shared.hash='video-lessons/fish-mirror';
+ const incoming=new URL(shared.href);incoming.searchParams.set('lessonEntryTest','1');
+ await send('Page.navigate',{url:incoming.href});
+ await until(()=>evaluate("document.querySelector('#videoSharedTitle')?.textContent==='Cá vàng đối xứng · Anti-Sune'"));
+ assert(await evaluate("!document.querySelector('#videoCanvas')&&document.querySelector('.video-library-link button').dataset.classicId==='fish-mirror'"),'shared lesson waits for a click before playing');
+ await clickTrusted('.video-library-link button');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ assert(await evaluate("document.querySelector('#vtChapters').options[1].value==='fish-mirror'"),'shared route opens the exact sample');
+ await evaluate("window.copiedLesson='';Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>window.copiedLesson=text}})");
+ await clickTrusted('[data-vt=copy-lesson]');
+ await until(()=>evaluate("window.copiedLesson==="+JSON.stringify(shared.href)));
+ await evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw new Error('denied')}}})");
+ await clickTrusted('[data-vt=copy-lesson]');
+ await until(()=>evaluate("document.querySelector('#vtShareField').hidden===false&&document.querySelector('#vtShareUrl').value==="+JSON.stringify(shared.href)));
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("location.hash==='#video-lessons/fish-mirror'&&!!document.querySelector('#videoSharedTitle')"));
+ await evaluate("location.hash='video-lessons/yellow-l-orient'");
+ await until(()=>evaluate("document.querySelector('.video-library-link button')?.dataset.errorId==='yellow-l-orient'"));
+ await evaluate("location.hash='video-lessons/not-a-real-lesson'");
+ await until(()=>evaluate("document.querySelector('.video-library-link')?.textContent.includes('Không tìm thấy')&&document.querySelectorAll('[data-classic-id]').length===9"));
+ await evaluate("location.hash='video-lessons'");
+ await until(()=>evaluate("!document.querySelector('.video-library-link')&&document.querySelectorAll('[data-classic-id]').length===9"));
+ console.log('Public lesson links: exact fresh entry, autoplay opt-in, clean copied URL, fallback, back, yellow L and unknown ID');
  // Real 3×3 white-cross practice at a phone-sized viewport.
  await clickTrusted('[data-classic-id=white-cross]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
