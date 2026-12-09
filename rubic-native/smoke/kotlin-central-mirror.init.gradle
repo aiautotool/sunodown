@@ -1,0 +1,19 @@
+// CI only: use the Google-hosted Maven Central mirror for Kotlin
+// dependencies of the pinned Flutter SDK's included Gradle build.
+// Keep the default Plugin Portal for plugin markers and other groups.
+gradle.beforeSettings { settings ->
+    if (settings.settingsDir.canonicalFile != new File(System.getenv('RUNNER_TEMP'), 'flutter/packages/flutter_tools/gradle').canonicalFile) {
+        return
+    }
+    settings.pluginManagement.repositories {
+        maven {
+            name = 'GoogleCentralKotlinMirror'
+            url = uri('https://maven-central.storage-download.googleapis.com/maven2/')
+            content {
+                includeGroup('org.jetbrains.kotlin')
+                includeGroup('org.jetbrains.kotlinx')
+            }
+        }
+        gradlePluginPortal()
+    }
+}

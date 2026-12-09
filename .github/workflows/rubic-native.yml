@@ -36,6 +36,11 @@ jobs:
           git clone --quiet --depth 1 --branch 3.50.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = "$FLUTTER_REVISION"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Configure Maven Central mirror for Flutter Kotlin build dependencies
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cp rubic-native/smoke/kotlin-central-mirror.init.gradle "$HOME/.gradle/init.d/rubic-kotlin-central-mirror.init.gradle"
       - name: Check and build Android
         working-directory: rubic-native
         run: |
@@ -43,12 +48,12 @@ jobs:
           flutter analyze
           flutter test
           set -o pipefail
-          for delay in 0 75 150; do
+          for delay in 0 90; do
             sleep "$delay"
             if flutter build apk --debug 2>&1 | tee "$RUNNER_TEMP/rubic-gradle.log"; then
               break
             fi
-            if [ "$delay" -eq 150 ] || ! grep -q 'status code 429' "$RUNNER_TEMP/rubic-gradle.log"; then
+            if [ "$delay" -eq 90 ] || ! grep -q 'status code 429' "$RUNNER_TEMP/rubic-gradle.log"; then
               exit 1
             fi
           done
@@ -65,7 +70,7 @@ jobs:
           path: rubic-native/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
       - name: Provision Android emulator for the design checkpoint
-        if: github.ref == 'refs/heads/rubic-native/v0.4.2-web-scanner'
+        if: github.ref == 'refs/heads/rubic-native/v0.4.2-android-build-recovery'
         timeout-minutes: 7
         shell: bash
         run: |
@@ -81,13 +86,13 @@ jobs:
           echo "$tools" >> "$GITHUB_PATH"
           echo "$sdk/platform-tools" >> "$GITHUB_PATH"
       - name: Open home, video library and real lesson at 390 dp
-        if: github.ref == 'refs/heads/rubic-native/v0.4.2-web-scanner'
+        if: github.ref == 'refs/heads/rubic-native/v0.4.2-android-build-recovery'
         timeout-minutes: 10
         working-directory: rubic-native
         shell: bash
         run: bash smoke/android_design.sh "$RUNNER_TEMP/rubic-design"
       - uses: actions/upload-artifact@v4
-        if: always() && github.ref == 'refs/heads/rubic-native/v0.4.2-web-scanner'
+        if: always() && github.ref == 'refs/heads/rubic-native/v0.4.2-android-build-recovery'
         with:
           name: Rubic-Android-Web-Design
           path: ${{ runner.temp }}/rubic-design/
