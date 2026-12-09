@@ -92,6 +92,27 @@ try{
   writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-video-library.png'),Buffer.from(screenshot.data,'base64'));
  }
  assert(await evaluate("!!document.querySelector('.video-library-own [data-action=scan]')&&!!document.querySelector('.video-library-own [data-action=edit]')"),'original scan and manual color routes accessible from library');
+ await clickTrusted('[data-classic-id=middle]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
+ const mid=await evaluate(`(()=>{
+  const p=document.querySelector('#vtChapters'),seek=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas');
+  p.value='middle';p.dispatchEvent(new Event('change',{bubbles:true}));
+  const offset=+seek.value;
+  seek.value=offset+1.4;seek.dispatchEvent(new Event('input',{bubbles:true}));
+  const y=Math.round(c.height*780/1280),x=i=>Math.round(c.width*i/720);
+  const color=i=>Array.from(c.getContext('2d').getImageData(x(i),y,1,1).data.slice(0,3));
+  const result={pair:c.dataset.middleEdge,target:c.dataset.middleTarget,outlined:c.dataset.middleOutlined,colors:[color(77),color(115)],time:+seek.value,png:c.toDataURL('image/png').split(',')[1]};
+  seek.value=0;seek.dispatchEvent(new Event('input',{bubbles:true}));result.noOpenerMark=!c.dataset.middleEdge;
+  return result;
+ })()`);
+ assert(mid.pair==='LF'&&mid.target==='FL'&&mid.outlined==='D1,F7'&&mid.noOpenerMark,'verifiable middle stickers and only during guide '+JSON.stringify({...mid,png:undefined}));
+ assert(mid.colors[0][0]>220&&mid.colors[0][1]>100&&mid.colors[0][2]<100&&mid.colors[1][0]<85&&mid.colors[1][1]>150,'draws actual orange and green chips');
+ if(process.env.RUNNER_TEMP)writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-middle-edge.png'),Buffer.from(mid.png,'base64'));
+ assert(mp3Responses.some(x=>x.status===200&&/teach-middle-[ab]\.mp3/.test(x.url)),'retains real middle-edge narration');
+ console.log('Middle lesson: actual orange and green edge, outlined both stickers, targets matching centers at '+mid.time+' s');
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('[data-classic-id=fish-mirror]')"));
  const warmLesson='[data-classic-id=fish-mirror]';
  await clickTrusted(warmLesson);
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));

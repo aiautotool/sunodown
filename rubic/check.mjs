@@ -440,6 +440,15 @@ for(const card of shelf){
 }
 console.log('Classic video library: nine real fixtures, correct chapter, verified solution and voice coverage');
 {
+ const snap=videoClassicSnapshot('middle'),ch=snap.chapters[0],cue=videoMiddleEdgeCue(snap,ch);
+ assert(same(cue.target,['F','L'])&&same(cue.stickers,[{face:'D',slot:1,color:'L'},{face:'F',slot:7,color:'F'}]),'middle cue points to the true two stickers and matching centers');
+ const plan=videoTeachPlan(snap),guide=plan.filter(s=>s.middleEdge);
+ assert(guide.length===1&&guide[0].kind==='guide'&&guide[0].viewFace==='D','cue only before the named middle edge moves');
+ assert(!videoMiddleEdgeCue(snap,{...ch,id:'fish'})&&!videoMiddleEdgeCue({...snap,n:4},ch)&&!videoMiddleEdgeCue({...snap,states:[...snap.states.slice(0,-1),snap.start]},ch),'skip unrelated chapters, unsupported sizes, and edges not fixed by the chapter');
+}
+console.log('Middle edge: source colors, target, lesson timing and declared chapter state verified');
+
+{
  const a=videoFishRecallCard(0),b=videoFishRecallCard(1);
  assert(a.answer==='Sune'&&b.answer==='Anti-Sune'&&a.corner===2&&b.corner===6,'distinct actual fish, in the same fixed face view');
  assert(a.half===5&&b.half===1,'different exact location of the first half turn');
