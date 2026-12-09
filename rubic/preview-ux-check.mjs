@@ -175,6 +175,14 @@ try{
  const autoFile=resolve(process.env.RUNNER_TEMP||dir,'rubic-v41-playback-capture.'+(auto.type.includes('mp4')?'mp4':'webm'));
  writeFileSync(autoFile,Buffer.from(auto.base64,'base64'));
  assert(matchesTheme(autoFile),'save after playback keeps the same selected sunset background');
+ if(auto.type.includes('webm')){
+  const d=spawnSync('ffprobe',['-v','error','-show_entries','format=duration','-of','default=nokey=1:noprint_wrappers=1',autoFile],{encoding:'utf8'});
+  assert(d.status===0&&Number.isFinite(+d.stdout)&&Math.abs(+d.stdout-duration)<.45,'downloaded WebM contains a real duration and index '+d.stdout);
+  const fastSeek=spawnSync('ffprobe',['-v','error','-select_streams','v:0','-read_intervals','12%+1','-show_entries','packet=pts_time','-of','csv=p=0',autoFile],{encoding:'utf8'});
+  const seekStart=parseFloat(fastSeek.stdout.trim().split('\n')[0]);
+  assert(fastSeek.status===0&&Number.isFinite(seekStart)&&seekStart>1.2,'media can seek to a later cluster, not only begin from zero: '+fastSeek.stdout.slice(0,100));
+  console.log('Indexed WebM duration '+d.stdout.trim()+' s; FFprobe seek reached '+seekStart+' s');
+ }
  const av=mediaEnd('v:0',autoFile),aa=mediaEnd('a:0',autoFile);
  assert(Math.min(aa,av)>duration-.45&&Math.max(aa,av)<duration+.45&&Math.abs(av-aa)<.40,'whole real-time lesson '+JSON.stringify({duration,av,aa}));
  const stills=spawnSync('ffmpeg',['-v','error','-i',autoFile,'-an','-vf','crop=400:430:160:229,fps=1/2,scale=80:86','-f','framemd5','-'],{encoding:'utf8'});

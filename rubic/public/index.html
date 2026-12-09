@@ -2441,6 +2441,48 @@ function vtRoutePlayback(source,level){
  vtEnsureMonitor();source.connect(level).connect(vtMonitor);
  if(vtCapture&&!vtCapture.finishing&&vtCapture.recorder.state==='recording')level.connect(vtCapture.destination);
 }
+let vtWebMTools=null;
+function vtLoadWebMTools(){
+ return vtWebMTools??=(import('./vendor/mediabunny.min.mjs?v=1.66.5').catch(()=>{vtWebMTools=null;return null}));
+}
+// A MediaRecorder WebM often has no duration or index. Copy the already encoded
+// packets into a seekable container. MP4 and large files keep their native path.
+async function vtIndexCaptureWebM(blob,job){
+ if(!/video\/webm/.test(blob.type)||blob.size>24*1024*1024||blob.size<1024)return blob;
+ let expired=false,timer,output,input;
+ const valid=()=>!expired&&!job.invalid&&vtCapture===job&&vt===job.project;
+ const work=(async()=>{
+  try{
+   const m=await vtLoadWebMTools();if(!m||!valid())return blob;
+   input=new m.Input({source:new m.BlobSource(blob),formats:[m.WEBM]});
+   const [video,audio]=await Promise.all([input.getPrimaryVideoTrack(),input.getPrimaryAudioTrack()]);
+   if(!video||!audio||!valid())return blob;
+   const [vc,ac,vConfig,aConfig]=await Promise.all([video.getCodec(),audio.getCodec(),video.getDecoderConfig(),audio.getDecoderConfig()]);
+   if(!vc||!ac||!vConfig||!aConfig||!valid())return blob;
+   const target=new m.BufferTarget();
+   output=new m.Output({format:new m.WebMOutputFormat(),target});
+   const v=new m.EncodedVideoPacketSource(vc),a=new m.EncodedAudioPacketSource(ac);
+   output.addVideoTrack(v);output.addAudioTrack(a);await output.start();
+   async function copy(track,source,decoderConfig){
+    let first=true,count=0;
+    for await(const packet of new m.EncodedPacketSink(track).packets()){
+     if(!valid())throw Error('Bỏ lập chỉ mục');
+     await source.add(packet,first?{decoderConfig}:undefined);first=false;count++;
+    }
+    source.close();return count;
+   }
+   const [n,mCount]=await Promise.all([copy(video,v,vConfig),copy(audio,a,aConfig)]);
+   if(!n||!mCount||!valid())return blob;
+   await output.finalize();
+   return valid()&&target.buffer?.byteLength>1024?new Blob([target.buffer],{type:'video/webm'}):blob;
+  }catch{return blob;}
+  finally{input?.dispose();if(output&&output.state!=='finalized')await output.cancel().catch(()=>{});}
+ })();
+ try{
+  // Don't turn quick save into a second wait if this browser is under load.
+  return await Promise.race([work,new Promise(resolve=>{timer=setTimeout(()=>{expired=true;resolve(blob)},1450)})]);
+ }finally{clearTimeout(timer);}
+}
 function vtStartPlaybackCapture(){
  if(!vt||vtCapture||vtDownload||vtExport||!vtAudioReady||vtTime!==0||vtRate!==1||
   !vtCtx||vtCtx.state!=='running'||typeof vtCtx.createMediaStreamDestination!=='function')return;
@@ -2463,14 +2505,17 @@ function vtStartPlaybackCapture(){
   recorder.onerror=()=>{
    if(vtCapture===job){vtStopPlaybackCapture();vtMessage='Không ghi được lượt phát. Bạn vẫn có thể xuất video.';vtUI()}
   };
-  recorder.onstop=()=>{
+  recorder.onstop=async()=>{
    stream.getTracks().forEach(track=>track.stop());
-   if(vtCapture!==job)return;vtCapture=null;
-   if(vt!==job.project||job.invalid||!job.finishing)return;
-   vtSaveExport(job.project,new Blob(job.parts,{type:recorder.mimeType||mime}));
-   vtUI();
+   if(vtCapture!==job)return;
+   if(vt!==job.project||job.invalid||!job.finishing){vtCapture=null;vtUI();return}
+   const blob=new Blob(job.parts,{type:recorder.mimeType||mime});job.parts=[];
+   const file=await vtIndexCaptureWebM(blob,job);
+   if(vtCapture!==job||vt!==job.project||job.invalid)return;
+   vtCapture=null;vtSaveExport(job.project,file);vtUI();
   };
   recorder.start(500);vtCapture=job;
+  if(mime.startsWith('video/webm'))void vtLoadWebMTools();
  }catch{
   if(job){job.invalid=true;try{if(job.recorder.state!=='inactive')job.recorder.stop()}catch{}}
   stream?.getTracks().forEach(track=>track.stop());destination?.stream.getTracks().forEach(track=>track.stop());
