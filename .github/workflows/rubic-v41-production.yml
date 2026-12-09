@@ -25,7 +25,7 @@ jobs:
       - name: Require successful exact 3D preview before production
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: 3ff2468ce0ff5b0987db31f2316b5e9eea1afbb1
+          CANDIDATE: 1a7b7cccbf1ff77608c104d59ec787dc4fa6e2e9
         run: |
           set -euo pipefail
           git diff --exit-code "$CANDIDATE" HEAD -- rubic
