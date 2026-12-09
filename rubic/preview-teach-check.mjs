@@ -649,6 +649,25 @@ try{
  await until(()=>evaluate("location.hash==='#solve'&&!!document.querySelector('#solveCount')"));
  await evaluate("localStorage.removeItem('rubic-scan-review-v1')");
  console.log('Manual scanner fallback: no camera, partial face, discard, reload, camera resume and mixed-input solve');
+
+ await evaluate("location.hash='video-lessons'");
+ await clickTrusted('[data-error-id=white-check-a]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ await clickTrusted('#vtErrorMore');
+ assert(await evaluate("!document.querySelector('#vtExportLite').disabled&&document.querySelector('#vtExportLite').getBoundingClientRect().height>=44"),'compact export is available as an explicit optional control');
+ const exportStart=Date.now();
+ await clickTrusted('#vtExportLite');
+ await until(()=>evaluate("!document.querySelector('#vtDownload')?.hidden&&document.querySelector('#vtDownload').download.includes('-gon-')"),120000);
+ const data=await evaluate("(async()=>{const b=await fetch(document.querySelector('#vtDownload').href).then(r=>r.blob()),a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return {base64:btoa(s),type:b.type}})()");
+ const sample=join(dir,'rubic-light.'+(data.type.includes('mp4')?'mp4':'webm')),bytes=Buffer.from(data.base64,'base64');
+ writeFileSync(sample,bytes);
+ const ff=spawnSync('ffprobe',['-v','error','-show_entries','stream=codec_type,width,height:format=duration','-of','json',sample],{encoding:'utf8'});
+ assert(ff.status===0,'compact export must be playable: '+ff.stderr);
+ const probe=JSON.parse(ff.stdout),stream=probe.streams.find(s=>s.codec_type==='video');
+ assert(stream?.width===432&&stream?.height===768&&probe.streams.some(s=>s.codec_type==='audio')&&Number(probe.format.duration)>15,'actual compact export preserves the complete vertical video and audio: '+JSON.stringify(probe));
+ if(process.env.RUNNER_TEMP)writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-test-export-lite.'+(data.type.includes('mp4')?'mp4':'webm')),bytes);
+ console.log('Compact export: '+bytes.length+' bytes, 432 × 768, '+probe.format.duration+' s, '+(Date.now()-exportStart)+' ms encoding+download, real audio track');
+
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
