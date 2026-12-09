@@ -401,6 +401,26 @@ for(const card of shelf){
  assert(plan.every(p=>voiceBank[p.key]?.text===p.speech),'existing narration available on every shelf lesson');
 }
 console.log('Classic video library: nine real fixtures, correct chapter, verified solution and voice coverage');
+for(const card of videoClassicCards()){
+ const snap=videoClassicSnapshot(card[0]),scene=videoTimeline(snap).scenes[0];
+ if(!scene.patternMark)continue;
+ const face=scene.shapeFace,marks=videoPatternMarks(scene.before,face,scene.patternMark),off=FACES.indexOf(face)*9;
+ assert(marks[0].role==='center'&&marks[0].slot===4,'center labelled');
+ const expected=[1,3,5,7].filter(i=>scene.before[off+i]===face);
+ assert(same(marks.filter(m=>m.role==='edge').map(m=>m.slot),expected),'only the actually matching edges are marked');
+ assert(marks.every(m=>scene.before[off+m.slot]===face),'no wrong-color sticker marked');
+ if(scene.patternMark==='fish')assert(marks.length===6&&marks.at(-1).role==='corner','fish is center, four edges and one corner');
+ for(const mark of marks){
+  const front=videoStickerTrace(face,mark.slot,videoCamera(videoViewIndex(face)),360,433,349*1.36);
+  const hidden=videoStickerTrace(face,mark.slot,videoCamera(videoViewIndex(face==='D'?'U':'D')),360,433,349*1.36);
+  assert(front?.length===4&&front.every(p=>p[0]>150&&p[0]<570&&p[1]>210&&p[1]<660)&&hidden===null,'project only visible sticker outlines');
+ }
+}
+const w=videoClassicSnapshot('white-cross');
+const whiteEnd=videoTimeline(w).scenes.at(-1);
+assert(whiteEnd.patternMark==='cross'&&videoPatternMarks(whiteEnd.before,'U','cross').length===5,'completed white cross shows center plus four edges even if entire face is white');
+assert(videoPatternMarks(nxSolved(3),'D','fish').length===0,'solved yellow face is not a fish');
+console.log('Pattern marks: exact centers, all matching edges and one real fish corner on both views');
 const storyStart=apply(solved(),["L","D2","L'","D'","L","D'","L'","F","D","L","D'","L'","F'"]);
 const storyRoute=teachBeginner(storyStart),storySnap={...videoSnapshot(3,toFacelets(storyStart),storyRoute.moves),chapters:storyRoute.chapters};
 const stories=range(3).map(story=>videoTimeline({...storySnap,story}));

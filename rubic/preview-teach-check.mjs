@@ -64,6 +64,14 @@ try{
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
  assert(await evaluate("document.querySelector('#vtChapters').options[1].value==='fish-mirror'&&!document.querySelector('[data-vt=sync]')"),'sample is isolated from a personal cube');
  assert(mp3Responses.some(x=>x.status===200&&/story-open-fish-mirror\.mp3/.test(x.url)),'real Anti-Sune opener from Home');
+ const markedFish=await evaluate(`(()=>{
+  const s=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas');
+  s.value=0;s.dispatchEvent(new Event('input',{bubbles:true}));
+  return {face:c.dataset.videoPatternFace,slots:c.dataset.videoPatternSlots,png:c.toDataURL('image/png').split(',')[1]};
+ })()`);
+ const marked=markedFish.slots.split(',');
+ assert(markedFish.face==='D'&&marked.length===6&&marked.filter(k=>k.endsWith(':edge')).length===4&&marked.some(k=>k.endsWith(':corner')),'true fish outline on D face');
+ if(process.env.RUNNER_TEMP)writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-pattern-fish.png'),Buffer.from(markedFish.png,'base64'));
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('.video-library-back')"));
  await clickTrusted('.video-library-back');
@@ -149,11 +157,11 @@ try{
     const e=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas'),t=+e.value;
     const at=x=>{e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));return {
      phase:c.dataset.videoQuiz,choices:c.dataset.videoQuizChoices.split('|'),answer:c.dataset.videoQuizAnswer,
-     timer:c.dataset.videoCountdown,step:document.querySelector('#vtStep').textContent};};
+     timer:c.dataset.videoCountdown,pattern:c.dataset.videoPatternSlots,step:document.querySelector('#vtStep').textContent};};
     return [at(t-.20),at(t+.16)];
    })()`);
    const [question,reveal]=beforeAfter;
-   assert(question.phase==='question'&&question.answer===''&&question.timer==='1'&&question.step===expectedStep,'one second left and no reveal '+JSON.stringify(question));
+   assert(question.phase==='question'&&question.answer===''&&!question.pattern&&question.timer==='1'&&question.step===expectedStep,'one second left and no reveal '+JSON.stringify(question));
    assert(reveal.phase==='reveal'&&question.choices.includes(reveal.answer)&&reveal.step===expectedStep,'visible reveal on same cube '+JSON.stringify(reveal));
    if(chapter==='fish'){
     assert(question.choices.join(',')==='A,B,C,D'&&/^[ABCD]$/.test(reveal.answer),'labelled true fish corner');

@@ -1323,6 +1323,25 @@ function videoQuizPresentation(scene,local){
  if(scene.quizAnswer&&local>=0&&local<2.1)return {phase:'reveal',card:scene.quizAnswer,countdown:0,shownAnswer:scene.quizAnswer.answer};
  return null;
 }
+function videoPatternMarks(state,face,mode){
+ const off=FACES.indexOf(face)*9,tiles=state.slice(off,off+9);
+ if(!['U','D'].includes(face)||tiles.length!==9||tiles[4]!==face||!mode)return [];
+ const edges=[1,3,5,7].filter(i=>tiles[i]===face),corners=VIDEO_QUIZ_CORNERS.filter(i=>tiles[i]===face);
+ // A fish label is only legal for a real cross plus one same-color corner.
+ if(mode==='fish'&&(edges.length!==4||corners.length!==1))return [];
+ return [{slot:4,role:'center'},...edges.map(slot=>({slot,role:'edge'})),...(mode==='fish'?[{slot:corners[0],role:'corner'}]:[])];
+}
+function videoStickerTrace(face,slot,cam,cx,cy,extent){
+ const n=3,norm=normals[face],axis=norm.findIndex(Boolean),[a,b]=range(3).filter(j=>j!==axis);
+ const dot=(x,y)=>x.reduce((sum,v,i)=>sum+v*y[i],0);
+ if(dot(norm,cam.z)*6<1.1)return null;
+ const base=nxPosition(n,face,slot);
+ return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>{
+  const p=base.map((v,k)=>v+norm[k]*.995);p[a]+=i*.745;p[b]+=j*.745;
+  const scale=extent*1.55/(n*(6-dot(p,cam.z)/n));
+  return [cx+dot(p,cam.x)*scale,cy+dot(p,cam.y)*scale];
+ });
+}
 function videoTeachPlan(snapshot){
  const {moves,states,chapters}=snapshot,bank=videoVoiceBank(),out=[];
  const story=videoStory(snapshot);
@@ -1339,13 +1358,14 @@ function videoTeachPlan(snapshot){
  const opener=chapters[0],hook='story-open-'+opener?.id;
  if(story?.id==='observe'&&opener?.index===0&&bank[hook]){
   const cross=opener.id.startsWith('yellow-cross'),fish=opener.id.startsWith('fish');
-  const viewFace=opener.viewFace||'U';
+  const viewFace=opener.viewFace||'U',white=opener.id==='white-layer';
   put(hook,0,'intro','Bắt đầu từ khối của bạn',{coldOpen:true,viewFace,
-   shapeFace:cross||fish?viewFace:null,focus:cross?'edge':opener.id==='fish-setup'?'edge':fish?'corner':null,
+   shapeFace:cross||fish||white?viewFace:null,patternMark:fish&&opener.id!=='fish-setup'?'fish':cross||fish||white?'cross':null,
+   focus:cross||white?'edge':opener.id==='fish-setup'?'edge':fish?'corner':null,
    startingLabel:VIDEO_TEACH_TEXT[opener.id][0].split(' → ')[0]});
  }else put(story?'story-'+story.id+'-open':'intro-3-'+['a','b','c'][seed%3],0,'intro',story?story.name:'Học giải theo hình');
  for(const ch of chapters){
-  const face=ch.viewFace||'U',showPattern=ch.id.includes('cross')||ch.id.startsWith('fish');
+  const face=ch.viewFace||'U',showPattern=ch.id.includes('cross')||ch.id.startsWith('fish')||ch.id==='white-layer';
   const cross=ch.id.startsWith('yellow-cross'),fish=ch.id==='fish'||ch.id==='fish-mirror';
   let quizCard=null;
   if(story?.quiz&&(cross||fish)){
@@ -1353,14 +1373,16 @@ function videoTeachPlan(snapshot){
    quizCard=videoQuizCard(states[ch.index],face,name,variant);
    if(quizCard)put('story-quiz-'+name+'-'+variant,ch.index,'guide','Đến lượt bạn đoán',{quiz:story.quiz,viewFace:face,shapeFace:face,quizCard});
   }
-  guide(ch.id,ch.index,{chapter:ch.id,viewFace:face,shapeFace:showPattern?face:null,focus:cross?'edge':fish?'corner':null,group:ch.cueOffset===undefined?ch.formula:null,quizAnswer:quizCard});
+  guide(ch.id,ch.index,{chapter:ch.id,viewFace:face,shapeFace:showPattern?face:null,patternMark:fish?'fish':showPattern?'cross':null,
+   focus:fish?'corner':showPattern?'edge':null,group:ch.cueOffset===undefined?ch.formula:null,quizAnswer:quizCard});
   for(let i=ch.index;i<ch.end;i++){
-   if(ch.cueOffset!==undefined&&i===ch.index+ch.cueOffset)guide('yellow-cross-form',i,{viewFace:'D',shapeFace:'D',group:ch.formula});
+   if(ch.cueOffset!==undefined&&i===ch.index+ch.cueOffset)guide('yellow-cross-form',i,{viewFace:'D',shapeFace:'D',patternMark:'cross',focus:'edge',group:ch.formula});
    const v=i===0?'first':i===moves.length-1?'last':['plain','next','flow'][(seed+i)%3];
    put('move-'+moves[i].replace("'","-prime")+'-'+v,i,'move','Bước '+(i+1)+' / '+moves.length);
   }
  }
- put('outro-'+['a','b','c'][seed%3],moves.length,'outro','Hoàn thành!');
+ const crossDone=chapters.length===1&&chapters[0].id==='white-cross';
+ put('outro-'+['a','b','c'][seed%3],moves.length,'outro','Hoàn thành!',crossDone?{viewFace:'U',shapeFace:'U',patternMark:'cross',focus:'edge'}:{});
  return out;
 }
 
@@ -2093,6 +2115,8 @@ function vtDraw(canvas,time,project=vt,recording=false){
  c.setTransform(scale,0,0,h/1280,0,0);const bg=c.createLinearGradient(0,0,720,1280);bg.addColorStop(0,'#102f43');bg.addColorStop(.6,'#0b192b');bg.addColorStop(1,'#09111e');c.fillStyle=bg;c.fillRect(0,0,720,1280);
  vtRound(c,35,34,650,70,23,videoStory(project.snapshot)?.light||'#183c4e');vtText(c,videoStory(project.snapshot)?.name||'◈ RUBIC  /  VIDEO TUTOR',58,69,25,videoStory(project.snapshot)?.hue||'#73eadf','800');vtText(c,n+' × '+n,660,69,26,'#ffffff','800','right');
  const story=videoStory(project.snapshot),accent=story?.hue||'#73eadf',layerCue=!!story&&frame.ready,quizBeat=videoQuizPresentation(s,local);
+ const marks=n===3&&s.shapeFace&&!m&&quizBeat?.phase!=='question'?videoPatternMarks(s.before,s.shapeFace,s.patternMark):[];
+ const markColor={center:'#edf8ff',edge:'#85edff',corner:'#ffd27c'};
  const title=s.title;
  vtText(c,title,360,147,36,'#f5fbff','800','center');vtText(c,aligning?'Đổi góc để thấy mặt '+VIDEO_FACE_LABEL[s.viewFace]:m?'Xoay '+(m.includes('w')?'hai lớp mặt ':'mặt ')+({U:'trên',R:'phải',F:'trước',D:'dưới',L:'trái',B:'sau'}[m[0]]):s.kind==='intro'?(s.startingLabel||'Lời giải đã kiểm chứng'):s.kind==='guide'?(s.recap?'Thử nhắc lại tên công thức':'Hướng dẫn theo trạng thái thực tế'):'Khối đã về trạng thái chuẩn',360,195,25,'#9dc6cf','600','center');
  // Subtle studio lighting and contact shadow keep the cube visually grounded.
@@ -2108,13 +2132,22 @@ function vtDraw(canvas,time,project=vt,recording=false){
   }
   c.restore();
  }
+ if(marks.length&&!aligning){
+  c.save();c.lineJoin='round';
+  for(const mark of marks){
+   const trace=videoStickerTrace(s.shapeFace,mark.slot,pose.camera,360,433,349*1.36);
+   if(!trace)continue;
+   vtRoundedPoly(c,trace,.17);c.strokeStyle='#102438';c.lineWidth=7;c.stroke();
+   c.strokeStyle=markColor[mark.role];c.lineWidth=3.6;c.stroke();
+  }
+  c.restore();
+ }
  if(s.shapeFace&&n===3){
   const face=s.shapeFace,offset=FACES.indexOf(face)*9,cornerQuiz=quizBeat?.card.kind==='corner',x=cornerQuiz?58:55,y=cornerQuiz?245:233,unit=cornerQuiz?34:28,sidePad=cornerQuiz?19:9;
   vtRound(c,x-sidePad,y-sidePad,3*unit+2*sidePad-4,3*unit+sidePad+(s.focus?42:30),10,'#112e43');
-  let hits=0;for(let j=0;j<9;j++){
-   const fill=s.before[offset+j],tx=x+(j%3)*unit,ty=y+Math.floor(j/3)*unit;
-   const flagged=fill===face&&(s.focus==='edge'?[1,3,5,7].includes(j):s.focus==='corner'?[0,2,6,8].includes(j):false);
-   if(flagged){vtRound(c,tx-2,ty-2,unit,unit,6,'#fff4ca');hits++}
+  for(let j=0;j<9;j++){
+   const fill=s.before[offset+j],tx=x+(j%3)*unit,ty=y+Math.floor(j/3)*unit,role=marks.find(k=>k.slot===j)?.role;
+   if(role)vtRound(c,tx-2,ty-2,unit,unit,6,markColor[role]);
    vtRound(c,tx,ty,unit-4,unit-4,5,COLORS[fill]);
    if(cornerQuiz&&VIDEO_QUIZ_CORNERS.includes(j)){
     const cx=tx+(j%3===0?-7:unit+3),cy=ty+(j<3?-7:unit+3),reveal=quizBeat.phase==='reveal',correct=reveal&&quizBeat.card.slot===j;
@@ -2123,7 +2156,10 @@ function vtDraw(canvas,time,project=vt,recording=false){
    }
   }
   const labelX=x+(3*unit-4)/2;
-  if(s.focus)vtText(c,hits+(s.focus==='edge'?' CẠNH':' GÓC'),labelX,y+3*unit+32,13,'#ffdf91','800','center');
+  if(marks.length){
+   const edges=marks.filter(m=>m.role==='edge').length,fish=marks.some(m=>m.role==='corner');
+   vtText(c,fish?'4 CẠNH + 1 GÓC':edges+'/4 CẠNH',labelX,y+3*unit+32,12,fish?markColor.corner:markColor.edge,'800','center');
+  }
   vtText(c,face==='D'?'MẶT VÀNG':'MẶT TRẮNG',labelX,y+3*unit+12,12,'#e5f6ff','800','center');
  }
  canvas.dataset.videoPhase=aligning?'orient':layerCue?'prepare':m?'turn':'hold';canvas.dataset.videoView=String(s.toView);canvas.dataset.videoLayer=layerCue?m[0]:'';canvas.dataset.videoOpening=s.coldOpen?s.key:'';
@@ -2131,6 +2167,8 @@ function vtDraw(canvas,time,project=vt,recording=false){
  canvas.dataset.videoQuizChoices=quizBeat?.phase==='question'?quizBeat.card.choices.join('|'):'';
  canvas.dataset.videoQuizAnswer=quizBeat?.shownAnswer||'';
  canvas.dataset.videoCountdown=quizBeat?.countdown||'';
+ canvas.dataset.videoPatternFace=marks.length&&!aligning?s.shapeFace:'';
+ canvas.dataset.videoPatternSlots=marks.length&&!aligning?marks.map(m=>m.slot+':'+m.role).join(','):'';
  vtText(c,aligning?'↻  Xoay cả khối · không đổi ô màu':'Góc nhìn: '+pose.view.label,360,699,21,aligning?'#ffd27c':'#a4c4d2','700','center');
  vtRound(c,40,725,640,88,20,'#162f43');
  if(quizBeat?.phase==='question'){
