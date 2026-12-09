@@ -1,0 +1,54 @@
+name: Rubic Native MP4 runtime on iOS Simulator
+on:
+  push:
+    branches: ['rubic-native/*ios-runtime-smoke*']
+    paths: ['.github/workflows/rubic-native-ios-mp4-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rubic-native-ios-mp4-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BOT: 'true'
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+  FLUTTER_REVISION: 7ba05ddf9b7af365a5d690bd7c42718d74a17a75
+jobs:
+  ios-simulator:
+    runs-on: macos-15
+    timeout-minutes: 34
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare pinned Flutter and system media tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --quiet --depth 1 --branch 3.50.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = "$FLUTTER_REVISION"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          xcodebuild -version
+          command -v ffmpeg || brew install ffmpeg
+      - name: Execute the real iOS voice and MP4 encoders
+        working-directory: rubic-native
+        shell: bash
+        env:
+          RUBIC_SMOKE_OUTPUT: ${{ runner.temp }}/rubic-native-ios-smoke
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUBIC_SMOKE_OUTPUT"
+          xcrun simctl list -j devices available >"$RUBIC_SMOKE_OUTPUT/devices.json"
+          DEVICE="$(python3 -c 'import json,re,sys; d=json.load(open(sys.argv[1]))["devices"]; r=[k for k in d if ".iOS-" in k and any(x.get("isAvailable") and x["name"].startswith("iPhone") for x in d[k])]; k=max(r,key=lambda v:tuple(map(int,re.findall(r"\d+",v)))); print(next(x["udid"] for x in d[k] if x.get("isAvailable") and x["name"].startswith("iPhone")))' "$RUBIC_SMOKE_OUTPUT/devices.json")"
+          trap 'xcrun simctl spawn "$DEVICE" log show --last 8m --predicate "process == \"Runner\"" >"$RUBIC_SMOKE_OUTPUT/runner.log" 2>&1 || true; xcrun simctl shutdown "$DEVICE" || true' EXIT
+          xcrun simctl bootstatus "$DEVICE" -b
+          flutter pub get
+          flutter drive --driver=test_driver/mp4_driver.dart --target=integration_test/mp4_runtime_test.dart -d "$DEVICE"
+          python3 smoke/verify_mp4.py "$RUBIC_SMOKE_OUTPUT"
+      - name: Retain iOS simulator proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rubic-iOS-MP4-runtime
+          path: ${{ runner.temp }}/rubic-native-ios-smoke/
+          if-no-files-found: warn
