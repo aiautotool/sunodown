@@ -126,8 +126,8 @@ try{
  const file=resolve(process.env.RUNNER_TEMP||dir,result.type.includes('mp4')?'rubic-v41-test-export.mp4':'rubic-v41-test-export.webm');writeFileSync(file,Buffer.from(result.base64,'base64'));
  const probe=spawnSync('ffprobe',['-v','error','-show_entries','stream=codec_type,width,height','-show_entries','format=duration','-of','json',file],{encoding:'utf8'});assert(probe.status===0,'export ffprobe '+probe.stderr);
  const meta=JSON.parse(probe.stdout);assert(meta.streams.some(s=>s.codec_type==='video'&&s.width===720&&s.height===1280)&&meta.streams.some(s=>s.codec_type==='audio') ,'real export video+audio '+JSON.stringify(meta));
- function mediaEnd(select){
-  const out=spawnSync('ffprobe',['-v','error','-select_streams',select,'-show_entries','packet=pts_time,duration_time','-of','json',file],{encoding:'utf8'});
+ function mediaEnd(select,mediaFile=file){
+  const out=spawnSync('ffprobe',['-v','error','-select_streams',select,'-show_entries','packet=pts_time,duration_time','-of','json',mediaFile],{encoding:'utf8'});
   assert(out.status===0,'packet probe '+select);
   return Math.max(0,...JSON.parse(out.stdout).packets.map(x=>Number(x.pts_time)+(Number(x.duration_time)||0)).filter(Number.isFinite));
  }
@@ -139,6 +139,30 @@ try{
  await evaluate("document.querySelector('[data-vt=sync]').click()");
  await until(()=>evaluate("!!document.querySelector('.nx-solver')&&document.querySelector('.nx-solver .game-counter').textContent==='1/1'"));
  console.log('Smart Video: actual solver snapshot, autoplay, seek, audio, export and sync back passed');
+ // Let a fresh, real lesson finish without using the Export action.
+ await clickTrusted('[data-vt=open]');
+ await until(()=>evaluate("document.querySelector('#vtCaptureStatus')?.textContent.includes('Đang ghi')"),15000);
+ const beforeAuto=await evaluate("window.rubicMixSizes.length");
+ const duration=await evaluate("+document.querySelector('#vtSeek').max");
+ await clickTrusted('#vtMute');
+ await clickTrusted('#vtToggle');
+ await until(()=>evaluate("document.querySelector('#vtToggle').textContent.includes('Phát')"));
+ await sleep(650);
+ await clickTrusted('#vtToggle');
+ await until(()=>evaluate("!document.querySelector('#vtDownload')?.hidden&&document.querySelector('#vtExport')?.hidden"),45000);
+ assert(await evaluate("window.rubicMixSizes.length")===beforeAuto,'not one offline mix allocation after natural completion');
+ const auto=await evaluate("(async()=>{const b=await fetch(document.querySelector('#vtDownload').href).then(r=>r.blob()),a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return {base64:btoa(s),type:b.type}})()");
+ const autoFile=resolve(process.env.RUNNER_TEMP||dir,'rubic-v41-playback-capture.'+(auto.type.includes('mp4')?'mp4':'webm'));
+ writeFileSync(autoFile,Buffer.from(auto.base64,'base64'));
+ const av=mediaEnd('v:0',autoFile),aa=mediaEnd('a:0',autoFile);
+ assert(Math.min(aa,av)>duration-.45&&Math.max(aa,av)<duration+.45&&Math.abs(av-aa)<.40,'whole real-time lesson '+JSON.stringify({duration,av,aa}));
+ const stills=spawnSync('ffmpeg',['-v','error','-i',autoFile,'-an','-vf','crop=400:430:160:229,fps=1/2,scale=80:86','-f','framemd5','-'],{encoding:'utf8'});
+ const hashes=stills.stdout.split('\n').filter(line=>/^0,/.test(line)).map(line=>line.split(',').at(-1).trim());
+ assert(stills.status===0&&hashes.length>5&&new Set(hashes).size>=2,'the recorded cube actually moves, not just the progress bar');
+ const noise=spawnSync('ffmpeg',['-hide_banner','-i',autoFile,'-vn','-af','volumedetect','-f','null','-'],{encoding:'utf8'}).stderr.match(/max_volume:\s*(-?[\d.]+)\s*dB/);
+ assert(noise&&+noise[1]>-35,'muting speaker preserves narration in the file');
+ console.log('Ready to save after play, no second render: '+av.toFixed(3)+' / '+aa.toFixed(3)+' s; narration peak '+noise[1]+' dB');
+
 
  assert(!errors.length,'browser JS errors: '+errors.join('; '));
  console.log('Preview UX: one-turn cube solved, video autoplay, scene seek, accessible download and return to solved step passed');
