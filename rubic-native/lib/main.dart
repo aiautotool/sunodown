@@ -4,6 +4,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'cube.dart';
+import 'camera_scan.dart';
+import 'scan_color.dart';
 import 'cube_view.dart';
 import 'lesson.dart';
 import 'platform.dart';
@@ -162,6 +164,19 @@ class _HomePageState extends State<HomePage> {
             icon: const Icon(Icons.view_in_ar),
             label: Text('Mở khối $size×$size'),
             onPressed: () => open(CubePage(size: size)),
+          ),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.document_scanner_outlined),
+            title: const Text('Quét sáu mặt Rubik'),
+            subtitle: const Text('Chụp và rà màu trên thiết bị'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              final result = await Navigator.of(context).push<ColorReview>(
+                MaterialPageRoute(builder: (_) => const CameraScanPage()),
+              );
+              if (mounted && result != null) open(ImportPage(review: result));
+            },
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -546,13 +561,16 @@ class _CubePageState extends State<CubePage>
 }
 
 class ImportPage extends StatefulWidget {
-  const ImportPage({super.key});
+  const ImportPage({super.key, this.review});
+  final ColorReview? review;
   @override
   State<ImportPage> createState() => _ImportPageState();
 }
 
 class _ImportPageState extends State<ImportPage> {
-  final cells = RubikCube.solved(3).stickers.split('');
+  late final cells = (widget.review?.facelets ?? RubikCube.solved(3).stickers)
+      .split('');
+  late final uncertain = {...?widget.review?.uncertain};
   var face = 0, color = 0;
   bool busy = false;
   String? error;
@@ -599,7 +617,11 @@ class _ImportPageState extends State<ImportPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Nhập màu 3×3')),
+    appBar: AppBar(
+      title: Text(
+        widget.review == null ? 'Nhập màu 3×3' : 'Kiểm tra màu đã quét',
+      ),
+    ),
     body: SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(16),
@@ -607,6 +629,15 @@ class _ImportPageState extends State<ImportPage> {
           const Text(
             'Giữ trắng ở trên, xanh lá phía trước. Chọn từng mặt theo tâm, rồi tô đủ 54 ô. Vị trí tâm luôn cố định.',
           ),
+          if (widget.review != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                widget.review!.centersTooClose
+                    ? 'Một số màu tâm trông giống nhau. Kiểm tra tất cả hoặc quay lại chụp ở nơi đủ sáng.'
+                    : 'Hãy so sáu mặt với khối thật. Viền vàng đánh dấu ô chưa chắc màu.',
+              ),
+            ),
           const SizedBox(height: 8),
           Wrap(
             spacing: 6,
@@ -642,12 +673,19 @@ class _ImportPageState extends State<ImportPage> {
                               stickerColors[faces.indexOf(cells[face * 9 + i])],
                           foregroundColor: Colors.black,
                           disabledForegroundColor: Colors.black,
+                          side: uncertain.contains(face * 9 + i)
+                              ? const BorderSide(
+                                  color: Color(0xffffd54f),
+                                  width: 3,
+                                )
+                              : null,
                         ),
                         onPressed: i == 4 || busy
                             ? null
-                            : () => setState(
-                                () => cells[face * 9 + i] = faces[color],
-                              ),
+                            : () => setState(() {
+                                cells[face * 9 + i] = faces[color];
+                                uncertain.remove(face * 9 + i);
+                              }),
                         child: Text(i == 4 ? 'Tâm' : ''),
                       ),
                     ),
