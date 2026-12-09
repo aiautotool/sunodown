@@ -1,6 +1,11 @@
 package com.aiautotool.rubic
 
+import android.content.ClipData
+import android.content.Intent
 import android.media.MediaPlayer
+import androidx.core.content.FileProvider
+import java.io.File
+import java.util.concurrent.Executors
 import android.os.Bundle
 import android.view.WindowManager
 import io.flutter.FlutterInjector
@@ -12,6 +17,8 @@ class MainActivity : FlutterActivity() {
     private var keep = true
     private var player: MediaPlayer? = null
     private var preparing: MethodChannel.Result? = null
+    private var movie: MovieEncoder? = null
+    private val movies = Executors.newSingleThreadExecutor()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,9 +38,53 @@ class MainActivity : FlutterActivity() {
                     "screen" -> { keep = call.arguments as? Boolean ?: true; applyScreen(); result.success(null) }
                     "silence" -> { releaseVoice(); result.success(null) }
                     "voice" -> playVoice(call.arguments as? String, result)
+                    "videoStart" -> movieTask(result) {
+                        movie?.cancel(); movie = null
+                        val args = call.arguments as Map<*, *>
+                        @Suppress("UNCHECKED_CAST")
+                        movie = MovieEncoder(applicationContext, args["width"] as Int, args["height"] as Int,
+                            args["fps"] as Int, (args["durationUs"] as Number).toLong(),
+                            args["cues"] as List<Map<String, Any>>)
+                        null
+                    }
+                    "videoFrame" -> movieTask(result) {
+                        (movie ?: error("Chưa mở bộ mã hóa.")).frame(call.arguments as ByteArray)
+                        null
+                    }
+                    "videoFinish" -> movieTask(result) {
+                        val current = movie ?: error("Chưa mở bộ mã hóa.")
+                        try { current.finish() } finally { movie = null }
+                    }
+                    "videoCancel" -> movieTask(result) { movie?.cancel(); movie = null; null }
+                    "videoShare" -> shareMovie(call.arguments as? String, result)
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    private fun movieTask(result: MethodChannel.Result, action: () -> Any?) {
+        movies.execute {
+            try {
+                val value = action()
+                runOnUiThread { result.success(value) }
+            } catch (e: Exception) {
+                runOnUiThread { result.error("mp4", e.message ?: "Không xuất được video.", null) }
+            }
+        }
+    }
+
+    private fun shareMovie(path: String?, result: MethodChannel.Result) {
+        try {
+            val file = File(path ?: "").canonicalFile
+            require(file.isFile && file.extension == "mp4" && file.parentFile == File(cacheDir, "rubic_exports").canonicalFile)
+            val uri = FileProvider.getUriForFile(this, "$packageName.rubic.files", file)
+            val share = Intent(Intent.ACTION_SEND).apply {
+                type = "video/mp4"; putExtra(Intent.EXTRA_STREAM, uri)
+                clipData = ClipData.newUri(contentResolver, file.name, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(Intent.createChooser(share, "Chia sẻ video Rubic")); result.success(null)
+        } catch (e: Exception) { result.error("share", "Không mở được tệp MP4.", null) }
     }
 
     private fun playVoice(name: String?, result: MethodChannel.Result) {
@@ -80,5 +131,10 @@ class MainActivity : FlutterActivity() {
         try { old?.release() } finally { reply?.success(0) }
     }
     override fun onPause() { releaseVoice(); super.onPause() }
-    override fun onDestroy() { releaseVoice(); super.onDestroy() }
+    override fun onDestroy() {
+        releaseVoice()
+        movies.execute { movie?.cancel(); movie = null }
+        movies.shutdown()
+        super.onDestroy()
+    }
 }

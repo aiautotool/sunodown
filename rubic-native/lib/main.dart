@@ -1,8 +1,10 @@
 // ignore_for_file: deprecated_member_use
 // Keep the SDK Material library until the separate package is adopted.
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
 import 'cube.dart';
 import 'camera_scan.dart';
 import 'scan_color.dart';
@@ -10,6 +12,7 @@ import 'cube_view.dart';
 import 'lesson.dart';
 import 'platform.dart';
 import 'solver.dart';
+import 'video_export.dart';
 
 void main() => runApp(const RubicApp());
 
@@ -391,6 +394,21 @@ class _CubePageState extends State<CubePage>
       appBar: AppBar(
         title: Text(l?.title ?? 'Khối ${widget.size}×${widget.size}'),
         actions: [
+          if (l != null && l.moves.isNotEmpty)
+            IconButton(
+              tooltip: 'Xuất MP4',
+              icon: const Icon(Icons.video_file_outlined),
+              onPressed: turning != null
+                  ? null
+                  : () {
+                      pause();
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ExportPage(lesson: l),
+                        ),
+                      );
+                    },
+            ),
           if (l != null)
             IconButton(
               tooltip: muted ? 'Bật lời đọc' : 'Tắt lời đọc',
