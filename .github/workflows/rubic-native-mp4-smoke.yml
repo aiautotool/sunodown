@@ -1,0 +1,71 @@
+name: Rubic Native MP4 runtime on Android
+on:
+  push:
+    branches: ['rubic-native/*runtime-smoke*']
+    paths: ['rubic-native/**', '.github/workflows/rubic-native-mp4-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rubic-native-mp4-runtime-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BOT: 'true'
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+  FLUTTER_REVISION: 7ba05ddf9b7af365a5d690bd7c42718d74a17a75
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 31
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install pinned Flutter and Android platform tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --quiet --depth 1 --branch 3.50.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = "$FLUTTER_REVISION"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          sdkmanager "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" < <(yes)
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Execute the real native voice and MP4 encoders
+        working-directory: rubic-native
+        shell: bash
+        env:
+          RUBIC_SMOKE_OUTPUT: ${{ runner.temp }}/rubic-native-smoke
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUBIC_SMOKE_OUTPUT"
+          test -e /dev/kvm
+          sudo setfacl -m "u:$(id -un):rw" /dev/kvm
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          yes no | head -n 1 > "$RUNNER_TEMP/avd-answer" || true
+          avdmanager create avd --force --name rubic-smoke --package 'system-images;android-35;google_apis;x86_64' < "$RUNNER_TEMP/avd-answer"
+          "$ANDROID_HOME/emulator/emulator" -avd rubic-smoke -port 5554 -accel on -gpu swiftshader_indirect -no-window -no-audio -no-boot-anim -no-snapshot >"$RUBIC_SMOKE_OUTPUT/emulator.log" 2>&1 &
+          emu=$!
+          trap 'adb logcat -d >"$RUBIC_SMOKE_OUTPUT/logcat.txt" 2>&1 || true; kill "$emu" 2>/dev/null || true' EXIT
+          timeout 240 adb -s emulator-5554 wait-for-device
+          deadline=$((SECONDS+240))
+          until [ "$(adb -s emulator-5554 shell getprop sys.boot_completed | tr -d "\r")" = '1' ]; do
+            test "$SECONDS" -lt "$deadline"
+            sleep 3
+          done
+          adb -s emulator-5554 shell input keyevent 82
+          adb -s emulator-5554 shell svc power stayon true
+          flutter pub get
+          flutter drive --driver=test_driver/mp4_driver.dart --target=integration_test/mp4_runtime_test.dart -d emulator-5554
+          python3 smoke/verify_mp4.py "$RUBIC_SMOKE_OUTPUT"
+      - name: Retain runtime proof
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Rubic-Android-MP4-runtime
+          path: ${{ runner.temp }}/rubic-native-smoke/
+          if-no-files-found: warn

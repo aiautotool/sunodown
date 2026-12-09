@@ -1,7 +1,7 @@
 name: Rubic Native Android and iOS
 on:
   push:
-    branches: ['rubic-native/**']
+    branches: ['rubic-native/**', '!rubic-native/*runtime-smoke*']
     paths: ['rubic-native/**', '.github/workflows/rubic-native.yml']
   workflow_dispatch:
 permissions:
