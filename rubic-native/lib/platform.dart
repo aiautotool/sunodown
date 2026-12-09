@@ -1,0 +1,29 @@
+import 'package:flutter/services.dart';
+
+class NativePlatform {
+  static const channel = MethodChannel('com.aiautotool.rubic/platform');
+  static Future<void> screen(bool value) async {
+    try {
+      await channel.invokeMethod<void>('screen', value);
+    } on PlatformException catch (_) {
+    } on MissingPluginException catch (_) {}
+  }
+
+  static Future<int> voice(String? file) async {
+    if (file == null) return 0;
+    try {
+      return await channel.invokeMethod<int>('voice', file) ?? 0;
+    } on PlatformException catch (_) {
+      return 0;
+    } on MissingPluginException catch (_) {
+      return 0;
+    }
+  }
+
+  static Future<void> stop() async {
+    try {
+      await channel.invokeMethod<void>('silence');
+    } on PlatformException catch (_) {
+    } on MissingPluginException catch (_) {}
+  }
+}

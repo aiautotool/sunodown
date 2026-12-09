@@ -1,0 +1,71 @@
+name: Rubic Native Android and iOS
+on:
+  push:
+    branches: ['rubic-native/**']
+    paths: ['rubic-native/**', '.github/workflows/rubic-native.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rubic-native-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  BOT: 'true'
+  FLUTTER_SUPPRESS_ANALYTICS: 'true'
+  FLUTTER_REVISION: 7ba05ddf9b7af365a5d690bd7c42718d74a17a75
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install pinned Flutter SDK
+        shell: bash
+        run: |
+          git clone --quiet --depth 1 --branch 3.50.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = "$FLUTTER_REVISION"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Check and build Android
+        working-directory: rubic-native
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+          flutter build apk --debug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rubic-Android-debug
+          path: rubic-native/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned Flutter SDK
+        shell: bash
+        run: |
+          git clone --quiet --depth 1 --branch 3.50.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = "$FLUTTER_REVISION"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Compile iOS without signing
+        working-directory: rubic-native
+        run: |
+          xcodebuild -version
+          flutter pub get
+          flutter build ios --release --no-codesign
+      - name: Zip unsigned smoke-test app
+        run: ditto -c -k --keepParent rubic-native/build/ios/iphoneos/Runner.app "$RUNNER_TEMP/Rubic-iOS-unsigned.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rubic-iOS-unsigned-compile-check
+          path: ${{ runner.temp }}/Rubic-iOS-unsigned.zip
+          if-no-files-found: error

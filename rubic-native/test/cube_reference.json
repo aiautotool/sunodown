@@ -1,0 +1,130 @@
+[
+  {
+    "n": 2,
+    "seq": [
+      "U",
+      "U'",
+      "U2",
+      "R",
+      "R'",
+      "R2",
+      "F",
+      "F'",
+      "F2",
+      "D",
+      "D'"
+    ],
+    "end": "UDUDLRRLFFBBDUDURLLRFFBB"
+  },
+  {
+    "n": 2,
+    "seq": [
+      "D",
+      "D'",
+      "D2",
+      "L",
+      "L'",
+      "L2",
+      "B",
+      "B'",
+      "B2"
+    ],
+    "end": "DUDURLLRFFBBUDUDLRRLFFBB"
+  },
+  {
+    "n": 3,
+    "seq": [
+      "U",
+      "U'",
+      "U2",
+      "R",
+      "R'",
+      "R2",
+      "F",
+      "F'",
+      "F2",
+      "D",
+      "D'"
+    ],
+    "end": "UUDUUDUDDLRRLRRRLLFFFBFFBBBDUUDDUDDURRLLLRLLRFFFFBBBBB"
+  },
+  {
+    "n": 3,
+    "seq": [
+      "D",
+      "D'",
+      "D2",
+      "L",
+      "L'",
+      "L2",
+      "B",
+      "B'",
+      "B2"
+    ],
+    "end": "DDUDUUDUURRLRRLLLRFFFBFFBBBUDDUDDUUDLRRRLLRLLFFFFBBBBB"
+  },
+  {
+    "n": 4,
+    "seq": [
+      "U",
+      "U'",
+      "U2",
+      "Uw",
+      "Uw'",
+      "Uw2",
+      "R",
+      "R'",
+      "R2",
+      "Rw",
+      "Rw'"
+    ],
+    "end": "UUUDUUUDUUUDUUUDRRRRRRRRLLLLRRRRFFFBBBBBFFFFFFFBDDDUDDDUDDDUDDDULLLLRRRRLLLLLLLLFBBBFFFFBBBBFBBB"
+  },
+  {
+    "n": 4,
+    "seq": [
+      "Lw",
+      "Lw'",
+      "Lw2",
+      "B",
+      "B'",
+      "B2",
+      "Bw",
+      "Bw'",
+      "Bw2"
+    ],
+    "end": "DDUUDDUUDDUUDDUURRLRRRLRRRLRRRLRBBFFBBFFBBFFBBFFUUDDUUDDUUDDUUDDLRLLLRLLLRLLLRLLBBFFBBFFBBFFBBFF"
+  },
+  {
+    "n": 5,
+    "seq": [
+      "U",
+      "U'",
+      "U2",
+      "Uw",
+      "Uw'",
+      "Uw2",
+      "R",
+      "R'",
+      "R2",
+      "Rw",
+      "Rw'"
+    ],
+    "end": "UUUUDUUUUDUUUUDUUUUDUUUUDRRRRRRRRRRRRRRRLLLLLRRRRRFFFFBBBBBBFFFFBFFFFFFFFFBDDDDUDDDDUDDDDUDDDDUDDDDULLLLLRRRRRLLLLLLLLLLLLLLLFBBBBFFFFFFBBBBBBBBBFBBBB"
+  },
+  {
+    "n": 5,
+    "seq": [
+      "Lw",
+      "Lw'",
+      "Lw2",
+      "B",
+      "B'",
+      "B2",
+      "Bw",
+      "Bw'",
+      "Bw2"
+    ],
+    "end": "DDUUUDDDUUDDUUUDDUUUDDUUURRRLRRRRLRRRRLRRRRLRRRRLRBBFFFBBFFFBBFFFBBFFFBBFFFUUDDDUUDDDUUDDDUUUDDUUDDDLRLLLLRLLLLRLLLLRLLLLRLLLBBBFFBBBFFBBBFFBBBFFBBBFF"
+  }
+]

@@ -1,0 +1,295 @@
+[
+  {
+    "id": "white-cross",
+    "title": "Dấu cộng trắng",
+    "detail": "Ghép cạnh trắng và khớp màu bên hông.",
+    "start": "RRRBUFBUFRRBRRDRRFUFDUFDUFDFDBFDBLLLFLLULLBLLUUUBBBDDD",
+    "moves": [
+      "B'",
+      "L'",
+      "R'"
+    ],
+    "view": "U",
+    "stages": [
+      {
+        "index": 0,
+        "title": "Dấu cộng trắng"
+      }
+    ],
+    "opener": "story-open-white-cross.mp3",
+    "finisher": "teach-white-cross-done.mp3"
+  },
+  {
+    "id": "white-layer",
+    "title": "Góc trắng",
+    "detail": "Đưa góc về đúng khe ba màu.",
+    "start": "UUUUUUFUURRRRRRRRDDFFDFFFFFLDDDDDDFLLLLLLLBBUBBBBBBBLR",
+    "moves": [
+      "L",
+      "D",
+      "L'",
+      "D'"
+    ],
+    "view": "U",
+    "stages": [
+      {
+        "index": 0,
+        "title": "Góc trắng · Tầng thứ nhất"
+      }
+    ],
+    "opener": "story-open-white-layer.mp3",
+    "finisher": "outro-b.mp3"
+  },
+  {
+    "id": "middle",
+    "title": "Cạnh tầng giữa",
+    "detail": "Ghép hai màu cạnh với hai tâm.",
+    "start": "UUUUUUUUURRRRRRRFBFFFDFFFFDDLBRDDFDDLLLLLBDDLBBBBBBLLR",
+    "moves": [
+      "D",
+      "L",
+      "D'",
+      "L'",
+      "D'",
+      "F'",
+      "D",
+      "F"
+    ],
+    "view": "U",
+    "stages": [
+      {
+        "index": 0,
+        "title": "Cạnh tầng giữa"
+      }
+    ],
+    "opener": "story-open-middle.mp3",
+    "finisher": "outro-c.mp3"
+  },
+  {
+    "id": "yellow-cross-dot",
+    "title": "Chấm vàng",
+    "detail": "Từ không có cạnh vàng đến dấu cộng.",
+    "start": "UUUUUUUUURRRRRRBDDFFFFFFBDRLRDFDLFBRLLLLLLLDDBBBBBBFDD",
+    "moves": [
+      "F",
+      "L",
+      "D",
+      "L'",
+      "D'",
+      "F'",
+      "F",
+      "L",
+      "D",
+      "L'",
+      "D'",
+      "F'",
+      "L",
+      "B",
+      "D",
+      "B'",
+      "D'",
+      "L'"
+    ],
+    "view": "D",
+    "stages": [
+      {
+        "index": 0,
+        "title": "Chấm vàng → Dấu cộng"
+      }
+    ],
+    "opener": "story-open-yellow-cross-dot.mp3",
+    "finisher": "outro-b.mp3"
+  },
+  {
+    "id": "yellow-cross-el",
+    "title": "Chữ L vàng",
+    "detail": "Nhận ra hai cạnh vàng nằm kề nhau.",
+    "start": "UUUUUUUUURRRRRRDRDFFFFFFDDRLBFFDDLDBLLLLLLBDFBBBBBBRLD",
+    "moves": [
+      "F",
+      "L",
+      "D",
+      "L'",
+      "D'",
+      "F'",
+      "F",
+      "L",
+      "D",
+      "L'",
+      "D'",
+      "F'"
+    ],
+    "view": "D",
+    "stages": [
+      {
+        "index": 0,
+        "title": "Chữ L vàng → Dấu cộng"
+      }
+    ],
+    "opener": "story-open-yellow-cross-el.mp3",
+    "finisher": "outro-a.mp3"
+  },
+  {
+    "id": "yellow-cross-line",
+    "title": "Vạch vàng",
+    "detail": "Đưa hai cạnh đối diện thành dấu cộng.",
+    "start": "UUUUUUUUURRRRRRDRDFFFFFFRDFDLLDDDDFLLLLLLLBBFBBBBBBBDR",
+    "moves": [
+      "F",
+      "L",
+      "D",
+      "L'",
+      "D'",
+      "F'"
+    ],
+    "view": "D",
+    "stages": [
+      {
+        "index": 0,
+        "title": "Vạch vàng → Dấu cộng"
+      }
+    ],
+    "opener": "story-open-yellow-cross-line.mp3",
+    "finisher": "outro-a.mp3"
+  },
+  {
+    "id": "fish",
+    "title": "Cá vàng · Sune",
+    "detail": "Một góc vàng và đúng nhịp Sune.",
+    "start": "UUUUUUUUURRRRRRLLFFFFFFFDFBRDDDDDFDLLLLLLLDBBBBBBBBDRR",
+    "moves": [
+      "L",
+      "D",
+      "L'",
+      "D",
+      "L",
+      "D2",
+      "L'"
+    ],
+    "view": "D",
+    "stages": [
+      {
+        "index": 0,
+        "title": "Cá vàng · Sune"
+      }
+    ],
+    "opener": "story-open-fish.mp3",
+    "finisher": "outro-b.mp3"
+  },
+  {
+    "id": "fish-mirror",
+    "title": "Cá vàng đối xứng · Anti-Sune",
+    "detail": "Phân biệt hình đối xứng và phép nửa vòng.",
+    "start": "UUUUUUUUURRRRRRBBDFFFFFFRFDBDLDDDDDFLLLLLLRRDBBBBBBLLF",
+    "moves": [
+      "L",
+      "D2",
+      "L'",
+      "D'",
+      "L",
+      "D'",
+      "L'"
+    ],
+    "view": "D",
+    "stages": [
+      {
+        "index": 0,
+        "title": "Cá vàng đối xứng · Anti-Sune"
+      }
+    ],
+    "opener": "story-open-fish-mirror.mp3",
+    "finisher": "outro-b.mp3"
+  },
+  {
+    "id": "last-permutation",
+    "title": "Đổi chỗ tầng cuối",
+    "detail": "Mặt vàng đã kín; chỉnh màu bên hông.",
+    "start": "UUUUUUUUURRRRRRRFRFFFFFFFLFDDDDDDDDDLLLLLLLRLBBBBBBBBB",
+    "moves": [
+      "L",
+      "D'",
+      "L",
+      "D",
+      "L",
+      "D",
+      "L",
+      "D'",
+      "L'",
+      "D'",
+      "L2"
+    ],
+    "view": "D",
+    "stages": [
+      {
+        "index": 0,
+        "title": "Đổi chỗ tầng cuối"
+      }
+    ],
+    "opener": "story-open-last-permutation.mp3",
+    "finisher": "outro-c.mp3"
+  },
+  {
+    "id": "white-check-a",
+    "title": "Dấu cộng trắng lệch tâm",
+    "detail": "Mặt trên đã trắng. Thử kiểm tra bốn mặt bên.",
+    "start": "UUUUUUUUUBBBRRRRRRRRRFFFFFFDDDDDDDDDFFFLLLLLLLLLBBBBBB",
+    "moves": [
+      "U'"
+    ],
+    "view": "U",
+    "stages": [
+      {
+        "index": 0,
+        "title": "Kiểm tra màu cạnh và tâm"
+      }
+    ],
+    "opener": "story-open-white-cross.mp3",
+    "finisher": "teach-white-cross-done.mp3"
+  },
+  {
+    "id": "white-check-b",
+    "title": "Dấu cộng trắng: ca thứ hai",
+    "detail": "Cùng hình dấu cộng, nhưng cần một nước sửa khác.",
+    "start": "UUUUUUUUULLLRRRRRRBBBFFFFFFDDDDDDDDDRRRLLLLLLFFFBBBBBB",
+    "moves": [
+      "U2"
+    ],
+    "view": "U",
+    "stages": [
+      {
+        "index": 0,
+        "title": "Kiểm tra màu cạnh và tâm"
+      }
+    ],
+    "opener": "story-open-white-cross.mp3",
+    "finisher": "teach-white-cross-done.mp3"
+  },
+  {
+    "id": "yellow-l-orient",
+    "title": "Chữ L vàng: đặt đúng hướng",
+    "detail": "Cùng là chữ L, nhưng phải căn hai cạnh trước khi chạy công thức.",
+    "start": "UUUUUUUUURRRRRRFDLFFFFFFDDDRFRDDBDDDLLLLLLLLBBBBBBBFRB",
+    "moves": [
+      "D'",
+      "F",
+      "D",
+      "L",
+      "D'",
+      "L'",
+      "F'"
+    ],
+    "view": "U",
+    "stages": [
+      {
+        "index": 0,
+        "title": "Căn hai cạnh vàng trước"
+      },
+      {
+        "index": 1,
+        "title": "Đã đúng hướng · áp dụng công thức"
+      }
+    ],
+    "opener": "story-open-yellow-cross-el.mp3",
+    "finisher": "outro-b.mp3"
+  }
+]
