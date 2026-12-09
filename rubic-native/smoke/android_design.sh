@@ -30,9 +30,12 @@ dump() {
 point() {
   python3 - "$out/current.xml" "$1" <<'PY'
 import re,sys,xml.etree.ElementTree as ET
-for node in ET.parse(sys.argv[1]).iter("node"):
-    if any(sys.argv[2] in node.get(key, "") for key in ("text","content-desc")):
-        left,top,right,bottom=map(int,re.findall(r"\d+",node["bounds"]))
+nodes=list(ET.parse(sys.argv[1]).iter("node"))
+needle=sys.argv[2]
+matches=lambda n: (n.get("text",""),n.get("content-desc",""))
+for node in sorted(nodes,key=lambda n:(needle not in matches(n),n.get("clickable")!="true")):
+    if any(needle in label for label in matches(node)):
+        left,top,right,bottom=map(int,re.findall(r"\d+",node.get("bounds","")))
         if right>left and bottom>top:
             print((left+right)//2,(top+bottom)//2)
             break

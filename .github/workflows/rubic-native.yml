@@ -51,7 +51,7 @@ jobs:
           path: rubic-native/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
       - name: Provision Android emulator for the design checkpoint
-        if: github.ref == 'refs/heads/rubic-native/v0.4-web-design'
+        if: github.ref == 'refs/heads/rubic-native/v0.4-web-design-qa'
         timeout-minutes: 7
         shell: bash
         run: |
@@ -67,13 +67,13 @@ jobs:
           echo "$tools" >> "$GITHUB_PATH"
           echo "$sdk/platform-tools" >> "$GITHUB_PATH"
       - name: Open home, video library and real lesson at 390 dp
-        if: github.ref == 'refs/heads/rubic-native/v0.4-web-design'
+        if: github.ref == 'refs/heads/rubic-native/v0.4-web-design-qa'
         timeout-minutes: 10
         working-directory: rubic-native
         shell: bash
         run: bash smoke/android_design.sh "$RUNNER_TEMP/rubic-design"
       - uses: actions/upload-artifact@v4
-        if: always() && github.ref == 'refs/heads/rubic-native/v0.4-web-design'
+        if: always() && github.ref == 'refs/heads/rubic-native/v0.4-web-design-qa'
         with:
           name: Rubic-Android-Web-Design
           path: ${{ runner.temp }}/rubic-design/
