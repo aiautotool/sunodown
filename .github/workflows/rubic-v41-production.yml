@@ -25,7 +25,7 @@ jobs:
       - name: Require successful exact 3D preview before production
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: a28929a1c19f3a2b2b465a3fc04cac67d53d4560
+          CANDIDATE: 9f272c9f6dd28e0e7da9cb10a826e7b1e533b496
         run: |
           set -euo pipefail
           git diff --exit-code "$CANDIDATE" HEAD -- rubic
@@ -46,7 +46,7 @@ jobs:
       - name: Confirm production still runs the expected prior release
         run: |
           curl --retry 3 --retry-all-errors --max-time 12 -fsS -H 'Cache-Control: no-cache' "https://rubic.aiautotool.com/?preflight=$GITHUB_SHA" -o /tmp/rubic-prior.html
-          grep -Eq '<meta name="rubic-release" content="(88d5ce01b1e39d3f09e8cc0287ebc947e6d4d227|'${GITHUB_SHA}')">' /tmp/rubic-prior.html
+          grep -Eq '<meta name="rubic-release" content="(d1bcb4954399caf1b46b1b0c4c2e7c6a38aa7581|'${GITHUB_SHA}')">' /tmp/rubic-prior.html
       - name: Check solver and assemble release assets
         run: |
           node rubic/check.mjs
@@ -76,6 +76,8 @@ jobs:
                cmp -s /tmp/rubic-release.mp3 "rubic/public/$dir/move-R-prime-flow.mp3" &&
                curl --max-time 15 -fsS "$u/$dir/story-quiz-fish-a.mp3?v=$GITHUB_SHA" -o /tmp/rubic-formula.mp3 &&
                cmp -s /tmp/rubic-formula.mp3 "rubic/public/$dir/story-quiz-fish-a.mp3" &&
+               curl --max-time 15 -fsS "$u/$dir/teach-white-cross-done.mp3?v=$GITHUB_SHA" -o /tmp/rubic-white-stage.mp3 &&
+               cmp -s /tmp/rubic-white-stage.mp3 "rubic/public/$dir/teach-white-cross-done.mp3" &&
                curl --max-time 15 -fsS "$u/vendor/mediabunny.min.mjs?v=1.66.5" -o /tmp/rubic-encoder.mjs &&
                cmp -s /tmp/rubic-encoder.mjs "rubic/public/vendor/mediabunny.min.mjs"; then ok=true; break; fi
             echo "Release assets not ready, attempt $attempt"
