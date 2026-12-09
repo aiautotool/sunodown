@@ -32,7 +32,15 @@ jobs:
           git clone --quiet --depth 1 --branch 3.50.2 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = "$FLUTTER_REVISION"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
-          sdkmanager "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" < <(yes)
+          curl -fsSL --retry 3 --max-time 180 https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o "$RUNNER_TEMP/android-cli.zip"
+          printf '%s  %s\n' '2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258' "$RUNNER_TEMP/android-cli.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/android-cli.zip" -d "$RUNNER_TEMP/android-cli"
+          sdk="$ANDROID_HOME"
+          tools="$RUNNER_TEMP/android-cli/cmdline-tools/bin"
+          "$tools/sdkmanager" --sdk_root="$sdk" --licenses < <(yes)
+          "$tools/sdkmanager" --sdk_root="$sdk" "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" < <(yes)
+          echo "$tools" >> "$GITHUB_PATH"
+          echo "$sdk/platform-tools" >> "$GITHUB_PATH"
           command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Execute the real native voice and MP4 encoders
         working-directory: rubic-native
@@ -46,7 +54,7 @@ jobs:
           sudo setfacl -m "u:$(id -un):rw" /dev/kvm
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
           mkdir -p "$ANDROID_AVD_HOME"
-          yes no | head -n 1 > "$RUNNER_TEMP/avd-answer" || true
+          printf 'no\n' > "$RUNNER_TEMP/avd-answer"
           avdmanager create avd --force --name rubic-smoke --package 'system-images;android-35;google_apis;x86_64' < "$RUNNER_TEMP/avd-answer"
           "$ANDROID_HOME/emulator/emulator" -avd rubic-smoke -port 5554 -accel on -gpu swiftshader_indirect -no-window -no-audio -no-boot-anim -no-snapshot >"$RUBIC_SMOKE_OUTPUT/emulator.log" 2>&1 &
           emu=$!
