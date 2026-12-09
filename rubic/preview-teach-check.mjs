@@ -117,15 +117,49 @@ try{
    writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-state-hook.png'),Buffer.from(png,'base64'));
   }
  }
+ async function captureQuiz(){
+  if(!(await storyName()).includes('Thử thách 3 giây'))return;
+  for(const [chapter,expectedStep] of [['yellow-cross-line','Bước 0/13'],['fish','Bước 6/13']]){
+   assert(await setChapter(chapter)===expectedStep,'quiz opens at requested chapter');
+   const beforeAfter=await evaluate(`(()=>{
+    const e=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas'),t=+e.value;
+    const at=x=>{e.value=x;e.dispatchEvent(new Event('input',{bubbles:true}));return {
+     phase:c.dataset.videoQuiz,choices:c.dataset.videoQuizChoices.split('|'),answer:c.dataset.videoQuizAnswer,
+     timer:c.dataset.videoCountdown,step:document.querySelector('#vtStep').textContent};};
+    return [at(t-.20),at(t+.16)];
+   })()`);
+   const [question,reveal]=beforeAfter;
+   assert(question.phase==='question'&&question.answer===''&&question.timer==='1'&&question.step===expectedStep,'one second left and no reveal '+JSON.stringify(question));
+   assert(reveal.phase==='reveal'&&question.choices.includes(reveal.answer)&&reveal.step===expectedStep,'visible reveal on same cube '+JSON.stringify(reveal));
+   if(chapter==='fish'){
+    assert(question.choices.join(',')==='A,B,C,D'&&/^[ABCD]$/.test(reveal.answer),'labelled true fish corner');
+    if(process.env.RUNNER_TEMP){
+     for(const [phase,delta] of [['question',-.36],['reveal',.16]]){
+      const shot=await evaluate(`(()=>{
+       const select=document.querySelector('#vtChapters'),slider=document.querySelector('#vtSeek'),canvas=document.querySelector('#videoCanvas');
+       select.value='fish';select.dispatchEvent(new Event('change',{bubbles:true}));
+       slider.value=+slider.value+(${delta});slider.dispatchEvent(new Event('input',{bubbles:true}));
+       return {phase:canvas.dataset.videoQuiz,png:canvas.toDataURL('image/png').split(',')[1]};
+      })()`);
+      assert(shot.phase===phase,'screenshot should match the verified frame');
+      writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-quiz-'+phase+'.png'),Buffer.from(shot.png,'base64'));
+     }
+    }
+   }else assert(reveal.answer==='2 cạnh'||reveal.answer==='Vạch','yellow line answer must match the spoken variant');
+  }
+ }
  const name1=await storyName();
  await captureHook();
+ await captureQuiz();
  await clickTrusted('#vtStory');
  await until(async()=>await storyName()!==name1&&await evaluate("!document.querySelector('#vtStory').disabled"),45000);
  const name2=await storyName();
  await captureHook();
+ await captureQuiz();
  await clickTrusted('#vtStory');
  await until(async()=>await storyName()!==name2&&await evaluate("!document.querySelector('#vtStory').disabled"),45000);
  await captureHook();
+ await captureQuiz();
  assert(new Set([name1,name2,await storyName()]).size===3,'three different stories played on the same cube');
  const hooks=mp3Responses.filter(x=>/story-(open-yellow-cross-line|(coach|challenge)-open)\.mp3/.test(x.url));
  assert(hooks.length===3&&hooks.every(x=>x.status===200&&x.mimeType==='audio/mpeg'),'state-specific line hook and two separate story recordings');

@@ -421,7 +421,29 @@ for(const t of stories)for(const s of t.scenes){
 console.log('Layer spotlight: all faces and widths, only while ready and stationary');
 const quizzes=stories[2].scenes.filter(s=>s.quiz);
 assert(quizzes.length===2&&quizzes.every(s=>s.length-s.audio>=2.99&&s.before===s.after),'recognition pauses before answer');
-for(const q of quizzes)assert(stories[2].scenes.some(s=>s.chapter&&s.index===q.index&&s.start===q.end),'quiz reveals the actual same position');
+for(const q of quizzes){
+ const reveal=stories[2].scenes.find(s=>s.chapter&&s.index===q.index&&s.start===q.end);
+ assert(reveal&&reveal.before===q.before&&reveal.quizAnswer===q.quizCard,'quiz reveals at the same position and without a turn');
+ for(let second=0;second<3;second++){
+  const show=videoQuizPresentation(q,q.length-2.95+second);
+  assert(show.countdown===3-second&&show.shownAnswer==='','timer counts three, two, one without revealing early');
+ }
+ const show=videoQuizPresentation(reveal,.1);
+ assert(show.shownAnswer===q.quizCard.answer&&show.card.choices.includes(show.shownAnswer),'reveal selects one of the choices');
+ assert(videoQuizPresentation(reveal,2.11)===null,'reveal clears so the rest of the formula remains readable');
+}
+function quizFace(hits){const base=nxSolved(3).split(''),off=FACES.indexOf('D')*9;for(let j=0;j<9;j++)base[off+j]=j===4||hits.includes(j)?'D':'F';return base.join('')}
+for(const [edges,shape] of [[[],'Chấm'],[[1,3],'Chữ L'],[[1,7],'Vạch'],[[3,5],'Vạch']]){
+ const count=videoQuizCard(quizFace(edges),'D','cross','a'),form=videoQuizCard(quizFace(edges),'D','cross','b');
+ assert(count.answer===edges.length+' cạnh'&&form.answer===shape,'actual edges determine answer rather than recorded sentence');
+}
+for(const [i,slot] of VIDEO_QUIZ_CORNERS.entries()){
+ const card=videoQuizCard(quizFace([1,3,5,7,slot]),'D','fish','a');
+ assert(card.slot===slot&&card.answer===VIDEO_QUIZ_LETTERS[i],'fish picture and answer use the same corner');
+}
+assert(!videoQuizCard(quizFace([0,8,1,3,5,7]),'D','fish','b'),'no false fish question with two corners');
+assert(stories.slice(0,2).every(t=>t.scenes.every(s=>!s.quizCard&&!s.quizAnswer)),'keep other lesson pacing intact');
+console.log('Picture quiz: shape, edge count and all four corners; no answer in countdown; exact same cube on reveal');
 console.log('Living video: three distinct pacing profiles, two real recognition reveals, exact turns preserved');
 function fixtureVoicePlan(moves){const start=nxApply(3,nxSolved(3),nxInverse(moves));return videoVoicePlan(videoSnapshot(3,start,moves));}
 for(const g of namedFormulas){
