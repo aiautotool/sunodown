@@ -44,7 +44,7 @@ try{
  await send('Page.navigate',{url:target.href});
  if(process.env.RUBIC_EXPECTED_RELEASE)await until(()=>evaluate("document.querySelector('meta[name=rubic-release]')?.content==="+JSON.stringify(process.env.RUBIC_EXPECTED_RELEASE)),25000);
  await until(()=>evaluate("!!document.querySelector('[data-puzzle-size=\"2\"]')"));
- async function clickTrusted(selector){const p=await evaluate("(()=>{let r=document.querySelector("+JSON.stringify(selector)+");r.scrollIntoView({block:'center'});r=r.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");await send('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',clickCount:1})}
+ async function clickTrusted(selector){await until(()=>evaluate('!!document.querySelector('+JSON.stringify(selector)+')'));const p=await evaluate("(()=>{let r=document.querySelector("+JSON.stringify(selector)+");r.scrollIntoView({block:'center'});r=r.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");await send('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',clickCount:1})}
 
  const hero='[data-vt=library]';
  assert(await evaluate("(()=>{const a=document.querySelector('.home-video'),q=document.querySelector('.quest-hero');return !!a&&!!q&&a.getBoundingClientRect().top<q.getBoundingClientRect().top&&a.querySelector('button').getBoundingClientRect().bottom<=600})()"),'video library is the first playable option on phone');
@@ -65,7 +65,7 @@ try{
  assert(await evaluate("document.querySelector('#vtChapters').options[1].value==='fish-mirror'&&!document.querySelector('[data-vt=sync]')"),'sample is isolated from a personal cube');
  assert(mp3Responses.some(x=>x.status===200&&/story-open-fish-mirror\.mp3/.test(x.url)),'real Anti-Sune opener from Home');
  await clickTrusted('[data-vt=back]');
- await until(()=>evaluate("location.hash==='#video-lessons'"));
+ await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('.video-library-back')"));
  await clickTrusted('.video-library-back');
  await until(()=>evaluate("!!document.querySelector('.home-video')"));
  // Only the direct lesson below is used for story counts.
