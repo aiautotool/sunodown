@@ -441,7 +441,10 @@ function localNeutral(data,w,h,q){
 function whiteFaceGrid(data,w,h,components){
  const p=components.filter(a=>a.f!=='U'&&a.area>=Math.max(20,w*h*.00025)&&a.w/a.h>.50&&a.w/a.h<2).slice(0,20);
  const coords=range(9).map(i=>[i%3,Math.floor(i/3)]),hypotheses=[];
- const sample=(x,y,ux,uy,vx,vy,neutral)=>{let hist={},rgb=[0,0,0],n=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){let X=Math.round(x+i*.08*ux+j*.08*vx),Y=Math.round(y+i*.08*uy+j*.08*vy);if(X<0||X>=w||Y<0||Y>=h)continue;let k=(Y*w+X)*4,f=adaptiveSticker([data[k],data[k+1],data[k+2]],neutral);hist[f]=(hist[f]||0)+1;for(let c=0;c<3;c++)rgb[c]+=data[k+c];n++}let f=Object.keys(hist).sort((a,b)=>hist[b]-hist[a])[0];return {f:f&&hist[f]>=n*.80?f:'?',rgb:rgb.map(v=>v/Math.max(1,n))}};
+ // A shadow can erase a blue sticker from the component map. Only recover it
+ // inside a grid already supported by at least four detected chromatic stickers.
+ const darkBlue=(r,g,b)=>b>=48&&b<96&&b-Math.max(r,g)>=29&&g>=r*.78&&g<=r+22;
+ const sample=(x,y,ux,uy,vx,vy,neutral)=>{let hist={},rgb=[0,0,0],n=0,weakBlue=0;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){let X=Math.round(x+i*.08*ux+j*.08*vx),Y=Math.round(y+i*.08*uy+j*.08*vy);if(X<0||X>=w||Y<0||Y>=h)continue;let k=(Y*w+X)*4,f=adaptiveSticker([data[k],data[k+1],data[k+2]],neutral);hist[f]=(hist[f]||0)+1;if(darkBlue(data[k],data[k+1],data[k+2]))weakBlue++;for(let c=0;c<3;c++)rgb[c]+=data[k+c];n++}let f=Object.keys(hist).sort((a,b)=>hist[b]-hist[a])[0];return {f:f&&hist[f]>=n*.80?f:'?',weakBlue:n>=20&&weakBlue>=n*.92,rgb:rgb.map(v=>v/Math.max(1,n))}};
  for(let a=0;a<p.length;a++){
   let A=p[a],near=p.map((v,i)=>({v,i,d:Math.hypot(v.x-A.x,v.y-A.y)})).filter(q=>q.i!==a&&q.v.area/A.area>.38&&q.v.area/A.area<2.7).sort((a,b)=>a.d-b.d).slice(0,8);
   for(let B of near)for(let C of near){if(B.i===C.i)continue;let bx=B.v.x-A.x,by=B.v.y-A.y,cx=C.v.x-A.x,cy=C.v.y-A.y;if(Math.abs(bx*cy-by*cx)<A.area*.4)continue;
@@ -462,7 +465,7 @@ function whiteFaceGrid(data,w,h,components){
  hypotheses.sort((a,b)=>a.score-b.score);
  for(let q of hypotheses.slice(0,50)){
   let {x0,y0,ux,uy,vx,vy,matched,spacing}=q,neutral=localNeutral(data,w,h,q);
-  let cells=coords.map(([x,y],i)=>{let X=x0+x*ux+y*vx,Y=y0+x*uy+y*vy,a=sample(X,Y,ux,uy,vx,vy,neutral);if(matched[i]>=0&&a.f!==p[matched[i]].f)a.f='?';if(matched[i]<0&&a.f!=='U')a.f='?';return {x:X,y:Y,w:spacing*.7,h:spacing*.7,area:0,...a}});
+  let cells=coords.map(([x,y],i)=>{let X=x0+x*ux+y*vx,Y=y0+x*uy+y*vy,a=sample(X,Y,ux,uy,vx,vy,neutral);if(a.weakBlue&&(matched[i]<0||p[matched[i]].f==='B'))a.f='B';if(matched[i]>=0&&a.f!==p[matched[i]].f)a.f='?';if(matched[i]<0&&a.f!=='U'&&!(a.weakBlue&&a.f==='B'))a.f='?';return {x:X,y:Y,w:spacing*.7,h:spacing*.7,area:0,...a}});
   if(cells[4].f==='?'||cells.filter(a=>a.f!=='?'&&a.f!=='U').length<4||cells.filter(a=>a.f!=='?').length<7)continue;
   let seams=0;
   for(let row=0;row<3;row++)for(let col=0;col<3;col++)for(let dir=0;dir<2;dir++){

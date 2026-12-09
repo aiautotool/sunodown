@@ -205,12 +205,19 @@ for(let n=0;n<12;n++){
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
   let col=Math.round((x-cx)/spacing),row=Math.round((y-cy)/spacing),a=Math.abs(x-cx-col*spacing),b=Math.abs(y-cy-row*spacing),rgb=[208,205,197];
   if(col>=0&&col<3&&row>=0&&row<3&&a<27&&b<27){
-   let f=whitePattern[row*3+col];rgb=a>25||b>25?[65,62,63]:a<21&&b<21?photoPalette[f]:[226,224,223];
+   let f=whitePattern[row*3+col];const fill=n%2&&f==='B'?[20,25,62]:photoPalette[f];rgb=a>25||b>25?[65,62,63]:a<21&&b<21?fill:[226,224,223];
   }
   buf.set([...rgb,255],(y*w+x)*4);
  }
  const p=stickerComponents(buf,w,h),g=whiteFaceGrid(buf,w,h,p);
+ if(n%2)assert(!p.some(x=>x.f==='B'),'dark blue receives no blob');
  assert(g&&g.cells.map(c=>c.f).join('')===whitePattern,'white plastic mixed face '+n+' '+g?.cells.map(c=>c.f).join(''));
+ if(n===1){
+  for(let y=cy+2*spacing-18;y<=cy+2*spacing+18;y++)for(let x=cx+spacing-18;x<=cx+spacing+18;x++)buf.set([41,43,52,255],(y*w+x)*4);
+  const shadow=whiteFaceGrid(buf,w,h,stickerComponents(buf,w,h));
+  assert(shadow&&!['B','U'].includes(shadow.cells[7].f),'neutral dark patch is not invented as a blue or white sticker');
+ }
+
 }
 assert(whiteFaceGrid(new Uint8ClampedArray(200*200*4),200,200,[])===null,'no false white on blank background');
 console.log('White plastic regression: 12 mixed-face images using measured RGB passed');
