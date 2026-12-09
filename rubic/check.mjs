@@ -645,6 +645,17 @@ assert(!audioPrefs({music:false,fx:false,volume:3}).music&&audioPrefs({volume:3}
  }
  assert(cue(tl.total).done===6&&videoYellowLessonCue(videoClassicSnapshot('fish'),videoAt(tl,0))===null,'six verified moves, unrelated lessons unaffected');
 }
+{
+ for(const i of [0,1]){
+  const actual=videoFishRecallCard(i),choice=i?'Sune':'Anti-Sune',contrast=videoFishContrast(i,choice);
+  assert(contrast.current.id===actual.id&&contrast.reference.answer===choice,'contrast frames are real and the reference matches the choice');
+  assert(contrast.current.corner!==contrast.reference.corner,'mirror changes the single yellow corner');
+  for(const c of [contrast.current,contrast.reference]){
+   assert(videoPatternMarks(c.start,'D','fish').filter(m=>m.role==='corner').map(m=>m.slot).join()===String(c.corner),'highlight actual eye only');
+  }
+  assert(videoFishContrast(i,actual.answer)===null&&videoFishContrast(i,null)===null,'no hint before a wrong answer or after correct');
+ }
+}
 console.log('Audio score: 16 bars, event bounds, loop and saved preferences passed');
 console.log('Quest progression: XP, level, next mission and complete worlds passed');
 console.log('Academy: 17 legal training cases, goal predicates, shape recognition and deviation hints passed');

@@ -430,6 +430,17 @@ try{
  await clickTrusted('[data-recall-answer=Anti-Sune]');
  assert(await evaluate("document.querySelector('.fish-recall-feedback').textContent.includes('Chưa đúng')&&!document.querySelector('#fishRecallFormula')"),'wrong name leaves formula concealed');
  assert(await evaluate("document.querySelector('#fishRecallCube').toDataURL()")===firstFish,'a wrong answer does not alter or rotate the cube');
+ assert(await evaluate("!!document.querySelector('[data-vt=recall-hint]')&&!document.querySelector('#fishRecallHint')"),'a wrong answer offers optional, initially closed contrast');
+ await clickTrusted('[data-vt=recall-hint]');
+ const hint=await evaluate("(()=>{const e=document.querySelector('#fishRecallHint');return {corners:[...e.querySelectorAll('[data-corner]')].map(x=>x.dataset.corner),marked:e.querySelectorAll('.fish-hint-corner').length,formula:!!document.querySelector('#fishRecallFormula'),video:!!document.querySelector('[data-vt=recall-video]'),label:e.textContent}})()");
+ assert(hint.corners.length===2&&hint.corners[0]!==hint.corners[1]&&hint.marked===2&&!hint.formula&&!hint.video&&hint.label.includes('Mẫu bạn chọn'),'two different real eyes without revealing the formula or changing cube');
+ assert(await evaluate("document.querySelector('#fishRecallCube').toDataURL()")===firstFish,'contrast leaves the original cube untouched');
+ if(process.env.RUNNER_TEMP){
+  const screenshot=await send('Page.captureScreenshot',{format:'png'});
+  writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-fish-contrast.png'),Buffer.from(screenshot.data,'base64'));
+ }
+ await clickTrusted('[data-vt=recall-hint]');
+ assert(await evaluate("!document.querySelector('#fishRecallHint')"),'contrast closes without starting another attempt');
  await clickTrusted('[data-recall-answer=Sune]');
  assert(await evaluate("document.querySelector('#fishRecallFormula').textContent===\"L D L′ D L D2 L′\"&&document.querySelector('.fish-recall-feedback').textContent.includes('gần cuối')"),'the verified Sune formula and mnemonic are revealed');
  await clickTrusted('[data-vt=recall-next]');
