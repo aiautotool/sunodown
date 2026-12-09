@@ -88,4 +88,30 @@ void main() {
       expect(t.takeException(), isNull);
     },
   );
+
+  testWidgets('camera framing crops the image with uniform scale', (t) async {
+    await t.binding.setSurfaceSize(const Size(390, 600));
+    addTearDown(() => t.binding.setSurfaceSize(null));
+    const cameraImage = ValueKey('cameraImage');
+    for (final ratio in [9 / 16, 3 / 4, 1.0]) {
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: CameraScanFraming(
+              portraitAspect: ratio,
+              preview: const ColoredBox(key: cameraImage, color: Colors.white),
+            ),
+          ),
+        ),
+      );
+      final square = t.getRect(find.byType(ClipRRect));
+      final sensor = t.getRect(find.byKey(cameraImage));
+      expect(square.width, equals(square.height));
+      expect(square.height, lessThanOrEqualTo(175));
+      expect(sensor.center, equals(square.center));
+      expect(sensor.width / sensor.height, closeTo(ratio, .001));
+      expect(sensor.size.shortestSide * gridFraction, lessThan(square.width));
+      expect(t.takeException(), isNull);
+    }
+  });
 }

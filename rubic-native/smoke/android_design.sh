@@ -82,8 +82,15 @@ a shell input keyevent 4
 tap 'Rubik thật'
 tap 'Quét sáu mặt Rubik'
 wait_point '0/6 mặt · 0/54 ô' >/dev/null
-wait_point 'Chụp mặt này' >/dev/null || wait_point 'Mở lại camera' >/dev/null
+wait_point 'Chụp mặt này' >/dev/null
+wait_point 'Khung căn đủ 9 ô' >/dev/null
 capture scanner
+tap 'Chụp mặt này'
+wait_point 'Dùng mặt này' >/dev/null
+capture scanner-sample
+tap 'Dùng mặt này'
+wait_point '1/6 mặt · 9/54 ô' >/dev/null
+capture scanner-progress
 tap 'Về nhập tay'
 wait_point 'Kiểm tra 54 ô màu' >/dev/null
 wait_point 'Xác nhận & giải nhanh' >/dev/null

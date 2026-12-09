@@ -1,6 +1,7 @@
 // ignore_for_file: deprecated_member_use
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
@@ -324,9 +325,9 @@ class _CameraScanPageState extends State<CameraScanPage>
               if (MediaQuery.orientationOf(ctx) != Orientation.portrait)
                 const Text('Giữ điện thoại dọc để căn đúng lưới.')
               else ...[
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: CameraPreview(
+                CameraScanFraming(
+                  portraitAspect: 1 / c.value.aspectRatio,
+                  preview: CameraPreview(
                     c,
                     child: const CustomPaint(painter: _ScanGrid()),
                   ),
@@ -357,6 +358,48 @@ class _CameraScanPageState extends State<CameraScanPage>
       ),
     );
   }
+}
+
+// Center-crop the preview and its overlay together. The square preserves the
+// exact central 70% of the shortest image axis used by sampleCubeFace.
+class CameraScanFraming extends StatelessWidget {
+  const CameraScanFraming({
+    super.key,
+    required this.portraitAspect,
+    required this.preview,
+  });
+  final double portraitAspect;
+  final Widget preview;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final height = MediaQuery.sizeOf(context).height;
+      final textExpansion = (MediaQuery.textScalerOf(context).scale(14) - 14)
+          .clamp(0.0, 22.0);
+      final available = (height - 425 - textExpansion * 4).clamp(110.0, 355.0);
+      final side = math.min(available, constraints.maxWidth);
+      return Center(
+        child: Semantics(
+          label: 'Khung căn đủ 9 ô',
+          child: SizedBox.square(
+            dimension: side,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: FittedBox(
+                fit: BoxFit.cover,
+                child: SizedBox(
+                  width: 300,
+                  height: 300 / portraitAspect,
+                  child: preview,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 class _ScanGrid extends CustomPainter {
