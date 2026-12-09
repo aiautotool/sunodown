@@ -27,6 +27,29 @@ gameAssert(!gameStepInfo([],0,true).next,'busy state');
 
 const assert=(x,m)=>{if(!x)throw Error(m)};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+{
+ const log=[],states=[];
+ class TestLock extends EventTarget{
+  released=false;
+  async release(){this.released=true;log.push('released');this.dispatchEvent(new Event('release'))}
+ }
+ const lock=makeScreenWakeController(async kind=>{log.push(kind);return new TestLock()},x=>states.push(x));
+ await lock.update(true,true);await lock.update(true,true);
+ assert(lock.state()==='on'&&same(log,['screen']),'one request while visible even on repeated activation');
+ await lock.update(true,false);
+ assert(lock.state()==='hidden'&&same(log,['screen','released']),'visible intent releases lock when hidden');
+ await lock.update(true,true);await lock.update(false,true);
+ assert(lock.state()==='off'&&same(log,['screen','released','screen','released']),'return reacquires; opt-out immediately releases');
+ const unsupported=makeScreenWakeController(null);await unsupported.update(true,true);assert(unsupported.state()==='unsupported','unsupported browser never promises lock');
+ let unblock;const late=makeScreenWakeController(()=>new Promise(r=>unblock=r)),outstanding=late.update(true,true);
+ await Promise.resolve();late.update(false,true);const stale=new TestLock();unblock(stale);await outstanding;
+ assert(stale.released&&late.state()==='off','in-flight acquisition cannot re-lock after opt-out');
+ let denied=true;const recover=makeScreenWakeController(()=>{if(denied)throw Error('system denied');return new TestLock()});
+ await recover.update(true,true);assert(recover.state()==='paused','denied lock is reported, not fatal');
+ denied=false;await recover.update(true,true);assert(recover.state()==='on','can retry after returning or user input');
+}
+console.log('Wake Lock: visible only, one lease, stale requests released, user opt-out and denial covered');
+
 for(const q of cornerQuads){assert(same(projectQuad(q,0,0),q[0]),'quad start');assert(projectQuad(q,1,1).every((v,i)=>Math.abs(v-q[2][i])<1e-8),'quad end');}
 const rgb=f=>COLORS[f].slice(1).match(/../g).map(x=>parseInt(x,16));
 for(let i=0;i<100;i++){

@@ -41,11 +41,44 @@ try{
  const mp3Responses=[];
  await send('Network.enable');
  ws.addEventListener('message',ev=>{const m=JSON.parse(ev.data);if(m.method==='Network.responseReceived'&&m.params.response.url.includes('/voice-bank/')&&m.params.response.url.includes('.mp3'))mp3Responses.push(m.params.response)});
+ // Deterministic foreground lifecycle check, independent of whether this CI display can sleep.
+ await send('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{
+  window.rubicWakeTrace=[];let visibility=null;
+  const read=Object.getOwnPropertyDescriptor(Document.prototype,'visibilityState').get;
+  Object.defineProperty(document,'visibilityState',{configurable:true,get(){return visibility??read.call(document)}});
+  window.rubicSetVisible=show=>{visibility=show?'visible':'hidden';document.dispatchEvent(new Event('visibilitychange'))};
+  Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{async request(kind){
+   window.rubicWakeTrace.push(kind);const token=new EventTarget();
+   token.released=false;token.release=async()=>{if(!token.released){token.released=true;window.rubicWakeTrace.push('release');token.dispatchEvent(new Event('release'))}};
+   return token;
+  }}});
+ })()`});
  await send('Page.navigate',{url:target.href});
  if(process.env.RUBIC_EXPECTED_RELEASE)await until(()=>evaluate("document.querySelector('meta[name=rubic-release]')?.content==="+JSON.stringify(process.env.RUBIC_EXPECTED_RELEASE)),25000);
  await until(()=>evaluate("!!document.querySelector('[data-puzzle-size=\"2\"]')"));
  async function clickTrusted(selector){await until(()=>evaluate('!!document.querySelector('+JSON.stringify(selector)+')'));const p=await evaluate("(()=>{let r=document.querySelector("+JSON.stringify(selector)+");r.scrollIntoView({block:'center'});r=r.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");await send('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',clickCount:1})}
 
+ await until(()=>evaluate("document.documentElement.dataset.wakeStatus==='on'"));
+ assert(await evaluate("rubicWakeTrace.join(',')==='screen'"),'foreground default acquires exactly one screen lock');
+ await evaluate("rubicSetVisible(false)");
+ await until(()=>evaluate("document.documentElement.dataset.wakeStatus==='hidden'"));
+ assert(await evaluate("rubicWakeTrace.join(',')==='screen,release'"),'hiding app releases it');
+ await evaluate("rubicSetVisible(true)");
+ await until(()=>evaluate("document.documentElement.dataset.wakeStatus==='on'"));
+ await clickTrusted('[data-action=profile]');
+ await until(()=>evaluate("document.querySelector('#rubicWakeToggle')?.getAttribute('aria-pressed')==='true'"));
+ await clickTrusted('#rubicWakeToggle');
+ await until(()=>evaluate("document.documentElement.dataset.wakeStatus==='off'"));
+ assert(await evaluate("localStorage.getItem('rubic-keep-screen-on')==='off'&&rubicWakeTrace.join(',')==='screen,release,screen,release'"),'off saves preference and releases immediately');
+ await clickTrusted('#rubicWakeToggle');
+ await until(()=>evaluate("document.documentElement.dataset.wakeStatus==='on'"));
+ await evaluate("dispatchEvent(new Event('pagehide'))");
+ await until(()=>evaluate("document.documentElement.dataset.wakeStatus==='hidden'"));
+ await evaluate("dispatchEvent(new Event('pageshow'))");
+ await until(()=>evaluate("document.documentElement.dataset.wakeStatus==='on'"));
+ assert(await evaluate("rubicWakeTrace.join(',')==='screen,release,screen,release,screen,release,screen'"),'page restored reacquires once');
+ await clickTrusted('[data-action=home]');
+ await until(()=>evaluate("!!document.querySelector('.home-video')"));
  const hero='[data-vt=library]';
  assert(await evaluate("(()=>{const a=document.querySelector('.home-video'),q=document.querySelector('.quest-hero');return !!a&&!!q&&a.getBoundingClientRect().top<q.getBoundingClientRect().top&&a.querySelector('button').getBoundingClientRect().bottom<=600})()"),'video library is the first playable option on phone');
  if(process.env.RUNNER_TEMP){

@@ -1710,6 +1710,38 @@ function videoCubeMesh(n,state,move){
  return new Float32Array(out);
 }
 
+// One system lock per app window. Requests resolved after hide/disable are released.
+function makeScreenWakeController(request,notify=()=>{}){
+ let wanted=false,visible=false,version=0,held=null,pending=null,status='';
+ function setStatus(next){if(next!==status){status=next;notify(next)}}
+ const active=()=>wanted&&visible;
+ const release=s=>{if(s&&!s.released)try{Promise.resolve(s.release()).catch(()=>{})}catch{}};
+ function update(enable,show){
+  const changed=wanted!==enable||visible!==show;wanted=enable;visible=show;
+  if(changed)version++;
+  if(!active()||!request){
+   const old=held;held=null;release(old);
+   setStatus(!wanted?'off':!request?'unsupported':'hidden');return;
+  }
+  if(held&&!held.released){setStatus('on');return}
+  if(pending)return pending;
+  const id=version;
+  setStatus('waiting');
+  pending=(async()=>{
+   try{
+    const lock=await Promise.resolve().then(()=>request('screen'));
+    if(id!==version||!active()){release(lock);return}
+    if(lock.released){setStatus('paused');return}
+    held=lock;
+    lock.addEventListener('release',()=>{if(held===lock){held=null;if(active())setStatus('paused')}},{once:true});
+    setStatus('on');
+   }catch{if(id===version&&active())setStatus('paused')}
+   finally{pending=null;if(id!==version&&active())update(wanted,visible)}
+  })();
+  return pending;
+ }
+ return {update,state:()=>status};
+}
 const $=s=>document.querySelector(s), app=$('#app'), nav=$('#nav');let cube=solved(),draft=toFacelets(cube),low=[],selected='U',solution=[],cursor=0,initial=cube,busy=false,worker=null,run=0,playing=false,view=[-24,-34],stream=null,timer=null,scans=[],last=null,stable=0,auto=true,scanEpoch=0,lessonIndex=0,quiz=false,quizPos=0,practice=[],lessonStart=solved();let progress={};try{progress=JSON.parse(localStorage.getItem('rubic-progress')||'{}')}catch{}
 let soundPrefs=audioPrefs(null);try{soundPrefs=audioPrefs(JSON.parse(localStorage.getItem('rubic-sound-v2')||'null'))}catch{}
 let soundCtx=null,soundMaster=null,soundMusic=null,soundFx=null,soundTimer=null,soundNext=0,soundBar=0,soundEvent=0,soundEvents=questMusicEvents(0),soundUnlocked=false,soundDucked=false,soundPaused=false;
@@ -1780,6 +1812,40 @@ function soundEffect(kind){
  for(const [note,at,d,amp] of seq)soundTone(soundFx,note,t+at,d,amp,kind==='win'?'sine':'triangle');
 }
 function soundButton(){return '<button class="music-control" data-action="music-toggle" aria-pressed="'+soundPrefs.music+'" aria-label="'+(soundPrefs.music?'Tắt nhạc nền':'Bật nhạc nền')+'">'+(soundPrefs.music?'♫':'♪')+'</button>'}
+const rubicWakeKey='rubic-keep-screen-on';
+let rubicWakeEnabled=true,rubicWakeInPage=true,rubicWakeLastInput=-Infinity;
+try{rubicWakeEnabled=localStorage.getItem(rubicWakeKey)!=='off'}catch{}
+const rubicWakeLabels={
+ on:'Đang giữ màn hình sáng khi Rubic hiển thị.',off:'Đã tắt. Thiết bị tự khóa như bình thường.',
+ unsupported:'Trình duyệt này chưa hỗ trợ giữ sáng màn hình.',
+ paused:'Thiết bị chưa cho giữ sáng. Rubic sẽ thử lại khi bạn quay lại hoặc chạm màn hình.',
+ waiting:'Đang xin giữ sáng màn hình…',hidden:'Tự tạm dừng khi Rubic ở nền.'
+};
+function updateWakeSettings(){
+ const status=rubicWake.state(),b=$('#rubicWakeToggle'),note=$('#rubicWakeStatus');
+ document.documentElement.dataset.wakeStatus=status;
+ if(b){b.setAttribute('aria-pressed',String(rubicWakeEnabled));b.textContent=rubicWakeEnabled?'Bật':'Tắt'}
+ if(note)note.textContent=rubicWakeLabels[status]||'Tự tạm dừng khi Rubic ở nền.';
+}
+const rubicWake=makeScreenWakeController(typeof navigator.wakeLock?.request==='function'?kind=>navigator.wakeLock.request(kind):null,updateWakeSettings);
+function syncRubicWake(){return rubicWake.update(rubicWakeEnabled,rubicWakeInPage&&document.visibilityState==='visible')}
+function toggleRubicWake(){
+ rubicWakeEnabled=!rubicWakeEnabled;try{localStorage.setItem(rubicWakeKey,rubicWakeEnabled?'on':'off')}catch{}
+ syncRubicWake();updateWakeSettings();
+}
+function wakeSettings(){
+ return '<section class="sound-settings" aria-labelledby="rubicWakeHeading"><h3 id="rubicWakeHeading">Màn hình</h3><div class="sound-setting-row"><span>Giữ màn hình sáng</span><button id="rubicWakeToggle" data-action="wake-toggle" type="button" aria-label="Giữ màn hình sáng" aria-pressed="'+rubicWakeEnabled+'">'+(rubicWakeEnabled?'Bật':'Tắt')+'</button></div><small id="rubicWakeStatus" role="status">'+esc(rubicWakeLabels[rubicWake.state()]||'')+'</small></section>';
+}
+document.addEventListener('visibilitychange',syncRubicWake);
+window.addEventListener('pagehide',()=>{rubicWakeInPage=false;syncRubicWake()});
+window.addEventListener('pageshow',()=>{rubicWakeInPage=true;syncRubicWake()});
+function retryWakeOnInput(e){
+ if(!e.isTrusted||!rubicWakeEnabled||rubicWake.state()!=='paused'||performance.now()-rubicWakeLastInput<2500)return;
+ rubicWakeLastInput=performance.now();syncRubicWake();
+}
+document.addEventListener('pointerdown',retryWakeOnInput,true);
+document.addEventListener('keydown',retryWakeOnInput,true);
+syncRubicWake();
 function soundSettings(){return '<section class="sound-settings"><h3>Âm thanh game</h3><div class="sound-setting-row"><span>Nhạc nền</span>'+soundButton()+'</div><div class="sound-setting-row"><span>Âm thanh thao tác</span><button data-action="fx-toggle" aria-pressed="'+soundPrefs.fx+'">'+(soundPrefs.fx?'Hiệu ứng: Bật':'Hiệu ứng: Tắt')+'</button></div><label class="sound-setting-row" for="soundVolume"><span>Âm lượng <b id="soundVolumeValue">'+Math.round(soundPrefs.volume*100)+'%</b></span><input type="range" id="soundVolume" min="0" max="100" step="5" value="'+Math.round(soundPrefs.volume*100)+'"></label><small>Nhạc gốc không lời · tự giảm khi có hướng dẫn giọng nói.</small></section>'}
 function installSoundButtons(){
  const top=$('.game-shell .game-top');if(top&&!top.querySelector('.music-control')){const b=document.createElement('template');b.innerHTML=soundButton();top.append(b.content)}
@@ -1888,7 +1954,7 @@ function learn(){
  return '<section class="academy-page"><div class="academy-welcome"><div><span class="academy-kicker">BẢN ĐỒ KỸ NĂNG</span><h1>Hành trình học</h1></div><span class="academy-mark">'+a.done+'/'+a.total+'</span></div>'+nxPicker()+academyLevel(a)+'<p class="academy-intro">Chọn bất kỳ màn nào để luyện. Màn đề xuất giúp bạn học theo thứ tự từ dễ đến khó.</p>'+a.worlds.map((w,i)=>'<section class="quest-world" id="world-'+i+'" style="--world:'+w.color+'"><div class="world-heading"><span class="world-icon">'+w.icon+'</span><div><small>CHƯƠNG '+(i+1)+' · '+w.done+'/'+w.total+'</small><h3>'+w.name+'</h3><p>'+w.subtitle+'</p></div></div><div class="quest-path">'+w.cases.map((t,k)=>'<button class="quest-node '+(trainingRecords[t.id]?'cleared':a.next?.id===t.id?'recommended':'')+'" data-training-case="'+t.id+'"><span class="quest-number">'+(trainingRecords[t.id]?'✓':String(k+1).padStart(2,'0'))+'</span>'+miniTrainingFace(t.goal==='pattern'?t.target:t.start,t.goal==='cross'||t.goal==='layer'?'D':'U')+'<span class="quest-node-copy"><strong>'+esc(t.title)+'</strong><small>'+(trainingRecords[t.id]?'Hoàn thành · '+trainingRecords[t.id].moves+' bước':a.next?.id===t.id?'Màn đề xuất':t.seq.length+' bước mẫu')+'</small></span><span class="quest-arrow">›</span></button>').join('')+'</div></section>').join('')+'<button class="wide academy-reference" data-action="guide">▤ Sổ tay công thức · 9 bài hướng dẫn</button></section>';
 }
 function profile(){
- const a=academyStats();return '<section class="academy-page"><div class="academy-welcome"><div><span class="academy-kicker">HỒ SƠ NGƯỜI CHƠI</span><h1>Thành tích</h1></div><span class="academy-mark">★</span></div>'+academyLevel(a)+'<div class="academy-score"><div><strong>'+a.xp+'</strong><small>XP tích lũy</small></div><div><strong>'+a.done+'/'+a.total+'</strong><small>Màn hoàn thành</small></div><div><strong>'+Object.values(progress).filter(Boolean).length+'/9</strong><small>Bài ghi nhớ</small></div></div><h3>Huy hiệu chương</h3><div class="world-grid">'+a.worlds.map(w=>'<div class="world-card '+(w.done===w.total?'earned':'')+'" style="--world:'+w.color+'"><span class="world-icon">'+w.icon+'</span><strong>'+w.name+'</strong><small>'+(w.done===w.total?'✓ Đã đạt huy hiệu':w.done+'/'+w.total+' màn')+'</small></div>').join('')+'</div><h3>Kỷ lục luyện tập</h3><div class="academy-records">'+(a.done?getTraining().filter(t=>trainingRecords[t.id]).map(t=>{const r=trainingRecords[t.id];return '<button data-training-case="'+t.id+'"><span><strong>'+esc(t.title)+'</strong><small>'+r.seconds+' giây · '+r.hints+' lần gợi ý</small></span><b>'+r.moves+' bước</b></button>'}).join(''):'<p>Hoàn thành màn đầu tiên để lưu thành tích.</p>')+'</div><button class="primary wide" data-action="learn">Tiếp tục hành trình →</button><p class="academy-intro">XP: 100 điểm cho mỗi màn hoàn thành lần đầu. Thành tích lưu trên thiết bị này.</p>'+soundSettings()+'</section>';
+ const a=academyStats();return '<section class="academy-page"><div class="academy-welcome"><div><span class="academy-kicker">HỒ SƠ NGƯỜI CHƠI</span><h1>Thành tích</h1></div><span class="academy-mark">★</span></div>'+academyLevel(a)+'<div class="academy-score"><div><strong>'+a.xp+'</strong><small>XP tích lũy</small></div><div><strong>'+a.done+'/'+a.total+'</strong><small>Màn hoàn thành</small></div><div><strong>'+Object.values(progress).filter(Boolean).length+'/9</strong><small>Bài ghi nhớ</small></div></div><h3>Huy hiệu chương</h3><div class="world-grid">'+a.worlds.map(w=>'<div class="world-card '+(w.done===w.total?'earned':'')+'" style="--world:'+w.color+'"><span class="world-icon">'+w.icon+'</span><strong>'+w.name+'</strong><small>'+(w.done===w.total?'✓ Đã đạt huy hiệu':w.done+'/'+w.total+' màn')+'</small></div>').join('')+'</div><h3>Kỷ lục luyện tập</h3><div class="academy-records">'+(a.done?getTraining().filter(t=>trainingRecords[t.id]).map(t=>{const r=trainingRecords[t.id];return '<button data-training-case="'+t.id+'"><span><strong>'+esc(t.title)+'</strong><small>'+r.seconds+' giây · '+r.hints+' lần gợi ý</small></span><b>'+r.moves+' bước</b></button>'}).join(''):'<p>Hoàn thành màn đầu tiên để lưu thành tích.</p>')+'</div><button class="primary wide" data-action="learn">Tiếp tục hành trình →</button><p class="academy-intro">XP: 100 điểm cho mỗi màn hoàn thành lần đầu. Thành tích lưu trên thiết bị này.</p>'+wakeSettings()+soundSettings()+'</section>';
 }
 
 const guide=['Trắng trước camera, cạnh giáp mặt sau ở phía trên. Bắt đầu với trắng trên, xanh lá trước; nghiêng khối về trước để nhìn mặt trắng.','Đỏ hướng camera, giữ trắng ở trên.','Xanh lá hướng camera, giữ trắng ở trên.','Vàng hướng camera, cạnh giáp xanh lá ở phía trên. Nghiêng khối để nhìn mặt vàng.','Cam hướng camera, giữ trắng ở trên.','Xanh dương hướng camera, giữ trắng ở trên.'];
@@ -2075,7 +2141,7 @@ function nxCatalog(){
  const n=puzzleSize,list=nxCases(n),groups=[...new Set(list.map(t=>t.group))];
  return '<section class="academy-page"><h2>Hành trình '+nxSizeLabel()+'</h2>'+nxPicker()+groups.map((g,i)=>'<section class="quest-world" style="--world:#66e6da"><div class="world-heading"><span class="world-icon">'+(i+1)+'</span><h3>'+g+'</h3></div><div class="quest-path">'+list.filter(t=>t.group===g).map(t=>'<button class="quest-node" data-nx-case="'+t.id+'"><span class="quest-number">'+(nxRecords[nxRecordKey(t.id)]?'✓':'◇')+'</span>'+nxMini(t.start,n,'U')+'<span class="quest-node-copy"><strong>'+esc(t.title)+'</strong><small>'+t.seq.length+' bước</small></span></button>').join('')+'</div></section>').join('')+'<button class="wide" data-nx-action="free">Rubik tự do</button></section>';
 }
-function nxProfile(){const list=nxRecordsFor();return '<section class="academy-page"><h2>Thành tích '+nxSizeLabel()+'</h2>'+nxPicker()+'<div class="academy-score"><div><strong>'+list.length*100+'</strong><small>XP</small></div><div><strong>'+list.length+'</strong><small>Màn hoàn thành</small></div><div><strong>'+nxCases(puzzleSize).length+'</strong><small>Tổng số màn</small></div></div><div class="academy-records">'+list.map(t=>'<button data-nx-case="'+t.id+'"><span><strong>'+esc(t.title)+'</strong><small>'+nxRecords[nxRecordKey(t.id)].seconds+' giây</small></span><b>'+nxRecords[nxRecordKey(t.id)].moves+' bước</b></button>').join('')+'</div>'+soundSettings()+'</section>'}
+function nxProfile(){const list=nxRecordsFor();return '<section class="academy-page"><h2>Thành tích '+nxSizeLabel()+'</h2>'+nxPicker()+'<div class="academy-score"><div><strong>'+list.length*100+'</strong><small>XP</small></div><div><strong>'+list.length+'</strong><small>Màn hoàn thành</small></div><div><strong>'+nxCases(puzzleSize).length+'</strong><small>Tổng số màn</small></div></div><div class="academy-records">'+list.map(t=>'<button data-nx-case="'+t.id+'"><span><strong>'+esc(t.title)+'</strong><small>'+nxRecords[nxRecordKey(t.id)].seconds+' giây</small></span><b>'+nxRecords[nxRecordKey(t.id)].moves+' bước</b></button>').join('')+'</div>'+wakeSettings()+soundSettings()+'</section>'}
 function nxBegin(id){
  const t=nxCases(puzzleSize).find(t=>t.id===id);if(!t)return;
  nxWide=t.seq[0].includes('w');nxCase=t;nxState=t.start;nxHistory=[];nxSolution=[];nxCursor=0;nxDone=false;nxVisible=true;nxView=[-24,-34];nxPage='case';nxStarted=Date.now();nxHints=0;nxMessage='';go('practice');
@@ -3041,5 +3107,5 @@ async function handle(a){if(a==='music-toggle'){setMusic(!soundPrefs.music);retu
  }
  launchScannedSolve(draft,route);
  }catch(e){$('#validation').textContent=e.message;$('#validation').classList.add('error')}break;case 'shuffle':stopVerify();cube=apply(solved(),scramble());resetSolution();render();break;case 'reset-cube':cube=solved();resetSolution();render();break;case 'calculate':stopVerify();calculate();break;case 'stop':pendingBack=false;stopVerify();cancelSolve();render();break;case 'prev':playing=false;await previousStep();break;case 'lesson-prev':await previousStep(true);break;case 'next':stopVerify();playing=false;await nextStep();break;case 'play':stopVerify();if(playing){playing=false;render();return}if(!solution.length||cursor>=solution.length)return;playing=true;render();while(playing&&current==='solve'&&cursor<solution.length){if(!await nextStep())break;await new Promise(r=>setTimeout(r,200))}playing=false;if(current==='solve'&&!animating)render();break;case 'lesson-reset':cursor=0;quiz=false;render();break;case 'lesson-next':if(cursor===practice.length){toast('Đã xem hết. Hãy kiểm tra trí nhớ.');return}await nextStep(true);break;case 'quiz':quiz=true;cursor=0;quizPos=0;render();break}}
-document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(vtHandle(b))return;if(b.dataset.action!=='music-toggle')unlockSound();if(nxHandle(b))return;if(b.dataset.action){await handle(b.dataset.action);return}if(animating)return;if(b.dataset.world!==undefined){pendingWorld=+b.dataset.world;go('learn');return}if(b.dataset.trainingCase){beginTraining(b.dataset.trainingCase);return}if(b.dataset.trainingFilter){trainingFilter=b.dataset.trainingFilter;render();return}if(b.dataset.trainingMove){await trainingTurn(b.dataset.trainingMove.replace('′',"'"));return}if(b.dataset.reviewRetake){resumeScan(b.dataset.reviewRetake);return}if(b.dataset.retake){const face=b.dataset.retake;delete live.faces[face];delete live.pending[face];liveProgress();if(!stream)camera();return}if(b.dataset.color){selected=b.dataset.color;render()}else if(b.dataset.cell!==undefined){let i=+b.dataset.cell;draft=draft.slice(0,i)+selected+draft.slice(i+1);low=low.filter(x=>x!==i);render()}else if(b.dataset.rotate!==undefined){let i=+b.dataset.rotate*9,s=draft.slice(i,i+9);draft=draft.slice(0,i)+[6,3,0,7,4,1,8,5,2].map(x=>s[x]).join('')+draft.slice(i+9);render()}else if(b.dataset.lesson!==undefined){setupLesson(+b.dataset.lesson)}else if(b.dataset.jump!==undefined&&!busy){stopVerify();playing=false;cursor=+b.dataset.jump;cube=apply(initial,solution.slice(0,cursor));render()}else if(b.dataset.move){let m=b.dataset.move.replace('′',"'");animating=true;let p=current,ok=await animate(m);if(!ok||p!==current){animating=false;return}cube=apply(cube,[m]);resetSolution();animating=false;render()}else if(b.dataset.quiz){let m=b.dataset.quiz.replace('′',"'");if(m!==practice[quizPos]){soundEffect('wrong');toast('Chưa đúng. Thử lại!');return}quizPos++;await nextStep(true);if(quizPos===practice.length){progress[lessonIndex]=true;try{localStorage.setItem('rubic-progress',JSON.stringify(progress))}catch{}quiz=false;render();soundEffect('win');toast('Hoàn thành bài kiểm tra!')}}});document.addEventListener('change',e=>{if(e.target.id==='autocap')auto=e.target.checked});window.addEventListener('hashchange',render);window.addEventListener('resize',()=>{fitGame();fitScan();nxFitCamera()});window.visualViewport?.addEventListener('resize',()=>{fitGame();fitScan()});document.addEventListener('input',e=>{if(e.target.id==='soundVolume'){soundPrefs.volume=Math.max(0,Math.min(1,+e.target.value/100));saveSound();if(!soundPrefs.volume)clearMusic();updateSoundGains();if(soundPrefs.volume)unlockSound()}});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(vt){vtPause();if(vtExport)vtCancelExport()}pauseSound()}else if(!vt)resumeSound()});window.addEventListener('pageshow',()=>{if(!document.hidden)resumeSound()});window.addEventListener('pagehide',()=>{if(vt)vtDispose();pauseSound();nxStopCamera();stopCamera();stopVerify()});render();
+document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.action==='wake-toggle'){toggleRubicWake();return}if(vtHandle(b))return;if(b.dataset.action!=='music-toggle')unlockSound();if(nxHandle(b))return;if(b.dataset.action){await handle(b.dataset.action);return}if(animating)return;if(b.dataset.world!==undefined){pendingWorld=+b.dataset.world;go('learn');return}if(b.dataset.trainingCase){beginTraining(b.dataset.trainingCase);return}if(b.dataset.trainingFilter){trainingFilter=b.dataset.trainingFilter;render();return}if(b.dataset.trainingMove){await trainingTurn(b.dataset.trainingMove.replace('′',"'"));return}if(b.dataset.reviewRetake){resumeScan(b.dataset.reviewRetake);return}if(b.dataset.retake){const face=b.dataset.retake;delete live.faces[face];delete live.pending[face];liveProgress();if(!stream)camera();return}if(b.dataset.color){selected=b.dataset.color;render()}else if(b.dataset.cell!==undefined){let i=+b.dataset.cell;draft=draft.slice(0,i)+selected+draft.slice(i+1);low=low.filter(x=>x!==i);render()}else if(b.dataset.rotate!==undefined){let i=+b.dataset.rotate*9,s=draft.slice(i,i+9);draft=draft.slice(0,i)+[6,3,0,7,4,1,8,5,2].map(x=>s[x]).join('')+draft.slice(i+9);render()}else if(b.dataset.lesson!==undefined){setupLesson(+b.dataset.lesson)}else if(b.dataset.jump!==undefined&&!busy){stopVerify();playing=false;cursor=+b.dataset.jump;cube=apply(initial,solution.slice(0,cursor));render()}else if(b.dataset.move){let m=b.dataset.move.replace('′',"'");animating=true;let p=current,ok=await animate(m);if(!ok||p!==current){animating=false;return}cube=apply(cube,[m]);resetSolution();animating=false;render()}else if(b.dataset.quiz){let m=b.dataset.quiz.replace('′',"'");if(m!==practice[quizPos]){soundEffect('wrong');toast('Chưa đúng. Thử lại!');return}quizPos++;await nextStep(true);if(quizPos===practice.length){progress[lessonIndex]=true;try{localStorage.setItem('rubic-progress',JSON.stringify(progress))}catch{}quiz=false;render();soundEffect('win');toast('Hoàn thành bài kiểm tra!')}}});document.addEventListener('change',e=>{if(e.target.id==='autocap')auto=e.target.checked});window.addEventListener('hashchange',render);window.addEventListener('resize',()=>{fitGame();fitScan();nxFitCamera()});window.visualViewport?.addEventListener('resize',()=>{fitGame();fitScan()});document.addEventListener('input',e=>{if(e.target.id==='soundVolume'){soundPrefs.volume=Math.max(0,Math.min(1,+e.target.value/100));saveSound();if(!soundPrefs.volume)clearMusic();updateSoundGains();if(soundPrefs.volume)unlockSound()}});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(vt){vtPause();if(vtExport)vtCancelExport()}pauseSound()}else if(!vt)resumeSound()});window.addEventListener('pageshow',()=>{if(!document.hidden)resumeSound()});window.addEventListener('pagehide',()=>{if(vt)vtDispose();pauseSound();nxStopCamera();stopCamera();stopVerify()});render();
 </script></body></html>
