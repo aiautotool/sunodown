@@ -299,6 +299,22 @@ assert(scanOutcome({},true).action==='review','manual next step works even incom
  assert(q&&(q.slot===0||q.slot===2),'different corner states are still distinguishable and specify the side');
 }
 console.log('Orientation review: exhaustive candidates, every answer path resolves without guessing, corner-only fallback');
+{
+ const seed=solved();for(const i of [0,2,5,7])seed.eo[i]=1;
+ const wanted=toFacelets(seed),r=beginOrientation(wanted),original=r.history[0],q=scanOrientationQuestion(original),key=q.at;
+ r.history.push(original.filter(f=>f[key]===wanted[key]));
+ const picks=reviewCheckpointPicks(r),now=10*REVIEW_TTL;
+ const saved={v:1,at:now,colors:wanted,low:[],picks};
+ assert(reviewCheckpointValue(saved,now)===saved,'valid review keeps no camera/video data');
+ assert(!reviewCheckpointValue(saved,now+REVIEW_TTL)&&!reviewCheckpointValue({...saved,at:now+120000},now),'expired or future review rejected');
+ assert(!reviewCheckpointValue({...saved,colors:'<'+wanted.slice(1)},now)&&!reviewCheckpointValue({...saved,picks:[[92,'F']]},now),'malformed checkpoint rejected');
+ const replay=replayReviewCheckpoint(beginOrientation(wanted),picks);
+ assert(same(replay.history,r.history),'each previous observation is replayed through the actual current verifier');
+ const blocked=replayReviewCheckpoint(beginOrientation(wanted),[[key+1,wanted[key]],...picks]);
+ assert(blocked.history.length===1,'incompatible evidence does not pick a cube');
+}
+console.log('Scan checkpoint: expiry, safe versioned color data, exact answer replay, no stale choice');
+
 
 for(let i=0;i<40;i++){
  let s=toFacelets(apply(solved(),scramble())),faces=draftFaces(s);
