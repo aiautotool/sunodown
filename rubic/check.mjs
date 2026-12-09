@@ -405,6 +405,17 @@ for(const card of shelf){
  assert(plan.every(p=>voiceBank[p.key]?.text===p.speech),'existing narration available on every shelf lesson');
 }
 console.log('Classic video library: nine real fixtures, correct chapter, verified solution and voice coverage');
+assert(videoWhiteCrossPairs(toFacelets(apply(solved(),['R'])))===null,'no white-error hint without a real white cross');
+for(const [i,[id]] of VIDEO_ERROR_CARDS.entries()){
+ const snap=videoErrorSnapshot(id),plan=videoTeachPlan(snap),timeline=videoTimeline(snap);
+ assert(snap.moves.length===1&&snap.moves[0]===["U'","U2"][i],'different legal repairs for identical top colors');
+ assert(videoWhiteCrossPairs(snap.start).every(p=>p.edge!==p.center)&&videoWhiteCrossPairs(snap.states[1]).every(p=>p.edge===p.center),'real before and after side matches');
+ assert(plan[0].quiz===3&&plan[0].errorMode==='question'&&plan[0].before===plan[1].before&&plan[1].quizAnswer.answer==='0/4','question and reveal share exactly the same unmodified cube');
+ assert(!videoQuizPresentation(timeline.scenes[0],0).shownAnswer&&timeline.scenes.at(-1).errorPairs.every(p=>p.match),'quiz conceals result; final counts all four');
+ assert(plan.every(s=>voiceBank[s.key]?.text===s.speech),'all four error scenes have verified voice');
+}
+console.log('White-cross errors: two legal fixtures, real side matches, 90° and 180° repairs.');
+
 for(const card of videoClassicCards()){
  const snap=videoClassicSnapshot(card[0]),scene=videoTimeline(snap).scenes[0];
  if(!scene.patternMark)continue;

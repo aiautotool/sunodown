@@ -107,6 +107,38 @@ try{
  assert(await evaluate("document.querySelector('#vtPractice').hidden&&document.querySelector('#vtPracticeToggle').getAttribute('aria-pressed')==='false'"),'can return to normal playback');
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("location.hash==='#video-lessons'"));
+ await until(()=>evaluate("document.querySelectorAll('[data-error-id]').length===2"));
+ await clickTrusted('[data-error-id=white-check-a]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ const errorQuestion=await evaluate(`(()=>{
+  const e=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas');
+  e.value=0;e.dispatchEvent(new Event('input',{bubbles:true}));
+  return {phase:c.dataset.errorPhase,answer:c.dataset.videoQuizAnswer,choices:c.dataset.videoQuizChoices,side:c.dataset.errorMatches};
+ })()`);
+ assert(errorQuestion.phase==='question'&&errorQuestion.choices==='0/4|2/4|4/4'&&!errorQuestion.answer&&!errorQuestion.side,'side-match quiz withholds the count before the reveal');
+ const errorAnswer=await evaluate(`(()=>{
+  const p=document.querySelector('#vtChapters'),c=document.querySelector('#videoCanvas');
+  p.value='white-cross';p.dispatchEvent(new Event('change',{bubbles:true}));
+  return {phase:c.dataset.errorPhase,answer:c.dataset.videoQuizAnswer,count:c.dataset.errorMatches,noStoryButton:!document.querySelector('#vtStory')};
+ })()`);
+ assert(errorAnswer.phase==='check'&&errorAnswer.answer==='0/4'&&errorAnswer.count==='0'&&errorAnswer.noStoryButton,'same unsolved example reveals the zero real side matches');
+ assert(await evaluate("document.querySelector('#vtErrorPairs').children.length===4&&document.querySelector('#vtErrorTitle').textContent.includes('0/4')&&document.querySelector('.vt-screen').getBoundingClientRect().height>=230"),'phone shows real side pairs and a large cube together');
+ await clickTrusted('#vtErrorMore');
+ assert(await evaluate("document.querySelector('#vtExport').getBoundingClientRect().height>0"),'optional export still available');
+ await clickTrusted('#vtErrorMore');
+
+ if(process.env.RUNNER_TEMP){
+  const screenshot=await send('Page.captureScreenshot',{format:'png'});
+  writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-white-error.png'),Buffer.from(screenshot.data,'base64'));
+ }
+ const errorFixed=await evaluate(`(()=>{
+  const e=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas');
+  e.value=Number(e.max)-.3;e.dispatchEvent(new Event('input',{bubbles:true}));
+  return {phase:c.dataset.errorPhase,count:c.dataset.errorMatches,step:document.querySelector('#vtStep').textContent};
+ })()`);
+ assert(errorFixed.phase==='fixed'&&errorFixed.count==='4'&&errorFixed.step==='Bước 1/1','one verified turn matches all four pairs');
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("location.hash==='#video-lessons'"));
  await clickTrusted('.video-library-back');
  await until(()=>evaluate("!!document.querySelector('.home-video')"));
  // Only the direct lesson below is used for story counts.
