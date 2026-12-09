@@ -383,6 +383,7 @@ try{
   e.value=0;e.dispatchEvent(new Event('input',{bubbles:true}));
   return {phase:c.dataset.orientPhase,side:c.dataset.orientSides,target:c.dataset.orientTarget,fit:getComputedStyle(c).objectFit,panels:document.querySelector('#vtOrientDiagrams').children.length};
  })()`);
+ assert(await evaluate("document.querySelector('#videoCanvas').dataset.lessonCueCount==='0/1'&&document.querySelector('#vtOrientNotice').textContent.includes('không tính vào công thức')"),'separate one-turn setup is explained');
  assert(orientation.phase==='start'&&orientation.side==='3,7'&&orientation.target==='5,7'&&orientation.fit==='cover'&&orientation.panels===2,'phone shows the true L beside the different target');
  await clickTrusted('#vtOrientMore');
  assert(await evaluate("document.querySelector('#vtExport').getBoundingClientRect().height>0&&!document.querySelector('#vtStory')"),'can export the short orientation lesson');
@@ -391,6 +392,7 @@ try{
   e.value='yellow-l-formula';e.dispatchEvent(new Event('change',{bubbles:true}));
   return {phase:c.dataset.orientPhase,side:c.dataset.orientSides,step:document.querySelector('#vtStep').textContent};
  })()`);
+ assert(await evaluate("document.querySelector('#videoCanvas').dataset.lessonCue==='formula'&&document.querySelector('#videoCanvas').dataset.lessonCueCount==='0/6'"),'formula starts at zero of six, not one of seven');
  assert(aligned.phase==='aligned'&&aligned.side==='5,7'&&aligned.step==='Bước 1/7','only one adjustment before the six-turn formula');
  assert(await evaluate("document.querySelector('#vtChapterPause').getAttribute('aria-pressed')==='false'"),'original video remains continuous by default');
  await evaluate("if(document.querySelector('#vtToggle').textContent.includes('Tạm dừng'))document.querySelector('#vtToggle').click()");
@@ -417,6 +419,7 @@ try{
   e.value=Number(e.max)-.25;e.dispatchEvent(new Event('input',{bubbles:true}));
   return {phase:c.dataset.orientPhase,side:c.dataset.orientSides,step:document.querySelector('#vtStep').textContent};
  })()`);
+ assert(await evaluate("document.querySelector('#videoCanvas').dataset.lessonCueCount==='6/6'&&document.querySelector('#vtOrientNotice').textContent.includes('6/6')"),'six verified formula turns by final frame');
  assert(finalL.phase==='done'&&finalL.side==='1,3,5,7'&&finalL.step==='Bước 7/7','actual end has four arms after all seven turns');
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("location.hash==='#video-lessons'"));

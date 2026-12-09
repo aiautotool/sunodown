@@ -631,6 +631,20 @@ for(let i=0;i<32;i++){const ev=questMusicEvents(i);assert(ev.length===17&&ev.eve
 assert(same(questMusicEvents(0),questMusicEvents(16)),'seamless loop score');
 assert(audioPrefs(null).music&&audioPrefs(null).fx&&audioPrefs(null).volume===.45,'audio defaults');
 assert(!audioPrefs({music:false,fx:false,volume:3}).music&&audioPrefs({volume:3}).volume===1&&audioPrefs({volume:-2}).volume===0,'audio prefs bounds');
+{
+ const snap=videoYellowOrientationSnapshot(),tl=videoTimeline(snap);
+ const cue=t=>videoYellowLessonCue(snap,videoAt(tl,t));
+ const first=tl.scenes.find(s=>s.kind==='move'&&s.index===0), formula=tl.scenes.find(s=>s.chapter==='yellow-l-formula');
+ assert(cue(0).phase==='setup'&&cue(0).count===1&&cue(0).done===0,'setup initially zero of one');
+ assert(cue(first.start+first.turnStart+first.turnDuration+.01).done===1,'counts setup only once animation completes');
+ assert(cue(formula.start).phase==='formula'&&cue(formula.start).first===1&&cue(formula.start).done===0,'formula starts zero of six independently');
+ const moves=tl.scenes.filter(s=>s.kind==='move').slice(1);
+ for(const [i,s] of moves.entries()){
+  assert(cue(s.start).done===i,'not counted before turning');
+  assert(cue(s.start+s.turnStart+s.turnDuration+.01).done===i+1,'formula completed turn counted after animation');
+ }
+ assert(cue(tl.total).done===6&&videoYellowLessonCue(videoClassicSnapshot('fish'),videoAt(tl,0))===null,'six verified moves, unrelated lessons unaffected');
+}
 console.log('Audio score: 16 bars, event bounds, loop and saved preferences passed');
 console.log('Quest progression: XP, level, next mission and complete worlds passed');
 console.log('Academy: 17 legal training cases, goal predicates, shape recognition and deviation hints passed');
