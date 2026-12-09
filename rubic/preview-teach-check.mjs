@@ -395,11 +395,11 @@ try{
  assert(await evaluate("document.querySelector('#videoCanvas').dataset.lessonCue==='formula'&&document.querySelector('#videoCanvas').dataset.lessonCueCount==='0/6'"),'formula starts at zero of six, not one of seven');
  assert(aligned.phase==='aligned'&&aligned.side==='5,7'&&aligned.step==='Bước 1/7','only one adjustment before the six-turn formula');
  assert(await evaluate("document.querySelector('#vtChapterPause').getAttribute('aria-pressed')==='false'"),'original video remains continuous by default');
- await evaluate("if(document.querySelector('#vtToggle').textContent.includes('Tạm dừng'))document.querySelector('#vtToggle').click()");
- await evaluate("document.querySelector('#vtChapterPause').click()");
- assert(await evaluate("document.querySelector('#vtChapterPause').getAttribute('aria-pressed')==='true'"),'chapter pause can be armed');
- await evaluate("(()=>{const e=document.querySelector('#vtSeek');e.value=Math.max(0,Number(e.value)-.35);e.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#vtToggle').click()})()");
- await until(()=>evaluate("document.querySelector('#vtToggle')?.textContent.includes('Phát mốc tiếp theo')"));
+ await evaluate("(()=>{const play=document.querySelector('#vtToggle'), e=document.querySelector('#vtSeek');if(play.textContent.includes('Tạm dừng'))play.click();document.querySelector('#vtChapterPause').click();e.value=Math.max(0,Number(e.value)-1.25);e.dispatchEvent(new Event('input',{bubbles:true}));})()");
+ assert(await evaluate("document.querySelector('#vtChapterPause').getAttribute('aria-pressed')==='true'&&document.querySelector('#vtToggle').textContent==='▶ Phát'"),'chapter pause armed with playback paused before the boundary');
+ await clickTrusted('#vtToggle');
+ try{await until(()=>evaluate("document.querySelector('#vtToggle')?.textContent.includes('Phát mốc tiếp theo')"),20000)}
+ catch(e){throw Error('Chapter stop diagnostic: '+JSON.stringify(await evaluate("(()=>{const q=id=>document.querySelector(id);return {play:q('#vtToggle').textContent,position:q('#vtSeek').value,notice:q('#vtChapterNotice').textContent,voice:q('#vtStatus').textContent}})()"))+' '+errors.slice(-2))}
  assert(await evaluate("document.querySelector('#vtChapterNotice').textContent.includes('Đã đúng hướng')&&document.querySelector('#vtStep').textContent==='Bước 1/7'&&document.querySelector('#videoCanvas').dataset.orientPhase==='aligned'"),'stops at the exact 1/7 state before the cross formula lecture');
  const heldAt=await evaluate("document.querySelector('#vtSeek').value"); await sleep(160);
  assert(await evaluate("document.querySelector('#vtSeek').value==="+JSON.stringify(heldAt)),'does not advance while learner checks the real cube');
