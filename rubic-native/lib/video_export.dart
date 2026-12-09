@@ -54,7 +54,11 @@ class LessonMovie {
       if (s.voice != null) {'file': s.voice!, 'startUs': s.start},
   ];
 
-  factory LessonMovie.plan(Lesson lesson, Map<String, int> lengths) {
+  factory LessonMovie.plan(
+    Lesson lesson,
+    Map<String, int> lengths, {
+    Map<String, String> lines = const {},
+  }) {
     final shots = <VideoShot>[];
     var cube = lesson.start, position = 0, view = lesson.view;
     void shot(
@@ -77,7 +81,7 @@ class LessonMovie {
           turnAt,
           cube,
           title,
-          caption,
+          lines[cue] ?? caption,
           view,
           target,
           move,
@@ -121,7 +125,16 @@ class NativeMovieExport {
               await rootBundle.loadString('assets/export_voice/timing.json'),
             )
             as Map;
-    final movie = LessonMovie.plan(lesson, data.cast<String, int>());
+    final lines =
+        jsonDecode(
+              await rootBundle.loadString('assets/export_voice/script.json'),
+            )
+            as Map;
+    final movie = LessonMovie.plan(
+      lesson,
+      data.cast<String, int>(),
+      lines: lines.cast<String, String>(),
+    );
     if (movie.frames > 2100)
       throw StateError('Bài quá dài để xuất trên thiết bị.');
     final channel = NativePlatform.channel;
@@ -247,7 +260,7 @@ class NativeMovieExport {
       lines: 1,
     );
     text(s.title, 24, 88, 384, 26, bold: true, lines: 2);
-    const cubePane = Rect.fromLTWH(0, 152, 432, 400);
+    const cubePane = Rect.fromLTWH(22, 155, 388, 350);
     double yaw(String f) => const ['B', 'L'].contains(f) ? -2.48 : .60;
     double pitch(String f) => f == 'D' ? .61 : -.59;
     final k = smooth((t - s.start) / 420000);

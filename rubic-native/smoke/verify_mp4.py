@@ -29,3 +29,12 @@ assert (folder / "before.png").read_bytes() != (folder / "after.png").read_bytes
 report = {"videoSeconds": v_end, "audioSeconds": a_end, "peakDb": float(peak.group(1)), **played}
 (folder / "report.json").write_text(json.dumps(report, indent=2))
 print(json.dumps(report))
+
+# Bright cube paint must not touch screen edges in this fixture.
+for name in ["before.png", "after.png"]:
+    pixels = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(folder/name),
+        "-vf", "crop=432:360:0:170", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"])
+    for yy in range(360):
+        for xx in (*range(0,9),*range(423,432)):
+            rgb = pixels[(yy*432+xx)*3:(yy*432+xx)*3+3]
+            assert max(rgb) < 135, f"cube touches the horizontal frame edge in {name} at {xx},{yy}"
