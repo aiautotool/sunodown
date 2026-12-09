@@ -137,6 +137,35 @@ try{
   return {phase:c.dataset.errorPhase,count:c.dataset.errorMatches,step:document.querySelector('#vtStep').textContent};
  })()`);
  assert(errorFixed.phase==='fixed'&&errorFixed.count==='4'&&errorFixed.step==='Bước 1/1','one verified turn matches all four pairs');
+ const watchTrial=phase=>evaluate("document.querySelector('#vtErrorFeedback')?.dataset.result==="+JSON.stringify(phase));
+ await clickTrusted('#vtTryFix');
+ await until(()=>watchTrial('untried'));
+ assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 0/1'&&document.querySelector('.vt-screen').getBoundingClientRect().height>=240"),'try fixes returns to the same unsolved cube and remains usable on a phone');
+ const originalPairs=await evaluate("document.querySelector('#vtErrorPairs').innerHTML");
+ await clickTrusted('[data-error-turn=U]');
+ await until(()=>watchTrial('wrong'));
+ assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 0/1'&&document.querySelector('#vtErrorApply').hidden"),'wrong quarter turn cannot advance');
+ assert(await evaluate("document.querySelector('#vtErrorPairs').innerHTML")!==originalPairs,'wrong choice shows colors of the simulated turn, not a canned response');
+ await clickTrusted('#vtErrorChoices [data-vt=error-end]');
+ assert(await evaluate("document.querySelector('#vtErrorChoices').hidden&&document.querySelector('#vtStep').textContent==='Bước 0/1'"),'can exit and continue normal lesson from the original cube');
+ await clickTrusted('#vtTryFix');
+ await clickTrusted('[data-error-turn="U\'"]');
+ await until(()=>watchTrial('correct'));
+ if(process.env.RUNNER_TEMP){
+  const screenshot=await send('Page.captureScreenshot',{format:'png'});
+  writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-choose-fix.png'),Buffer.from(screenshot.data,'base64'));
+ }
+ await clickTrusted('#vtErrorApply');
+ await until(()=>evaluate("document.querySelector('#videoCanvas')?.dataset.errorPhase==='fixed'"),12000);
+ assert(await evaluate("document.querySelector('#videoCanvas').dataset.errorMatches==='4'"),'choosing the verified quarter turn plays the matching real move');
+
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("location.hash==='#video-lessons'"));
+ await clickTrusted('[data-error-id=white-check-b]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ await clickTrusted('#vtTryFix');
+ await clickTrusted('[data-error-turn=U2]');
+ await until(()=>watchTrial('correct'));
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("location.hash==='#video-lessons'"));
  await clickTrusted('.video-library-back');

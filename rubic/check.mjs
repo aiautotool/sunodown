@@ -413,6 +413,11 @@ for(const [i,[id]] of VIDEO_ERROR_CARDS.entries()){
  assert(plan[0].quiz===3&&plan[0].errorMode==='question'&&plan[0].before===plan[1].before&&plan[1].quizAnswer.answer==='0/4','question and reveal share exactly the same unmodified cube');
  assert(!videoQuizPresentation(timeline.scenes[0],0).shownAnswer&&timeline.scenes.at(-1).errorPairs.every(p=>p.match),'quiz conceals result; final counts all four');
  assert(plan.every(s=>voiceBank[s.key]?.text===s.speech),'all four error scenes have verified voice');
+ const attempts=VIDEO_ERROR_TURNS.map(([move])=>videoErrorAttempt(snap.start,move));
+ assert(attempts.filter(x=>x.correct).length===1&&attempts.find(x=>x.correct).move===snap.moves[0],'each legal example has exactly one correct choice');
+ for(const x of attempts)assert(same(x.pairs,videoWhiteCrossPairs(nxTurn(3,snap.start,x.move)))&&x.matched===x.pairs.filter(p=>p.match).length,'feedback is the actual cube after this independent hypothetical turn');
+ assert(videoErrorAttempt(snap.start,'R')===null&&snap.start===snap.states[0],'unsupported move rejected without changing lesson start');
+
 }
 console.log('White-cross errors: two legal fixtures, real side matches, 90° and 180° repairs.');
 
