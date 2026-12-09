@@ -40,7 +40,7 @@ jobs:
           flutter build ios --simulator --debug --target smoke/ios_mp4_runner.dart
           test -f build/ios/iphonesimulator/Runner.app/Info.plist
       - name: Select and boot an iPhone Simulator
-        timeout-minutes: 5
+        timeout-minutes: 7
         shell: bash
         env:
           RUBIC_SMOKE_OUTPUT: ${{ runner.temp }}/rubic-native-ios-smoke
@@ -77,6 +77,7 @@ jobs:
                 cp "$DIR/rubic-native-smoke.mp4" "$DIR/voice.json" "$RUBIC_SMOKE_OUTPUT/"
                 cat "$STATE"
                 python3 smoke/verify_mp4.py "$RUBIC_SMOKE_OUTPUT"
+                python3 smoke/check_cue_positions.py "$RUBIC_SMOKE_OUTPUT/rubic-native-smoke.mp4" assets/export_voice
                 exit 0
               fi
             fi

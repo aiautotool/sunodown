@@ -208,25 +208,16 @@ private final class RubicMovieWriter {
       throw MovieError("Thiếu đường hình hoặc tiếng.")
     }
     try video.insertTimeRange(CMTimeRange(start: .zero,duration: asset.duration),of: source,at: .zero)
-    var audioEnd=CMTime.zero
-    for cue in cues {
-      guard let name=cue["file"] as? String, let offset=cue["startUs"] as? NSNumber,
-            name.range(of: #"^[A-Za-z0-9-]+\.m4a$"#,options: .regularExpression) != nil,
-            let path=Bundle.main.path(forResource: FlutterDartProject.lookupKey(forAsset: "assets/export_voice/\(name)"), ofType: nil) else {
-        throw MovieError("Thiếu lời đọc video.")
-      }
-      let start=CMTime(value: offset.int64Value,timescale: 1_000_000)
-      if CMTimeCompare(start,audioEnd)<0 { throw MovieError("Hai lời đọc chồng nhau.") }
-      if CMTimeCompare(start,audioEnd)>0 { voice.insertEmptyTimeRange(CMTimeRange(start: audioEnd,end: start)) }
-      let file=AVURLAsset(url: URL(fileURLWithPath: path))
-      guard let track=file.tracks(withMediaType: .audio).first else { throw MovieError("Lời đọc không hợp lệ.") }
-      let part=CMTimeMinimum(track.timeRange.duration, CMTimeSubtract(stop,start))
-      if CMTimeCompare(part,.zero)>0 {
-        try voice.insertTimeRange(CMTimeRange(start: track.timeRange.start,duration: part),of: track,at: start)
-        audioEnd=CMTimeAdd(start,part)
-      }
+    // AVAssetExportSession can collapse empty composition edits in the AAC
+    // track. Write a continuous PCM bed so silence consumes the real time.
+    let pcm=layer.deletingPathExtension().appendingPathExtension("caf")
+    defer { try? FileManager.default.removeItem(at: pcm) }
+    try writeVoiceBed(to: pcm)
+    let bed=AVURLAsset(url: pcm)
+    guard let bedTrack=bed.tracks(withMediaType: .audio).first else {
+      throw MovieError("Không mở được đường tiếng video.")
     }
-    if CMTimeCompare(stop,audioEnd)>0 { voice.insertEmptyTimeRange(CMTimeRange(start: audioEnd,end: stop)) }
+    try voice.insertTimeRange(bedTrack.timeRange, of: bedTrack, at: .zero)
     guard let exporter=AVAssetExportSession(asset: composition,presetName: AVAssetExportPresetHighestQuality) else { throw MovieError("Không mở được trình ghép MP4.") }
     exporter.outputURL=target
     exporter.outputFileType = .mp4
@@ -240,6 +231,57 @@ private final class RubicMovieWriter {
     ended=true
     try? FileManager.default.removeItem(at: layer)
     return target.path
+  }
+
+  private func writeVoiceBed(to url: URL) throws {
+    let rate: Int64 = 24_000
+    let frames=(duration*rate+500_000)/1_000_000
+    let chunk: AVAudioFrameCount = 4096
+    guard let format=AVAudioFormat(commonFormat: .pcmFormatFloat32,
+                                  sampleRate: Double(rate), channels: 1, interleaved: false),
+          let silence=AVAudioPCMBuffer(pcmFormat: format, frameCapacity: chunk),
+          let quiet=silence.floatChannelData?[0] else {
+      throw MovieError("Không mở được bộ đệm tiếng.")
+    }
+    quiet.initialize(repeating: 0, count: Int(chunk))
+    let out=try AVAudioFile(forWriting: url, settings: format.settings,
+                            commonFormat: .pcmFormatFloat32, interleaved: false)
+    var cursor: AVAudioFramePosition = 0
+    func fill(to end: AVAudioFramePosition) throws {
+      while cursor < end {
+        silence.frameLength=AVAudioFrameCount(min(Int64(chunk),end-cursor))
+        try out.write(from: silence)
+        cursor += Int64(silence.frameLength)
+      }
+    }
+    for cue in cues {
+      guard let name=cue["file"] as? String, let offset=cue["startUs"] as? NSNumber,
+            name.range(of: #"^[A-Za-z0-9-]+\.m4a$"#,options: .regularExpression) != nil,
+            let path=Bundle.main.path(forResource: FlutterDartProject.lookupKey(forAsset: "assets/export_voice/\(name)"), ofType: nil),
+            offset.int64Value >= 0, offset.int64Value < duration else {
+        throw MovieError("Thiếu lời đọc video.")
+      }
+      let start=(offset.int64Value*rate+500_000)/1_000_000
+      guard start >= cursor else { throw MovieError("Hai lời đọc chồng nhau.") }
+      try fill(to: start)
+      let input=try AVAudioFile(forReading: URL(fileURLWithPath: path),
+                                commonFormat: .pcmFormatFloat32, interleaved: false)
+      let source=input.processingFormat
+      guard source.sampleRate==Double(rate), source.channelCount==1,
+            let buffer=AVAudioPCMBuffer(pcmFormat: source, frameCapacity: chunk) else {
+        throw MovieError("Lời đọc không hợp lệ.")
+      }
+      var remaining=min(input.length,frames-start)
+      while remaining > 0 {
+        try input.read(into: buffer, frameCount: AVAudioFrameCount(min(Int64(chunk),remaining)))
+        let count=Int64(buffer.frameLength)
+        if count == 0 { break }
+        try out.write(from: buffer)
+        remaining -= count
+        cursor += count
+      }
+    }
+    try fill(to: frames)
   }
 
   func cancel() {
