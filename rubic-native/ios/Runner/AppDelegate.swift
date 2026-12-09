@@ -41,7 +41,7 @@ import UIKit
         result(nil)
       case "voice":
         guard let name = call.arguments as? String,
-          name.range(of: #"^[a-z0-9-]+\.mp3$"#, options: .regularExpression) != nil,
+          name.range(of: #"^[A-Za-z0-9-]+\.mp3$"#, options: .regularExpression) != nil,
           let path = Bundle.main.path(forResource: FlutterDartProject.lookupKey(forAsset: "assets/voice/\(name)"), ofType: nil)
           else { result(FlutterError(code: "asset", message: "Voice unavailable", details: nil)); return }
         do {

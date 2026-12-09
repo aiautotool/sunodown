@@ -37,7 +37,7 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun playVoice(name: String?, result: MethodChannel.Result) {
-        if (name == null || !Regex("[a-z0-9-]+\\.mp3").matches(name)) {
+        if (name == null || !Regex("[A-Za-z0-9-]+\\.mp3").matches(name)) {
             result.error("asset", "Invalid sound name", null); return
         }
         releaseVoice()
