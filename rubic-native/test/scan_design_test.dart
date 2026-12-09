@@ -57,4 +57,35 @@ void main() {
     expect(widget.style!.side!.resolve({})!.width, 3);
     expect(t.takeException(), isNull);
   });
+
+  testWidgets(
+    'compact review shows color palette and every sticker without scrolling',
+    (t) async {
+      await t.binding.setSurfaceSize(const Size(390, 600));
+      addTearDown(() => t.binding.setSurfaceSize(null));
+      await t.pumpWidget(
+        MaterialApp(theme: RubicDesign.theme(), home: const ImportPage()),
+      );
+      expect(find.byTooltip('Tô màu Đỏ').hitTestable(), findsOneWidget);
+      expect(find.text('Tâm'), findsOneWidget);
+      expect(find.text('Xác nhận & giải nhanh').hitTestable(), findsOneWidget);
+      final lastSticker = find.byWidgetPredicate(
+        (item) => item is Semantics && item.properties.label == 'Ô 9: Trắng',
+      );
+      expect(
+        t.getBottomRight(lastSticker).dy,
+        lessThan(t.getTopLeft(find.text('Xác nhận & giải nhanh')).dy),
+      );
+      await t.tap(find.byTooltip('Tô màu Đỏ'));
+      await t.tap(lastSticker);
+      await t.pumpAndSettle();
+      expect(
+        find.byWidgetPredicate(
+          (item) => item is Semantics && item.properties.label == 'Ô 9: Đỏ',
+        ),
+        findsOneWidget,
+      );
+      expect(t.takeException(), isNull);
+    },
+  );
 }

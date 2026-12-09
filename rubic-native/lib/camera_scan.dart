@@ -11,6 +11,8 @@ import 'scan_color.dart';
 import 'cube_view.dart' show stickerColors;
 import 'web_design.dart';
 
+typedef ScanResult = ({ColorReview? review});
+
 class CameraScanPage extends StatefulWidget {
   const CameraScanPage({super.key, this.cameraSource = availableCameras});
   final Future<List<CameraDescription>> Function() cameraSource;
@@ -149,7 +151,9 @@ class _CameraScanPageState extends State<CameraScanPage>
     if (read == null || busy) return;
     samples.add(read);
     if (samples.length == 6) {
-      Navigator.of(context).pop(assignFaceColors(samples));
+      Navigator.of(
+        context,
+      ).pop<ScanResult>((review: assignFaceColors(samples)));
       return;
     }
     setState(() => candidate = null);
@@ -192,7 +196,8 @@ class _CameraScanPageState extends State<CameraScanPage>
                 child: const Text('Mở lại camera'),
               ),
             TextButton(
-              onPressed: () => Navigator.of(ctx).pop(),
+              onPressed: () =>
+                  Navigator.of(ctx).pop<ScanResult>((review: null)),
               child: const Text('Về nhập tay'),
             ),
           ],
@@ -213,6 +218,8 @@ class _CameraScanPageState extends State<CameraScanPage>
                   const SizedBox(height: 8),
                   LinearProgressIndicator(
                     value: samples.length / 6,
+                    backgroundColor: RubicDesign.line,
+                    color: RubicDesign.cyan,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   const SizedBox(height: 10),

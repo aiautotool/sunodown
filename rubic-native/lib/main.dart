@@ -127,10 +127,10 @@ class _HomePageState extends State<HomePage> {
   );
 
   Future<void> scan() async {
-    final result = await Navigator.of(context).push<ColorReview>(
-      MaterialPageRoute(builder: (_) => const CameraScanPage()),
+    final result = await Navigator.of(context).push<ScanResult>(
+      MaterialPageRoute<ScanResult>(builder: (_) => const CameraScanPage()),
     );
-    if (mounted && result != null) open(ImportPage(review: result));
+    if (mounted && result != null) open(ImportPage(review: result.review));
   }
 
   Widget tools() => Column(
@@ -1001,16 +1001,42 @@ class _ImportPageState extends State<ImportPage> {
               ),
             ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 6,
-            children: [
-              for (var i = 0; i < 6; i++)
-                ChoiceChip(
-                  label: Text('${faces[i]} · ${colors[i]}'),
-                  selected: face == i,
-                  onSelected: busy ? null : (_) => setState(() => face = i),
-                ),
-            ],
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (var i = 0; i < 6; i++)
+                  Semantics(
+                    selected: face == i,
+                    child: IconButton(
+                      tooltip: 'Chọn mặt ${colors[i]}',
+                      onPressed: busy ? null : () => setState(() => face = i),
+                      icon: Container(
+                        alignment: Alignment.center,
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: stickerColors[i].withValues(
+                            alpha: face == i ? 1 : .18,
+                          ),
+                          borderRadius: BorderRadius.circular(7),
+                          border: Border.all(
+                            color: face == i
+                                ? RubicDesign.cyan
+                                : RubicDesign.line,
+                          ),
+                        ),
+                        child: Text(
+                          faces[i],
+                          style: TextStyle(
+                            color: face == i ? Colors.black : RubicDesign.text,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
           ),
           Row(
             children: [
@@ -1022,10 +1048,49 @@ class _ImportPageState extends State<ImportPage> {
               ),
             ],
           ),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (var i = 0; i < 6; i++)
+                  Semantics(
+                    selected: color == i,
+                    child: IconButton(
+                      tooltip: 'Tô màu ${colors[i]}',
+                      isSelected: color == i,
+                      onPressed: busy ? null : () => setState(() => color = i),
+                      icon: Container(
+                        alignment: Alignment.center,
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: stickerColors[i],
+                          border: Border.all(
+                            color: color == i
+                                ? RubicDesign.cyan
+                                : RubicDesign.line,
+                            width: color == i ? 2 : 1,
+                          ),
+                        ),
+                        child: color == i
+                            ? const Icon(
+                                Icons.check,
+                                size: 16,
+                                color: Colors.black,
+                              )
+                            : null,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 4),
           Center(
             child: SizedBox(
-              width: 228,
-              height: 228,
+              width: MediaQuery.sizeOf(context).height <= 660 ? 174 : 228,
+              height: MediaQuery.sizeOf(context).height <= 660 ? 174 : 228,
               child: GridView.count(
                 physics: const NeverScrollableScrollPhysics(),
                 crossAxisCount: 3,
@@ -1038,6 +1103,8 @@ class _ImportPageState extends State<ImportPage> {
                           'Ô ${i + 1}: ${colors[faces.indexOf(cells[face * 9 + i])]}',
                       child: FilledButton(
                         style: FilledButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: Size.zero,
                           backgroundColor:
                               stickerColors[faces.indexOf(cells[face * 9 + i])],
                           disabledBackgroundColor:
@@ -1058,25 +1125,14 @@ class _ImportPageState extends State<ImportPage> {
                                 uncertain.remove(face * 9 + i);
                                 error = null;
                               }),
-                        child: Text(i == 4 ? 'Tâm' : ''),
+                        child: i == 4
+                            ? const Text('Tâm', maxLines: 1)
+                            : const SizedBox.shrink(),
                       ),
                     ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 6,
-            children: [
-              for (var i = 0; i < 6; i++)
-                ChoiceChip(
-                  label: Text(colors[i]),
-                  avatar: CircleAvatar(backgroundColor: stickerColors[i]),
-                  selected: color == i,
-                  onSelected: busy ? null : (_) => setState(() => color = i),
-                ),
-            ],
           ),
           const SizedBox(height: 10),
           Semantics(
