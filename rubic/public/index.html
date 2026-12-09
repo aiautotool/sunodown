@@ -90,6 +90,7 @@
 #vtOrientMore{min-height:44px}.vt-orient-panel{background:#192a3d;border:1px solid #3c5267;border-radius:13px;padding:8px 10px}.vt-orient-panel strong{font-size:13px;color:#ffe28a}.vt-orient-diagrams{display:flex;justify-content:space-between;gap:8px;margin-top:6px}.vt-orient-card{display:flex;align-items:center;gap:6px;font-size:11px;line-height:1.2;color:#edf4fb;flex:1}.vt-orient-grid{display:grid;grid-template-columns:repeat(3,9px);gap:2px}.vt-orient-grid i{width:9px;height:9px;border-radius:2px;background:#36506a}.vt-orient-grid i.on{background:#ffe28a}.vt-orient-panel p{margin-top:5px;font-size:11px;line-height:1.2;color:#d0ddeb}
 .video-player[data-orient-focus="true"] .vt-controls>:not(.vt-transport):not(#vtOrientPanel):not(#vtOrientMore):not(#vtPracticeToggle){display:none!important}
 @media(max-width:759px) and (orientation:portrait){.video-player[data-orient-zoom="true"] .vt-screen canvas{width:100%;height:100%;object-fit:cover;object-position:50% 27%}}
+ .fish-recall{padding:14px;margin:14px 0;border:1px solid #4c566b;border-radius:18px;background:linear-gradient(145deg,#26314b,#142438)}.fish-recall h2{font-size:18px;margin:0 0 5px}.fish-recall p{font-size:13px}.fish-recall button{min-height:44px}.fish-recall-entry{margin-top:10px}.fish-recall-view{position:relative;margin:9px 0;border-radius:13px;background:radial-gradient(ellipse at 44% 38%,#234156,#132133 73%);overflow:hidden}.fish-recall-view canvas{display:block;width:100%;height:auto;max-height:220px;object-fit:contain}.fish-recall-flat{position:absolute;left:10px;top:10px;display:grid;gap:4px;font-size:10px;font-weight:700;color:#d7e9f1}.fish-recall-flat .nx-mini{width:44px;height:44px}.fish-recall-choices,.fish-recall-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.fish-recall-choices button{font-size:12px;padding:4px;line-height:1.25}.fish-recall-choices button[aria-pressed=true]{border-color:#ffd285;background:#3c3540}.fish-recall-feedback{min-height:1.4em;margin-top:7px;color:#ffe0aa}.fish-recall-formula{margin:2px 0;font:750 15px/1.5 ui-monospace,monospace;color:#9aefdd}.fish-recall-actions button{padding:6px;font-size:12px}.fish-recall .fish-recall-close{margin-top:8px;font-size:12px}.fish-recall .fish-recall-status{color:#a9bdcd;font-size:11px;font-weight:800}
 .vt-theme-panel{border:1px solid #2b495d;background:#122539;border-radius:14px;padding:0 10px;margin-top:2px}.vt-theme-panel>summary{min-height:44px;padding:10px 2px;cursor:pointer;font-size:13px;font-weight:800;color:#d5e8f6;list-style:none;display:flex;align-items:center;gap:8px}.vt-theme-panel>summary::-webkit-details-marker{display:none}.vt-theme-panel>summary::after{content:'⌄';color:#77e4df;font-size:17px}.vt-theme-panel[open]>summary::after{content:'⌃'}.vt-theme-panel>summary span{margin-left:auto;color:#79e5df;font-size:12px}.vt-theme-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 0 10px}.vt-theme-choice{min-height:59px;padding:5px 2px 4px;font-size:10px;line-height:1.2;display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;color:#dbeaf6;border-radius:9px}.vt-theme-choice i{display:block;width:80%;height:19px;border-radius:4px;background:radial-gradient(ellipse at 79% 29%,var(--swatch-ink),transparent 42%),linear-gradient(145deg,var(--swatch-top),var(--swatch-glow),var(--swatch-mid))}.vt-theme-choice[aria-pressed=true]{border-color:#79e5df;background:#25485a}
 </style><title>RUBIC — Học giải Rubik 3×3</title></head><body><header><a class="brand" href="#home"><span class="logo">◈</span> RUBIC<span class="dot">.</span></a><div class="header-tools"><span class="pill academy-brand-pill">VOICE · V4.1</span><button class="music-control" data-action="music-toggle" aria-label="Nhạc nền">♫</button></div></header><main id="app"></main><nav id="nav" aria-label="Menu chính"></nav><div id="toast" role="status" aria-live="polite"></div><script type="module">const FACES='URFDLB';
 const COLORS={U:'#f4f5fa',R:'#f34b58',F:'#25c77e',D:'#f9d34f',L:'#ff963c',B:'#427df5'};
@@ -1283,6 +1284,14 @@ function videoClassicSnapshot(id){
  if(route.chapters[0]?.id!==id)throw Error('Trạng thái không khớp bài video.');
  return {...videoSnapshot(3,toFacelets(cube),route.moves),chapters:route.chapters,story:0};
 }
+const VIDEO_FISH_RECALL=['fish','fish-mirror'];
+function videoFishRecallCard(index){
+ const id=VIDEO_FISH_RECALL[index];if(!id)return null;
+ const snap=videoClassicSnapshot(id),formula=snap.chapters[0].formula,face=snap.start.slice(FACES.indexOf('D')*9,FACES.indexOf('D')*9+9);
+ const corner=VIDEO_QUIZ_CORNERS.filter(i=>face[i]==='D'),half=formula.findIndex(m=>m==='D2');
+ if(corner.length!==1||![1,3,5,7].every(i=>face[i]==='D')||half<0)throw Error('Mẫu Cá vàng chưa đúng.');
+ return {id,start:snap.start,corner:corner[0],formula,half,answer:id==='fish'?'Sune':'Anti-Sune'};
+}
 const VIDEO_THEMES=[
  {id:'studio',name:'Studio xanh',top:'#102f43',mid:'#0b192b',base:'#09111e',glow:'#477d9e',ink:'#70c0eb'},
  {id:'aurora',name:'Cực quang',top:'#163b46',mid:'#121a36',base:'#101023',glow:'#38c8b7',ink:'#8fa7ff'},
@@ -1815,7 +1824,51 @@ function academyLevel(a){return '<div class="academy-level"><span class="level-e
 function homeVideoHero(){
  return '<section class="home-video" aria-labelledby="homeVideoTitle"><div class="home-video-copy"><span class="academy-kicker">VIDEO 3×3 · BÀI CỔ ĐIỂN</span><h2 id="homeVideoTitle">Học giải theo video</h2><p>Chọn một mẫu quen thuộc: dấu cộng, chữ L, vạch vàng hay cá vàng. Rubi đọc tên công thức và chỉ đúng tầng cần xoay.</p></div><div class="home-video-art" aria-hidden="true">'+academyArt()+'</div><button class="home-video-play" data-vt="library">▶ Chọn bài video <span aria-hidden="true">→</span></button></section>';
 }
+let fishRecall=null;
+function fishRecallPanel(){
+ if(!fishRecall)return '<h2>Nhìn Cá vàng, nhớ công thức</h2><p>Đoán tên từ khối thật trước khi nghe Rubi và xem dãy xoay.</p><button type="button" class="primary wide fish-recall-entry" data-vt="recall-start">Bắt đầu luyện Cá vàng</button>';
+ const card=videoFishRecallCard(fishRecall.index),picked=fishRecall.picked,correct=picked===card.answer;
+ const name=card.answer==='Sune'?'Cá vàng · Sune':'Cá vàng đối xứng · Anti-Sune';
+ const hint=card.half===1?'Nửa vòng nằm ngay sau nước mở đầu.':'Nửa vòng nằm gần cuối chuỗi.';
+ const feedback=correct?'Đúng: '+name+'. '+hint:picked?'Chưa đúng. Nhìn lại góc vàng nổi ngoài dấu cộng rồi thử tên còn lại.':'';
+ return '<div class="fish-recall-status">MẪU '+(fishRecall.index+1)+'/2 · 3×3</div><h2 tabindex="-1" id="fishRecallHeading">Đây là Cá vàng nào?</h2><p>So góc vàng ngoài dấu cộng. Dùng cùng hướng minh họa cho hai mẫu.</p><div class="fish-recall-view"><canvas id="fishRecallCube" width="640" height="340" aria-label="Khối mẫu 3D giữ nguyên hướng"></canvas><span class="fish-recall-flat">'+nxMini(card.start,3,'D')+'Mặt vàng</span></div><div class="fish-recall-choices" role="group" aria-label="Chọn tên công thức">'+VIDEO_FISH_RECALL.map((id,i)=>{const guess=i?'Anti-Sune':'Sune';return '<button type="button" data-vt="recall-pick" data-recall-answer="'+guess+'" aria-pressed="'+String(picked===guess)+'"'+(correct?' disabled':'')+'>'+ (i?'Cá vàng đối xứng':'Cá vàng')+' · '+guess+'</button>'}).join('')+'</div><p class="fish-recall-feedback" role="status">'+esc(feedback)+'</p>'+(correct?'<div id="fishRecallFormula" class="fish-recall-formula">'+esc(card.formula.map(notation).join(' '))+'</div><div class="fish-recall-actions"><button type="button" class="primary" data-vt="recall-video">Xem và nghe công thức</button><button type="button" class="secondary" data-vt="recall-next">'+(fishRecall.index===0?'Mẫu tiếp theo':'Luyện lại hai mẫu')+'</button></div>':'')+'<button type="button" class="secondary fish-recall-close" data-vt="recall-close">Về danh sách bài</button>';
+}
+function paintFishRecall(){
+ const canvas=$('#fishRecallCube');if(!canvas||!fishRecall)return;
+ const card=videoFishRecallCard(fishRecall.index),ctx=canvas.getContext('2d'),camera=videoCamera(videoViewIndex('D'));
+ vtCube(ctx,3,card.start,null,0,328,177,217,camera,false);
+ ctx.lineWidth=3.5;ctx.strokeStyle='#fff091';ctx.lineJoin='round';
+ for(const mark of videoPatternMarks(card.start,'D','fish')){
+  if(mark.role!=='edge'&&mark.role!=='corner')continue;
+  const trace=videoStickerTrace('D',mark.slot,camera,328,177,217*1.36);
+  if(trace){vtRoundedPoly(ctx,trace,.17);ctx.stroke()}
+ }
+}
+function updateFishRecall(target,scroll=false){
+ const panel=$('#fishRecall');if(!panel)return;
+ panel.innerHTML=fishRecallPanel();
+ paintFishRecall();
+ const focus=panel.querySelector(target);
+ if(scroll)panel.scrollIntoView({block:'nearest'});
+ focus?.focus({preventScroll:true});
+}
+function handleFishRecall(b,a){
+ if(current!=='video-lessons')return;
+ if(a==='recall-start'){fishRecall={index:0,picked:null};updateFishRecall('#fishRecallHeading',true)}
+ else if(a==='recall-close'){fishRecall=null;updateFishRecall('.fish-recall-entry')}
+ else if(!fishRecall)return;
+ else if(a==='recall-pick'){
+  const picked=b.dataset.recallAnswer;if(!['Sune','Anti-Sune'].includes(picked))return;
+  fishRecall.picked=picked;
+  const ok=picked===videoFishRecallCard(fishRecall.index).answer;
+  updateFishRecall(ok?'[data-vt=recall-video]':'[data-recall-answer="'+picked+'"]');
+ }else if(fishRecall.picked===videoFishRecallCard(fishRecall.index).answer){
+  if(a==='recall-next'){fishRecall={index:(fishRecall.index+1)%2,picked:null};updateFishRecall('#fishRecallHeading',true)}
+  else if(a==='recall-video'){const id=videoFishRecallCard(fishRecall.index).id;fishRecall=null;vtOpenClassic(id)}
+ }
+}
 function videoLibrary(){
+ if(fishRecall)requestAnimationFrame(paintFishRecall);
  const cards=VIDEO_CLASSICS.map(g=>'<section class="video-library-group"><h2>'+esc(g.section)+'</h2><div class="video-library-grid">'+g.cards.map(([id,title,detail,seq])=>{
   const sample=toFacelets(videoClassicCube([id,title,detail,seq])),face=id.startsWith('white')?'U':id==='middle'?'F':'D';
   return '<button class="video-lesson-tile" data-vt="classic-lesson" data-classic-id="'+esc(id)+'">'+nxMini(sample,3,face)+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small></span><span class="video-lesson-play" aria-hidden="true">▶</span></button>';
@@ -1824,7 +1877,7 @@ function videoLibrary(){
   const [id,title,detail]=card,sample=toFacelets(videoErrorCardCube(card));
   return '<button class="video-lesson-tile" data-vt="error-lesson" data-error-id="'+esc(id)+'">'+nxMini(sample,3,id===VIDEO_YELLOW_L_ID?'D':'U')+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small></span><span class="video-lesson-play" aria-hidden="true">▶</span></button>';
  }).join('')+'</div></section>';
- return '<section class="academy-page video-library"><button class="video-library-back" data-action="home">‹ Trang chủ</button><div class="academy-welcome"><div><span class="academy-kicker">9 BÀI CỔ ĐIỂN · LUYỆN LỖI</span><h1>Học giải theo video</h1></div><span class="academy-mark">3×3</span></div><p class="academy-intro">Chọn mẫu để nghe công thức và xem khối mẫu xoay. Không cần quét hoặc nhập màu.</p>'+errors+cards+'<section class="video-library-own"><h2>Bạn muốn giải khối thật?</h2><p>Dùng camera hoặc nhập màu. Các bài mẫu không thay dữ liệu khối của bạn.</p><div class="actions"><button data-action="scan">Quét khối '+nxSizeLabel()+'</button><button data-action="edit">Nhập màu</button></div></section></section>';
+ return '<section class="academy-page video-library"><button class="video-library-back" data-action="home">‹ Trang chủ</button><div class="academy-welcome"><div><span class="academy-kicker">9 BÀI CỔ ĐIỂN · LUYỆN LỖI</span><h1>Học giải theo video</h1></div><span class="academy-mark">3×3</span></div><p class="academy-intro">Chọn mẫu để nghe công thức và xem khối mẫu xoay. Không cần quét hoặc nhập màu.</p><section class="fish-recall" id="fishRecall" aria-label="Luyện nhớ Cá vàng">'+fishRecallPanel()+'</section>'+errors+cards+'<section class="video-library-own"><h2>Bạn muốn giải khối thật?</h2><p>Dùng camera hoặc nhập màu. Các bài mẫu không thay dữ liệu khối của bạn.</p><div class="actions"><button data-action="scan">Quét khối '+nxSizeLabel()+'</button><button data-action="edit">Nhập màu</button></div></section></section>';
 }
 function home(){
  const a=academyStats(),t=a.next||getTraining()[0],chapter=a.worlds.find(w=>w.group===t.group);
@@ -2931,7 +2984,7 @@ async function vtExportRealtime(){
 }
 function vtCancelExport(){const j=vtExport;if(!j)return;j.cancelled=true;if(j.offline){vtMessage='Đang hủy xuất video…';vtUI();return}cancelAnimationFrame(j.raf);if(j.record.state!=='inactive')j.record.stop();else{j.stream.getTracks().forEach(t=>t.stop());j.ctx.close().catch(()=>{});vtExport=null}vtUI()}
 function vtHandle(b){
- const a=b.dataset.vt;if(!a)return false;if(a==='library'){go('video-lessons');return true;}if(a==='classic-lesson'){vtOpenClassic(b.dataset.classicId);return true;}if(a==='error-lesson'){vtOpenError(b.dataset.errorId);return true;}if(a==='open'||a==='teach'){vtOpen(a==='teach');return true}if(!vt)return true;
+ const a=b.dataset.vt;if(!a)return false;if(a==='library'){go('video-lessons');return true;}if(a==='classic-lesson'){vtOpenClassic(b.dataset.classicId);return true;}if(a==='error-lesson'){vtOpenError(b.dataset.errorId);return true;}if(a.startsWith('recall-')){handleFishRecall(b,a);return true;}if(a==='open'||a==='teach'){vtOpen(a==='teach');return true}if(!vt)return true;
  if(a==='cancel'){vtCancelExport();return true}if(vtExport){toast('Đang xuất video.');return true}
  if(a==='back'||a==='sync')vtBack(a==='sync');
  else if(a==='story')vtRotateStory();

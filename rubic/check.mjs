@@ -405,6 +405,19 @@ for(const card of shelf){
  assert(plan.every(p=>voiceBank[p.key]?.text===p.speech),'existing narration available on every shelf lesson');
 }
 console.log('Classic video library: nine real fixtures, correct chapter, verified solution and voice coverage');
+{
+ const a=videoFishRecallCard(0),b=videoFishRecallCard(1);
+ assert(a.answer==='Sune'&&b.answer==='Anti-Sune'&&a.corner===2&&b.corner===6,'distinct actual fish, in the same fixed face view');
+ assert(a.half===5&&b.half===1,'different exact location of the first half turn');
+ for(const card of [a,b]){
+  const snap=videoClassicSnapshot(card.id);
+  assert(snap.start===card.start&&same(snap.moves.slice(0,card.formula.length),card.formula),'quiz opens the exact existing narrated lesson with the same cube');
+  assert(teachYellowFace(apply(fromFacelets(card.start),card.formula)),'both quiz formulas really complete the yellow face');
+ }
+ assert(videoFishRecallCard(-1)===null&&videoFishRecallCard(2)===null,'recall contains two supported prompts only');
+}
+console.log('Fish recall: verified fixed-view corners, held-back formula and actual half-turn positions.');
+
 assert(videoWhiteCrossPairs(toFacelets(apply(solved(),['R'])))===null,'no white-error hint without a real white cross');
 for(const [i,[id]] of VIDEO_ERROR_CARDS.entries()){
  const snap=videoErrorSnapshot(id),plan=videoTeachPlan(snap),timeline=videoTimeline(snap);

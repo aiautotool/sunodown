@@ -335,6 +335,27 @@ try{
  assert(finalL.phase==='done'&&finalL.side==='1,3,5,7'&&finalL.step==='Bước 7/7','actual end has four arms after all seven turns');
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("location.hash==='#video-lessons'"));
+ await clickTrusted('[data-vt=recall-start]');
+ await until(()=>evaluate("!!document.querySelector('#fishRecallCube')"));
+ const firstFish=await evaluate("document.querySelector('#fishRecallCube').toDataURL()");
+ assert(firstFish.length>5000&&await evaluate("!document.querySelector('#fishRecallFormula')&&!document.querySelector('[data-vt=recall-video]')"),'real fish shape shown without formula or video answer');
+ await clickTrusted('[data-recall-answer=Anti-Sune]');
+ assert(await evaluate("document.querySelector('.fish-recall-feedback').textContent.includes('Chưa đúng')&&!document.querySelector('#fishRecallFormula')"),'wrong name leaves formula concealed');
+ assert(await evaluate("document.querySelector('#fishRecallCube').toDataURL()")===firstFish,'a wrong answer does not alter or rotate the cube');
+ await clickTrusted('[data-recall-answer=Sune]');
+ assert(await evaluate("document.querySelector('#fishRecallFormula').textContent===\"L D L′ D L D2 L′\"&&document.querySelector('.fish-recall-feedback').textContent.includes('gần cuối')"),'the verified Sune formula and mnemonic are revealed');
+ await clickTrusted('[data-vt=recall-next]');
+ assert(await evaluate("document.querySelector('.fish-recall-status').textContent.includes('2/2')&&!document.querySelector('#fishRecallFormula')"),'mirror sample begins without leaking the answer');
+ assert(await evaluate("document.querySelector('#fishRecallCube').toDataURL()")!==firstFish,'mirror has a different actual cube');
+ await clickTrusted('[data-recall-answer=Anti-Sune]');
+ assert(await evaluate("document.querySelector('#fishRecallFormula').textContent===\"L D2 L′ D′ L D′ L′\"&&document.querySelector('.fish-recall-feedback').textContent.includes('ngay sau')"),'mirror reveals the real Anti-Sune formula and its early half turn');
+ if(process.env.RUNNER_TEMP){
+  const screenshot=await send('Page.captureScreenshot',{format:'png'});
+  writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-fish-recall.png'),Buffer.from(screenshot.data,'base64'));
+ }
+ await clickTrusted('[data-vt=recall-video]');
+ await until(()=>evaluate("location.hash==='#video'&&document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ assert(await evaluate("document.querySelector('#vtChapters').options[1].value==='fish-mirror'"),'opens the correct narrated mirror lesson');
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
