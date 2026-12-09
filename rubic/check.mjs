@@ -514,6 +514,20 @@ for(const [id] of videoClassicCards()){
  }
 }
 console.log('Practice: hold and reveal every classic turn in all three stories');
+for(const card of videoClassicCards()){
+ const snap=videoClassicSnapshot(card[0]);
+ for(const s of videoTimeline(snap).scenes.filter(s=>s.kind==='move')){
+  const pre=videoPracticeCompare(s,'before'),post=videoPracticeCompare(s,'after');
+  assert(pre.state===s.before&&post.state===s.after&&same(pre.camera,post.camera),'before and after use exact cube and one camera');
+  assert(same(pre.marks,post.marks)&&pre.marks.length===s.before.split('').filter((x,i)=>x!==s.after[i]).length,'only real color changes are outlined');
+  for(const m of pre.marks){
+   const i=FACES.indexOf(m.face)*9+m.slot;
+   assert(s.before[i]===m.before&&s.after[i]===m.after&&m.before!==m.after,'each mark reports the original and final colors');
+  }
+ }
+}
+console.log('Practice comparison: exact before/after facelets, identical camera, and projected marks for changed colors only.');
+
 const w=videoClassicSnapshot('white-cross');
 const whiteEnd=videoTimeline(w).scenes.at(-1);
 assert(whiteEnd.patternMark==='cross'&&videoPatternMarks(whiteEnd.before,'U','cross').length===5,'completed white cross shows center plus four edges even if entire face is white');

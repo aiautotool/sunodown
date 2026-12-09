@@ -78,7 +78,7 @@
 .vt-practice-toggle{width:100%;text-align:left}.vt-practice-toggle[aria-pressed="true"]{color:#b6f7db;border-color:#49b993;background:#153c37}.vt-practice{padding:12px;border:1px solid #327a70;border-radius:14px;background:#102d31;color:#e5f9f5;display:grid;gap:8px;font-size:13px;line-height:1.4}.vt-practice[hidden],.vt-practice button[hidden]{display:none}.vt-practice strong{color:#b6f7db;font-size:14px}.vt-practice p{margin:0}.vt-practice-actions{display:flex;flex-wrap:wrap;gap:6px}.vt-practice-actions button{flex:1 1 auto;min-height:44px}
 #vtPracticeMore{min-height:44px}.vt-controls[data-practice-options="closed"]>:not(#vtPracticeToggle):not(#vtPractice):not(#vtPracticeMore){display:none!important}
 @media(max-width:759px) and (orientation:portrait){
- .video-player[data-practice-zoom="true"] .vt-screen canvas{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+ .video-player[data-practice-zoom="true"] .vt-screen canvas{width:100%;height:100%;object-fit:cover;object-position:50% 22%}.video-player[data-practice-zoom="true"][data-practice-compare="true"] .vt-screen canvas{object-position:50% 28%}
 }
 #vtErrorMore{min-height:44px}.vt-error-panel{padding:8px 10px;border:1px solid #335268;border-radius:13px;background:#112535;color:#e2f0fa}.vt-error-panel strong{font-size:13px}.vt-error-pairs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:5px}.vt-error-pair{display:flex;align-items:center;justify-content:center;gap:4px;min-height:32px;padding:4px;background:#203b4d;border-radius:8px}.vt-error-pair b{font-size:12px;color:#e2f0fa}.vt-error-pair i{width:15px;height:15px;border-radius:4px;display:inline-block;border:1px solid #ffffff50}
 .vt-error-tools{display:grid;grid-template-columns:1fr 1fr;gap:5px}.vt-error-tools button{min-height:44px;padding:7px;font-size:13px}.vt-error-choices{display:grid;gap:6px;margin-top:7px}.vt-error-choices[hidden],#vtTryFix[hidden]{display:none}.vt-error-choices .vt-error-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.vt-error-options button{min-height:50px;line-height:1.22;padding:3px;font-size:12px}.vt-error-options button[aria-pressed="true"]{border-color:#f1cb82;background:#3e352b}.vt-error-feedback{margin:0;font-size:12px;line-height:1.32;color:#d5e8f6}.vt-error-choice-footer{display:flex;gap:6px}.vt-error-choice-footer button{min-height:44px;flex:1;padding:5px;font-size:13px}
@@ -91,6 +91,7 @@
 .video-player[data-orient-focus="true"] .vt-controls>:not(.vt-transport):not(#vtOrientPanel):not(#vtOrientMore):not(#vtPracticeToggle){display:none!important}
 @media(max-width:759px) and (orientation:portrait){.video-player[data-orient-zoom="true"] .vt-screen canvas{width:100%;height:100%;object-fit:cover;object-position:50% 27%}}
  .fish-recall{padding:14px;margin:14px 0;border:1px solid #4c566b;border-radius:18px;background:linear-gradient(145deg,#26314b,#142438)}.fish-recall h2{font-size:18px;margin:0 0 5px}.fish-recall p{font-size:13px}.fish-recall button{min-height:44px}.fish-recall-entry{margin-top:10px}.fish-recall-view{position:relative;margin:9px 0;border-radius:13px;background:radial-gradient(ellipse at 44% 38%,#234156,#132133 73%);overflow:hidden}.fish-recall-view canvas{display:block;width:100%;height:auto;max-height:220px;object-fit:contain}.fish-recall-flat{position:absolute;left:10px;top:10px;display:grid;gap:4px;font-size:10px;font-weight:700;color:#d7e9f1}.fish-recall-flat .nx-mini{width:44px;height:44px}.fish-recall-choices,.fish-recall-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.fish-recall-choices button{font-size:12px;padding:4px;line-height:1.25}.fish-recall-choices button[aria-pressed=true]{border-color:#ffd285;background:#3c3540}.fish-recall-feedback{min-height:1.4em;margin-top:7px;color:#ffe0aa}.fish-recall-formula{margin:2px 0;font:750 15px/1.5 ui-monospace,monospace;color:#9aefdd}.fish-recall-actions button{padding:6px;font-size:12px}.fish-recall .fish-recall-close{margin-top:8px;font-size:12px}.fish-recall .fish-recall-status{color:#a9bdcd;font-size:11px;font-weight:800}
+ .vt-practice-compare{display:grid;grid-template-columns:1fr 1fr;gap:5px}.vt-practice-compare[hidden]{display:none}.vt-practice-compare button{min-height:44px;padding:4px;font-size:13px}.vt-practice-compare button[aria-pressed="true"]{border-color:#ffda8c;color:#ffe2a5;background:#493c30}
 .vt-theme-panel{border:1px solid #2b495d;background:#122539;border-radius:14px;padding:0 10px;margin-top:2px}.vt-theme-panel>summary{min-height:44px;padding:10px 2px;cursor:pointer;font-size:13px;font-weight:800;color:#d5e8f6;list-style:none;display:flex;align-items:center;gap:8px}.vt-theme-panel>summary::-webkit-details-marker{display:none}.vt-theme-panel>summary::after{content:'⌄';color:#77e4df;font-size:17px}.vt-theme-panel[open]>summary::after{content:'⌃'}.vt-theme-panel>summary span{margin-left:auto;color:#79e5df;font-size:12px}.vt-theme-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 0 10px}.vt-theme-choice{min-height:59px;padding:5px 2px 4px;font-size:10px;line-height:1.2;display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;color:#dbeaf6;border-radius:9px}.vt-theme-choice i{display:block;width:80%;height:19px;border-radius:4px;background:radial-gradient(ellipse at 79% 29%,var(--swatch-ink),transparent 42%),linear-gradient(145deg,var(--swatch-top),var(--swatch-glow),var(--swatch-mid))}.vt-theme-choice[aria-pressed=true]{border-color:#79e5df;background:#25485a}
 </style><title>RUBIC — Học giải Rubik 3×3</title></head><body><header><a class="brand" href="#home"><span class="logo">◈</span> RUBIC<span class="dot">.</span></a><div class="header-tools"><span class="pill academy-brand-pill">VOICE · V4.1</span><button class="music-control" data-action="music-toggle" aria-label="Nhạc nền">♫</button></div></header><main id="app"></main><nav id="nav" aria-label="Menu chính"></nav><div id="toast" role="status" aria-live="polite"></div><script type="module">const FACES='URFDLB';
 const COLORS={U:'#f4f5fa',R:'#f34b58',F:'#25c77e',D:'#f9d34f',L:'#ff963c',B:'#427df5'};
@@ -1614,6 +1615,18 @@ function videoAt(timeline,time){
  return {scene,local,aligning,ready,progress:scene.kind==='move'?Math.max(0,Math.min(1,(local-scene.turnStart)/scene.turnDuration)):0,step:scene.kind==='move'?scene.index+(local>=scene.turnStart+scene.turnDuration?1:0):scene.index};
 }
 // Practice uses the same fully voiced timeline and 3D camera as ordinary playback.
+function videoPracticeCompare(scene,side='after'){
+ if(scene?.kind!=='move'||scene.before.length!==54||scene.after.length!==54)return null;
+ const camera=videoCamera(scene.toView),marks=[];
+ for(let i=0;i<54;i++){
+  const before=scene.before[i],after=scene.after[i];
+  if(before===after)continue;
+  const face=FACES[Math.floor(i/9)],slot=i%9;
+  const trace=videoStickerTrace(face,slot,camera,360,433,349*1.36);
+  marks.push({face,slot,before,after,trace});
+ }
+ return {camera,marks,state:side==='before'?scene.before:scene.after,side,visible:marks.filter(m=>m.trace).length};
+}
 function videoPracticeWindow(scene){
  const before=scene.start+Math.max(scene.viewDuration,scene.turnStart-.035);
  const after=Math.min(scene.end-.004,scene.start+scene.turnStart+scene.turnDuration+.025);
@@ -2448,6 +2461,10 @@ function vtChangeTheme(id){
 }
 function vtDraw(canvas,time,project=vt,recording=false){
  if(!canvas||!project)return;const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,scale=w/720;const frame=videoAt(project.timeline,time),{scene:s,local,progress,step,aligning}=frame,n=project.snapshot.n,m=s.kind==='move'?s.m:null,pose=videoPose(frame);
+ const comparing=!recording&&project.practice?.phase==='compare'&&project.practice.scene===s
+  ?videoPracticeCompare(s,project.practice.compareSide||'after'):null;
+ canvas.dataset.videoCompare=comparing?.side||'';
+ canvas.dataset.videoCompareSlots=comparing?.marks.filter(m=>m.trace).map(m=>m.face+m.slot).join(',')||'';
  const theme=videoTheme(project.theme);
  c.setTransform(scale,0,0,h/1280,0,0);c.drawImage(vtBackdrop(theme),0,0);
  canvas.dataset.videoTheme=theme.id;
@@ -2465,11 +2482,20 @@ function vtDraw(canvas,time,project=vt,recording=false){
  canvas.dataset.errorPhase=s.errorMode||'';
  canvas.dataset.errorMatches=errorPairs&&s.errorMode!=='question'?String(errorPairs.filter(p=>p.match).length):'';
 
- if(recording||!project.errorTrial&&(!s.orient||project.orientationOptions||project.practice)){ vtText(c,title,360,147,36,'#f5fbff','800','center');vtText(c,aligning?'Đổi góc để thấy mặt '+VIDEO_FACE_LABEL[s.viewFace]:m?'Xoay '+(m.includes('w')?'hai lớp mặt ':'mặt ')+({U:'trên',R:'phải',F:'trước',D:'dưới',L:'trái',B:'sau'}[m[0]]):s.kind==='intro'?(s.startingLabel||'Lời giải đã kiểm chứng'):s.kind==='guide'?(s.recap?'Thử nhắc lại tên công thức':'Hướng dẫn theo trạng thái thực tế'):'Khối đã về trạng thái chuẩn',360,195,25,'#9dc6cf','600','center'); }
+ if(recording||!comparing&&!project.errorTrial&&(!s.orient||project.orientationOptions||project.practice)){ vtText(c,title,360,147,36,'#f5fbff','800','center');vtText(c,aligning?'Đổi góc để thấy mặt '+VIDEO_FACE_LABEL[s.viewFace]:m?'Xoay '+(m.includes('w')?'hai lớp mặt ':'mặt ')+({U:'trên',R:'phải',F:'trước',D:'dưới',L:'trái',B:'sau'}[m[0]]):s.kind==='intro'?(s.startingLabel||'Lời giải đã kiểm chứng'):s.kind==='guide'?(s.recap?'Thử nhắc lại tên công thức':'Hướng dẫn theo trạng thái thực tế'):'Khối đã về trạng thái chuẩn',360,195,25,'#9dc6cf','600','center'); }
  // Subtle studio lighting and contact shadow keep the cube visually grounded.
  const glow=c.createRadialGradient(340,420,35,360,455,340);glow.addColorStop(0,'rgba(107,191,220,.17)');glow.addColorStop(.65,'rgba(64,118,151,.06)');glow.addColorStop(1,'rgba(10,20,34,0)');c.fillStyle=glow;c.fillRect(16,214,688,496);
  c.save();c.translate(360,661);c.scale(1,.135);const shade=c.createRadialGradient(0,0,16,0,0,218);shade.addColorStop(0,'rgba(0,0,0,.65)');shade.addColorStop(.55,'rgba(0,0,0,.30)');shade.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=shade;c.beginPath();c.arc(0,0,218,0,Math.PI*2);c.fill();c.restore();
- vtCube(c,n,pose.state,pose.move,progress,360,433,349,pose.camera,recording);
+ vtCube(c,n,comparing?.state??pose.state,comparing?null:pose.move,comparing?0:progress,360,433,349,comparing?.camera??pose.camera,recording);
+ if(comparing){
+  c.save();c.lineJoin='round';
+  for(const mark of comparing.marks){
+   if(!mark.trace)continue;
+   vtRoundedPoly(c,mark.trace,.17);c.strokeStyle='#102438';c.lineWidth=8;c.stroke();
+   c.strokeStyle='#ffdf92';c.lineWidth=4;c.stroke();
+  }
+  c.restore();
+ }
  if(layerCue){
   const alpha=.78+.15*Math.sin((local-s.viewDuration)*6);
   c.save();c.lineJoin='round';c.globalAlpha=alpha;
@@ -2654,18 +2680,22 @@ function vtPracticeUI(){
  const practice=vt.practice,phase=practice?.phase||'off',scene=practice?.scene;
  toggle.disabled=vtLoading||!!vtExport||!!vtCapture?.finishing;
  toggle.setAttribute('aria-pressed',String(!!practice));
- const panel=$('#vtPractice'),key=phase+':'+(scene?.index??'')+':'+!!vtExport+':'+!!vt.practiceOptions;
+ const panel=$('#vtPractice'),compareSide=practice?.compareSide||'after';
+ const key=phase+':'+(scene?.index??'')+':'+!!vtExport+':'+!!vt.practiceOptions+':'+compareSide;
  if(panel.dataset.state===key)return;
  panel.dataset.state=key;panel.dataset.phase=phase;panel.hidden=!practice;
  const controls=$('.vt-controls'),more=$('#vtPracticeMore'),closed=!!practice&&!vt.practiceOptions&&!vtExport;
  controls.dataset.practiceOptions=closed?'closed':'open';
  $('.video-player').dataset.practiceZoom=String(closed&&['wait','reveal','compare'].includes(phase));
+ $('.video-player').dataset.practiceCompare=String(phase==='compare');
  more.hidden=!practice;more.setAttribute('aria-expanded',String(!!vt.practiceOptions));more.textContent=vt.practiceOptions?'Ẩn tùy chọn video':'Tùy chọn video';
  const label=$('#vtPracticeLabel'),instruction=$('#vtPracticeHint'),action=$('#vtPracticeAction'),again=$('#vtPracticeAgain');
  action.hidden=!!vtExport||!['wait','compare'].includes(phase);again.hidden=!!vtExport||phase!=='compare';
+ const compare=$('#vtPracticeCompare');compare.hidden=!!vtExport||phase!=='compare';
+ if(!compare.hidden)compare.querySelectorAll('[data-compare-side]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.compareSide===compareSide)));
  if(!practice)return;
  label.textContent=scene?'Nước '+(scene.index+1)+'/'+vt.snapshot.moves.length+' · '+notation(scene.m):'Kết bài';
- instruction.textContent=phase==='wait'?desc(scene.m).trim()+' Hãy xoay khối thật, rồi xem mẫu.':phase==='compare'?'So các ô màu trên khối thật với hình sau khi xoay.':phase==='reveal'?'Quan sát tầng đổi chỗ trên cùng một khối Rubik.':phase==='done'?'Không còn nước xoay nào.':'Giữ khối thật theo góc nhìn của video. Video sẽ dừng trước nước xoay.';
+ instruction.textContent=phase==='wait'?desc(scene.m).trim()+' Hãy xoay khối thật, rồi xem mẫu.':phase==='compare'?'Cùng góc nhìn. Viền vàng chỉ ô đổi màu.':phase==='reveal'?'Quan sát tầng đổi chỗ trên cùng một khối Rubik.':phase==='done'?'Không còn nước xoay nào.':'Giữ khối thật theo góc nhìn của video. Video sẽ dừng trước nước xoay.';
  if(!action.hidden)action.textContent=phase==='wait'?'Xem nước này':scene.index+1<vt.snapshot.moves.length?'Nước tiếp theo':'Xem kết bài';
 }
 function vtPracticeApproach(){
@@ -2683,10 +2713,14 @@ function vtPracticeToggle(){
 function vtPracticeAction(replay=false){
  const p=vt.practice;if(!p?.scene||vtPlaying)return;
  if(p.phase==='wait'||p.phase==='compare'&&replay){
-  vtTime=videoPracticeWindow(p.scene).before;p.phase='reveal';vtPlay();
+  vtTime=videoPracticeWindow(p.scene).before;p.phase='reveal';p.compareSide='after';vtPlay();
  }else if(p.phase==='compare'){
   vtPracticeApproach();vtPlay();
  }
+}
+function vtPracticeCompareSide(side){
+ if(vt.practice?.phase!=='compare'||vtPlaying||!['before','after'].includes(side))return;
+ vt.practice.compareSide=side;vtUI();
 }
 function vtPlaySound(){
  if(!vt||!vtPlaying||!vtCtx||vtCtx.state!=='running')return;const a=videoAt(vt.timeline,vtTime),s=a.scene,key=s.key+':'+s.index+':'+s.kind;
@@ -2805,7 +2839,7 @@ function vtRender(){
  const orientTool=vt.snapshot.yellowOrientation?'<section class="vt-orient-panel" id="vtOrientPanel" aria-label="Đối chiếu hướng chữ L" hidden><strong id="vtOrientTitle"></strong><div class="vt-orient-diagrams" id="vtOrientDiagrams"></div><p id="vtOrientNotice"></p></section><button type="button" id="vtOrientMore" class="secondary wide" data-vt="orient-options" aria-expanded="false">Tùy chọn video</button>':'';
  const errorChoice='<div id="vtErrorChoices" class="vt-error-choices" hidden><div class="vt-error-options" role="group" aria-label="Chọn nước xoay mặt trắng">'+VIDEO_ERROR_TURNS.map(([move,label,arrow])=>'<button type="button" data-vt="error-pick" data-error-turn="'+esc(move)+'" aria-pressed="false"><span aria-hidden="true">'+arrow+'</span> '+esc(label)+'</button>').join('')+'</div><p id="vtErrorFeedback" class="vt-error-feedback" role="status"></p><div class="vt-error-choice-footer"><button type="button" class="secondary" data-vt="error-end">Quay lại video</button><button type="button" id="vtErrorApply" class="primary" data-vt="error-apply" hidden>Xem cách xoay</button></div></div>';
  const errorTool=vt.snapshot.errorLesson?'<section class="vt-error-panel" id="vtErrorPanel" hidden aria-label="So màu cạnh với tâm"><strong id="vtErrorTitle"></strong><div class="vt-error-pairs" id="vtErrorPairs"></div>'+errorChoice+'</section><div class="vt-error-tools"><button type="button" id="vtTryFix" class="primary wide" data-vt="error-try">Tự chọn nước sửa</button><button type="button" id="vtErrorMore" class="secondary wide" data-vt="error-options" aria-expanded="false">Tùy chọn video</button></div>':'';
- const practiceTool=vt.snapshot.n===3?'<button type="button" id="vtPracticeToggle" class="secondary vt-practice-toggle" data-vt="practice-toggle" aria-pressed="false">Tập theo từng nước</button><section id="vtPractice" class="vt-practice" aria-label="Tập theo từng nước" hidden><strong id="vtPracticeLabel"></strong><p id="vtPracticeHint" aria-live="polite"></p><div class="vt-practice-actions"><button type="button" id="vtPracticeAction" class="primary" data-vt="practice-action" hidden>Xem nước này</button><button type="button" id="vtPracticeAgain" class="secondary" data-vt="practice-replay" hidden>Xem lại nước này</button></div></section><button type="button" id="vtPracticeMore" class="secondary wide" data-vt="practice-more" aria-expanded="false" hidden>Tùy chọn video</button>':'';
+ const practiceTool=vt.snapshot.n===3?'<button type="button" id="vtPracticeToggle" class="secondary vt-practice-toggle" data-vt="practice-toggle" aria-pressed="false">Tập theo từng nước</button><section id="vtPractice" class="vt-practice" aria-label="Tập theo từng nước" hidden><strong id="vtPracticeLabel"></strong><p id="vtPracticeHint" aria-live="polite"></p><div id="vtPracticeCompare" class="vt-practice-compare" role="group" aria-label="So khối trước và sau nước xoay" hidden><button type="button" data-vt="practice-compare" data-compare-side="before" aria-pressed="false">Trước xoay</button><button type="button" data-vt="practice-compare" data-compare-side="after" aria-pressed="true">Sau xoay</button></div><div class="vt-practice-actions"><button type="button" id="vtPracticeAction" class="primary" data-vt="practice-action" hidden>Xem nước này</button><button type="button" id="vtPracticeAgain" class="secondary" data-vt="practice-replay" hidden>Xem lại nước này</button></div></section><button type="button" id="vtPracticeMore" class="secondary wide" data-vt="practice-more" aria-expanded="false" hidden>Tùy chọn video</button>':'';
  const chapterPicker=chapters.length?'<select id="vtChapters" class="vt-chapters" aria-label="Đến mốc trong bài"><option value="">Đến mốc trong bài…</option>'+chapters.map(s=>'<option value="'+s.chapter+'">'+esc(s.title)+'</option>').join('')+'</select>':'';
  app.innerHTML='<section class="video-player"><div class="vt-top"><button data-vt="back" aria-label="Quay lại">‹</button><div><strong>Video hướng dẫn</strong><small>Rubik '+vt.snapshot.n+'×'+vt.snapshot.n+(story?' · '+esc(story.name):chapters.length?' · theo hình và công thức':' · lời giải của bạn')+'</small></div><button data-vt="fullscreen" aria-label="Toàn màn hình">⛶</button></div><div class="vt-screen"><canvas id="videoCanvas" width="720" height="1280" aria-label="Video Rubik 3D và phụ đề"></canvas></div><div class="vt-controls">'+(story&&!vt.snapshot.errorLesson&&!vt.snapshot.yellowOrientation?'<div class="vt-chapter-row">'+chapterPicker+'<button id="vtStory" data-vt="story" aria-label="Đổi kịch bản">↻ Đổi cách kể</button></div>':chapterPicker)+'<input id="vtSeek" type="range" min="0" step=".02" value="0" aria-label="Tua video"><div class="vt-times"><span id="vtTime"></span><span id="vtStep"></span></div><div class="vt-transport"><button data-vt="mute" id="vtMute">🔊</button><button data-vt="prev" aria-label="Cảnh trước">⏮</button><button data-vt="toggle" id="vtToggle">▶ Phát</button><button data-vt="next" aria-label="Cảnh sau">⏭</button><button data-vt="speed" id="vtSpeed">1×</button></div>'+orientTool+errorTool+practiceTool+vtThemeMenu()+'<button id="vtThemeReplay" class="secondary wide" data-vt="theme-replay" hidden>↺ Phát từ đầu để lưu nền này</button><button class="primary wide" data-vt="export" id="vtExport">⬇ Xuất video</button><button data-vt="cancel" id="vtCancel" hidden>Hủy xuất</button><a class="vt-download" id="vtDownload" hidden>Lưu video</a><small id="vtCaptureStatus"></small><small id="vtStatus" role="status"></small>'+(vt.classic?'':'<button class="vt-back" data-vt="sync">Giải từng bước tại vị trí này →</button>')+'</div></section>';
  $('#vtSeek').addEventListener('input',e=>vtSeek(+e.target.value));
@@ -3061,6 +3095,7 @@ function vtHandle(b){
  else if(a==='error-end'||a==='error-apply')vtErrorEnd(a==='error-apply');
  else if(a==='practice-toggle')vtPracticeToggle();
  else if(a==='practice-more'){vt.practiceOptions=!vt.practiceOptions;vtUI()}
+ else if(a==='practice-compare')vtPracticeCompareSide(b.dataset.compareSide);
  else if(a==='practice-action'||a==='practice-replay')vtPracticeAction(a==='practice-replay');
  else if(a==='theme')vtChangeTheme(b.dataset.videoThemeId);
  else if(a==='theme-replay'){vt.themeReplay=false;vtPause();vtSeek(0);vtPlay()}

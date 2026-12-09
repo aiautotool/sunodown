@@ -126,6 +126,19 @@ try{
  await until(()=>practicePhase('compare'),5000);
  const afterPractice=await evaluate("(()=>({step:document.querySelector('#vtStep').textContent,time:document.querySelector('#vtSeek').value,label:document.querySelector('#vtPracticeLabel').textContent}))()");
  assert(afterPractice.step.startsWith('Bước 1/')&&+afterPractice.time>+beforePractice.time&&afterPractice.label===beforePractice.label,'one turn completes and freezes on its result');
+ const compareFrame=()=>evaluate(`(()=>{
+  const c=document.querySelector('#videoCanvas');
+  return {side:c.dataset.videoCompare,slots:c.dataset.videoCompareSlots,view:c.dataset.videoView,png:c.toDataURL(),step:document.querySelector('#vtStep').textContent,time:document.querySelector('#vtSeek').value};
+ })()`);
+ const practiceAfter=await compareFrame();
+ assert(practiceAfter.side==='after'&&practiceAfter.slots.length>0&&await evaluate("document.querySelector('.vt-screen').getBoundingClientRect().height>190"),'after view shows true color changes at phone size');
+ await clickTrusted('[data-compare-side=before]');
+ const practiceBefore=await compareFrame();
+ assert(practiceBefore.side==='before'&&practiceBefore.view===practiceAfter.view&&practiceBefore.slots===practiceAfter.slots&&practiceBefore.png!==practiceAfter.png,'switch changes sticker colors but holds the same camera and mark location');
+ assert(practiceBefore.step===practiceAfter.step&&practiceBefore.time===practiceAfter.time,'comparison never rewinds the lesson clock or counts a turn');
+ await clickTrusted('[data-compare-side=after]');
+ assert((await compareFrame()).side==='after','after can be restored without playing');
+
  if(process.env.RUNNER_TEMP){
   const screenshot=await send('Page.captureScreenshot',{format:'png'});
   writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-practice-compare.png'),Buffer.from(screenshot.data,'base64'));
