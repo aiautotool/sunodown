@@ -46,6 +46,30 @@ try{
  await until(()=>evaluate("!!document.querySelector('[data-puzzle-size=\"2\"]')"));
  async function clickTrusted(selector){const p=await evaluate("(()=>{let r=document.querySelector("+JSON.stringify(selector)+");r.scrollIntoView({block:'center'});r=r.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");await send('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',clickCount:1})}
 
+ const hero='[data-vt=library]';
+ assert(await evaluate("(()=>{const a=document.querySelector('.home-video'),q=document.querySelector('.quest-hero');return !!a&&!!q&&a.getBoundingClientRect().top<q.getBoundingClientRect().top&&a.querySelector('button').getBoundingClientRect().bottom<=600})()"),'video library is the first playable option on phone');
+ if(process.env.RUNNER_TEMP){
+  const screenshot=await send('Page.captureScreenshot',{format:'png'});
+  writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-video-home.png'),Buffer.from(screenshot.data,'base64'));
+ }
+ await clickTrusted(hero);
+ await until(()=>evaluate("location.hash==='#video-lessons'&&document.querySelectorAll('[data-classic-id]').length===9"));
+ if(process.env.RUNNER_TEMP){
+  const screenshot=await send('Page.captureScreenshot',{format:'png'});
+  writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-video-library.png'),Buffer.from(screenshot.data,'base64'));
+ }
+ assert(await evaluate("!!document.querySelector('.video-library-own [data-action=scan]')&&!!document.querySelector('.video-library-own [data-action=edit]')"),'original scan and manual color routes accessible from library');
+ const warmLesson='[data-classic-id=fish-mirror]';
+ await clickTrusted(warmLesson);
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ assert(await evaluate("document.querySelector('#vtChapters').options[1].value==='fish-mirror'&&!document.querySelector('[data-vt=sync]')"),'sample is isolated from a personal cube');
+ assert(mp3Responses.some(x=>x.status===200&&/story-open-fish-mirror\.mp3/.test(x.url)),'real Anti-Sune opener from Home');
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("location.hash==='#video-lessons'"));
+ await clickTrusted('.video-library-back');
+ await until(()=>evaluate("!!document.querySelector('.home-video')"));
+ // Only the direct lesson below is used for story counts.
+ mp3Responses.length=0;
  await clickTrusted('[data-action="training-free"]');
  for(const move of ["L","D2","L′","D′","L","D′","L′","F","D","L","D′","L′","F′"]){
   const locator=JSON.stringify('[data-move="'+move+'"]');

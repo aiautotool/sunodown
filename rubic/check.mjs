@@ -392,6 +392,15 @@ for(const c of lessonCases){
 }
 assert(Object.keys(lessonGoals).every(k=>lessonSeen.has(k)),'fixture set covers all beginner chapters');
 console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas verified');
+const shelf=videoClassicCards();
+assert(shelf.length===9&&new Set(shelf.map(c=>c[0])).size===9,'nine distinct classics');
+for(const card of shelf){
+ const snap=videoClassicSnapshot(card[0]),chapter=snap.chapters[0],plan=videoTeachPlan(snap);
+ assert(chapter.id===card[0]&&chapter.index===0&&plan[0].key==='story-open-'+card[0],'each classic starts at the actual named shape');
+ assert(snap.start===toFacelets(videoClassicCube(card))&&nxValidate(3,snap.start)&&snap.states.at(-1)===nxSolved(3),'preview, legal start and solved end');
+ assert(plan.every(p=>voiceBank[p.key]?.text===p.speech),'existing narration available on every shelf lesson');
+}
+console.log('Classic video library: nine real fixtures, correct chapter, verified solution and voice coverage');
 const storyStart=apply(solved(),["L","D2","L'","D'","L","D'","L'","F","D","L","D'","L'","F'"]);
 const storyRoute=teachBeginner(storyStart),storySnap={...videoSnapshot(3,toFacelets(storyStart),storyRoute.moves),chapters:storyRoute.chapters};
 const stories=range(3).map(story=>videoTimeline({...storySnap,story}));
