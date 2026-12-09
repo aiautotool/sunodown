@@ -30,7 +30,10 @@ dump() {
 point() {
   python3 - "$out/current.xml" "$1" <<'PY'
 import re,sys,xml.etree.ElementTree as ET
-nodes=list(ET.parse(sys.argv[1]).iter("node"))
+try:
+    nodes=list(ET.parse(sys.argv[1]).iter("node"))
+except (ET.ParseError, OSError):
+    sys.exit(1)
 needle=sys.argv[2]
 matches=lambda n: (n.get("text",""),n.get("content-desc",""))
 for node in sorted(nodes,key=lambda n:(needle not in matches(n),n.get("clickable")!="true")):

@@ -71,7 +71,7 @@ jobs:
           path: rubic-native/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
       - name: Provision Android emulator for the design checkpoint
-        if: github.ref == 'refs/heads/rubic-native/v0.5-english-default'
+        if: github.ref == 'refs/heads/rubic-native/v0.5-english-verification'
         timeout-minutes: 7
         shell: bash
         run: |
@@ -86,14 +86,22 @@ jobs:
           "$tools/sdkmanager" --sdk_root="$sdk" "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64" < <(yes)
           echo "$tools" >> "$GITHUB_PATH"
           echo "$sdk/platform-tools" >> "$GITHUB_PATH"
+      - name: Install MP4 probe for Android smoke test
+        if: github.ref == 'refs/heads/rubic-native/v0.5-english-verification'
+        shell: bash
+        run: |
+          if ! command -v ffprobe >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -y -qq install ffmpeg
+          fi
       - name: Open home, video library and real lesson at 390 dp
-        if: github.ref == 'refs/heads/rubic-native/v0.5-english-default'
+        if: github.ref == 'refs/heads/rubic-native/v0.5-english-verification'
         timeout-minutes: 10
         working-directory: rubic-native
         shell: bash
         run: bash smoke/android_design.sh "$RUNNER_TEMP/rubic-design"
       - uses: actions/upload-artifact@v4
-        if: always() && github.ref == 'refs/heads/rubic-native/v0.5-english-default'
+        if: always() && github.ref == 'refs/heads/rubic-native/v0.5-english-verification'
         with:
           name: Rubic-Android-Web-Design
           path: ${{ runner.temp }}/rubic-design/
@@ -126,7 +134,7 @@ jobs:
           if-no-files-found: error
 
       - name: Capture default English UI on iOS Simulator
-        if: github.ref == 'refs/heads/rubic-native/v0.5-english-default'
+        if: github.ref == 'refs/heads/rubic-native/v0.5-english-verification'
         timeout-minutes: 15
         working-directory: rubic-native
         shell: bash
@@ -134,7 +142,7 @@ jobs:
           flutter build ios --simulator --debug
           bash smoke/ios_english.sh "$RUNNER_TEMP/rubic-ios-english"
       - uses: actions/upload-artifact@v4
-        if: always() && github.ref == 'refs/heads/rubic-native/v0.5-english-default'
+        if: always() && github.ref == 'refs/heads/rubic-native/v0.5-english-verification'
         with:
           name: Rubic-iOS-English-Simulator
           path: ${{ runner.temp }}/rubic-ios-english/
