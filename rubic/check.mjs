@@ -221,6 +221,30 @@ for(let n=0;n<12;n++){
 }
 assert(whiteFaceGrid(new Uint8ClampedArray(200*200*4),200,200,[])===null,'no false white on blank background');
 console.log('White plastic regression: 12 mixed-face images using measured RGB passed');
+{
+ const w=240,h=260,patterns=['UUUDUDUUU','DUDDDDDUD'];
+ for(let n=0;n<12;n++){
+  const gap=n%3!==2,covered=n%3===1,step=23+n%4*4,angle=(n%4)*.24;
+  const u=[Math.cos(angle),Math.sin(angle)],v=[-u[1],u[0]],p=patterns[0];
+  const data=new Uint8ClampedArray(w*h*4);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+   const X=((x-120)*u[0]+(y-125)*u[1])/step,Y=((x-120)*v[0]+(y-125)*v[1])/step,ix=Math.round(X),iy=Math.round(Y);
+   const a=Math.abs(X-ix),b=Math.abs(Y-iy),inFace=Math.abs(ix)<=1&&Math.abs(iy)<=1;
+   let rgb=[203,201,198];
+   if(inFace){
+    const f=p[(iy+1)*3+ix+1];
+    rgb=gap&&(a>.46||b>.46)?[60,59,57]:f==='D'&&a<.40&&b<.40?[215,180,18]:[211,216,218];
+    if(covered&&ix===0&&iy===0&&a<.27&&b<.28)rgb=[136,70,48];
+   }
+   data.set([...rgb,255],(y*w+x)*4);
+  }
+  const components=stickerComponents(data,w,h),grid=sparseWhiteFaceGrid(data,w,h,components);
+  if(covered||!gap){assert(!grid,'no sparse face over a covered center or flat background '+n);continue}
+  assert(grid&&faceVariants(grid.cells.map(c=>c.f).join('')).includes(p),'sparse face with 7 white stickers at rotated angle '+n);
+ }
+}
+console.log('Sparse white face: seam-verified 7-white/2-yellow grid, rotations, flat-background and finger rejection');
+
 
 const yellowPattern='DBRDDULBU',warmPalette={D:[240,204,46],B:[70,78,157],R:[210,75,63],U:[217,206,186],L:[216,107,26]};
 for(let n=0;n<8;n++){

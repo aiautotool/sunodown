@@ -441,6 +441,9 @@ function localNeutral(data,w,h,q){
 function whiteFaceGrid(data,w,h,components){
  const p=components.filter(a=>a.f!=='U'&&a.area>=Math.max(20,w*h*.00025)&&a.w/a.h>.50&&a.w/a.h<2).slice(0,20);
  const coords=range(9).map(i=>[i%3,Math.floor(i/3)]),hypotheses=[];
+ // Do not promote a skin/background patch to a colored sticker beside a mostly yellow face.
+ const strong=p.filter(a=>a.area>=(p[0]?.area||0)*.51).slice(0,7);
+ const yellowDominant=strong.filter(a=>a.f==='D').length>=5&&strong.filter(a=>a.f!=='D').length<=1;
  // A shadow can erase a blue sticker from the component map. Only recover it
  // inside a grid already supported by at least four detected chromatic stickers.
  const darkBlue=(r,g,b)=>b>=48&&b<96&&b-Math.max(r,g)>=29&&g>=r*.78&&g<=r+22;
@@ -455,10 +458,11 @@ function whiteFaceGrid(data,w,h,components){
     let x0=A.x-ix*ux-iy*vx,y0=A.y-ix*uy-iy*vy,spacing=Math.min(ul,vl),matched=[],err=0,used=new Set();
     for(let [x,y] of coords){let X=x0+x*ux+y*vx,Y=y0+x*uy+y*vy,best=-1,bd=(spacing*.30)**2;for(let t=0;t<p.length;t++){if(used.has(t)||p[t].area/A.area<.35||p[t].area/A.area>2.9)continue;let d=(p[t].x-X)**2+(p[t].y-Y)**2;if(d<bd){best=t;bd=d}}matched.push(best);if(best>=0){used.add(best);err+=bd}}
     if(used.size<4||used.size>8)continue;
-    if(new Set(matched.filter(i=>i>=0).map(i=>p[i].f)).size<2)continue;
+    const anchorColors=new Set(matched.filter(i=>i>=0).map(i=>p[i].f)),yellowOnly=anchorColors.size===1&&anchorColors.has('D')&&used.size>=5;
+    if((anchorColors.size<2||yellowDominant)&&!yellowOnly)continue;
     if(coords.some(([x,y])=>{let X=x0+x*ux+y*vx,Y=y0+x*uy+y*vy;return X<spacing*.35||Y<spacing*.35||X>w-spacing*.35||Y>h-spacing*.35}))continue;
     let score=(9-used.size)*.4+err/(used.size*spacing**2)+Math.abs(Math.log(ul/vl))*.25+Math.abs(ux*vx+uy*vy)/(ul*vl)*.25;
-    hypotheses.push({x0,y0,ux,uy,vx,vy,matched,score,spacing});if(hypotheses.length>100){hypotheses.sort((a,b)=>a.score-b.score);hypotheses.length=40}
+    hypotheses.push({x0,y0,ux,uy,vx,vy,matched,score:score-(yellowOnly ? .16 : 0),spacing,yellowOnly});if(hypotheses.length>100){hypotheses.sort((a,b)=>a.score-b.score);hypotheses.length=40}
    }
   }
  }
@@ -472,10 +476,63 @@ function whiteFaceGrid(data,w,h,components){
    if((dir?row:col)===2)continue;let a=cells[row*3+col],b=cells[(row+(dir?1:0))*3+col+(dir?0:1)];if(a.f!=='U'&&b.f!=='U')continue;
    let dark=0;for(let t of [.39,.43,.46,.48,.50,.52,.54,.57,.61]){let X=Math.round(a.x+(b.x-a.x)*t),Y=Math.round(a.y+(b.y-a.y)*t),k=(Y*w+X)*4;let lum=(data[k]+data[k+1]+data[k+2])/3;if(lum<Math.max(a.f==='U'?(a.rgb[0]+a.rgb[1]+a.rgb[2])/3:0,b.f==='U'?(b.rgb[0]+b.rgb[1]+b.rgb[2])/3:0)-22)dark++}if(dark)seams++;
   }
-  if(!cells.some(a=>a.f==='U')||(!seams&&cells.filter(a=>a.f==='U').length>=2))continue;
+  if(!cells.some(a=>a.f==='U')||(!seams&&cells.filter(a=>a.f==='U').length>=2)||(q.yellowOnly&&(seams<3||cells.some(a=>a.f==='?'))))continue;
   return {cells,score:q.score,count:cells.filter(a=>a.f!=='?').length,ids:[],whiteRescue:true};
  }
  return null;
+}
+
+// Opposite color anchors plus the four physical seam crossings are enough
+// to read a white-plastic face, even when the rim and seven stickers merge.
+function sparseWhiteFaceGrid(data,w,h,components){
+ const anchors=components.filter(a=>a.f==='D'&&a.area>=32&&a.w/a.h>.55&&a.w/a.h<1.8).slice(0,10);
+ if(anchors.length<2||anchors.length>4)return null;
+ const rgb=(x,y)=>{x=Math.round(x);y=Math.round(y);return data.subarray((y*w+x)*4,(y*w+x)*4+3)};
+ const lum=p=>(p[0]+p[1]+p[2])/3;
+ let best=null;
+ for(let i=0;i<anchors.length;i++)for(let j=i+1;j<anchors.length;j++){
+  const a=anchors[i],b=anchors[j],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=(b.x-a.x)/2,dy=(b.y-a.y)/2,step=Math.hypot(dx,dy),area=(a.area+b.area)/2;
+  if(a.area/b.area<.6||a.area/b.area>1.67||step<14||step*step/area<1.03||step*step/area>2.8)continue;
+  for(const scale of [.79,.88,.96,1.04,1.13,1.22])for(const lean of [-.12,0,.12]){
+   let ux=dx,uy=dy,vx=-dy*scale+dx*lean,vy=dx*scale+dy*lean;
+   if(Math.abs(ux)<Math.abs(uy)){[ux,uy,vx,vy]=[-vx,-vy,ux,uy]}
+   if(ux<0){ux=-ux;uy=-uy;vx=-vx;vy=-vy}
+   const horizontal=Math.abs(dx)>=Math.abs(dy);
+   let cells=[],edgePad=step*.27;
+   for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){
+    const X=mx+x*ux+y*vx,Y=my+x*uy+y*vy;
+    if(X<edgePad||X>=w-edgePad||Y<edgePad||Y>=h-edgePad)continue;
+    const expected=(horizontal?y===0&&x!==0:x===0&&y!==0)?'D':'U';
+    let hits=0,col=[0,0,0];
+    for(const k of [-.16,0,.16])for(const l of [-.16,0,.16]){
+     const p=rgb(X+k*ux+l*vx,Y+k*uy+l*vy),max=Math.max(...p),min=Math.min(...p);
+     col=col.map((v,i)=>v+p[i]/9);
+     if(expected==='D'?pixelColor(...p)==='D':max>=100&&(max-min)/max<=.24)hits++;
+    }
+    if(hits<8)continue;
+    cells.push({x:X,y:Y,w:step*.70,h:step*.70,area:0,f:expected,rgb:col});
+   }
+   if(cells.length!==9)continue;
+   const minWhite=Math.min(...cells.filter(c=>c.f==='U').map(c=>lum(c.rgb)));
+   const seamLight=(X,Y)=>{
+    const p=rgb(X,Y),high=Math.max(...p),low=Math.min(...p);
+    return high>80&&(high-low)/high>.35?255:lum(p);
+   };
+   let score=0,crossings=0;
+   for(const u of [-.5,.5])for(const v of [-.5,.5]){
+    const X=mx+u*ux+v*vx,Y=my+u*uy+v*vy;
+    const core=seamLight(X,Y),patch=[];
+    for(const x of [-.10,0,.10])for(const y of [-.10,0,.10])patch.push(seamLight(X+x*ux+y*vx,Y+x*uy+y*vy));
+    patch.sort((a,b)=>a-b);
+    const gap=minWhite-(patch[0]+patch[1]+core)/3;
+    if(gap>=22)crossings++;
+    score+=Math.min(100,gap);
+   }
+   if(crossings!==4||score<114)continue;
+   if(!best||score>best.seamScore)best={cells,score:1/score,count:9,ids:[],whiteRescue:true,seamScore:score};
+  }
+ }
+ return best;
 }
 
 const rotateGrid=a=>[6,3,0,7,4,1,8,5,2].map(i=>a[i]);
@@ -660,7 +717,7 @@ function readVision(v,canvas,adaptive=false){
  if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;
  let ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(v,0,0,w,h);
  let data=ctx.getImageData(0,0,w,h).data,p=stickerComponents(data,w,h),grids=fitStickerGrids(p);
- if(adaptive&&(!grids.length||grids.some(g=>g.cells.some(c=>c.f==='?'))||p.filter(c=>c.f!=='U').length>grids.reduce((n,g)=>n+g.cells.filter(c=>c.f!=='U'&&c.f!=='?').length,0)+3)){const white=whiteFaceGrid(data,w,h,p);if(white){const spacing=white.cells[0].w/.7;grids=[white,...grids.filter(g=>!g.cells.some(c=>white.cells.some(q=>Math.hypot(c.x-q.x,c.y-q.y)<spacing*.32)))].slice(0,3)}}
+ if(adaptive&&(!grids.length||grids.some(g=>g.cells.some(c=>c.f==='?'))||p.filter(c=>c.f!=='U').length>grids.reduce((n,g)=>n+g.cells.filter(c=>c.f!=='U'&&c.f!=='?').length,0)+3)){const white=sparseWhiteFaceGrid(data,w,h,p)||whiteFaceGrid(data,w,h,p);if(white){const spacing=white.cells[0].w/.7;grids=[white,...grids.filter(g=>!g.cells.some(c=>white.cells.some(q=>Math.hypot(c.x-q.x,c.y-q.y)<spacing*.32)))].slice(0,3)}}
  return {w,h,p,grids};
 }
 function visionOverlay(frame,selector='#visionOverlay'){
