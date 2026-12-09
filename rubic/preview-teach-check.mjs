@@ -74,6 +74,39 @@ try{
  if(process.env.RUNNER_TEMP)writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-pattern-fish.png'),Buffer.from(markedFish.png,'base64'));
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('.video-library-back')"));
+ // Real 3×3 white-cross practice at a phone-sized viewport.
+ await clickTrusted('[data-classic-id=white-cross]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ await clickTrusted('#vtPracticeToggle');
+ const practicePhase=phase=>evaluate("document.querySelector('#vtPractice')?.dataset.phase==="+JSON.stringify(phase));
+ await until(()=>practicePhase('wait'),20000);
+ const beforePractice=await evaluate("(()=>({step:document.querySelector('#vtStep').textContent,phase:document.querySelector('#videoCanvas').dataset.videoPhase,layer:document.querySelector('#videoCanvas').dataset.videoLayer,time:document.querySelector('#vtSeek').value,label:document.querySelector('#vtPracticeLabel').textContent}))()");
+ assert(beforePractice.step.startsWith('Bước 0/')&&beforePractice.phase==='prepare'&&/^[URFDLB]$/.test(beforePractice.layer)&&beforePractice.label.startsWith('Nước 1/'),'practice stops before the real highlighted first move');
+ assert(await evaluate("!document.querySelector('#vtCaptureStatus').textContent&&document.querySelector('.vt-screen').getBoundingClientRect().height>=245&&getComputedStyle(document.querySelector('#videoCanvas')).objectFit==='cover'"),'practice stops automatic recording and enlarges the cube on the phone');
+ await clickTrusted('#vtPracticeMore');
+ assert(await evaluate("document.querySelector('#vtExport').getBoundingClientRect().height>0&&document.querySelector('#vtExport').disabled===false"),'full video export remains available under video options');
+ await clickTrusted('#vtPracticeMore');
+ await sleep(500);
+ assert(await evaluate("document.querySelector('#vtSeek').value")===beforePractice.time,'no movement while the learner turns a real cube');
+ await clickTrusted('#vtPracticeAction');
+ await until(()=>practicePhase('compare'),5000);
+ const afterPractice=await evaluate("(()=>({step:document.querySelector('#vtStep').textContent,time:document.querySelector('#vtSeek').value,label:document.querySelector('#vtPracticeLabel').textContent}))()");
+ assert(afterPractice.step.startsWith('Bước 1/')&&+afterPractice.time>+beforePractice.time&&afterPractice.label===beforePractice.label,'one turn completes and freezes on its result');
+ if(process.env.RUNNER_TEMP){
+  const screenshot=await send('Page.captureScreenshot',{format:'png'});
+  writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-practice-compare.png'),Buffer.from(screenshot.data,'base64'));
+ }
+ await clickTrusted('#vtPracticeAgain');
+ await until(()=>practicePhase('reveal'),4000);
+ await until(()=>practicePhase('compare'),5000);
+ assert(await evaluate("document.querySelector('#vtSeek').value")===afterPractice.time,'replay returns to the same post-turn frame');
+ await clickTrusted('#vtPracticeAction');
+ await until(()=>practicePhase('wait'),12000);
+ assert(await evaluate("document.querySelector('#vtPracticeLabel').textContent.startsWith('Nước 2/')&&document.querySelector('#vtStep').textContent.startsWith('Bước 1/')"),'next waits before exactly the second move');
+ await clickTrusted('#vtPracticeToggle');
+ assert(await evaluate("document.querySelector('#vtPractice').hidden&&document.querySelector('#vtPracticeToggle').getAttribute('aria-pressed')==='false'"),'can return to normal playback');
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("location.hash==='#video-lessons'"));
  await clickTrusted('.video-library-back');
  await until(()=>evaluate("!!document.querySelector('.home-video')"));
  // Only the direct lesson below is used for story counts.

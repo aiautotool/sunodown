@@ -420,6 +420,23 @@ for(const card of videoClassicCards()){
   assert(front?.length===4&&front.every(p=>p[0]>150&&p[0]<570&&p[1]>210&&p[1]<660)&&hidden===null,'project only visible sticker outlines');
  }
 }
+for(const [id] of videoClassicCards()){
+ for(const story of range(3)){
+  const snap=videoClassicSnapshot(id),timeline=videoTimeline({...snap,story});
+  const moves=timeline.scenes.filter(s=>s.kind==='move');
+  assert(moves.length===snap.moves.length,'practice observes every solver move');
+  for(const [i,scene] of moves.entries()){
+   const {before,after}=videoPracticeWindow(scene),pre=videoAt(timeline,before),post=videoAt(timeline,after);
+   assert(pre.scene===scene&&pre.ready&&pre.step===i&&pre.progress===0,'pause on correct highlighted layer before turning');
+   assert(post.scene===scene&&post.progress===1&&post.step===i+1,'compare exact applied turn without consuming the next one');
+   assert(videoPracticeTarget(timeline,before)===scene&&videoPracticeTarget(timeline,after)===(moves[i+1]??null),'seek and continue choose the next unfinished turn');
+   assert(videoPracticeStop({scene,phase:'approach'},before-.01)===null,'does not pause early');
+   assert(same(videoPracticeStop({scene,phase:'approach'},after+.2),{time:before,phase:'wait'}),'long frame is clamped before turn');
+   assert(same(videoPracticeStop({scene,phase:'reveal'},after+.2),{time:after,phase:'compare'}),'long frame is clamped after one turn');
+  }
+ }
+}
+console.log('Practice: hold and reveal every classic turn in all three stories');
 const w=videoClassicSnapshot('white-cross');
 const whiteEnd=videoTimeline(w).scenes.at(-1);
 assert(whiteEnd.patternMark==='cross'&&videoPatternMarks(whiteEnd.before,'U','cross').length===5,'completed white cross shows center plus four edges even if entire face is white');
