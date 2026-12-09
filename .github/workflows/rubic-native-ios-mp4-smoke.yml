@@ -30,8 +30,17 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
           xcodebuild -version
           command -v ffmpeg || brew install ffmpeg
-      - name: Execute the real iOS voice and MP4 encoders
+      - name: Build the Flutter iOS Simulator app without a VM driver
+        timeout-minutes: 14
         working-directory: rubic-native
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter pub get
+          flutter build ios --simulator --debug --target smoke/ios_mp4_runner.dart
+          test -f build/ios/iphonesimulator/Runner.app/Info.plist
+      - name: Select and boot an iPhone Simulator
+        timeout-minutes: 5
         shell: bash
         env:
           RUBIC_SMOKE_OUTPUT: ${{ runner.temp }}/rubic-native-ios-smoke
@@ -39,12 +48,56 @@ jobs:
           set -euo pipefail
           mkdir -p "$RUBIC_SMOKE_OUTPUT"
           xcrun simctl list -j devices available >"$RUBIC_SMOKE_OUTPUT/devices.json"
-          DEVICE="$(python3 -c 'import json,re,sys; d=json.load(open(sys.argv[1]))["devices"]; r=[k for k in d if ".iOS-" in k and any(x.get("isAvailable") and x["name"].startswith("iPhone") for x in d[k])]; k=max(r,key=lambda v:tuple(map(int,re.findall(r"\d+",v)))); print(next(x["udid"] for x in d[k] if x.get("isAvailable") and x["name"].startswith("iPhone")))' "$RUBIC_SMOKE_OUTPUT/devices.json")"
-          trap 'xcrun simctl spawn "$DEVICE" log show --last 8m --predicate "process == \"Runner\"" >"$RUBIC_SMOKE_OUTPUT/runner.log" 2>&1 || true; xcrun simctl shutdown "$DEVICE" || true' EXIT
+          DEVICE="$(python3 -c 'import json,re,sys; d=json.load(open(sys.argv[1]))["devices"]; r=[k for k in d if ".iOS-" in k and any(x.get("isAvailable") and x["name"].startswith("iPhone") for x in d[k])]; k=max(r,key=lambda v:tuple(map(int,re.findall(r"\d+",v)))); i=[x for x in d[k] if x.get("isAvailable") and x["name"].startswith("iPhone")]; print(min(i,key=lambda x:("Pro" in x["name"] or "Plus" in x["name"],len(x["name"])))["udid"])' "$RUBIC_SMOKE_OUTPUT/devices.json")"
+          echo "RUBIC_DEVICE=$DEVICE" >> "$GITHUB_ENV"
+          echo "Booting $DEVICE"
+          open -a Simulator
           xcrun simctl bootstatus "$DEVICE" -b
-          flutter pub get
-          flutter drive --driver=test_driver/mp4_driver.dart --target=integration_test/mp4_runtime_test.dart -d "$DEVICE"
-          python3 smoke/verify_mp4.py "$RUBIC_SMOKE_OUTPUT"
+      - name: Install and run actual AVAudioPlayer and MP4 export
+        timeout-minutes: 7
+        working-directory: rubic-native
+        shell: bash
+        env:
+          RUBIC_SMOKE_OUTPUT: ${{ runner.temp }}/rubic-native-ios-smoke
+        run: |
+          set -euo pipefail
+          DEVICE="$RUBIC_DEVICE"
+          app=build/ios/iphonesimulator/Runner.app
+          BUNDLE=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$app/Info.plist")
+          xcrun simctl install "$DEVICE" "$app"
+          xcrun simctl launch --terminate-running-process "$DEVICE" "$BUNDLE" | tee "$RUBIC_SMOKE_OUTPUT/launch.log"
+          DATA=$(xcrun simctl get_app_container "$DEVICE" "$BUNDLE" data)
+          for i in $(seq 1 100); do
+            STATE="$(find "$DATA" -name rubic-ios-state.txt -print -quit)"
+            if [[ -n "$STATE" ]]; then
+              cp "$STATE" "$RUBIC_SMOKE_OUTPUT/state.txt"
+              if grep -q '^FAIL:' "$STATE"; then cat "$STATE"; exit 1; fi
+              if grep -qx 'PASS' "$STATE"; then
+                DIR="$(dirname "$STATE")"
+                cp "$DIR/rubic-native-smoke.mp4" "$DIR/voice.json" "$RUBIC_SMOKE_OUTPUT/"
+                cat "$STATE"
+                python3 smoke/verify_mp4.py "$RUBIC_SMOKE_OUTPUT"
+                exit 0
+              fi
+            fi
+            if [[ $((i % 10)) == 0 ]]; then
+              if [[ -n "$STATE" ]]; then tail -1 "$STATE"; else echo "Waiting for app's first Dart frame"; fi
+            fi
+            sleep 3
+          done
+          echo "::error::Simulator app did not finish exporting within five minutes"
+          exit 1
+      - name: Gather Simulator diagnostics
+        if: always()
+        timeout-minutes: 2
+        shell: bash
+        env:
+          RUBIC_SMOKE_OUTPUT: ${{ runner.temp }}/rubic-native-ios-smoke
+        run: |
+          mkdir -p "$RUBIC_SMOKE_OUTPUT"
+          if [[ -n "${RUBIC_DEVICE:-}" ]]; then
+            xcrun simctl spawn "$RUBIC_DEVICE" log show --last 8m --predicate 'process == "Runner"' >"$RUBIC_SMOKE_OUTPUT/runner.log" 2>&1 || true
+          fi
       - name: Retain iOS simulator proof
         if: always()
         uses: actions/upload-artifact@v4
