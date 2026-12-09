@@ -477,21 +477,32 @@ class _HomePageState extends State<HomePage> {
         screenToggle(),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: DropdownButton<String>(
-            key: const ValueKey('app-language'),
-            value: widget.language,
-            isExpanded: true,
-            selectedItemBuilder: (context) => [
-              Text(tx('Ngôn ngữ · English', 'Language · English')),
-              Text(tx('Ngôn ngữ · Tiếng Việt', 'Language · Tiếng Việt')),
-            ],
-            items: const [
-              DropdownMenuItem(value: 'en', child: Text('English')),
-              DropdownMenuItem(value: 'vi', child: Text('Tiếng Việt')),
-            ],
-            onChanged: (value) {
-              if (value != null) widget.onLanguage(value);
-            },
+          child: Semantics(
+            identifier: 'rubic_language_selector',
+            container: true,
+            child: DropdownButton<String>(
+              key: const ValueKey('app-language'),
+              value: widget.language,
+              isExpanded: true,
+              selectedItemBuilder: (context) => [
+                Text(tx('Ngôn ngữ · English', 'Language · English')),
+                Text(tx('Ngôn ngữ · Tiếng Việt', 'Language · Tiếng Việt')),
+              ],
+              items: [
+                DropdownMenuItem(value: 'en', child: Text('English')),
+                DropdownMenuItem(
+                  value: 'vi',
+                  child: Semantics(
+                    identifier: 'rubic_language_vi',
+                    container: true,
+                    child: Text('Tiếng Việt'),
+                  ),
+                ),
+              ],
+              onChanged: (value) {
+                if (value != null) widget.onLanguage(value);
+              },
+            ),
           ),
         ),
       ];

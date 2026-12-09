@@ -35,7 +35,7 @@ try:
 except (ET.ParseError, OSError):
     sys.exit(1)
 needle=sys.argv[2]
-matches=lambda n: (n.get("text",""),n.get("content-desc",""))
+matches=lambda n: (n.get("text",""),n.get("content-desc",""),n.get("resource-id",""))
 for node in sorted(nodes,key=lambda n:(needle not in matches(n),n.get("clickable")!="true")):
     if any(needle in label for label in matches(node)):
         left,top,right,bottom=map(int,re.findall(r"\d+",node.get("bounds","")))
@@ -66,6 +66,27 @@ capture() {
 }
 wait_point 'Choose a video lesson' >/dev/null
 capture home
+if [[ "${2:-}" == language-only ]]; then
+  echo "Opening native language settings from the achievements tab"
+  tap 'Achievements'
+  wait_point 'PLAYER PROFILE' >/dev/null
+  wait_point 'rubic_language_selector' >/dev/null
+  capture settings-en
+  tap 'rubic_language_selector'
+  wait_point 'rubic_language_vi' >/dev/null
+  capture language-options
+  tap 'rubic_language_vi'
+  wait_point 'Trang chủ' >/dev/null
+  capture vietnamese-option
+  a exec-out run-as com.aiautotool.rubic cat shared_prefs/rubic.xml > "$out/language-preference.xml"
+  grep -q '<string name="language">vi</string>' "$out/language-preference.xml"
+  a shell am force-stop com.aiautotool.rubic
+  a shell am start -W -n com.aiautotool.rubic/.MainActivity
+  wait_point 'Chọn bài video' >/dev/null
+  capture vietnamese-after-relaunch
+  echo "Vietnamese remained selected after app process restart"
+  exit 0
+fi
 tap 'Choose a video lesson'
 wait_point 'Practice Sune patterns' >/dev/null
 capture library
