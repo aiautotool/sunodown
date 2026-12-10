@@ -2426,7 +2426,7 @@ function videoFormulaResult(snapshot,part){
  };
  const before=board(a),after=board(b);
  if(after.marks.length!==4||!(cross?[0,2].includes(before.marks.length):before.marks.length===1))return null;
- return {code:part.code,before,after,label:cross?'Cạnh vàng':'Góc vàng',text:cross?'Đủ 4 cạnh vàng quanh tâm. Chưa cần xét góc.':'Đủ 4 góc hướng vàng lên. Chưa cần khớp màu bên.'};
+ return {code:part.code,before,after,label:cross?'Cạnh vàng':'Góc vàng',text:cross?'Đủ 4 cạnh vàng quanh tâm. Chưa cần xét góc.':'Cả 4 góc đã lộ màu vàng. Chưa cần khớp màu bên.'};
 }
 function videoResultFrame(frame){
  return frame.scene.formulaResult&&frame.progress>=1?frame.scene.formulaResult:null;
@@ -4153,7 +4153,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  if(errorPairs)vtWrap(c,sub,59,971,599,23,30,4);else vtWrap(c,sub,168,875,485,24,31,studyPart?5:7);
  if(studyPart){
   vtText(c,resultCue?'KIỂM TRA':'DẤU HIỆU',62,1051,13,'#a0e9de','800');
-  vtWrap(c,resultCue?'So hai lưới, rồi chuyển sang cụm tiếp theo.':studyPart.when,168,1048,484,18,21,2,'#d1eee9');
+  vtWrap(c,resultCue?'So các ô viền sáng. Giữ nguyên cách cầm.':studyPart.when,168,1048,484,18,21,2,'#d1eee9');
  }
  const seq=project.snapshot.moves,structuredCue=lessonCue||fishCue,from=structuredCue?.first??Math.max(0,Math.min(seq.length-1,s.index)-3),strip=seq.slice(from,from+(structuredCue?.count??7));
  if(project.errorTrial&&!recording){
