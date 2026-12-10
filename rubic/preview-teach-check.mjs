@@ -139,6 +139,25 @@ try{
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
  if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
 
+
+ const dockLayout=()=>evaluate(`(()=>{
+  const dock=document.querySelector('.vt-controls'),canvas=document.querySelector('#videoCanvas'),play=document.querySelector('#vtToggle'),exp=document.querySelector('#vtExport');
+  const bounds=e=>{const r=e.getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height,x:r.x,width:r.width}};
+  const clickable=e=>{const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return e.contains(document.elementFromPoint(x,y))};
+  dock.scrollTop=0;const initial={video:bounds(canvas),play:bounds(play),dock:bounds(dock),window:innerHeight,playVisible:clickable(play)};
+  dock.scrollTop=dock.scrollHeight;const atBottom={scroll:dock.scrollTop,play:bounds(play),playVisible:clickable(play),exportVisible:clickable(exp),export:bounds(exp)};
+  dock.scrollTop=0;
+  return {initial,atBottom};
+ })()`);
+ const phoneLayout=await dockLayout();
+ assert(phoneLayout.initial.video.height>=250&&phoneLayout.initial.playVisible&&phoneLayout.initial.play.height>=44&&phoneLayout.initial.dock.bottom<=600,'portrait keeps the 3D stage and primary control visible: '+JSON.stringify(phoneLayout));
+ assert(phoneLayout.atBottom.scroll>60&&phoneLayout.atBottom.playVisible&&phoneLayout.atBottom.exportVisible,'play stays pinned and export is clickable after scrolling: '+JSON.stringify(phoneLayout.atBottom));
+ await viewport(844,390);
+ const wideLayout=await dockLayout();
+ assert(wideLayout.initial.video.height>260&&wideLayout.initial.playVisible&&wideLayout.initial.video.x<wideLayout.initial.dock.x&&wideLayout.initial.dock.bottom<=390,'landscape places video and controls side by side: '+JSON.stringify(wideLayout));
+ await viewport(390,600);
+ console.log('Video phone layout: portrait height '+phoneLayout.initial.video.height.toFixed(1)+'px, buttons and real export reachable, landscape height '+wideLayout.initial.video.height.toFixed(1)+'px side by side.');
+
  assert(await evaluate("document.querySelector('#vtCaptionPanel').hidden&&document.querySelector('#vtCaptionToggle').getAttribute('aria-pressed')==='false'"),'text captions are opt-in');
  await clickTrusted('#vtCaptionToggle');
  assert(await evaluate("!document.querySelector('#vtCaptionPanel').hidden&&document.querySelector('#vtCaptionToggle').getAttribute('aria-pressed')==='true'&&document.querySelector('#vtCaptionLine').getAttribute('aria-live')==='polite'"),'text is visible and accessible');
