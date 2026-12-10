@@ -1397,7 +1397,8 @@ const VIDEO_CLASSICS=[
  {section:'Hai tầng đầu',cards:[
   ['white-cross','Dấu cộng trắng','Ghép cạnh trắng và khớp màu bên hông.',"R L B"],
   ['white-layer','Góc trắng','Đưa góc về đúng khe ba màu.',"D L D' L'"],
-  ['middle','Cạnh tầng giữa','Ghép hai màu cạnh với hai tâm.',"F' D' F D L D L' D'"]
+  ['middle','Cạnh tầng giữa · chèn trái','Giữ tâm xanh lá phía trước; tìm khe xanh lá và cam.',"F' D' F D L D L' D'"],
+  ['middle-right','Cạnh tầng giữa · chèn phải','Cùng mặt trước xanh lá, nhưng ghép cạnh xanh lá và đỏ sang khe đối xứng.',"F D F' D' R' D' R D"]
  ]},
  {section:'Dấu cộng vàng',cards:[
   ['yellow-cross-dot','Chấm vàng','Từ không có cạnh vàng đến dấu cộng.',"L D B D' B' L' F D L D' L' F' F D L D' L' F'"],
@@ -1479,20 +1480,21 @@ function videoErrorSnapshot(id){
 }
 const videoClassicCards=()=>VIDEO_CLASSICS.flatMap(g=>g.cards);
 const VIDEO_LESSON_NEXT=new Map([
- ['white-cross','white-layer'],['white-layer','middle'],['middle','yellow-cross-line'],
+ ['white-cross','white-layer'],['white-layer','middle'],['middle','middle-right'],['middle-right','yellow-cross-line'],
  ['yellow-cross-dot','fish'],['yellow-cross-el','fish'],['yellow-cross-line','fish'],
  ['fish','fish-mirror'],['fish-mirror','last-permutation'],['white-check-a','white-layer'],
  ['white-check-b','white-layer'],['yellow-l-orient','fish']
 ]);
 function videoNextLesson(id){return videoClassicCards().find(card=>card[0]===VIDEO_LESSON_NEXT.get(id))||null}
-function videoNextFace(id){return id.startsWith('white')?'U':id==='middle'?'F':'D'}
+function videoNextFace(id){return id.startsWith('white')?'U':id.startsWith('middle')?'F':'D'}
 const videoClassicCube=card=>apply(solved(),card[3].split(' '));
 function videoClassicSnapshot(id){
  const card=videoClassicCards().find(c=>c[0]===id);
  if(!card)throw Error('Không tìm thấy bài video.');
  const cube=videoClassicCube(card),route=teachBeginner(cube);
- if(route.chapters[0]?.id!==id)throw Error('Trạng thái không khớp bài video.');
- return {...videoSnapshot(3,toFacelets(cube),route.moves),chapters:route.chapters,story:0};
+ const mirrored=id==='middle-right';
+ if(route.chapters[0]?.id!==(mirrored?'middle':id))throw Error('Trạng thái không khớp bài video.');
+ return {...videoSnapshot(3,toFacelets(cube),route.moves),chapters:route.chapters,story:mirrored?1:0};
 }
 const VIDEO_FISH_RECALL=['fish','fish-mirror'];
 function videoFishRecallCard(index){
@@ -1656,7 +1658,10 @@ function videoMiddleEdgeCue(snapshot,ch){
   const stickers=ef[at].map(i=>({face:FACES[Math.floor(i/9)],slot:i%9,color:a[i]}));
   const target=[...ec[piece]];
   if(!target.every(color=>stickers.some(m=>m.color===color)))continue;
-  return {stickers,target};
+  const anchor=stickers.find(s=>s.face!=='D'&&s.face===s.color),side=anchor?.face;
+  const ring='FRBL',neighbor=target.find(color=>color!==side),j=ring.indexOf(side);
+  const direction=j<0?null:neighbor===ring[(j+1)%4]?'right':neighbor===ring[(j+3)%4]?'left':null;
+  return {stickers,target,direction,anchor:direction?side:null};
  }
  return null;
 }
@@ -2346,7 +2351,7 @@ function videoLibrary(){
  const isShort=(card,error=false)=>videoSampleMoves(card[0],error)<=VIDEO_SHORT_LIMIT;
  const short=allErrors.filter(c=>isShort(c,true)).length+allClassics.filter(c=>isShort(c)).length;
  const cards=VIDEO_CLASSICS.map(g=>({...g,cards:g.cards.filter(c=>!videoShortOnly||isShort(c))})).filter(g=>g.cards.length).map(g=>'<section class="video-library-group"><h2>'+esc(g.section)+'</h2><div class="video-library-grid">'+g.cards.map(([id,title,detail,seq])=>{
-  const sample=toFacelets(videoClassicCube([id,title,detail,seq])),face=id.startsWith('white')?'U':id==='middle'?'F':'D';
+  const sample=toFacelets(videoClassicCube([id,title,detail,seq])),face=videoNextFace(id);
   const count=videoSampleMoves(id);
   return '<button class="video-lesson-tile" data-vt="classic-lesson" data-classic-id="'+esc(id)+'" data-lesson-moves="'+count+'">'+nxMini(sample,3,face)+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small><small class="video-lesson-length">'+count+' nước xoay</small></span><span class="video-lesson-play" aria-hidden="true">▶</span></button>';
  }).join('')+'</div></section>').join('');
@@ -2355,7 +2360,7 @@ function videoLibrary(){
   const count=videoSampleMoves(id,true);
   return '<button class="video-lesson-tile" data-vt="error-lesson" data-error-id="'+esc(id)+'" data-lesson-moves="'+count+'">'+nxMini(sample,3,id===VIDEO_YELLOW_L_ID?'D':'U')+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small><small class="video-lesson-length">'+count+' nước xoay</small></span><span class="video-lesson-play" aria-hidden="true">▶</span></button>';
  }).join('')+'</div></section>';
- return '<section class="academy-page video-library"><button class="video-library-back" data-action="home">‹ Trang chủ</button><div class="academy-welcome"><div><span class="academy-kicker">9 BÀI CỔ ĐIỂN · LUYỆN LỖI</span><h1>Học giải theo video</h1></div><span class="academy-mark">3×3</span></div><p class="academy-intro">Chọn mẫu để nghe công thức và xem khối mẫu xoay. Không cần quét hoặc nhập màu.</p>'+videoStudyPanel()+entry+'<section class="fish-recall" id="fishRecall" aria-label="Luyện nhớ Cá vàng">'+fishRecallPanel()+'</section>'+turnDrillLink()+videoLibraryLengthPanel(allErrors.length+allClassics.length,short)+errors+cards+'<section class="video-library-own"><h2>Bạn muốn giải khối thật?</h2><p>Dùng camera hoặc nhập màu. Các bài mẫu không thay dữ liệu khối của bạn.</p><div class="actions"><button data-action="scan">Quét khối '+nxSizeLabel()+'</button><button data-action="edit">Nhập màu</button></div></section></section>';
+ return '<section class="academy-page video-library"><button class="video-library-back" data-action="home">‹ Trang chủ</button><div class="academy-welcome"><div><span class="academy-kicker">'+allClassics.length+' BÀI CỔ ĐIỂN · LUYỆN LỖI</span><h1>Học giải theo video</h1></div><span class="academy-mark">3×3</span></div><p class="academy-intro">Chọn mẫu để nghe công thức và xem khối mẫu xoay. Không cần quét hoặc nhập màu.</p>'+videoStudyPanel()+entry+'<section class="fish-recall" id="fishRecall" aria-label="Luyện nhớ Cá vàng">'+fishRecallPanel()+'</section>'+turnDrillLink()+videoLibraryLengthPanel(allErrors.length+allClassics.length,short)+errors+cards+'<section class="video-library-own"><h2>Bạn muốn giải khối thật?</h2><p>Dùng camera hoặc nhập màu. Các bài mẫu không thay dữ liệu khối của bạn.</p><div class="actions"><button data-action="scan">Quét khối '+nxSizeLabel()+'</button><button data-action="edit">Nhập màu</button></div></section></section>';
 }
 function home(){
  const a=academyStats(),t=a.next||getTraining()[0],chapter=a.worlds.find(w=>w.group===t.group);
@@ -3014,6 +3019,8 @@ function vtDraw(canvas,time,project=vt,recording=false){
  canvas.dataset.middleEdge=middle?.stickers.map(m=>m.color).join('')||'';
  canvas.dataset.middleTarget=middle?.target.join('')||'';
  canvas.dataset.middleOutlined=middleMarks.join(',');
+ canvas.dataset.middleDirection=middle?.direction||'';
+ canvas.dataset.middleAnchor=middle?.anchor||'';
  if(comparing){
   c.save();c.lineJoin='round';
   for(const mark of comparing.marks){
@@ -3123,7 +3130,10 @@ function vtDraw(canvas,time,project=vt,recording=false){
    vtRound(c,62+i*38,766,32,30,6,COLORS[m.color]);
   });
   vtText(c,'→',174,779,30,accent,'800','center');
-  vtText(c,'KHE GIỮA HAI TÂM',215,747,15,'#b0cad7','800');
+  if(middle.direction){
+   const heading='KHE '+(middle.direction==='left'?'TRÁI':'PHẢI')+' · NHÌN MẶT '+LABELS[middle.anchor].toUpperCase();
+   vtText(c,heading,215,747,15,'#b0cad7','800');
+  }else vtText(c,'KHE GIỮA HAI TÂM',215,747,15,'#b0cad7','800');
   const [a,b]=middle.target;
   vtText(c,LABELS[a]+' + '+LABELS[b],215,783,25,'#f3f8fc','800');
  }

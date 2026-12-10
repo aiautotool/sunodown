@@ -503,14 +503,15 @@ for(const c of lessonCases){
 assert(Object.keys(lessonGoals).every(k=>lessonSeen.has(k)),'fixture set covers all beginner chapters');
 console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas verified');
 const shelf=videoClassicCards();
-assert(shelf.length===9&&new Set(shelf.map(c=>c[0])).size===9,'nine distinct classics');
+assert(shelf.length===10&&new Set(shelf.map(c=>c[0])).size===10,'ten distinct classics');
 for(const card of shelf){
  const snap=videoClassicSnapshot(card[0]),chapter=snap.chapters[0],plan=videoTeachPlan(snap);
- assert(chapter.id===card[0]&&chapter.index===0&&plan[0].key==='story-open-'+card[0],'each classic starts at the actual named shape');
+ const right=card[0]==='middle-right';
+ assert(chapter.id===(right?'middle':card[0])&&chapter.index===0&&plan[0].key===(right?'story-coach-open':'story-open-'+card[0]),'each classic starts at its real chapter with the intended narration');
  assert(snap.start===toFacelets(videoClassicCube(card))&&nxValidate(3,snap.start)&&snap.states.at(-1)===nxSolved(3),'preview, legal start and solved end');
  assert(plan.every(p=>voiceBank[p.key]?.text===p.speech),'existing narration available on every shelf lesson');
 }
-console.log('Classic video library: nine real fixtures, correct chapter, verified solution and voice coverage');
+console.log('Classic video library: ten real fixtures, correct chapter, verified solution and voice coverage');
 {
  const lesson=videoClassicSnapshot('last-permutation'),before=videoPllSides(lesson.start),after=videoPllSides(lesson.states.at(-1));
  assert(before.matching===1&&same(before.rows.map(r=>r.stickers.join('')),['FLF','RFR','BBB','LRL']),'PLL checks exact side row against its own center');
@@ -545,6 +546,11 @@ console.log('White corners: a legal three-corner cycle is white on top but not i
 {
  const snap=videoClassicSnapshot('middle'),ch=snap.chapters[0],cue=videoMiddleEdgeCue(snap,ch);
  assert(same(cue.target,['F','L'])&&same(cue.stickers,[{face:'D',slot:1,color:'L'},{face:'F',slot:7,color:'F'}]),'middle cue points to the true two stickers and matching centers');
+ const right=videoClassicSnapshot('middle-right'),rc=videoMiddleEdgeCue(right,right.chapters[0]);
+ assert(cue.direction==='left'&&cue.anchor==='F'&&rc.direction==='right'&&rc.anchor==='F','same green center makes opposite relative directions');
+ assert(same(rc.target,['F','R'])&&same(rc.stickers,[{face:'D',slot:1,color:'R'},{face:'F',slot:7,color:'F'}]),'mirror matches real red/green stickers in same starting slots');
+ assert(teachWhiteLayer(fromFacelets(right.start))&&!teachF2L(fromFacelets(right.start))&&right.moves.length===8&&teachF2L(fromFacelets(right.states.at(-1))),'mirror begins with white layer solved and resolves the middle in eight legal moves');
+ assert(videoNextLesson('middle')[0]==='middle-right'&&videoNextLesson('middle-right')[0]==='yellow-cross-line','lesson progression pairs left with right');
  const plan=videoTeachPlan(snap),guide=plan.filter(s=>s.middleEdge);
  assert(guide.length===1&&guide[0].kind==='guide'&&guide[0].viewFace==='D','cue only before the named middle edge moves');
  assert(!videoMiddleEdgeCue(snap,{...ch,id:'fish'})&&!videoMiddleEdgeCue({...snap,n:4},ch)&&!videoMiddleEdgeCue({...snap,states:[...snap.states.slice(0,-1),snap.start]},ch),'skip unrelated chapters, unsupported sizes, and edges not fixed by the chapter');

@@ -86,7 +86,7 @@ try{
   writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-video-home.png'),Buffer.from(screenshot.data,'base64'));
  }
  await clickTrusted(hero);
- await until(()=>evaluate("location.hash==='#video-lessons'&&document.querySelectorAll('[data-classic-id]').length===9"));
+ await until(()=>evaluate("location.hash==='#video-lessons'&&document.querySelectorAll('[data-classic-id]').length===10"));
  if(process.env.RUNNER_TEMP){
   const screenshot=await send('Page.captureScreenshot',{format:'png'});
   writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-video-library.png'),Buffer.from(screenshot.data,'base64'));
@@ -96,13 +96,13 @@ try{
 
  const lessonLengths=()=>evaluate("[...document.querySelectorAll('.video-lesson-tile')].map(e=>[e.dataset.classicId||e.dataset.errorId,Number(e.dataset.lessonMoves),e.querySelector('.video-lesson-length').textContent])");
  const allLengths=await lessonLengths();
- assert(allLengths.length===12&&allLengths.every(([id,n,label])=>n>=1&&label===n+' nước xoay'),'all twelve real lesson lengths are visible and valid');
+ assert(allLengths.length===13&&allLengths.every(([id,n,label])=>n>=1&&label===n+' nước xoay'),'all thirteen real lesson lengths are visible and valid');
  assert(allLengths.some(([id,n])=>id==='white-check-a'&&n===1)&&allLengths.some(([id,n])=>id==='yellow-l-orient'&&n===7),'exact unusual one- and seven-move lesson lengths');
  await clickTrusted('[data-show-short=true]');
  const shortLengths=await lessonLengths();
  assert(JSON.stringify(shortLengths)===JSON.stringify(allLengths.filter(([,n])=>n<=4)),'short mode preserves the correct groups and filters every lesson');
  assert(shortLengths.some(([id])=>id==='white-cross')&&shortLengths.some(([id])=>id==='white-layer')&&shortLengths.length<allLengths.length,'short mode includes first beginner foundations but not full library '+JSON.stringify(shortLengths));
- assert(await evaluate("document.activeElement.dataset.showShort==='true'&&document.activeElement.getAttribute('aria-pressed')==='true'&&document.querySelector('#videoLengthCount').textContent.includes('/ 12 bài')"),'filter remains focused and announces result');
+ assert(await evaluate("document.activeElement.dataset.showShort==='true'&&document.activeElement.getAttribute('aria-pressed')==='true'&&document.querySelector('#videoLengthCount').textContent.includes('/ 13 bài')"),'filter remains focused and announces result');
  await clickTrusted('[data-show-short=false]');
  assert(JSON.stringify(await lessonLengths())===JSON.stringify(allLengths),'all mode restores original curriculum order');
  console.log('Video library lengths: '+JSON.stringify(allLengths.map(x=>x.slice(0,2)))+'; exact short filter, accessible state and curriculum order verified');
@@ -132,7 +132,7 @@ try{
  await until(async()=>(await getTurn())?.result==='waiting');
  assert((await getTurn()).text.includes('0 đúng lần đầu'),'restart clears score');
  await clickTrusted('.turn-drill a[href="#video-lessons"]');
- await until(()=>evaluate("location.hash==='#video-lessons'&&document.querySelectorAll('[data-classic-id]').length===9"));
+ await until(()=>evaluate("location.hash==='#video-lessons'&&document.querySelectorAll('[data-classic-id]').length===10"));
  console.log('Turn notation: all 6 face snapshots match the animated angles; wrong answer does not move the face, score and retry verified on phone width');
 
  await clickTrusted('[data-classic-id=middle]');
@@ -145,17 +145,36 @@ try{
   seek.value=offset+1.4;seek.dispatchEvent(new Event('input',{bubbles:true}));
   const y=Math.round(c.height*780/1280),x=i=>Math.round(c.width*i/720);
   const color=i=>Array.from(c.getContext('2d').getImageData(x(i),y,1,1).data.slice(0,3));
-  const result={pair:c.dataset.middleEdge,target:c.dataset.middleTarget,outlined:c.dataset.middleOutlined,colors:[color(77),color(115)],time:+seek.value,png:c.toDataURL('image/png').split(',')[1]};
+  const result={pair:c.dataset.middleEdge,target:c.dataset.middleTarget,outlined:c.dataset.middleOutlined,direction:c.dataset.middleDirection,anchor:c.dataset.middleAnchor,colors:[color(77),color(115)],time:+seek.value,png:c.toDataURL('image/png').split(',')[1]};
   seek.value=0;seek.dispatchEvent(new Event('input',{bubbles:true}));result.noOpenerMark=!c.dataset.middleEdge;
   return result;
  })()`);
- assert(mid.pair==='LF'&&mid.target==='FL'&&mid.outlined==='D1,F7'&&mid.noOpenerMark,'verifiable middle stickers and only during guide '+JSON.stringify({...mid,png:undefined}));
+ assert(mid.pair==='LF'&&mid.target==='FL'&&mid.outlined==='D1,F7'&&mid.direction==='left'&&mid.anchor==='F'&&mid.noOpenerMark,'verifiable middle stickers and only during guide '+JSON.stringify({...mid,png:undefined}));
  assert(mid.colors[0][0]>220&&mid.colors[0][1]>100&&mid.colors[0][2]<100&&mid.colors[1][0]<85&&mid.colors[1][1]>150,'draws actual orange and green chips');
  if(process.env.RUNNER_TEMP)writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-middle-edge.png'),Buffer.from(mid.png,'base64'));
  assert(mp3Responses.some(x=>x.status===200&&/teach-middle-[ab]\.mp3/.test(x.url)),'retains real middle-edge narration');
  console.log('Middle lesson: actual orange and green edge, outlined both stickers, targets matching centers at '+mid.time+' s');
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('[data-classic-id=fish-mirror]')"));
+
+ await clickTrusted('[data-classic-id=middle-right]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
+ const mirror=await evaluate(`(()=>{
+  const p=document.querySelector('#vtChapters'),seek=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas');
+  p.value='middle';p.dispatchEvent(new Event('change',{bubbles:true}));
+  seek.value=+seek.value+1.4;seek.dispatchEvent(new Event('input',{bubbles:true}));
+  const color=x=>Array.from(c.getContext('2d').getImageData(Math.round(c.width*x/720),Math.round(c.height*780/1280),1,1).data.slice(0,3));
+  return {pair:c.dataset.middleEdge,target:c.dataset.middleTarget,outlined:c.dataset.middleOutlined,direction:c.dataset.middleDirection,anchor:c.dataset.middleAnchor,chips:[color(77),color(115)],png:c.toDataURL('image/png').split(',')[1]};
+ })()`);
+ assert(mirror.pair==='RF'&&mirror.target==='FR'&&mirror.outlined==='D1,F7'&&mirror.direction==='right'&&mirror.anchor==='F','mirror highlights the real red and green on the same face orientation '+JSON.stringify({...mirror,png:undefined}));
+ assert(mirror.chips[0][0]>220&&mirror.chips[0][1]<110&&mirror.chips[1][1]>150,'the actual render has red and green, not the original orange');
+ assert(mp3Responses.some(x=>x.status===200&&/story-coach-open\.mp3/.test(x.url)),'mirrored lesson uses real coach introduction');
+ if(process.env.RUNNER_TEMP)writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-middle-right.png'),Buffer.from(mirror.png,'base64'));
+ console.log('Middle mirror: same green anchor, actual red/green edge, right destination; real narration loaded.');
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('[data-classic-id=middle-right]')"));
+
  await clickTrusted('[data-classic-id=last-permutation]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
  if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
@@ -301,9 +320,9 @@ try{
  await evaluate("location.hash='video-lessons/yellow-l-orient'");
  await until(()=>evaluate("document.querySelector('.video-library-link button')?.dataset.errorId==='yellow-l-orient'"));
  await evaluate("location.hash='video-lessons/not-a-real-lesson'");
- await until(()=>evaluate("document.querySelector('.video-library-link')?.textContent.includes('Không tìm thấy')&&document.querySelectorAll('[data-classic-id]').length===9"));
+ await until(()=>evaluate("document.querySelector('.video-library-link')?.textContent.includes('Không tìm thấy')&&document.querySelectorAll('[data-classic-id]').length===10"));
  await evaluate("location.hash='video-lessons'");
- await until(()=>evaluate("!document.querySelector('.video-library-link')&&document.querySelectorAll('[data-classic-id]').length===9"));
+ await until(()=>evaluate("!document.querySelector('.video-library-link')&&document.querySelectorAll('[data-classic-id]').length===10"));
  console.log('Public lesson links: exact fresh entry, autoplay opt-in, clean copied URL, fallback, back, yellow L and unknown ID');
  // Real 3×3 white-cross practice at a phone-sized viewport.
  await clickTrusted('[data-classic-id=white-cross]');
