@@ -795,6 +795,15 @@ try{
  if(process.env.RUNNER_TEMP)writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-test-export-lite.'+(data.type.includes('mp4')?'mp4':'webm')),bytes);
  console.log('Compact export: '+bytes.length+' bytes, 432 × 768, '+probe.format.duration+' s, '+(Date.now()-exportStart)+' ms encoding+download, real audio track');
 
+ await evaluate("location.hash='video-lessons';");
+ // A real standalone sample closes on its four yellow edges, not a generic solved frame.
+ await clickTrusted('[data-classic-id=yellow-cross-line]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ await evaluate("(()=>{const e=document.querySelector('#vtSeek');e.value=Number(e.max)-.5;e.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await until(()=>evaluate("document.querySelector('#videoCanvas')?.dataset.yellowCrossResult==='4/4'"));
+ assert(await evaluate("document.querySelector('#vtPllStatus')?.textContent.includes('Không tính các góc')"),'four-edge checkpoint has accessible completion text');
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("!!document.querySelector('[data-classic-id=white-cross]')"));
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}

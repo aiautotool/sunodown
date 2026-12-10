@@ -502,6 +502,19 @@ for(const c of lessonCases){
 }
 assert(Object.keys(lessonGoals).every(k=>lessonSeen.has(k)),'fixture set covers all beginner chapters');
 console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas verified');
+{
+ for(const id of ['yellow-cross-dot','yellow-cross-el','yellow-cross-line','yellow-l-orient']){
+  const snap=id==='yellow-l-orient'?videoYellowOrientationSnapshot():videoClassicSnapshot(id),plan=videoTeachPlan(snap);
+  assert(!videoYellowCrossResult(snap.start),id+' does not claim a cross before the moves');
+  const end=plan.at(-1);
+  assert(end.kind==='outro'&&end.key==='outro-b'&&end.before===snap.states.at(-1)&&end.shapeFace==='D'&&end.patternMark==='cross'&&same(end.yellowCrossResult?.slots,[1,3,5,7]),id+' finishes with a verified four-edge checkpoint');
+  assert(plan.slice(0,-1).every(s=>!s.yellowCrossResult),id+' no result before completion');
+ }
+ const partial=videoClassicSnapshot('fish').start;
+ assert(videoYellowCrossResult(partial)?.corners===1,'a real yellow cross needs no matching corners');
+ assert(!videoYellowCrossResult(null)&&!videoYellowCrossResult(nxSolved(2)),'no fake completion for missing or other sizes');
+ assert(!videoTeachPlan(videoClassicSnapshot('fish')).at(-1).yellowCrossResult,'fish ending is separate');
+}
 const shelf=videoClassicCards();
 assert(shelf.length===10&&new Set(shelf.map(c=>c[0])).size===10,'ten distinct classics');
 for(const card of shelf){
