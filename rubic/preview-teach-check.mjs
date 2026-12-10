@@ -908,7 +908,12 @@ try{
  assert(await evaluate("document.querySelector('#vtFixedToggle').getAttribute('aria-pressed')==='true'&&localStorage.getItem('rubic-guide-camera')==='fixed'"),'fixed mode setting persists');
 
  await clickTrusted('[data-vt=back]');
- await evaluate("location.hash='video-lessons/right-hand-four'");
+ // Open a clean page: earlier lessons may have populated the decoded audio cache
+ // before this suite cleared its network-event list for the isolated form check.
+ const freshRhythm=new URL(target.href);freshRhythm.searchParams.set('rhythmQA','fresh');freshRhythm.hash='video-lessons/right-hand-four';
+ await send('Page.navigate',{url:freshRhythm.href});
+ await until(()=>evaluate("!!document.querySelector('.video-library-link [data-classic-id=right-hand-four]')"));
+ await evaluate("localStorage.setItem('rubic-guide-camera','fixed')");
  await clickTrusted('.video-library-link [data-classic-id=right-hand-four]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
  if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
