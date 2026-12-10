@@ -93,6 +93,20 @@ try{
  }
  assert(await evaluate("!!document.querySelector('.video-library-own [data-action=scan]')&&!!document.querySelector('.video-library-own [data-action=edit]')"),'original scan and manual color routes accessible from library');
 
+
+ const lessonLengths=()=>evaluate("[...document.querySelectorAll('.video-lesson-tile')].map(e=>[e.dataset.classicId||e.dataset.errorId,Number(e.dataset.lessonMoves),e.querySelector('.video-lesson-length').textContent])");
+ const allLengths=await lessonLengths();
+ assert(allLengths.length===12&&allLengths.every(([id,n,label])=>n>=1&&label===n+' nước xoay'),'all twelve real lesson lengths are visible and valid');
+ assert(allLengths.some(([id,n])=>id==='white-check-a'&&n===1)&&allLengths.some(([id,n])=>id==='yellow-l-orient'&&n===7),'exact unusual one- and seven-move lesson lengths');
+ await clickTrusted('[data-show-short=true]');
+ const shortLengths=await lessonLengths();
+ assert(JSON.stringify(shortLengths)===JSON.stringify(allLengths.filter(([,n])=>n<=4)),'short mode preserves the correct groups and filters every lesson');
+ assert(shortLengths.some(([id])=>id==='white-cross')&&shortLengths.some(([id])=>id==='white-layer')&&shortLengths.length<allLengths.length,'short mode includes first beginner foundations but not full library '+JSON.stringify(shortLengths));
+ assert(await evaluate("document.activeElement.dataset.showShort==='true'&&document.activeElement.getAttribute('aria-pressed')==='true'&&document.querySelector('#videoLengthCount').textContent.includes('/ 12 bài')"),'filter remains focused and announces result');
+ await clickTrusted('[data-show-short=false]');
+ assert(JSON.stringify(await lessonLengths())===JSON.stringify(allLengths),'all mode restores original curriculum order');
+ console.log('Video library lengths: '+JSON.stringify(allLengths.map(x=>x.slice(0,2)))+'; exact short filter, accessible state and curriculum order verified');
+
  await clickTrusted('.video-library a[href="#turn-drill"]');
  const getTurn=()=>evaluate("(()=>{const q=document.querySelector('#turnDrillQuestion'),v=q?.querySelector('svg');return q?{round:+q.dataset.round,result:q.dataset.result,before:v.dataset.before,after:v.dataset.after,angle:+v.querySelector('g').dataset.angle,text:q.textContent}:null})()");
  await until(async()=>(await getTurn())?.round===0);
