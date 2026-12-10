@@ -36,9 +36,9 @@
       "approved": false
     },
     "group-right-up-a": {
-      "sha256": "23c4cf52fd5405a1150dc59e2524daf8c000585891e8496eb5ce020260cb42e3",
-      "duration": 4.296,
-      "audio_sha256": "b29484b6a6703c1ed37a46871b4ae675c0f8a988aa105491542dda17ca588040",
+      "sha256": "e1f3cf34d87067f25ce160bd82c1a7ddce6fae53c703923ba63a2beee6a29e77",
+      "duration": 6.624,
+      "audio_sha256": "e3a091418c9c8bd378d508760c441725468214d759653ed9be90821b76b432b8",
       "approved": false
     },
     "checkpoint-a": {
@@ -1650,9 +1650,9 @@
       "approved": false
     },
     "teach-yellow-cross-form-a": {
-      "sha256": "5682522657bbd64ce39db9cd18b72cab05e712036edb061b2547bbf842227e5f",
-      "duration": 5.496,
-      "audio_sha256": "3a4fd8bab76ac54fe38780e9328ac8a29d49a13dcbff929856b62fb5fbdef63c",
+      "sha256": "7b21f4ebb0e056d168fe1b49e13c82f93f904e80fb333840e907b805a8aaa85e",
+      "duration": 7.008,
+      "audio_sha256": "713b1ba09fce033917f356d844022dfc0122b01d655c850fd33b4cf77bb0d1e8",
       "approved": false
     },
     "teach-fish-setup-a": {
@@ -1668,27 +1668,27 @@
       "approved": false
     },
     "teach-fish-a": {
-      "sha256": "ba695b1db1acf2d453d4cd522f3204614cb5391cf668163ba8f377bd9f835043",
-      "duration": 6.216,
-      "audio_sha256": "79b48907a8d432b11451b19763580a0d37c0f438bf61c29b3753935819ff2a45",
+      "sha256": "4433963035155bdfeb90adfd2d0424488348bef498146bbd1c8d3eb628e27ad3",
+      "duration": 8.136,
+      "audio_sha256": "9e7026ec176c90dfd9bf7222abfef4520a8dfe8cb42c2c12d5d59417fef25f88",
       "approved": false
     },
     "teach-fish-b": {
-      "sha256": "89f3581eb5178d570c94cc82f19dd58d9d25adf145d1b49981ef166e30cd37e2",
-      "duration": 5.568,
-      "audio_sha256": "977b2247808725085ec82287b6aabf2e9ef0936f21ac1c5bd34f728da12db79b",
+      "sha256": "c2747ac5fe4c19a924b924310e94cd2f4e3af0f9124ca03f023906c11269b413",
+      "duration": 5.808,
+      "audio_sha256": "fc0f41d6ff1076d95c7dce1ecb08faa0ee22bb1a9415e3fccbe4fd4a2a4063d0",
       "approved": false
     },
     "teach-fish-mirror-a": {
-      "sha256": "87eb5358cce5b66efdff9c3e2d7ab349e9c46c39d1c275ca3d26a09e021f6665",
-      "duration": 6.288,
-      "audio_sha256": "c599bd9f80dcc6c8a5989e8b166cd369fb7f3e1576f767a8cf8a57894b006875",
+      "sha256": "a0c05ed1cf45c68bfe3115a30208a26f5521ffba84efc55da35d9c180df86a82",
+      "duration": 7.488,
+      "audio_sha256": "d98498a800637767c69910ca76065025139c55d2d0228fcb6406a1075f622ab9",
       "approved": false
     },
     "teach-fish-mirror-b": {
-      "sha256": "cab0c432041c65b4dcc3729c4a37abf3186620e38e54a1ff3ab0c9e21f85b335",
-      "duration": 5.664,
-      "audio_sha256": "633e4aaca517ae8b61c4d87df2411e14a3eff59a2409cdc661055b0a8de687e0",
+      "sha256": "13ed55a8aa3e1de04a09fe743b0a52617d59976e87cc1273156007e8a05a19db",
+      "duration": 5.424,
+      "audio_sha256": "99177a8fddb89e42607a1f35f012b1dec6129db389babd7542dcd2d408fbff90",
       "approved": false
     },
     "teach-last-permutation-a": {
@@ -1866,57 +1866,273 @@
       "approved": false
     },
     "study-corner": {
-      "sha256": "c05542e8c237ae8ac5c53afb16ea7400b7fb7eaf9c8ec6280e064b8b5ca96c7e",
-      "duration": 7.488,
-      "audio_sha256": "8925464f044817180b8b71a6769bd767d625292bab50b2db340e75ba7594093e",
+      "sha256": "b9a3aef54a530c0608a807445171bd168a27f78865362c5783d94908c2f2d12a",
+      "duration": 8.304,
+      "audio_sha256": "809a61cd7b565c6559230a374cc967a3bcd19ae4be945773cc39010293f50416",
       "approved": false
     },
     "study-middle-right": {
-      "sha256": "b05490118af273b75b505eceac7600cb093ffc4122901908b02909d4ff41f6b8",
-      "duration": 7.488,
-      "audio_sha256": "3e30ee181b4bd83f69e3f8c5dbd4d135059048d5ce6327d571aee70d765e57d8",
+      "sha256": "3919d99436194423f11e78d07edd2c68a6546b57f6e22a8b4d1b21d1ca8a02bd",
+      "duration": 7.896,
+      "audio_sha256": "6a1392a74f7ac7eb6d8abb9a2847207dceacbb6c8cc2ea2c29c0d83224b377f5",
       "approved": false
     },
     "study-middle-left": {
-      "sha256": "618b90cfdb7a783fd31504aa4a39e419d4c05ae7f7e59b5e476ec2e68ac68898",
-      "duration": 5.424,
-      "audio_sha256": "e827c1f64d18e6f06cc2d44fa8db73c84dc7d3e758759a78108420bdd878a495",
+      "sha256": "5e957fcc8b3fd57460f13c4255814a470d16bada83447f137e19efb7501e03f9",
+      "duration": 8.856,
+      "audio_sha256": "3f7c242991b3d118c1a33d3eaefb2470e71ed2bcd4465176936fbdc8c2f7d34b",
       "approved": false
     },
     "study-middle-inverse": {
-      "sha256": "aeb693f7a82ebc7a9477eadd02c79706f95f232dfd4277fc7a1b70135d20ae80",
+      "sha256": "f8347ef9cecbe7d4cfc2974a97b99f371af29e0b1986ca4bdccf7644d73711ba",
       "duration": 6.384,
-      "audio_sha256": "52ce048ce8427b590a5d8536f98087dd4c39d4d4825415ab6b6c37d19e7e7708",
+      "audio_sha256": "381418e99dc37e8c9d656a5ab6004a3c25dde54f7b3c32fbb6086dc686b5fc5e",
       "approved": false
     },
     "study-yellow-cross": {
-      "sha256": "8a49b48be22fde77dd9a605055141db8d8d6754b32deaf700720075e1ba8fab5",
-      "duration": 7.104,
-      "audio_sha256": "6d03f6fec7509fccad13ae3af8063c18bc655700a2e087b446ba790f1fed6b8f",
+      "sha256": "e1c3bcdc8043baf657e83bfea7798fa8c24c4d1a88729fee054a904910014554",
+      "duration": 10.056,
+      "audio_sha256": "acd394fb964bcb09907d51224f310ef8c7d84ac7da6888f67c01fb1ec4c42a09",
       "approved": false
     },
     "study-sune": {
-      "sha256": "10c6572a6f68998102533c5afd9dc5edcbced9124375d4cd195f6ab2d29d4cdc",
-      "duration": 6.144,
-      "audio_sha256": "8c03d71554aa9cf3b74c852f3f94510974a188fa61f10fcbf26deaf4f1e04990",
+      "sha256": "3d35d9665b7f3b3a5d7039771ed55016e198825f1b39325c29157fd10efeed3d",
+      "duration": 9.888,
+      "audio_sha256": "8accc7390260926b18b5d812ea1d8c9be06f017e3bc89dc9cd5f64ed3393e070",
       "approved": false
     },
     "study-antisune": {
-      "sha256": "a433df57c60afd9841ea29e22df97a42083ffa55310763723cd62bfb6e960338",
-      "duration": 7.176,
-      "audio_sha256": "839d97bdbc47ac18260a65f70dbd7695fe75f5dcb6f6c3c7f2465f25ea5886ac",
+      "sha256": "fb91e14660803790ec01612c6cffecb3d6815d6fd217168ae9e8293c262c04dd",
+      "duration": 9.168,
+      "audio_sha256": "1ee62a03911c619857fcbadbd9128e64f85aa90e2591ce5223885d2f43194704",
       "approved": false
     },
     "study-pll-u": {
-      "sha256": "937085d8981daddaa8b9c757ab1edf6d8cfa6fdc9ec55f4c0e8715ecef4a267f",
-      "duration": 7.104,
-      "audio_sha256": "2782da55b8e55e0d1fbf1de65e2d61c3a88099524c720491e31490539068c1dd",
+      "sha256": "e5e4454d943d4b5d5e6ff97467442389facd2131a6fcc30cae1d31c62cd96d92",
+      "duration": 8.208,
+      "audio_sha256": "9e339e1b33fdae8d0041b881581485a3564a0fb914aaf415f6d677012eaef5b9",
       "approved": false
     },
     "study-pll-t": {
-      "sha256": "40523a71fcca08db2eaaf413ba709ce8bcf02c52d1a45b2c7fc4e3a097f8a1af",
-      "duration": 7.176,
-      "audio_sha256": "116795f47dfbd44db837a20a3a80451a54f4ea9c30b35765519fe7dac2a120dd",
+      "sha256": "dab2a4f7572d48b94dc07b3f5678c79bcf793dcfaee5905e3df8b98f3e978e34",
+      "duration": 8.928,
+      "audio_sha256": "49cd134e9d56b40cf4dbb814941b516b2658c54a9182ae6f17c288eb34ab871b",
+      "approved": false
+    },
+    "move-U-beat": {
+      "sha256": "d7eb7347e2afd75919221cd1a1f748a3a9423fbdcb48115a6542a2c7b3e7d26e",
+      "duration": 0.72,
+      "audio_sha256": "2d92055a044b66f4fce77ddac21ff77759f1c57ac22f9c87c3ec9fe21c838074",
+      "approved": false
+    },
+    "move-U-prime-beat": {
+      "sha256": "c7d6e2a30d0bfdf33864e3a586d096b9ee0e367c6d9163e7c4282eb4980e9711",
+      "duration": 0.72,
+      "audio_sha256": "ada47300c95b89659ae5bfe9e4a040c4a3adf1cbf6574faef2125da4619f1a29",
+      "approved": false
+    },
+    "move-U2-beat": {
+      "sha256": "4381544d6e4c33e56eedd05e5a4d16b8b89342961689ec2fe6f38ec32c24b6bf",
+      "duration": 0.72,
+      "audio_sha256": "2f27bfc79bcbb7bb915bef5802f489cc0b0875512a2539ccf2f39576fac607c3",
+      "approved": false
+    },
+    "move-Uw-beat": {
+      "sha256": "a856f79198e666f1afd0abe283970cd137d3e937090e86eda0f5a2b2cbd97552",
+      "duration": 0.864,
+      "audio_sha256": "8e2f129eae0f2eaafe6685a06b0f0e0c463a110cb02a2027ca7717ff5e1e0dc9",
+      "approved": false
+    },
+    "move-Uw-prime-beat": {
+      "sha256": "86a19db5b13a92e309611378bdc91a86029ae58d6c517484dd228f4c344ca72a",
+      "duration": 1.104,
+      "audio_sha256": "e0d2f699a30877921f022d02b901e08878441f0efc64f7f272505752bbaee8ce",
+      "approved": false
+    },
+    "move-Uw2-beat": {
+      "sha256": "0c623d9214f9964d1f4d477cb066255c109dbde89f4580eb5191ffa5dfb32c22",
+      "duration": 1.104,
+      "audio_sha256": "e0c8e56f8239858de11d18057ff21ca6e4d2d9419ef559f1865e58d96bccb464",
+      "approved": false
+    },
+    "move-R-beat": {
+      "sha256": "ecab4cedf368311ccab1ec245dabf65eecf31439b84d83ca804883109a2481ff",
+      "duration": 0.72,
+      "audio_sha256": "a8e9981f710754a6f5e4f551d0f5b2e468b76f4ca1c947c2cb9eba9e619e4162",
+      "approved": false
+    },
+    "move-R-prime-beat": {
+      "sha256": "ac200929e45f7fa734d3d75634faaed0fdedabdfe23724176cf02cb065a2d44d",
+      "duration": 0.72,
+      "audio_sha256": "8aab91632d24fac26774d8e8b53e86edd660b786da5b613867eba1bc57d96826",
+      "approved": false
+    },
+    "move-R2-beat": {
+      "sha256": "98a28428544852c262640c34e1439b9a6c8ceb326511514693cdb878d5e4157e",
+      "duration": 0.768,
+      "audio_sha256": "c924f9a228ed599db4cb3699d7b3e94ab6131f88c79a6659baedd6da6e90750f",
+      "approved": false
+    },
+    "move-Rw-beat": {
+      "sha256": "ea3f9b5c4c4fe5b88ef59d93a304dfbeb6f8714ceab4443f5fcd4b6d2391239e",
+      "duration": 0.936,
+      "audio_sha256": "bcc4ef89c50f9402cb137bc22dfd00367c2a90c777c88371d34867c3c5472d3f",
+      "approved": false
+    },
+    "move-Rw-prime-beat": {
+      "sha256": "e7d4634b5c67c678efb9e4866ecbb82ff42e381d091f179b4f92a8ddcf50364f",
+      "duration": 1.104,
+      "audio_sha256": "caf0255f28094e448f23db44856befc5d53ce39deaf6f5a8b618349696932aa3",
+      "approved": false
+    },
+    "move-Rw2-beat": {
+      "sha256": "25d54840c099ee17a30749e6f2e30a8a2447e4e92bf95121379b6a3488a5c2d3",
+      "duration": 1.104,
+      "audio_sha256": "0a9135fa59acc68d1f5a2613bbce991dd9546f39f60c09c7cf4de93e220f625b",
+      "approved": false
+    },
+    "move-F-beat": {
+      "sha256": "8e117302cfbbaea54841774df8a570071e7fb35853ca6c16b6c384d130936aa2",
+      "duration": 0.72,
+      "audio_sha256": "35cc2515a63885b21fb2ae207a1910f262ca5af5ebd511bd5d84f0158d5a3543",
+      "approved": false
+    },
+    "move-F-prime-beat": {
+      "sha256": "c6e03f8cdfd45dec68989b697cd738ac29a52a1fc8b2c14aacb8334d57d0d6a2",
+      "duration": 0.768,
+      "audio_sha256": "2a6a6cfe634d775e980c16bfacf51b0a17bd146c3f2a3511744ba06db07e9d07",
+      "approved": false
+    },
+    "move-F2-beat": {
+      "sha256": "dfc1d162a404e6b070ab7c500325decc2732fc87835bdba02841655c4265ddec",
+      "duration": 0.768,
+      "audio_sha256": "a371ab42c2a382bd1ccd29836a1fb7503d6939f35575679913ba839a70fcd2b1",
+      "approved": false
+    },
+    "move-Fw-beat": {
+      "sha256": "b2d0148505c05190fda3d94f72565f60462ad9e35e0ce2598d1139f224d3ca20",
+      "duration": 0.768,
+      "audio_sha256": "b4d36ee271200096ae852c2d28620874d5be8dd6606d4e9639a8185b67812e36",
+      "approved": false
+    },
+    "move-Fw-prime-beat": {
+      "sha256": "3cbf68e93124714c9117467c03eeb1619aec56184a0312748dda1906e4da5cf5",
+      "duration": 1.104,
+      "audio_sha256": "9c849c184d3ced276a782ec8a2123270c19f5d8c3036e587070830353ec69907",
+      "approved": false
+    },
+    "move-Fw2-beat": {
+      "sha256": "7c1c5e9bc33e6f23ed4fbe478654ed13a5c3e97189e40842cf9047a68662662d",
+      "duration": 1.176,
+      "audio_sha256": "54780b794c1af5f8a7d555ca87ae823a1f153be000a9e3fa84e18e9267841d32",
+      "approved": false
+    },
+    "move-D-beat": {
+      "sha256": "11689553385761c76a3d7741a47f8203a85960f75dcb4cf749e6b407e333d952",
+      "duration": 0.72,
+      "audio_sha256": "8c01205c624b251cc0d34d8c374150709c8c3d886b16f199685e7c7ea2eff0de",
+      "approved": false
+    },
+    "move-D-prime-beat": {
+      "sha256": "eeabf3b7e940b3afe8523ce754e19632fbb8c30840a6d903bedb58abaf5e7076",
+      "duration": 0.72,
+      "audio_sha256": "a3ce2609035399fae6640363cae2cf09b9bed6138ddbd4fdf533cc01527de04c",
+      "approved": false
+    },
+    "move-D2-beat": {
+      "sha256": "889b61493a89673b0f98b02c7bae386c3af63fec9d916fbfec645565e3077680",
+      "duration": 0.768,
+      "audio_sha256": "1f914cd642131083cbb3a5f6d72190f504382f53a718acd5dabc74a19bca28d9",
+      "approved": false
+    },
+    "move-Dw-beat": {
+      "sha256": "76597db365ba49499347de721f2bdd6a7c862796e9335c891e9a3ba050a86ed5",
+      "duration": 0.864,
+      "audio_sha256": "f190fb77914a37fb189ad7ab37ed55fe8049e3f83ebbe66524b295f402cca75b",
+      "approved": false
+    },
+    "move-Dw-prime-beat": {
+      "sha256": "f00ea34e69908b39e6c7d01bc58d69e4c69d5957584e219b795284eff1041b09",
+      "duration": 1.008,
+      "audio_sha256": "c003b75fc3b8c8131d58829404d8f4afb94a393f13f0bcaf4bd4f9b39c307776",
+      "approved": false
+    },
+    "move-Dw2-beat": {
+      "sha256": "6064889a93dd2088318b5f0fd41febdf9bc22be00a1a33cc30c0b837b7ed23d4",
+      "duration": 1.008,
+      "audio_sha256": "76ebf600f96e1ed2676bdad5e90adce5d92a4cf4b03c2872b2c9f3e0239e09db",
+      "approved": false
+    },
+    "move-L-beat": {
+      "sha256": "fc98af5476d5dafda0066c4a28ef1f3aa297f3ae8eeb97e266bb17f57c8e4002",
+      "duration": 0.72,
+      "audio_sha256": "a57a20abf45b00219dd4bcb481f2e5567b0c4c467825fee8004494b1af44bd30",
+      "approved": false
+    },
+    "move-L-prime-beat": {
+      "sha256": "21f6346357e2cb81e515c041eec2fb0ac82f24483d51b98364d433a46bada1f0",
+      "duration": 0.936,
+      "audio_sha256": "2a79d158860896478d7327ea0e56562c1a119aba5183ab2fee8cfbee9968da4f",
+      "approved": false
+    },
+    "move-L2-beat": {
+      "sha256": "cfbcc7cbf458315c8947cb6a0040607600fe95df7f82b8a49c8e7749312ef5f8",
+      "duration": 0.864,
+      "audio_sha256": "a5cf9c6bc74a439ba89b6df50855a5c53d1584d73601278fee455e17ba140468",
+      "approved": false
+    },
+    "move-Lw-beat": {
+      "sha256": "030adc6c609295fb25dd43cda9b99132c1c3600a494ef5f6595b27d31a32bc45",
+      "duration": 1.008,
+      "audio_sha256": "cf868bc6ff67d575f442c777386939b5befacf7e6e05078d5ba5af587ecf30b9",
+      "approved": false
+    },
+    "move-Lw-prime-beat": {
+      "sha256": "8528a1b9619a8cb35d8b05589cfd1d1c3b09cae1eff381bfa10f3395c72bf5d9",
+      "duration": 1.176,
+      "audio_sha256": "cb0e6ee36fe05f54dcb07f625cd16c7ff78e5553b1febc08e6c893a4d645aafa",
+      "approved": false
+    },
+    "move-Lw2-beat": {
+      "sha256": "162d5d0c5d28b010b31671723cdeaf9a0fe92fc31486bd0df2ed29cce179b745",
+      "duration": 1.344,
+      "audio_sha256": "e96c497c95ade8aa865e29f3626985389b6b115409835075bcaa013d904dac81",
+      "approved": false
+    },
+    "move-B-beat": {
+      "sha256": "6a6daebf58d045c05c9bb1a5c3eec1d6284f2ad9a362ce588456dfd1eb0310b9",
+      "duration": 0.72,
+      "audio_sha256": "bba0c908fcd9f1076b8f2eb642b1ec5648d7a0c28697444b006a0d08b24ed120",
+      "approved": false
+    },
+    "move-B-prime-beat": {
+      "sha256": "23590f03a25f53172ff2a9787497af86ce436d41da9e3a8893c6da6d78ca6534",
+      "duration": 0.768,
+      "audio_sha256": "3ad628f76fe578d7c7f9a728940ba0740604ab87c5f777ae90840cef80e6fd17",
+      "approved": false
+    },
+    "move-B2-beat": {
+      "sha256": "1128c44aa9751690b42f46cea508600f40cb9c629df2002f54b81d8756fefc98",
+      "duration": 0.72,
+      "audio_sha256": "90d8afb2f6f7254e06dd15ad7aa8c891c205009a6d1428a2a9c3a11fda4a1d4f",
+      "approved": false
+    },
+    "move-Bw-beat": {
+      "sha256": "186c36c1b402fe49ac96e591c7e34cdd87baeb0c448894a74203f228ca038664",
+      "duration": 0.936,
+      "audio_sha256": "222b1175862043b1045ef9a2ca635877dbedb977d8a4f9c6694e45a7d9e21882",
+      "approved": false
+    },
+    "move-Bw-prime-beat": {
+      "sha256": "ac7c9730eeb048c4d03942987b1295ab3624838f29ef8cb6d4719caad0f8eced",
+      "duration": 1.248,
+      "audio_sha256": "1a664b8766c2507b97023bd061758dcd8527061c1d93ef39305c36a38588df21",
+      "approved": false
+    },
+    "move-Bw2-beat": {
+      "sha256": "0ac609974bab0039f55da6ccd9abc9761d488c21cbb46c252555ed05d918cf5c",
+      "duration": 1.104,
+      "audio_sha256": "569275a85f16a310b4af68d3eaf3d4164e0245c1e1be79f8ded266978715f3ff",
       "approved": false
     }
   }

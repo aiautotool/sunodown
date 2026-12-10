@@ -914,15 +914,25 @@ try{
  if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
  assert(await evaluate(`document.querySelector('#videoCanvas').dataset.rhythm==="R U R' U'"`),'the whole real rhythm stays on screen');
  assert(await evaluate("(()=>{const h=document.querySelector('#vtRhythmHUD'),r=h.getBoundingClientRect();return h.children.length===4&&r.height>=44&&r.right<=innerWidth&&r.bottom<=innerHeight})()"),'phone shows four caption cards without scrolling');
+ const captionsWereOn=!(await evaluate("document.querySelector('#vtCaptionPanel').hidden"));
+ if(!captionsWereOn)await clickTrusted('#vtCaptionToggle');
+ const symbolBeats=['R','U','R′','U′'];
  const rhythmBeats=['Lên','Qua trái','Xuống','Về phải'];
  for(const [i,word] of rhythmBeats.entries()){
   await clickTrusted('[data-vt=next]');
   await until(()=>evaluate("document.querySelector('#videoCanvas').dataset.rhythmBeat==="+JSON.stringify(String(i+1))));
   assert(await evaluate("document.querySelector('#vtRhythmHUD [aria-current=step]')?.textContent.includes("+JSON.stringify(word)+")"),'phone display highlights the same beat');
 
+  const narration=await evaluate("document.querySelector('#vtCaptionLine').textContent");
+  assert(i===0?narration.includes('mặt bên phải'):narration===symbolBeats[i],'the opening explains the physical turn; later captions show the exact spoken notation '+narration);
   assert(await evaluate("(()=>{const d=document.querySelector('#videoCanvas').dataset;return d.rhythmCue==="+JSON.stringify(word)+"&&d.videoView==='0'&&d.videoPhase==='prepare'&&d.videoLayer==="+JSON.stringify(i%2?'U':'R')+"})()"),'active word, real layer and fixed camera agree at beat '+(i+1));
  }
  assert(mp3Responses.some(x=>x.status===200&&x.url.includes('group-right-up-a.mp3')),'actual named formula voice loaded');
+ for(const key of ['move-R-first','move-U-beat','move-R-prime-beat','move-U-prime-beat']){
+  assert(mp3Responses.some(x=>x.status===200&&x.url.includes('/'+key+'.mp3')),'one opening explanation and three exact spoken rhythm cues: '+key);
+ }
+
+ if(!captionsWereOn)await clickTrusted('#vtCaptionToggle');
  await clickTrusted('[data-vt=next]');
  assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 4/4'&&!document.querySelector('#videoCanvas').dataset.rhythmBeat"),'all four legal moves finish once without stale active word');
 

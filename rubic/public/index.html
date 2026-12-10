@@ -1560,7 +1560,7 @@ const VIDEO_TEACH_TEXT={
  ],
  "yellow-cross-form": [
   "Công thức Dấu cộng vàng",
-  "Đây là công thức Dấu cộng vàng. Làm trọn chuỗi xoay hiện trên màn hình, rồi kiểm tra đủ bốn cạnh vàng quanh tâm."
+  "Nhớ công thức Dấu cộng vàng bằng hình cánh cửa: mở, làm bốn nhịp ở giữa, rồi đóng lại. Nhìn bốn cạnh quanh tâm để kiểm tra, chưa cần sửa góc."
  ],
  "fish-setup": [
   "Tạo hình Cá vàng",
@@ -1569,13 +1569,13 @@ const VIDEO_TEACH_TEXT={
  ],
  "fish": [
   "Cá vàng · Sune",
-  "Đây là Cá vàng. Nhận ra một góc vàng cùng hướng với bốn cạnh chưa? Dùng công thức Su nê hiện trên màn hình để làm vàng cả mặt.",
-  "Hình Cá vàng đã sẵn sàng. Đọc tên cùng Rubi: Su nê. Xoay đúng chiều từng nhịp theo công thức đang hiện."
+  "Nhìn một góc vàng ngửa: đó là mắt cá. So thêm ô vàng bên hông để cầm đúng hướng. Với Su nê, mặt vàng đi hai nhịp ngắn rồi một nhịp dài. Nửa vòng nằm gần cuối.",
+  "Cá vàng này gọi là Su nê. Nhớ mặt vàng đi ngắn, ngắn, dài. Nghe đến nhịp sáu thì xoay nửa vòng, rồi trả mặt bên."
  ],
  "fish-mirror": [
   "Cá vàng đối xứng · Anti-Sune",
-  "Đây là Cá vàng đối xứng. Dùng công thức An ti Su nê. Hãy nhìn đúng góc theo hình, rồi làm theo dãy xoay hiện trên màn hình.",
-  "Nhớ tên Cá vàng đối xứng, hay An ti Su nê. Khác bản thường, phép xoay mặt vàng đầu tiên ở đây là nửa vòng."
+  "Cá vàng soi gương là An ti Su nê. Nhìn ô vàng bên hông để phân biệt với cá thường. Mặt vàng lần này đi dài, ngắn, ngắn. Nửa vòng đến ngay nhịp hai.",
+  "An ti Su nê. Nhớ câu dài trước, ngắn theo sau. Khi nghe Đê hai ở nhịp thứ hai, xoay tầng vàng nửa vòng."
  ],
  "last-permutation": [
   "Đổi chỗ tầng cuối",
@@ -2018,12 +2018,27 @@ function teachStudyParts(snapshot){
  return parts;
 }
 
+// Explain from time to time, then let the learner follow the letters and the arrow.
+const VIDEO_NARRATION_STYLE='ky-hieu-theo-nhip-v1';
+const VIDEO_SPOKEN_LETTER={U:'U',R:'Rờ',F:'Ép',D:'Đê',L:'E lờ',B:'Bê'};
+function videoMoveNarrator(moves){
+ let last=-12;
+ const taught=new Set();
+ return (m,i)=>{
+  const mode=m.endsWith("'")?'prime':m.endsWith('2')?'half':'quarter';
+  const wide=m.includes('w'),meaning=mode+(wide?'-wide':'');
+  const detail=i===0||(i-last>=6&&(!taught.has(meaning)||i-last>=10));
+  if(detail){last=i;taught.add(meaning);}
+  return 'move-'+m.replace("'","-prime")+'-'+(detail?(i===0?'first':'plain'):'beat');
+ };
+}
 function videoTeachPlan(snapshot){
  const {moves,states,chapters}=snapshot,bank=videoVoiceBank(),out=[],study=snapshot.formulaStudy?teachStudyParts(snapshot):[];
- const story=videoStory(snapshot);
+ const story=videoStory(snapshot),moveNarration=videoMoveNarrator(moves);
  let seed=0;for(const x of snapshot.start)seed=(seed*33+x.charCodeAt(0))>>>0;
  if(story)seed=(seed+snapshot.story*104729)>>>0;
  const put=(key,index,kind,title,extras={})=>{
+  if(kind==='move')key=moveNarration(moves[index],index);
   const item=bank[key];if(!item)throw Error('Thiếu lời thoại '+key);
   out.push({kind,m:kind==='move'?moves[index]:key,index,before:states[index],after:states[index+(kind==='move'?1:0)],key,speech:item.text,title,...extras});
  };
@@ -2186,6 +2201,8 @@ function videoVoiceBank(){
  for(const f of Object.keys(faces))for(const wide of [false,true])for(const suffix of ['', "'",'2']){
   const move=f+(wide?'w':'')+suffix,id=move.replace("'","-prime"),target=wide?'hai lớp phía mặt '+faces[f]:'mặt '+faces[f],turn=suffix==='2'?'nửa vòng':suffix==="'"?'một phần tư vòng ngược chiều kim đồng hồ':'một phần tư vòng theo chiều kim đồng hồ',short=suffix==='2'?'nửa vòng':suffix==="'"?'chín mươi độ ngược chiều kim đồng hồ':'chín mươi độ theo chiều kim đồng hồ';
   const variants={first:'Bắt đầu nhé! Xoay '+target+' '+turn+'.',plain:'Xoay '+target+' '+short+'.',next:'Tiếp theo, bạn xoay '+target+' '+turn+' nhé.',flow:'Rồi đến '+target+'. Xoay '+short+'.',last:'Bước cuối cùng, xoay '+target+' '+turn+'.'};
+  const spoken=VIDEO_SPOKEN_LETTER[f]+(wide?' hai lớp':'')+(suffix==="'"?' phẩy':suffix==='2'?' hai':'');
+  variants.beat=spoken+'.';
   for(const [v,text] of Object.entries(variants))add('move-'+id+'-'+v,text,'move',{move,variant:v});
  }
  for(const [n,words] of [[2,'hai nhân hai'],[3,'ba nhân ba'],[4,'bốn nhân bốn'],[5,'năm nhân năm']]){
@@ -2202,15 +2219,15 @@ function videoVoiceBank(){
  add("teach-white-twist-question","Hai ô trắng đang nằm ở bên hông. Bạn thử nhìn đủ ba màu của mỗi viên: góc đã ở đúng khe, hay cần đổi chỗ?","intro");
  add("teach-white-twist-how","Cả bốn góc đều đúng khe. Hai góc trước chỉ sai hướng. Với mẫu này, mình dùng hai lượt Trước Dưới bốn nhịp, chuyển tầng trên, rồi làm hai lượt đảo và trả tầng trên. Đừng vặn riêng viên góc.","guide");
  add("teach-white-twist-switch","Giữ nguyên cả khối. Chỉ xoay tầng trắng để đưa góc thứ hai vào vị trí thao tác. Những ô đang lệch sẽ trở về sau khi làm hết đoạn.","guide");
- add("study-corner","So cả ba màu của viên góc với ba tâm. Cụm Bốn nhịp đưa góc trắng ra hoặc lắp lại theo khe đang xử lý. Cùng đọc bốn ký hiệu trên màn hình.",'guide');
- add("study-middle-right","Đây là cụm Chèn cạnh sang phải. Tìm cạnh không có vàng. Canh một màu với tâm, nhìn màu đầu còn lại để chọn khe. Nhớ nguyên cụm, đừng nhớ từng nước rời.",'guide');
- add("study-middle-left","Đây là cụm Chèn cạnh sang trái, đối xứng với cụm bên phải. So hai màu viên cạnh với hai tâm rồi đọc cả cụm.",'guide');
- add("study-middle-inverse","Đây là cụm chèn cạnh đảo. Dùng khi cần xử lý một cạnh sai hướng hoặc sai khe, rồi mới so màu với hai tâm để chèn lại.",'guide');
- add("study-yellow-cross","Đây là công thức Dấu cộng vàng. Chỉ nhìn bốn cạnh quanh tâm, không tính góc. Đặt hình chấm, chữ L hay đường ngang như mẫu rồi đọc cả sáu nước.",'guide');
- add("study-sune","Đây là Cá vàng, còn gọi là Su nê. Đối chiếu mắt cá và những ô vàng bên hông theo đúng hướng mẫu. Nửa vòng nằm ở nhịp thứ sáu.",'guide');
- add("study-antisune","Đây là Cá vàng đối xứng, còn gọi là An ti Su nê. So những ô vàng bên hông với mẫu để phân biệt. Lần này, nửa vòng đến ngay nhịp thứ hai.",'guide');
- add("study-pll-u","Đây là hoán vị vòng ba cạnh. Mặt vàng đã kín; hãy đối chiếu màu cạnh với tâm bên. Cụm này chuyển ba cạnh mà vẫn giữ hướng các ô vàng.",'guide');
- add("study-pll-t","Đây là hoán vị chữ T. Sau khi mặt vàng đã kín, dùng cả cụm để đổi một cặp góc và một cặp cạnh, rồi đối chiếu lại các mặt bên.",'guide');
+ add("study-corner","Tìm nhà cho góc trắng: ba màu của viên phải gặp đúng ba tâm. Giờ đọc cụm Bốn nhịp như gõ bốn tiếng. Nhìn chữ có phẩy, đừng đoán theo tay phải hay tay trái.",'guide');
+ add("study-middle-right","Chèn cạnh sang phải. Tìm viên cạnh không có vàng. Nhớ câu này: một màu gặp tâm, màu kia chỉ lối. Nhìn màu còn lại chỉ về khe phải trên hình rồi hãy làm nguyên cụm.",'guide');
+ add("study-middle-left","Chèn cạnh sang trái. Một màu gặp tâm, màu kia chỉ lối. Lần này khe nằm bên trái ở góc thao tác. Tưởng tượng soi gương bài chèn phải, rồi đọc đúng chữ trên hình.",'guide');
+ add("study-middle-inverse","Cạnh vào nhầm nhà? Dùng cụm chèn cạnh đảo để lấy ra. So lại hai màu với hai tâm, rồi mới chọn cách chèn vào đúng khe.",'guide');
+ add("study-yellow-cross","Dấu cộng vàng. Bỏ qua bốn góc, chỉ đếm cạnh quanh tâm: không có là chấm, hai cạnh kề thành chữ L, hai cạnh đối thành vạch. Căn theo hình. Nhớ nhịp: mở cửa, bốn nhịp giữa, rồi đóng lại.",'guide');
+ add("study-sune","Cá vàng, còn gọi là Su nê. Khi có đúng một góc vàng ngửa, lấy góc ấy làm mắt cá rồi so màu bên hông với hình. Đọc vè theo mặt vàng: hai nhịp ngắn, một nhịp dài. Nửa vòng ở nhịp sáu.",'guide');
+ add("study-antisune","Cá vàng đối xứng, hay An ti Su nê. Vẫn nhìn mắt cá và các ô vàng bên hông, nhưng đây là hình soi gương. Đổi câu vè: một nhịp dài, hai nhịp ngắn. Nửa vòng đến ngay nhịp hai.",'guide');
+ add("study-pll-u","Hoán vị vòng ba cạnh. Mặt vàng kín rồi, giờ nhìn bên hông: ba cạnh chạy vòng quanh, cạnh còn lại đứng yên. Xem mũi tên và màu tâm, đừng chỉ nhìn mặt vàng.",'guide');
+ add("study-pll-t","Đây là hoán vị chữ T. Khi so với các tâm bên, hãy tìm một cặp góc và một cặp cạnh cần đổi chỗ. Nhớ hai cặp, không phải xoay hai lần. Làm trọn cụm rồi mới kiểm tra.",'guide');
  add('teach-daisy-open',"Bốn cánh trắng quanh tâm vàng tạo thành bông hoa trắng. Chưa lật cạnh vội. Xoay tầng vàng đến khi màu bên hông khớp với tâm cùng màu.",'guide');
  add('teach-daisy-align',"Cạnh xanh lá đã gặp tâm xanh lá. Xoay mặt trước nửa vòng để cánh trắng về tâm trắng. Các cạnh còn lại cũng làm như vậy: khớp màu trước, lật nửa vòng sau.",'guide');
  add("teach-pll-ua","Đây là hoán vị U a. Để mặt xanh dương đã khớp ở phía sau. Cạnh có màu xanh lá đang ở mặt đỏ. Hãy nhìn ba cạnh đổi chỗ theo mũi tên.",'guide');
@@ -2218,7 +2235,7 @@ function videoVoiceBank(){
  add("teach-pll-h-intro","Đây là hoán vị chữ H. Bốn góc đã đúng chỗ, nhưng hai cặp cạnh đối diện bị đổi chỗ. Với cách cầm trong bài này, công thức chỉ dùng mặt phải và mặt vàng.",'guide');
  add("teach-pll-h-done","Cả bốn hàng bên đã khớp tâm. Nhớ dấu hiệu của hoán vị chữ H: góc đúng chỗ, hai cặp cạnh đối diện cần đổi.",'guide');
  const patterns=[
-  ["right-up","R U R' U'","Tay phải bốn nhịp",["Đây là công thức Tay phải bốn nhịp. Đọc cùng Rubi: phải, trên, phải ngược, trên ngược.","Gặp Tay phải bốn nhịp nhé. Mẹo nhớ: hai nhịp đi, rồi hai nhịp ngược, vẫn theo thứ tự phải, trên.","Thử đọc tên trước khi xoay: Tay phải bốn nhịp. Hai mặt cần chú ý chỉ là mặt phải và mặt trên."],"Tay phải bốn nhịp: phải, trên, phải ngược, trên ngược. Nhắc lại một lần cho quen nhé."],
+  ["right-up","R U R' U'","Tay phải bốn nhịp",["Tay phải bốn nhịp. Đọc đều như câu vè: rờ, u. Rờ phẩy, u phẩy. Hai nhịp đi, hai nhịp về, vẫn mặt phải rồi mặt trên.","Gặp Tay phải bốn nhịp nhé. Mẹo nhớ: hai nhịp đi, rồi hai nhịp ngược, vẫn theo thứ tự phải, trên.","Thử đọc tên trước khi xoay: Tay phải bốn nhịp. Hai mặt cần chú ý chỉ là mặt phải và mặt trên."],"Tay phải bốn nhịp: phải, trên, phải ngược, trên ngược. Nhắc lại một lần cho quen nhé."],
   ["left-up","L' U' L U","Tay trái bốn nhịp",["Đây là Tay trái bốn nhịp: trái ngược, trên ngược, trái, trên.","Tay trái bốn nhịp giống như soi gương của tay phải. Bắt đầu ở mặt trái và nhớ hai nhịp đầu là ngược.","Cùng đọc Tay trái bốn nhịp. Trái và trên luân phiên, hai nhịp sau đổi chiều so với hai nhịp đầu."],"Nhớ Tay trái bốn nhịp: trái ngược, trên ngược, trái, trên."],
   ["right-up-inverse","U R U' R'","Tay phải bốn nhịp đảo",["Đây là Tay phải bốn nhịp đảo. Lần này bắt đầu ở mặt trên: trên, phải, trên ngược, phải ngược.","Tay phải bốn nhịp đảo: nghe chữ đảo, nhớ mặt trên đi trước mặt phải.","Đừng vội xoay mặt phải. Tay phải bốn nhịp đảo mở bằng mặt trên, rồi mới đến mặt phải."],"Tay phải bốn nhịp đảo mở ở mặt trên, không mở ở mặt phải."],
   ["left-up-inverse","U' L' U L","Tay trái bốn nhịp đảo",["Đây là Tay trái bốn nhịp đảo: trên ngược, trái ngược, trên, trái.","Tay trái bốn nhịp đảo. Mặt trên đi trước; cả hai nhịp đầu đều ngược.","Nghe tên Tay trái bốn nhịp đảo, nhớ mở bằng trên ngược, rồi mới đến trái ngược."],"Tay trái bốn nhịp đảo mở bằng trên ngược, không mở ở mặt trái."],
@@ -2262,7 +2279,8 @@ function videoVoicePlan(snapshot){
  const groupStarts=new Map();for(let i=0;i<count;){const g=pick[i];if(g){groupStarts.set(i,g);i+=g.moves.length}else i++}
  const uniform=(state,f)=>state.slice('URFDLB'.indexOf(f)*n*n,('URFDLB'.indexOf(f)+1)*n*n)===f.repeat(n*n);
  clip(groupStarts.size&&choose([false,true],3)?'intro-study-'+choose(['a','b'],0):'intro-'+n+'-'+choose(['a','b','c'],0),0,'intro','Giải chính khối của bạn');
- let lastGuide=-10,lastVariant='',groupEnd=-1,recap=null,usedTip=false;const praised=new Set(),viewed=new Set(),lastGroupVariant=new Map();
+ const moveNarration=videoMoveNarrator(moves);
+ let lastGuide=-10,groupEnd=-1,recap=null,usedTip=false;const praised=new Set(),viewed=new Set(),lastGroupVariant=new Map();
  for(let i=0;i<count;i++){
   const m=moves[i],g=groupStarts.get(i),hidden=['B','D','L'].includes(m[0]);
   if(g){groupEnd=i+g.moves.length;const v=choose(['a','b','c'].filter(v=>v!==lastGroupVariant.get(g.groupId)),i+31);lastGroupVariant.set(g.groupId,v);clip('group-'+g.groupId+'-'+v,i,'guide',g.name,{group:g.moves});if(!recap||g.moves.length>recap.moves.length)recap=g;lastGuide=i}
@@ -2273,8 +2291,7 @@ function videoVoicePlan(snapshot){
    if(face){clip('face-'+face+'-'+choose(['a','b'],i+83),i,'guide','Kiểm tra tiến độ',{face});praised.add(face);lastGuide=i}
    else if(i%8===0){clip('checkpoint-'+choose(['a','b','c'],i+71),i,'guide','Đối chiếu khối thật');lastGuide=i}
   }
-  let variant=i===0?'first':i===count-1?'last':choose(['plain','next','flow'].filter(v=>v!==lastVariant),i+11);
-  lastVariant=variant;clip('move-'+m.replace("'","-prime")+'-'+variant,i,'move','Bước '+(i+1)+' / '+count);
+  clip(moveNarration(m,i),i,'move','Bước '+(i+1)+' / '+count);
  }
  if(recap&&count>=4)clip('recap-'+recap.groupId,count,'guide','Nhớ lại: '+recap.name,{recap:true});
  clip('outro-'+choose(['a','b','c'],count+19),count,'outro','Hoàn thành!');
@@ -2316,7 +2333,9 @@ function videoTimeline(snapshot,durations={},fixed=false){
  }return {scenes,total:scenes.at(-1).end};
 }
 function videoCaptionFor(frame){
- return frame.aligning&&frame.scene.kind==='move'?'Giữ nguyên tên các mặt. Chỉ đổi cách cầm khối; đợi hướng dẫn rồi mới xoay tầng.':frame.scene.speech;
+ if(frame.aligning&&frame.scene.kind==='move')return 'Giữ nguyên tên các mặt. Chỉ đổi cách cầm khối; đợi hướng dẫn rồi mới xoay tầng.';
+ if(frame.scene.kind==='move'&&frame.scene.key.endsWith('-beat'))return frame.scene.m.replace("'",'′')+(frame.scene.m.includes('w')?' · hai lớp':'');
+ return frame.scene.speech;
 }
 function videoAt(timeline,time){
  const t=Math.max(0,Math.min(timeline.total,time)),scene=timeline.scenes.find(s=>t<s.end)||timeline.scenes.at(-1),local=t-scene.start;

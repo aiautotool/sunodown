@@ -477,9 +477,24 @@ assert(videoTheme(null).id==='studio'&&videoTheme('broken-preference').id==='stu
 assert(VIDEO_THEMES.every(t=>['top','mid','base','glow','ink'].every(k=>/^#[0-9a-f]{6}$/.test(t[k]))),'safe native canvas theme colors');
 console.log('Video backdrops: eight named palettes and safe persistence fallback');
 const voiceBank=videoVoiceBank();
-assert(Object.values(voiceBank).filter(c=>c.role==='move').length===180,'36 moves x 5 natural variants');
+assert(Object.values(voiceBank).filter(c=>c.role==='move').length===216,'36 moves x 6 narrated variants');
+{
+ const brief=Object.values(voiceBank).filter(c=>c.variant==='beat');
+ assert(brief.length===36&&new Set(brief.map(c=>c.move)).size===36,'one audible mnemonic for every original move');
+ for(const [m,word] of [["D","Đê."],["D'","Đê phẩy."],["R","Rờ."],["R'","Rờ phẩy."],["D2","Đê hai."],["Rw'","Rờ hai lớp phẩy."]]){
+  assert(brief.find(c=>c.move===m)?.text===word,'correct spoken letters, modifiers and two-layer notation');
+ }
+ const a=videoClassicSnapshot('fish'), b=videoClassicSnapshot('fish-mirror');
+ for(const z of [a,b]){
+  const plan=videoTeachPlan(z),turns=plan.filter(x=>x.kind==='move'),long=turns.filter(x=>!x.key.endsWith('-beat'));
+  assert(same(turns.map(x=>x.m),z.moves)&&long[0].index===0&&long.length<=2,'fish teaches the exact seven moves without flooding the learner with directions');
+  assert(turns.every(x=>voiceBank[x.key].move===x.m),'every chosen clip matches the move that is animated');
+ }
+ assert(voiceBank['study-sune'].text.includes('hai nhịp ngắn, một nhịp dài')&&voiceBank['study-antisune'].text.includes('một nhịp dài, hai nhịp ngắn'),'each fish gets its distinct state clue and mnemonic');
+ assert(voiceBank['study-yellow-cross'].text.includes('mở cửa, bốn nhịp giữa')&&voiceBank['study-middle-left'].text.includes('một màu gặp tâm, màu kia chỉ lối'.replace(/^m/,'M')),'cross and middle edge use real mnemonic cues');
+}
 const namedFormulas=Object.values(voiceBank).filter(c=>c.role==='group'&&c.id.endsWith('-a'));
-assert(Object.keys(voiceBank).length===319&&namedFormulas.length===12,'319 recordings and 12 named formulas');
+assert(Object.keys(voiceBank).length===355&&namedFormulas.length===12,'355 recordings and 12 named formulas');
 let lessonSeed=0xcafed00d;
 function lessonRand(n){lessonSeed^=lessonSeed<<13;lessonSeed^=lessonSeed>>>17;lessonSeed^=lessonSeed<<5;return (lessonSeed>>>0)%n}
 const lessonGoals={'white-cross':teachWhiteCross,'white-layer':teachWhiteLayer,middle:teachF2L,
@@ -781,7 +796,7 @@ console.log('Middle edge: source colors, target, lesson timing and declared chap
  assert(moving&&holding,'test with actual emitted audio and camera movements');
  const align=videoAt(timeline,moving.start+.1),turn=videoAt(timeline,moving.start+moving.viewDuration+.1),guide=videoAt(timeline,holding.start+.1);
  assert(align.aligning&&videoCaptionFor(align).includes('Chỉ đổi cách cầm khối')&&!videoCaptionFor(align).includes(turn.scene.speech),'during camera repositioning do not tell learner to turn early');
- assert(videoCaptionFor(turn)===turn.scene.speech&&videoCaptionFor(guide)===guide.scene.speech,'turn and guide captions use the same current narrator text');
+ assert(videoCaptionFor(turn)===(turn.scene.key.endsWith('-beat')?notation(turn.scene.m):turn.scene.speech)&&videoCaptionFor(guide)===guide.scene.speech,'brief cues show the exact move symbol, guides retain the narrated text');
 }
 console.log('Video captions: actual scene text, with safe guidance while changing camera angles');
 

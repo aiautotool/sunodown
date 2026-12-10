@@ -36,6 +36,13 @@
       "move": "U",
       "variant": "last"
     },
+    "move-U-beat": {
+      "id": "move-U-beat",
+      "text": "U.",
+      "role": "move",
+      "move": "U",
+      "variant": "beat"
+    },
     "move-U-prime-first": {
       "id": "move-U-prime-first",
       "text": "Bắt đầu nhé! Xoay mặt trên một phần tư vòng ngược chiều kim đồng hồ.",
@@ -70,6 +77,13 @@
       "role": "move",
       "move": "U'",
       "variant": "last"
+    },
+    "move-U-prime-beat": {
+      "id": "move-U-prime-beat",
+      "text": "U phẩy.",
+      "role": "move",
+      "move": "U'",
+      "variant": "beat"
     },
     "move-U2-first": {
       "id": "move-U2-first",
@@ -106,6 +120,13 @@
       "move": "U2",
       "variant": "last"
     },
+    "move-U2-beat": {
+      "id": "move-U2-beat",
+      "text": "U hai.",
+      "role": "move",
+      "move": "U2",
+      "variant": "beat"
+    },
     "move-Uw-first": {
       "id": "move-Uw-first",
       "text": "Bắt đầu nhé! Xoay hai lớp phía mặt trên một phần tư vòng theo chiều kim đồng hồ.",
@@ -140,6 +161,13 @@
       "role": "move",
       "move": "Uw",
       "variant": "last"
+    },
+    "move-Uw-beat": {
+      "id": "move-Uw-beat",
+      "text": "U hai lớp.",
+      "role": "move",
+      "move": "Uw",
+      "variant": "beat"
     },
     "move-Uw-prime-first": {
       "id": "move-Uw-prime-first",
@@ -176,6 +204,13 @@
       "move": "Uw'",
       "variant": "last"
     },
+    "move-Uw-prime-beat": {
+      "id": "move-Uw-prime-beat",
+      "text": "U hai lớp phẩy.",
+      "role": "move",
+      "move": "Uw'",
+      "variant": "beat"
+    },
     "move-Uw2-first": {
       "id": "move-Uw2-first",
       "text": "Bắt đầu nhé! Xoay hai lớp phía mặt trên nửa vòng.",
@@ -210,6 +245,13 @@
       "role": "move",
       "move": "Uw2",
       "variant": "last"
+    },
+    "move-Uw2-beat": {
+      "id": "move-Uw2-beat",
+      "text": "U hai lớp hai.",
+      "role": "move",
+      "move": "Uw2",
+      "variant": "beat"
     },
     "move-R-first": {
       "id": "move-R-first",
@@ -246,6 +288,13 @@
       "move": "R",
       "variant": "last"
     },
+    "move-R-beat": {
+      "id": "move-R-beat",
+      "text": "Rờ.",
+      "role": "move",
+      "move": "R",
+      "variant": "beat"
+    },
     "move-R-prime-first": {
       "id": "move-R-prime-first",
       "text": "Bắt đầu nhé! Xoay mặt bên phải một phần tư vòng ngược chiều kim đồng hồ.",
@@ -280,6 +329,13 @@
       "role": "move",
       "move": "R'",
       "variant": "last"
+    },
+    "move-R-prime-beat": {
+      "id": "move-R-prime-beat",
+      "text": "Rờ phẩy.",
+      "role": "move",
+      "move": "R'",
+      "variant": "beat"
     },
     "move-R2-first": {
       "id": "move-R2-first",
@@ -316,6 +372,13 @@
       "move": "R2",
       "variant": "last"
     },
+    "move-R2-beat": {
+      "id": "move-R2-beat",
+      "text": "Rờ hai.",
+      "role": "move",
+      "move": "R2",
+      "variant": "beat"
+    },
     "move-Rw-first": {
       "id": "move-Rw-first",
       "text": "Bắt đầu nhé! Xoay hai lớp phía mặt bên phải một phần tư vòng theo chiều kim đồng hồ.",
@@ -350,6 +413,13 @@
       "role": "move",
       "move": "Rw",
       "variant": "last"
+    },
+    "move-Rw-beat": {
+      "id": "move-Rw-beat",
+      "text": "Rờ hai lớp.",
+      "role": "move",
+      "move": "Rw",
+      "variant": "beat"
     },
     "move-Rw-prime-first": {
       "id": "move-Rw-prime-first",
@@ -386,6 +456,13 @@
       "move": "Rw'",
       "variant": "last"
     },
+    "move-Rw-prime-beat": {
+      "id": "move-Rw-prime-beat",
+      "text": "Rờ hai lớp phẩy.",
+      "role": "move",
+      "move": "Rw'",
+      "variant": "beat"
+    },
     "move-Rw2-first": {
       "id": "move-Rw2-first",
       "text": "Bắt đầu nhé! Xoay hai lớp phía mặt bên phải nửa vòng.",
@@ -420,6 +497,13 @@
       "role": "move",
       "move": "Rw2",
       "variant": "last"
+    },
+    "move-Rw2-beat": {
+      "id": "move-Rw2-beat",
+      "text": "Rờ hai lớp hai.",
+      "role": "move",
+      "move": "Rw2",
+      "variant": "beat"
     },
     "move-F-first": {
       "id": "move-F-first",
@@ -456,6 +540,13 @@
       "move": "F",
       "variant": "last"
     },
+    "move-F-beat": {
+      "id": "move-F-beat",
+      "text": "Ép.",
+      "role": "move",
+      "move": "F",
+      "variant": "beat"
+    },
     "move-F-prime-first": {
       "id": "move-F-prime-first",
       "text": "Bắt đầu nhé! Xoay mặt phía trước một phần tư vòng ngược chiều kim đồng hồ.",
@@ -490,6 +581,13 @@
       "role": "move",
       "move": "F'",
       "variant": "last"
+    },
+    "move-F-prime-beat": {
+      "id": "move-F-prime-beat",
+      "text": "Ép phẩy.",
+      "role": "move",
+      "move": "F'",
+      "variant": "beat"
     },
     "move-F2-first": {
       "id": "move-F2-first",
@@ -526,6 +624,13 @@
       "move": "F2",
       "variant": "last"
     },
+    "move-F2-beat": {
+      "id": "move-F2-beat",
+      "text": "Ép hai.",
+      "role": "move",
+      "move": "F2",
+      "variant": "beat"
+    },
     "move-Fw-first": {
       "id": "move-Fw-first",
       "text": "Bắt đầu nhé! Xoay hai lớp phía mặt phía trước một phần tư vòng theo chiều kim đồng hồ.",
@@ -560,6 +665,13 @@
       "role": "move",
       "move": "Fw",
       "variant": "last"
+    },
+    "move-Fw-beat": {
+      "id": "move-Fw-beat",
+      "text": "Ép hai lớp.",
+      "role": "move",
+      "move": "Fw",
+      "variant": "beat"
     },
     "move-Fw-prime-first": {
       "id": "move-Fw-prime-first",
@@ -596,6 +708,13 @@
       "move": "Fw'",
       "variant": "last"
     },
+    "move-Fw-prime-beat": {
+      "id": "move-Fw-prime-beat",
+      "text": "Ép hai lớp phẩy.",
+      "role": "move",
+      "move": "Fw'",
+      "variant": "beat"
+    },
     "move-Fw2-first": {
       "id": "move-Fw2-first",
       "text": "Bắt đầu nhé! Xoay hai lớp phía mặt phía trước nửa vòng.",
@@ -630,6 +749,13 @@
       "role": "move",
       "move": "Fw2",
       "variant": "last"
+    },
+    "move-Fw2-beat": {
+      "id": "move-Fw2-beat",
+      "text": "Ép hai lớp hai.",
+      "role": "move",
+      "move": "Fw2",
+      "variant": "beat"
     },
     "move-D-first": {
       "id": "move-D-first",
@@ -666,6 +792,13 @@
       "move": "D",
       "variant": "last"
     },
+    "move-D-beat": {
+      "id": "move-D-beat",
+      "text": "Đê.",
+      "role": "move",
+      "move": "D",
+      "variant": "beat"
+    },
     "move-D-prime-first": {
       "id": "move-D-prime-first",
       "text": "Bắt đầu nhé! Xoay mặt dưới một phần tư vòng ngược chiều kim đồng hồ.",
@@ -700,6 +833,13 @@
       "role": "move",
       "move": "D'",
       "variant": "last"
+    },
+    "move-D-prime-beat": {
+      "id": "move-D-prime-beat",
+      "text": "Đê phẩy.",
+      "role": "move",
+      "move": "D'",
+      "variant": "beat"
     },
     "move-D2-first": {
       "id": "move-D2-first",
@@ -736,6 +876,13 @@
       "move": "D2",
       "variant": "last"
     },
+    "move-D2-beat": {
+      "id": "move-D2-beat",
+      "text": "Đê hai.",
+      "role": "move",
+      "move": "D2",
+      "variant": "beat"
+    },
     "move-Dw-first": {
       "id": "move-Dw-first",
       "text": "Bắt đầu nhé! Xoay hai lớp phía mặt dưới một phần tư vòng theo chiều kim đồng hồ.",
@@ -770,6 +917,13 @@
       "role": "move",
       "move": "Dw",
       "variant": "last"
+    },
+    "move-Dw-beat": {
+      "id": "move-Dw-beat",
+      "text": "Đê hai lớp.",
+      "role": "move",
+      "move": "Dw",
+      "variant": "beat"
     },
     "move-Dw-prime-first": {
       "id": "move-Dw-prime-first",
@@ -806,6 +960,13 @@
       "move": "Dw'",
       "variant": "last"
     },
+    "move-Dw-prime-beat": {
+      "id": "move-Dw-prime-beat",
+      "text": "Đê hai lớp phẩy.",
+      "role": "move",
+      "move": "Dw'",
+      "variant": "beat"
+    },
     "move-Dw2-first": {
       "id": "move-Dw2-first",
       "text": "Bắt đầu nhé! Xoay hai lớp phía mặt dưới nửa vòng.",
@@ -840,6 +1001,13 @@
       "role": "move",
       "move": "Dw2",
       "variant": "last"
+    },
+    "move-Dw2-beat": {
+      "id": "move-Dw2-beat",
+      "text": "Đê hai lớp hai.",
+      "role": "move",
+      "move": "Dw2",
+      "variant": "beat"
     },
     "move-L-first": {
       "id": "move-L-first",
@@ -876,6 +1044,13 @@
       "move": "L",
       "variant": "last"
     },
+    "move-L-beat": {
+      "id": "move-L-beat",
+      "text": "E lờ.",
+      "role": "move",
+      "move": "L",
+      "variant": "beat"
+    },
     "move-L-prime-first": {
       "id": "move-L-prime-first",
       "text": "Bắt đầu nhé! Xoay mặt bên trái một phần tư vòng ngược chiều kim đồng hồ.",
@@ -910,6 +1085,13 @@
       "role": "move",
       "move": "L'",
       "variant": "last"
+    },
+    "move-L-prime-beat": {
+      "id": "move-L-prime-beat",
+      "text": "E lờ phẩy.",
+      "role": "move",
+      "move": "L'",
+      "variant": "beat"
     },
     "move-L2-first": {
       "id": "move-L2-first",
@@ -946,6 +1128,13 @@
       "move": "L2",
       "variant": "last"
     },
+    "move-L2-beat": {
+      "id": "move-L2-beat",
+      "text": "E lờ hai.",
+      "role": "move",
+      "move": "L2",
+      "variant": "beat"
+    },
     "move-Lw-first": {
       "id": "move-Lw-first",
       "text": "Bắt đầu nhé! Xoay hai lớp phía mặt bên trái một phần tư vòng theo chiều kim đồng hồ.",
@@ -980,6 +1169,13 @@
       "role": "move",
       "move": "Lw",
       "variant": "last"
+    },
+    "move-Lw-beat": {
+      "id": "move-Lw-beat",
+      "text": "E lờ hai lớp.",
+      "role": "move",
+      "move": "Lw",
+      "variant": "beat"
     },
     "move-Lw-prime-first": {
       "id": "move-Lw-prime-first",
@@ -1016,6 +1212,13 @@
       "move": "Lw'",
       "variant": "last"
     },
+    "move-Lw-prime-beat": {
+      "id": "move-Lw-prime-beat",
+      "text": "E lờ hai lớp phẩy.",
+      "role": "move",
+      "move": "Lw'",
+      "variant": "beat"
+    },
     "move-Lw2-first": {
       "id": "move-Lw2-first",
       "text": "Bắt đầu nhé! Xoay hai lớp phía mặt bên trái nửa vòng.",
@@ -1050,6 +1253,13 @@
       "role": "move",
       "move": "Lw2",
       "variant": "last"
+    },
+    "move-Lw2-beat": {
+      "id": "move-Lw2-beat",
+      "text": "E lờ hai lớp hai.",
+      "role": "move",
+      "move": "Lw2",
+      "variant": "beat"
     },
     "move-B-first": {
       "id": "move-B-first",
@@ -1086,6 +1296,13 @@
       "move": "B",
       "variant": "last"
     },
+    "move-B-beat": {
+      "id": "move-B-beat",
+      "text": "Bê.",
+      "role": "move",
+      "move": "B",
+      "variant": "beat"
+    },
     "move-B-prime-first": {
       "id": "move-B-prime-first",
       "text": "Bắt đầu nhé! Xoay mặt phía sau một phần tư vòng ngược chiều kim đồng hồ.",
@@ -1120,6 +1337,13 @@
       "role": "move",
       "move": "B'",
       "variant": "last"
+    },
+    "move-B-prime-beat": {
+      "id": "move-B-prime-beat",
+      "text": "Bê phẩy.",
+      "role": "move",
+      "move": "B'",
+      "variant": "beat"
     },
     "move-B2-first": {
       "id": "move-B2-first",
@@ -1156,6 +1380,13 @@
       "move": "B2",
       "variant": "last"
     },
+    "move-B2-beat": {
+      "id": "move-B2-beat",
+      "text": "Bê hai.",
+      "role": "move",
+      "move": "B2",
+      "variant": "beat"
+    },
     "move-Bw-first": {
       "id": "move-Bw-first",
       "text": "Bắt đầu nhé! Xoay hai lớp phía mặt phía sau một phần tư vòng theo chiều kim đồng hồ.",
@@ -1190,6 +1421,13 @@
       "role": "move",
       "move": "Bw",
       "variant": "last"
+    },
+    "move-Bw-beat": {
+      "id": "move-Bw-beat",
+      "text": "Bê hai lớp.",
+      "role": "move",
+      "move": "Bw",
+      "variant": "beat"
     },
     "move-Bw-prime-first": {
       "id": "move-Bw-prime-first",
@@ -1226,6 +1464,13 @@
       "move": "Bw'",
       "variant": "last"
     },
+    "move-Bw-prime-beat": {
+      "id": "move-Bw-prime-beat",
+      "text": "Bê hai lớp phẩy.",
+      "role": "move",
+      "move": "Bw'",
+      "variant": "beat"
+    },
     "move-Bw2-first": {
       "id": "move-Bw2-first",
       "text": "Bắt đầu nhé! Xoay hai lớp phía mặt phía sau nửa vòng.",
@@ -1260,6 +1505,13 @@
       "role": "move",
       "move": "Bw2",
       "variant": "last"
+    },
+    "move-Bw2-beat": {
+      "id": "move-Bw2-beat",
+      "text": "Bê hai lớp hai.",
+      "role": "move",
+      "move": "Bw2",
+      "variant": "beat"
     },
     "intro-2-a": {
       "id": "intro-2-a",
@@ -1404,7 +1656,7 @@
     },
     "teach-yellow-cross-form-a": {
       "id": "teach-yellow-cross-form-a",
-      "text": "Đây là công thức Dấu cộng vàng. Làm trọn chuỗi xoay hiện trên màn hình, rồi kiểm tra đủ bốn cạnh vàng quanh tâm.",
+      "text": "Nhớ công thức Dấu cộng vàng bằng hình cánh cửa: mở, làm bốn nhịp ở giữa, rồi đóng lại. Nhìn bốn cạnh quanh tâm để kiểm tra, chưa cần sửa góc.",
       "role": "guide",
       "stage": "yellow-cross-form"
     },
@@ -1422,25 +1674,25 @@
     },
     "teach-fish-a": {
       "id": "teach-fish-a",
-      "text": "Đây là Cá vàng. Nhận ra một góc vàng cùng hướng với bốn cạnh chưa? Dùng công thức Su nê hiện trên màn hình để làm vàng cả mặt.",
+      "text": "Nhìn một góc vàng ngửa: đó là mắt cá. So thêm ô vàng bên hông để cầm đúng hướng. Với Su nê, mặt vàng đi hai nhịp ngắn rồi một nhịp dài. Nửa vòng nằm gần cuối.",
       "role": "guide",
       "stage": "fish"
     },
     "teach-fish-b": {
       "id": "teach-fish-b",
-      "text": "Hình Cá vàng đã sẵn sàng. Đọc tên cùng Rubi: Su nê. Xoay đúng chiều từng nhịp theo công thức đang hiện.",
+      "text": "Cá vàng này gọi là Su nê. Nhớ mặt vàng đi ngắn, ngắn, dài. Nghe đến nhịp sáu thì xoay nửa vòng, rồi trả mặt bên.",
       "role": "guide",
       "stage": "fish"
     },
     "teach-fish-mirror-a": {
       "id": "teach-fish-mirror-a",
-      "text": "Đây là Cá vàng đối xứng. Dùng công thức An ti Su nê. Hãy nhìn đúng góc theo hình, rồi làm theo dãy xoay hiện trên màn hình.",
+      "text": "Cá vàng soi gương là An ti Su nê. Nhìn ô vàng bên hông để phân biệt với cá thường. Mặt vàng lần này đi dài, ngắn, ngắn. Nửa vòng đến ngay nhịp hai.",
       "role": "guide",
       "stage": "fish-mirror"
     },
     "teach-fish-mirror-b": {
       "id": "teach-fish-mirror-b",
-      "text": "Nhớ tên Cá vàng đối xứng, hay An ti Su nê. Khác bản thường, phép xoay mặt vàng đầu tiên ở đây là nửa vòng.",
+      "text": "An ti Su nê. Nhớ câu dài trước, ngắn theo sau. Khi nghe Đê hai ở nhịp thứ hai, xoay tầng vàng nửa vòng.",
       "role": "guide",
       "stage": "fish-mirror"
     },
@@ -1547,9 +1799,99 @@
       "role": "guide",
       "stage": "white-cross-done"
     },
+    "teach-white-twist-question": {
+      "id": "teach-white-twist-question",
+      "text": "Hai ô trắng đang nằm ở bên hông. Bạn thử nhìn đủ ba màu của mỗi viên: góc đã ở đúng khe, hay cần đổi chỗ?",
+      "role": "intro"
+    },
+    "teach-white-twist-how": {
+      "id": "teach-white-twist-how",
+      "text": "Cả bốn góc đều đúng khe. Hai góc trước chỉ sai hướng. Với mẫu này, mình dùng hai lượt Trước Dưới bốn nhịp, chuyển tầng trên, rồi làm hai lượt đảo và trả tầng trên. Đừng vặn riêng viên góc.",
+      "role": "guide"
+    },
+    "teach-white-twist-switch": {
+      "id": "teach-white-twist-switch",
+      "text": "Giữ nguyên cả khối. Chỉ xoay tầng trắng để đưa góc thứ hai vào vị trí thao tác. Những ô đang lệch sẽ trở về sau khi làm hết đoạn.",
+      "role": "guide"
+    },
+    "study-corner": {
+      "id": "study-corner",
+      "text": "Tìm nhà cho góc trắng: ba màu của viên phải gặp đúng ba tâm. Giờ đọc cụm Bốn nhịp như gõ bốn tiếng. Nhìn chữ có phẩy, đừng đoán theo tay phải hay tay trái.",
+      "role": "guide"
+    },
+    "study-middle-right": {
+      "id": "study-middle-right",
+      "text": "Chèn cạnh sang phải. Tìm viên cạnh không có vàng. Nhớ câu này: một màu gặp tâm, màu kia chỉ lối. Nhìn màu còn lại chỉ về khe phải trên hình rồi hãy làm nguyên cụm.",
+      "role": "guide"
+    },
+    "study-middle-left": {
+      "id": "study-middle-left",
+      "text": "Chèn cạnh sang trái. Một màu gặp tâm, màu kia chỉ lối. Lần này khe nằm bên trái ở góc thao tác. Tưởng tượng soi gương bài chèn phải, rồi đọc đúng chữ trên hình.",
+      "role": "guide"
+    },
+    "study-middle-inverse": {
+      "id": "study-middle-inverse",
+      "text": "Cạnh vào nhầm nhà? Dùng cụm chèn cạnh đảo để lấy ra. So lại hai màu với hai tâm, rồi mới chọn cách chèn vào đúng khe.",
+      "role": "guide"
+    },
+    "study-yellow-cross": {
+      "id": "study-yellow-cross",
+      "text": "Dấu cộng vàng. Bỏ qua bốn góc, chỉ đếm cạnh quanh tâm: không có là chấm, hai cạnh kề thành chữ L, hai cạnh đối thành vạch. Căn theo hình. Nhớ nhịp: mở cửa, bốn nhịp giữa, rồi đóng lại.",
+      "role": "guide"
+    },
+    "study-sune": {
+      "id": "study-sune",
+      "text": "Cá vàng, còn gọi là Su nê. Khi có đúng một góc vàng ngửa, lấy góc ấy làm mắt cá rồi so màu bên hông với hình. Đọc vè theo mặt vàng: hai nhịp ngắn, một nhịp dài. Nửa vòng ở nhịp sáu.",
+      "role": "guide"
+    },
+    "study-antisune": {
+      "id": "study-antisune",
+      "text": "Cá vàng đối xứng, hay An ti Su nê. Vẫn nhìn mắt cá và các ô vàng bên hông, nhưng đây là hình soi gương. Đổi câu vè: một nhịp dài, hai nhịp ngắn. Nửa vòng đến ngay nhịp hai.",
+      "role": "guide"
+    },
+    "study-pll-u": {
+      "id": "study-pll-u",
+      "text": "Hoán vị vòng ba cạnh. Mặt vàng kín rồi, giờ nhìn bên hông: ba cạnh chạy vòng quanh, cạnh còn lại đứng yên. Xem mũi tên và màu tâm, đừng chỉ nhìn mặt vàng.",
+      "role": "guide"
+    },
+    "study-pll-t": {
+      "id": "study-pll-t",
+      "text": "Đây là hoán vị chữ T. Khi so với các tâm bên, hãy tìm một cặp góc và một cặp cạnh cần đổi chỗ. Nhớ hai cặp, không phải xoay hai lần. Làm trọn cụm rồi mới kiểm tra.",
+      "role": "guide"
+    },
+    "teach-daisy-open": {
+      "id": "teach-daisy-open",
+      "text": "Bốn cánh trắng quanh tâm vàng tạo thành bông hoa trắng. Chưa lật cạnh vội. Xoay tầng vàng đến khi màu bên hông khớp với tâm cùng màu.",
+      "role": "guide"
+    },
+    "teach-daisy-align": {
+      "id": "teach-daisy-align",
+      "text": "Cạnh xanh lá đã gặp tâm xanh lá. Xoay mặt trước nửa vòng để cánh trắng về tâm trắng. Các cạnh còn lại cũng làm như vậy: khớp màu trước, lật nửa vòng sau.",
+      "role": "guide"
+    },
+    "teach-pll-ua": {
+      "id": "teach-pll-ua",
+      "text": "Đây là hoán vị U a. Để mặt xanh dương đã khớp ở phía sau. Cạnh có màu xanh lá đang ở mặt đỏ. Hãy nhìn ba cạnh đổi chỗ theo mũi tên.",
+      "role": "guide"
+    },
+    "teach-pll-ub": {
+      "id": "teach-pll-ub",
+      "text": "Đây là hoán vị U bê. Mặt xanh dương vẫn ở sau, nhưng cạnh có màu xanh lá đang ở mặt cam. Hãy nhìn ba cạnh đổi chỗ theo hướng ngược lại.",
+      "role": "guide"
+    },
+    "teach-pll-h-intro": {
+      "id": "teach-pll-h-intro",
+      "text": "Đây là hoán vị chữ H. Bốn góc đã đúng chỗ, nhưng hai cặp cạnh đối diện bị đổi chỗ. Với cách cầm trong bài này, công thức chỉ dùng mặt phải và mặt vàng.",
+      "role": "guide"
+    },
+    "teach-pll-h-done": {
+      "id": "teach-pll-h-done",
+      "text": "Cả bốn hàng bên đã khớp tâm. Nhớ dấu hiệu của hoán vị chữ H: góc đúng chỗ, hai cặp cạnh đối diện cần đổi.",
+      "role": "guide"
+    },
     "group-right-up-a": {
       "id": "group-right-up-a",
-      "text": "Đây là công thức Tay phải bốn nhịp. Đọc cùng Rubi: phải, trên, phải ngược, trên ngược.",
+      "text": "Tay phải bốn nhịp. Đọc đều như câu vè: rờ, u. Rờ phẩy, u phẩy. Hai nhịp đi, hai nhịp về, vẫn mặt phải rồi mặt trên.",
       "role": "group",
       "groupId": "right-up",
       "moves": [
@@ -2327,96 +2669,6 @@
       "text": "Để dễ quan sát mặt bên trái, hình minh họa sẽ đổi góc nhìn. Hãy giữ nguyên tên các mặt theo hướng ban đầu của khối.",
       "role": "view",
       "face": "L"
-    },
-    "teach-pll-h-intro": {
-      "id": "teach-pll-h-intro",
-      "text": "Đây là hoán vị chữ H. Bốn góc đã đúng chỗ, nhưng hai cặp cạnh đối diện bị đổi chỗ. Với cách cầm trong bài này, công thức chỉ dùng mặt phải và mặt vàng.",
-      "role": "guide"
-    },
-    "teach-pll-h-done": {
-      "id": "teach-pll-h-done",
-      "text": "Cả bốn hàng bên đã khớp tâm. Nhớ dấu hiệu của hoán vị chữ H: góc đúng chỗ, hai cặp cạnh đối diện cần đổi.",
-      "role": "guide"
-    },
-    "teach-pll-ua": {
-      "id": "teach-pll-ua",
-      "text": "Đây là hoán vị U a. Để mặt xanh dương đã khớp ở phía sau. Cạnh có màu xanh lá đang ở mặt đỏ. Hãy nhìn ba cạnh đổi chỗ theo mũi tên.",
-      "role": "guide"
-    },
-    "teach-pll-ub": {
-      "id": "teach-pll-ub",
-      "text": "Đây là hoán vị U bê. Mặt xanh dương vẫn ở sau, nhưng cạnh có màu xanh lá đang ở mặt cam. Hãy nhìn ba cạnh đổi chỗ theo hướng ngược lại.",
-      "role": "guide"
-    },
-    "teach-daisy-open": {
-      "id": "teach-daisy-open",
-      "text": "Bốn cánh trắng quanh tâm vàng tạo thành bông hoa trắng. Chưa lật cạnh vội. Xoay tầng vàng đến khi màu bên hông khớp với tâm cùng màu.",
-      "role": "guide"
-    },
-    "teach-daisy-align": {
-      "id": "teach-daisy-align",
-      "text": "Cạnh xanh lá đã gặp tâm xanh lá. Xoay mặt trước nửa vòng để cánh trắng về tâm trắng. Các cạnh còn lại cũng làm như vậy: khớp màu trước, lật nửa vòng sau.",
-      "role": "guide"
-    },
-    "teach-white-twist-question": {
-      "id": "teach-white-twist-question",
-      "text": "Hai ô trắng đang nằm ở bên hông. Bạn thử nhìn đủ ba màu của mỗi viên: góc đã ở đúng khe, hay cần đổi chỗ?",
-      "role": "intro"
-    },
-    "teach-white-twist-how": {
-      "id": "teach-white-twist-how",
-      "text": "Cả bốn góc đều đúng khe. Hai góc trước chỉ sai hướng. Với mẫu này, mình dùng hai lượt Trước Dưới bốn nhịp, chuyển tầng trên, rồi làm hai lượt đảo và trả tầng trên. Đừng vặn riêng viên góc.",
-      "role": "guide"
-    },
-    "teach-white-twist-switch": {
-      "id": "teach-white-twist-switch",
-      "text": "Giữ nguyên cả khối. Chỉ xoay tầng trắng để đưa góc thứ hai vào vị trí thao tác. Những ô đang lệch sẽ trở về sau khi làm hết đoạn.",
-      "role": "guide"
-    },
-    "study-corner": {
-      "id": "study-corner",
-      "text": "So cả ba màu của viên góc với ba tâm. Cụm Bốn nhịp đưa góc trắng ra hoặc lắp lại theo khe đang xử lý. Cùng đọc bốn ký hiệu trên màn hình.",
-      "role": "guide"
-    },
-    "study-middle-right": {
-      "id": "study-middle-right",
-      "text": "Đây là cụm Chèn cạnh sang phải. Tìm cạnh không có vàng. Canh một màu với tâm, nhìn màu đầu còn lại để chọn khe. Nhớ nguyên cụm, đừng nhớ từng nước rời.",
-      "role": "guide"
-    },
-    "study-middle-left": {
-      "id": "study-middle-left",
-      "text": "Đây là cụm Chèn cạnh sang trái, đối xứng với cụm bên phải. So hai màu viên cạnh với hai tâm rồi đọc cả cụm.",
-      "role": "guide"
-    },
-    "study-middle-inverse": {
-      "id": "study-middle-inverse",
-      "text": "Đây là cụm chèn cạnh đảo. Dùng khi cần xử lý một cạnh sai hướng hoặc sai khe, rồi mới so màu với hai tâm để chèn lại.",
-      "role": "guide"
-    },
-    "study-yellow-cross": {
-      "id": "study-yellow-cross",
-      "text": "Đây là công thức Dấu cộng vàng. Chỉ nhìn bốn cạnh quanh tâm, không tính góc. Đặt hình chấm, chữ L hay đường ngang như mẫu rồi đọc cả sáu nước.",
-      "role": "guide"
-    },
-    "study-sune": {
-      "id": "study-sune",
-      "text": "Đây là Cá vàng, còn gọi là Su nê. Đối chiếu mắt cá và những ô vàng bên hông theo đúng hướng mẫu. Nửa vòng nằm ở nhịp thứ sáu.",
-      "role": "guide"
-    },
-    "study-antisune": {
-      "id": "study-antisune",
-      "text": "Đây là Cá vàng đối xứng, còn gọi là An ti Su nê. So những ô vàng bên hông với mẫu để phân biệt. Lần này, nửa vòng đến ngay nhịp thứ hai.",
-      "role": "guide"
-    },
-    "study-pll-u": {
-      "id": "study-pll-u",
-      "text": "Đây là hoán vị vòng ba cạnh. Mặt vàng đã kín; hãy đối chiếu màu cạnh với tâm bên. Cụm này chuyển ba cạnh mà vẫn giữ hướng các ô vàng.",
-      "role": "guide"
-    },
-    "study-pll-t": {
-      "id": "study-pll-t",
-      "text": "Đây là hoán vị chữ T. Sau khi mặt vàng đã kín, dùng cả cụm để đổi một cặp góc và một cặp cạnh, rồi đối chiếu lại các mặt bên.",
-      "role": "guide"
     }
   }
 }
