@@ -2750,7 +2750,7 @@ function guidedOrientationBadge(f){
  return '<div class="guided-pose" aria-label="Ba tâm dùng để đặt đúng hướng">'+chip(f,'Nhìn thẳng')+chip(GUIDED_TOP[f],'Phía trên')+chip(GUIDED_RIGHT[f],'Bên phải')+'</div>';
 }
 function guidedCamPanel(f){
- if(!guidedOpen)return '<div class="guided-controls"><button data-manual-command="guided-open" '+(manualCameraColors&&!manualConfirmed?'disabled':'')+'>📷 Chụp mặt này</button>'+(manualCameraColors?'<button data-manual-command="guided-rotate">↻ Xoay lưới 90°</button>':'')+'</div>'+(guidedStatus?'<p role="status">'+esc(guidedStatus)+'</p>':'');
+ if(!guidedOpen)return '<div class="guided-controls"><button data-manual-command="guided-open" '+(manualCameraColors&&!manualConfirmed?'disabled':'')+'>📷 Chụp mặt này</button>'+(manualCameraColors?'<button data-manual-command="guided-rotate">↻ Xoay lưới 90°</button>':'')+'</div>';
  return '<div class="guided-stage">'+guidedOrientationBadge(f)+'<div class="guided-screen" id="guidedScreen"><video autoplay muted playsinline></video><div class="scanframe">'+ '<i><b></b></i>'.repeat(9)+'</div></div><canvas id="guidedCanvas" hidden></canvas><p role="status" id="guidedStatus">'+esc(guidedStatus)+'</p><div class="guided-controls"><button class="primary" data-manual-command="guided-take" disabled>Lấy ô rõ</button><button data-manual-command="guided-cancel">Nhập tay thay thế</button></div></div>';
 }
 function manualSlice(f){const i=FACES.indexOf(f)*9;return draft.slice(i,i+9)}
@@ -2778,7 +2778,7 @@ function manualEdit(){
  if(manualGuided&&guidedOpen)return '<section class="panel manual-entry" aria-label="Chụp mặt có chỉ hướng"><h2>Chụp mặt '+LABELS[f]+'</h2>'+guidedCamPanel(f)+'</section>';
  const marked=manualGuided?GUIDED_ORDER:FACES;
  const previewCounts=manualGuided?scanCounts(draft.slice(0,FACES.indexOf(f)*9)+manualCells+draft.slice(FACES.indexOf(f)*9+9)):null;
- return '<section class="panel manual-entry '+(manualGuided?'guided-entry':'')+'" aria-label="Nhập màu Rubik bằng tay">'+(manualGuided?'<div class="guided-topline"><span class="eyebrow">RUBIK THẬT</span><button type="button" data-manual-command="back">Về kiểm tra</button></div>':'<span class="eyebrow">RUBIK THẬT</span>')+'<h2>'+(manualGuided?'Quét có chỉ hướng':'Nhập màu bằng tay')+'</h2><p>'+(manualGuided?'Chỉ xoay cả khối, không xoay tầng.':'Chọn mặt theo màu viên tâm. Mặt đã lưu không bị xóa.')+'</p>'+
+ return '<section class="panel manual-entry '+(manualGuided?'guided-entry':'')+'" aria-label="Nhập màu Rubik bằng tay">'+(manualGuided?'<div class="guided-topline"><span class="eyebrow">RUBIK THẬT</span><button type="button" data-manual-command="back">Về kiểm tra</button></div>':'<span class="eyebrow">RUBIK THẬT</span>')+'<h2>'+(manualGuided?'Quét có chỉ hướng':'Nhập màu bằng tay')+'</h2><p '+(manualGuided?'role="status"':'')+'>'+(manualGuided?esc(guidedStatus||'Chỉ xoay cả khối, không xoay tầng.'):'Chọn mặt theo màu viên tâm. Mặt đã lưu không bị xóa.')+'</p>'+
  '<div class="manual-choose" aria-label="Chọn mặt Rubik">'+[...marked].map(c=>'<button data-manual-face="'+c+'" aria-pressed="'+(c===f)+'" '+(manualCells!==manualSlice(f)&&c!==f?'disabled':'')+'>'+dot(c)+'<span>'+LABELS[c]+'</span><small>'+knownCount(manualSlice(c))+'/9</small></button>').join('')+'</div>'+
  (manualGuided?'<small class="guided-caption">Đã chốt '+manualAligned.length+'/6 mặt</small>':'<h3>Mặt '+LABELS[f]+'</h3><p>Cầm mặt tâm <strong>'+LABELS[f]+'</strong> nhìn thẳng. '+(manualCameraColors?'Căn theo các ô đã có màu; nếu khó căn, bấm Xóa màu mặt này rồi nhập lại.':'Đặt tâm '+LABELS[MANUAL_TOP[f]].toLowerCase()+' ở phía trên. Chỉ xoay cả khối, không xoay tầng.')+'</p>')+
  (manualGuided?guidedOrientationBadge(f)+guidedCamPanel(f):!manualCameraColors?'<div class="manual-top">↑ '+dot(MANUAL_TOP[f])+' '+LABELS[MANUAL_TOP[f]]+' ở trên</div>':'')+
@@ -2798,7 +2798,7 @@ function handleManual(b){
   const merged=guidedMergeColors(manualCells,shot.colors),n=merged?knownCount(merged)-knownCount(manualCells):0;
   stopGuidedCamera();
   if(!merged)guidedStatus='Màu mới không khớp ô cũ. Kiểm tra hướng, xoay lưới hoặc sửa ô trước khi chụp.';
-  else{guidedRefs[manualFace]=shot.center;manualCells=merged;guidedStatus='Đã thêm '+n+' ô rõ. Chạm sửa màu nếu cần.';}
+  else{guidedRefs[manualFace]=shot.center;manualCells=merged;guidedStatus='Đã thêm '+n+' ô rõ. Sửa ô nếu cần.';}
   render();return true;
  }
  if(manualGuided&&cmd==='guided-rotate'){manualCells=guidedTurnFace(manualCells);manualConfirmed=false;guidedStatus='Đã xoay lưới, không đổi Rubik thật.'}

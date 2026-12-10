@@ -1066,6 +1066,8 @@ try{
  await evaluate("window.restoreGuidedDraw()");
  await until(()=>evaluate(`document.querySelector('[data-manual-cell="8"]')?.textContent==='?'`));
  assert(await evaluate("!document.querySelector('#guidedScreen')"),'camera closes after taking the good cells');
+ assert(await evaluate("document.querySelector('.palette').getBoundingClientRect().bottom<innerHeight"),'capture feedback does not push the color palette out of view');
+
  await clickTrusted('[data-manual-color='+guidedFirst[8]+']');await clickTrusted('[data-manual-cell="8"]');
  await clickTrusted('[data-manual-command=save]');
  assert(await guidedPose()==='Nhìn thẳng: ĐỏPhía trên: TrắngBên phải: Xanh dương','save moves directly to the correct next face');
