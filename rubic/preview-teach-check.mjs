@@ -579,6 +579,11 @@ try{
  await clickTrusted('#vtToggle');
  await until(()=>evaluate("!document.querySelector('#vtStudyReview').hidden"),8000);
  assert(await evaluate("document.querySelector('#vtReviewCount').textContent.startsWith('2 cụm')&&document.querySelectorAll('#vtReviewList details:not([open])').length===2"),'only encountered formulas appear; answers start folded');
+ const sheet=await evaluate("(async()=>{const a=document.querySelector('#vtReviewSave'),r=a.getBoundingClientRect();return {filename:a.download,width:r.width,height:r.height,text:await fetch(a.href).then(r=>r.text())}})()");
+ const [selfTest,answerKey]=sheet.text.split('PHẦN 2 · ĐÁP ÁN');
+ assert(sheet.filename==='rubic-the-on-cong-thuc.txt'&&sheet.width>=220&&sheet.height>=44,'offline download is directly tappable at phone width');
+ assert(selfTest.includes('đường thẳng')&&selfTest.includes('mắt cá')&&selfTest.includes('phía trên lưới: Xanh lá')&&!selfTest.includes(fishCard.shown),'worksheet gives the two actual cues and orientation without spoiling the sequence');
+ assert(answerKey.includes('Cá vàng (Sune)')&&answerKey.includes(fishCard.shown)&&answerKey.includes(crossCard.shown)&&!answerKey.includes('Căn tầng vàng'),'answer key contains only the named formulas and exact fixture moves');
  const suneReview="#vtReviewList article[data-review-part='6']";
  await clickTrusted(suneReview+' summary');
  const recap=await evaluate("(()=>{const d=document.querySelector("+JSON.stringify(suneReview)+");return {why:d.querySelector('[data-review-cue]').textContent,moves:d.querySelector('[data-review-seq]').textContent}})()");

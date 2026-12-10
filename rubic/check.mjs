@@ -505,6 +505,8 @@ const lessonCases=range(250).map(i=>apply(solved(),range(i<12?i+1:24).map(()=>NA
 for(const a of [...TEACH_FISH,...TEACH_ANTI])lessonCases.push(apply(solved(),inverse(a)));
 const lessonSeen=new Set();
 const formulaKinds=new Set();
+assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
+let worksheetChecks=0;
 for(const c of lessonCases){
  const route=teachBeginner(c);
  assert(isSolved(apply(c,route.moves)),'lesson reaches solved state');
@@ -514,6 +516,18 @@ for(const c of lessonCases){
  const parts=teachStudyParts(snapshot),teachingPlan=videoTeachPlan({...snapshot,formulaStudy:true});
  const study={...snapshot,formulaStudy:true},studyTimeline=videoTimeline(study),review=videoStudyReview(study,studyTimeline);
  const keys=parts.filter(x=>x.code);
+ if(review.length&&worksheetChecks<34){
+  const [quiz,answer]=videoStudyWorksheet(review).split('PHẦN 2 · ĐÁP ÁN');
+  assert(quiz.includes('PHẦN 1 · TỰ NHẨM')&&answer&&quiz.includes('phía trên lưới:'),'offline guide gives orientation, and separates clues from answers');
+  for(const p of review){
+   const note=p.moves.map(m=>m.replace("'",'′')).join(' ');
+   assert(quiz.includes(p.when)&&!quiz.split('\\n').includes(note)&&answer.includes(p.name)&&answer.split('\\n').includes(note),'no written move string in the recall part; exact answer available');
+   const o=FACES.indexOf(p.code.startsWith('pll')?'F':p.code==='corner'?'U':'D')*9;
+   const firstRow=p.state.slice(o,o+3).split('').map(c=>VIDEO_REVIEW_COLORS[c]).join(' ');
+   assert(quiz.includes('\\n  '+firstRow+'\\n'),'use actual starting stickers, not a generic diagram');
+  }
+  worksheetChecks++;
+ }
  assert(!videoStudyReview(snapshot,studyTimeline).length,'review never changes the classic or quick player');
  assert(review.reduce((n,p)=>n+p.count,0)===keys.length,'exact named occurrences, with no setup turns in review');
  assert(review.every(r=>keys.some(p=>p.first===r.first&&p.code===r.code&&p.when===r.when&&same(p.moves,r.moves))&&r.state===snapshot.states[r.first]&&studyTimeline.scenes.find(s=>s.start===r.start)?.studyPart.first===r.first),'review card restores the actual original pose and exact formula');
@@ -546,6 +560,7 @@ for(const c of lessonCases){
  }
  for(const frame of plan){assert(voiceBank[frame.key]?.text===frame.speech,'lesson uses recorded line');if(frame.kind==='guide')assert(frame.before===frame.after,'guide does not move the cube')}
 }
+assert(worksheetChecks===34,'offline formatting verified across thirty-four real cube lessons');
 assert(Object.keys(lessonGoals).every(k=>lessonSeen.has(k)),'fixture set covers all beginner chapters');
 assert(same([...formulaKinds].sort(),['antisune','corner','middle-inverse','middle-left','middle-right','pll-t','pll-u','sune','yellow-cross']),'all nine known teaching families, including both insertions and permutations, reached on real cases');
 console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas verified');
