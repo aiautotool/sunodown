@@ -1719,13 +1719,17 @@ function videoTeachPlan(snapshot){
  for(const ch of chapters){
   const face=ch.viewFace||'U',showPattern=ch.id.includes('cross')||ch.id.startsWith('fish')||ch.id==='white-layer';
   const cross=ch.id.startsWith('yellow-cross'),fish=ch.id==='fish'||ch.id==='fish-mirror';
+  const middleEdge=videoMiddleEdgeCue(snapshot,ch);
   let quizCard=null;
-  if(story?.quiz&&(cross||fish)){
+  if(story?.quiz&&middleEdge?.direction&&'FR'.includes(middleEdge.anchor)){
+   const answer=middleEdge.direction==='left'?'Khe trái':'Khe phải';
+   quizCard={kind:'middle-slot',choices:['Khe trái','Khe phải'],answer,label:answer,anchor:middleEdge.anchor};
+   put('story-open-middle',ch.index,'guide','Viên cạnh này vào khe nào?',{quiz:story.quiz,viewFace:'D',quizCard,middleGuess:middleEdge.stickers});
+  }else if(story?.quiz&&(cross||fish)){
    const name=cross?'cross':'fish',variant=['a','b'][(seed+ch.index)%2];
    quizCard=videoQuizCard(states[ch.index],face,name,variant);
    if(quizCard)put('story-quiz-'+name+'-'+variant,ch.index,'guide','Đến lượt bạn đoán',{quiz:story.quiz,viewFace:face,shapeFace:face,quizCard});
   }
-  const middleEdge=videoMiddleEdgeCue(snapshot,ch);
   guide(ch.id,ch.index,{chapter:ch.id,viewFace:middleEdge?'D':face,shapeFace:showPattern?face:null,patternMark:fish?'fish':showPattern?'cross':null,
    focus:fish?'corner':showPattern?'edge':null,group:ch.cueOffset===undefined?ch.formula:null,quizAnswer:quizCard,middleEdge,whiteCorners:ch.id==='white-layer'?videoWhiteCornerCheck(states[ch.index]):null,pllSides:ch.id==='last-permutation'?videoPllSides(states[ch.index]):null});
   for(let i=ch.index;i<ch.end;i++){
@@ -2954,6 +2958,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  const marks=n===3&&s.shapeFace&&!m&&quizBeat?.phase!=='question'?videoPatternMarks(s.before,s.shapeFace,s.patternMark):[];
  const markColor={center:'#edf8ff',edge:'#85edff',corner:'#ffd27c'};
  const middle=s.middleEdge&&!aligning&&!comparing?s.middleEdge:null;
+ const middleGuess=quizBeat?.phase==='question'&&!aligning&&!comparing?s.middleGuess:null;
  const pll=s.pllSides&&!aligning&&!comparing?s.pllSides:null;
  const whiteCorners=s.whiteCorners&&!aligning&&!comparing?s.whiteCorners:null;
  canvas.dataset.whiteCornerMatches=whiteCorners?whiteCorners.matching+'/4':'';
@@ -3005,9 +3010,9 @@ function vtDraw(canvas,time,project=vt,recording=false){
  }
  canvas.dataset.whiteCornerOutlined=whiteCornerMarks.join(',');
  const middleMarks=[];
- if(middle){
+ if(middle||middleGuess){
   c.save();c.lineJoin='round';
-  for(const m of middle.stickers){
+  for(const m of middle?.stickers||middleGuess){
    const trace=videoStickerTrace(m.face,m.slot,pose.camera,360,433,349*1.36);
    if(!trace)continue;
    middleMarks.push(m.face+m.slot);
@@ -3018,7 +3023,8 @@ function vtDraw(canvas,time,project=vt,recording=false){
  }
  canvas.dataset.middleEdge=middle?.stickers.map(m=>m.color).join('')||'';
  canvas.dataset.middleTarget=middle?.target.join('')||'';
- canvas.dataset.middleOutlined=middleMarks.join(',');
+ canvas.dataset.middleOutlined=middle?middleMarks.join(','):'';
+ canvas.dataset.middleQuestionOutlined=middleGuess?middleMarks.join(','):'';
  canvas.dataset.middleDirection=middle?.direction||'';
  canvas.dataset.middleAnchor=middle?.anchor||'';
  if(comparing){
@@ -3093,7 +3099,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  vtRound(c,40,725,640,88,20,'#162f43');
  if(quizBeat?.phase==='question'){
   const {card,countdown}=quizBeat;
-  const prompt=card.kind==='white-sides'?'Có mấy cạnh cùng màu với tâm bên?':card.kind==='corner'?'Góc nào cùng màu với tâm?':card.kind==='count'?'Có bao nhiêu cạnh vàng?':'Các cạnh vàng tạo hình gì?';
+  const prompt=card.kind==='middle-slot'?'Nhìn mặt '+LABELS[card.anchor].toLowerCase()+': chọn khe nào?':card.kind==='white-sides'?'Có mấy cạnh cùng màu với tâm bên?':card.kind==='corner'?'Góc nào cùng màu với tâm?':card.kind==='count'?'Có bao nhiêu cạnh vàng?':'Các cạnh vàng tạo hình gì?';
   vtText(c,prompt,62,746,19,'#f3f8fc','800');
   vtText(c,countdown?'Còn '+countdown+' giây':'Nhìn hình và đoán',655,746,18,accent,'800','right');
   const width=(596-(card.choices.length-1)*10)/card.choices.length;
@@ -3105,7 +3111,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  else if(quizBeat?.phase==='reveal'){
   const a=quizBeat.card;
   vtText(c,'✓ Đáp án: '+a.label,360,752,28,accent,'800','center');
-  vtText(c,a.kind==='white-sides'?'Đủ màu trắng vẫn chưa đủ':a.kind==='corner'?(s.chapter==='fish-mirror'?'Cá vàng đối xứng · Anti-Sune':'Cá vàng · Sune'):'Tiếp theo: hoàn thành Dấu cộng vàng',360,785,20,'#e5f6ff','700','center');
+  vtText(c,a.kind==='middle-slot'&&middle?middle.target.map(color=>LABELS[color]).join(' + ')+' · hai tâm cùng màu':a.kind==='white-sides'?'Đủ màu trắng vẫn chưa đủ':a.kind==='corner'?(s.chapter==='fish-mirror'?'Cá vàng đối xứng · Anti-Sune':'Cá vàng · Sune'):'Tiếp theo: hoàn thành Dấu cộng vàng',360,785,20,'#e5f6ff','700','center');
  }
  else if(pll){
   const complete=pll.matching===4;

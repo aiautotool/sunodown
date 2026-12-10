@@ -172,6 +172,30 @@ try{
  assert(mp3Responses.some(x=>x.status===200&&/story-coach-open\.mp3/.test(x.url)),'mirrored lesson uses real coach introduction');
  if(process.env.RUNNER_TEMP)writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-middle-right.png'),Buffer.from(mirror.png,'base64'));
  console.log('Middle mirror: same green anchor, actual red/green edge, right destination; real narration loaded.');
+
+ await clickTrusted('#vtStory');
+ await until(()=>evaluate("document.querySelector('.vt-top small').textContent.includes('Thử thách 3 giây')&&!document.querySelector('#vtStory')?.disabled"),45000);
+ if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
+ const quizMirror=await evaluate(`(()=>{
+  const p=document.querySelector('#vtChapters'),seek=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas');
+  p.value='middle';p.dispatchEvent(new Event('change',{bubbles:true}));const t=+seek.value;
+  const at=time=>{seek.value=time;seek.dispatchEvent(new Event('input',{bubbles:true}));return {
+    phase:c.dataset.videoQuiz,answer:c.dataset.videoQuizAnswer,choices:c.dataset.videoQuizChoices,countdown:c.dataset.videoCountdown,view:c.dataset.videoView,
+    questionOutline:c.dataset.middleQuestionOutlined,target:c.dataset.middleTarget,direction:c.dataset.middleDirection,
+    step:document.querySelector('#vtStep').textContent,png:c.toDataURL('image/png').split(',')[1]};};
+  return {question:at(t-.20),reveal:at(t+.18),later:at(t+2.4),t};
+ })()`);
+ const {question:guess,reveal:found,later}=quizMirror;
+ assert(guess.phase==='question'&&guess.answer===''&&guess.choices==='Khe trái|Khe phải'&&guess.countdown==='1'&&guess.questionOutline==='D1,F7'&&!guess.target&&!guess.direction,'real source marked on question without visible answer');
+ assert(found.phase==='reveal'&&found.answer==='Khe phải'&&found.target==='FR'&&found.direction==='right'&&found.view===guess.view&&guess.step===found.step,'same position and cube, actual right fork revealed');
+ assert(!later.phase&&later.target==='FR'&&later.step===guess.step,'after the reveal still shows two true destination colors');
+ assert(mp3Responses.some(x=>x.status===200&&/story-open-middle\.mp3/.test(x.url)),'middle question uses real narrator audio');
+ if(process.env.RUNNER_TEMP){
+   writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-middle-guess.png'),Buffer.from(guess.png,'base64'));
+   writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-middle-reveal.png'),Buffer.from(found.png,'base64'));
+ }
+ console.log('Middle quiz: source only at '+(quizMirror.t-.2).toFixed(2)+' s, right answer plus matching centers on same cube at '+(quizMirror.t+.18).toFixed(2)+' s');
+
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("location.hash==='#video-lessons'&&!!document.querySelector('[data-classic-id=middle-right]')"));
 

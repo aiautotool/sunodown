@@ -558,6 +558,22 @@ console.log('White corners: a legal three-corner cycle is white on top but not i
 console.log('Middle edge: source colors, target, lesson timing and declared chapter state verified');
 
 {
+ for(const [id,answer] of [['middle','Khe trái'],['middle-right','Khe phải']]){
+  const base=videoClassicSnapshot(id),snapshot={...base,story:2},timeline=videoTimeline(snapshot);
+  const q=timeline.scenes.filter(s=>s.quizCard?.kind==='middle-slot');
+  assert(q.length===1&&q[0].quiz===3&&q[0].length-q[0].audio>=2.99,'one three-second middle slot question');
+  const scene=q[0],reveal=timeline.scenes.find(s=>s.start===scene.end);
+  assert(scene.key==='story-open-middle'&&scene.before===scene.after&&reveal.before===scene.before&&scene.toView===reveal.toView,'question and reveal use the same real cube and framing');
+  assert(!scene.middleEdge&&scene.middleGuess.length===2&&!videoQuizPresentation(scene,scene.length-.2).shownAnswer,'only source stickers, no target or answer drawn during countdown');
+  assert(videoQuizPresentation(reveal,.2).shownAnswer===answer&&reveal.middleEdge.anchor==='F','correct opposite slots are revealed when looking from green center');
+  assert(same(timeline.scenes.filter(s=>s.kind==='move').map(s=>s.m),base.moves),'quiz does not change any real moves');
+  for(const story of [0,1])assert(videoTeachPlan({...base,story}).every(s=>s.quizCard?.kind!=='middle-slot'),'observe and coach keep existing pacing');
+ }
+}
+console.log('Middle slot quiz: both real mirrored destinations, three-second hold, same view and no move changes');
+
+
+{
  const a=videoFishRecallCard(0),b=videoFishRecallCard(1);
  assert(a.answer==='Sune'&&b.answer==='Anti-Sune'&&a.corner===2&&b.corner===6,'distinct actual fish, in the same fixed face view');
  assert(a.half===5&&b.half===1,'different exact location of the first half turn');
