@@ -550,6 +550,30 @@ try{
  const setChapter=id=>evaluate("(()=>{const e=document.querySelector('#vtChapters');e.value="+JSON.stringify(id)+";e.dispatchEvent(new Event('change',{bubbles:true}));return document.querySelector('#vtStep').textContent})()");
  assert(await setChapter('yellow-cross-line')==='Bước 0/13','select initial shape');
  assert(await setChapter('fish')==='Bước 6/13','fish appears after completing cross');
+ const formulaCard=()=>evaluate(`(()=>{
+  const box=document.querySelector('#vtFormulaLesson'),d=document.querySelector('#videoCanvas').dataset,e=document.querySelector('#vtSeek');
+  return {hidden:box.hidden,code:d.studyPart,strip:d.studyMoves,title:document.querySelector('#vtFormulaTitle').textContent,reason:document.querySelector('#vtFormulaWhy').textContent,shown:[...document.querySelectorAll('#vtFormulaMoves span')].map(x=>x.textContent).join(' '),time:+e.value,step:document.querySelector('#vtStep').textContent};
+ })()`);
+ async function findPart(id,code){
+  await setChapter(id);
+  for(let count=0;count<20;count++){const card=await formulaCard();if(card.code===code)return card;await clickTrusted('[data-vt=next]')}
+  throw Error('missing learner card '+code);
+ }
+ const crossCard=await findPart('yellow-cross-line','yellow-cross');
+ assert(!crossCard.hidden&&crossCard.strip.split(' ').length===6&&crossCard.reason.includes('đường thẳng')&&crossCard.title.includes('dấu cộng vàng'),'actual line is recognized and its exact six-turn chunk stays together');
+ const fishCard=await findPart('fish','sune');
+ assert(!fishCard.hidden&&fishCard.strip.split(' ')[5]==='D2'&&fishCard.reason.includes('mắt cá')&&fishCard.title.includes('Sune'),'on an imported puzzle the learner sees why this is Sune and the exact seven moves');
+ assert(mp3Responses.filter(r=>r.status===200&&/study-(yellow-cross|sune)\.mp3/.test(r.url)).length===2,'dedicated spoken formula names and usage supplied by real MP3s');
+ await clickTrusted('#vtFormulaRecall');
+ let hiddenFormula=await formulaCard();
+ assert(!hiddenFormula.shown&&!hiddenFormula.strip&&hiddenFormula.step===fishCard.step&&hiddenFormula.reason===fishCard.reason,'recall hides both written sequences and keeps the real clue and position');
+ await clickTrusted('#vtFormulaRecall');
+ assert((await formulaCard()).shown===fishCard.shown,'reveal gives the same real sequence back');
+ await clickTrusted('[data-vt=next]');
+ await clickTrusted('#vtFormulaBack');
+ assert((await formulaCard()).time===fishCard.time,'replay returns to this named chunk, not the whole solve');
+ await setChapter('fish');
+
  const diagnostics=await evaluate("(()=>{const c=document.querySelector('#videoCanvas'),a=c.getContext('2d').getImageData(54,232,84,84).data;let yellow=0;for(let i=0;i<a.length;i+=4)if(a[i]>215&&a[i+1]>145&&a[i+2]<115)yellow++;return {shape:c.dataset.videoPhase,renderer:c.dataset.cubeRenderer,yellow}})()");
  assert(diagnostics.renderer==='webgl'&&diagnostics.yellow>2600&&diagnostics.yellow<4000,'real highlighted fish face '+JSON.stringify(diagnostics));
  if(process.env.RUNNER_TEMP){

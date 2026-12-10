@@ -1864,6 +1864,60 @@
       "duration": 6.768,
       "audio_sha256": "942d821d7998b4a6fb57a3bb58a640d6f4a01e797bafd855793a6635de309bcd",
       "approved": false
+    },
+    "study-corner": {
+      "sha256": "c05542e8c237ae8ac5c53afb16ea7400b7fb7eaf9c8ec6280e064b8b5ca96c7e",
+      "duration": 7.488,
+      "audio_sha256": "8925464f044817180b8b71a6769bd767d625292bab50b2db340e75ba7594093e",
+      "approved": false
+    },
+    "study-middle-right": {
+      "sha256": "b05490118af273b75b505eceac7600cb093ffc4122901908b02909d4ff41f6b8",
+      "duration": 7.488,
+      "audio_sha256": "3e30ee181b4bd83f69e3f8c5dbd4d135059048d5ce6327d571aee70d765e57d8",
+      "approved": false
+    },
+    "study-middle-left": {
+      "sha256": "618b90cfdb7a783fd31504aa4a39e419d4c05ae7f7e59b5e476ec2e68ac68898",
+      "duration": 5.424,
+      "audio_sha256": "e827c1f64d18e6f06cc2d44fa8db73c84dc7d3e758759a78108420bdd878a495",
+      "approved": false
+    },
+    "study-middle-inverse": {
+      "sha256": "aeb693f7a82ebc7a9477eadd02c79706f95f232dfd4277fc7a1b70135d20ae80",
+      "duration": 6.384,
+      "audio_sha256": "52ce048ce8427b590a5d8536f98087dd4c39d4d4825415ab6b6c37d19e7e7708",
+      "approved": false
+    },
+    "study-yellow-cross": {
+      "sha256": "8a49b48be22fde77dd9a605055141db8d8d6754b32deaf700720075e1ba8fab5",
+      "duration": 7.104,
+      "audio_sha256": "6d03f6fec7509fccad13ae3af8063c18bc655700a2e087b446ba790f1fed6b8f",
+      "approved": false
+    },
+    "study-sune": {
+      "sha256": "10c6572a6f68998102533c5afd9dc5edcbced9124375d4cd195f6ab2d29d4cdc",
+      "duration": 6.144,
+      "audio_sha256": "8c03d71554aa9cf3b74c852f3f94510974a188fa61f10fcbf26deaf4f1e04990",
+      "approved": false
+    },
+    "study-antisune": {
+      "sha256": "a433df57c60afd9841ea29e22df97a42083ffa55310763723cd62bfb6e960338",
+      "duration": 7.176,
+      "audio_sha256": "839d97bdbc47ac18260a65f70dbd7695fe75f5dcb6f6c3c7f2465f25ea5886ac",
+      "approved": false
+    },
+    "study-pll-u": {
+      "sha256": "937085d8981daddaa8b9c757ab1edf6d8cfa6fdc9ec55f4c0e8715ecef4a267f",
+      "duration": 7.104,
+      "audio_sha256": "2782da55b8e55e0d1fbf1de65e2d61c3a88099524c720491e31490539068c1dd",
+      "approved": false
+    },
+    "study-pll-t": {
+      "sha256": "40523a71fcca08db2eaaf413ba709ce8bcf02c52d1a45b2c7fc4e3a097f8a1af",
+      "duration": 7.176,
+      "audio_sha256": "116795f47dfbd44db837a20a3a80451a54f4ea9c30b35765519fe7dac2a120dd",
+      "approved": false
     }
   }
 }

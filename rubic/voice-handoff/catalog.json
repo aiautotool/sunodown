@@ -2372,6 +2372,51 @@
       "id": "teach-white-twist-switch",
       "text": "Giữ nguyên cả khối. Chỉ xoay tầng trắng để đưa góc thứ hai vào vị trí thao tác. Những ô đang lệch sẽ trở về sau khi làm hết đoạn.",
       "role": "guide"
+    },
+    "study-corner": {
+      "id": "study-corner",
+      "text": "So cả ba màu của viên góc với ba tâm. Cụm Bốn nhịp đưa góc trắng ra hoặc lắp lại theo khe đang xử lý. Cùng đọc bốn ký hiệu trên màn hình.",
+      "role": "guide"
+    },
+    "study-middle-right": {
+      "id": "study-middle-right",
+      "text": "Đây là cụm Chèn cạnh sang phải. Tìm cạnh không có vàng. Canh một màu với tâm, nhìn màu đầu còn lại để chọn khe. Nhớ nguyên cụm, đừng nhớ từng nước rời.",
+      "role": "guide"
+    },
+    "study-middle-left": {
+      "id": "study-middle-left",
+      "text": "Đây là cụm Chèn cạnh sang trái, đối xứng với cụm bên phải. So hai màu viên cạnh với hai tâm rồi đọc cả cụm.",
+      "role": "guide"
+    },
+    "study-middle-inverse": {
+      "id": "study-middle-inverse",
+      "text": "Đây là cụm chèn cạnh đảo. Dùng khi cần xử lý một cạnh sai hướng hoặc sai khe, rồi mới so màu với hai tâm để chèn lại.",
+      "role": "guide"
+    },
+    "study-yellow-cross": {
+      "id": "study-yellow-cross",
+      "text": "Đây là công thức Dấu cộng vàng. Chỉ nhìn bốn cạnh quanh tâm, không tính góc. Đặt hình chấm, chữ L hay đường ngang như mẫu rồi đọc cả sáu nước.",
+      "role": "guide"
+    },
+    "study-sune": {
+      "id": "study-sune",
+      "text": "Đây là Cá vàng, còn gọi là Su nê. Đối chiếu mắt cá và những ô vàng bên hông theo đúng hướng mẫu. Nửa vòng nằm ở nhịp thứ sáu.",
+      "role": "guide"
+    },
+    "study-antisune": {
+      "id": "study-antisune",
+      "text": "Đây là Cá vàng đối xứng, còn gọi là An ti Su nê. So những ô vàng bên hông với mẫu để phân biệt. Lần này, nửa vòng đến ngay nhịp thứ hai.",
+      "role": "guide"
+    },
+    "study-pll-u": {
+      "id": "study-pll-u",
+      "text": "Đây là hoán vị vòng ba cạnh. Mặt vàng đã kín; hãy đối chiếu màu cạnh với tâm bên. Cụm này chuyển ba cạnh mà vẫn giữ hướng các ô vàng.",
+      "role": "guide"
+    },
+    "study-pll-t": {
+      "id": "study-pll-t",
+      "text": "Đây là hoán vị chữ T. Sau khi mặt vàng đã kín, dùng cả cụm để đổi một cặp góc và một cặp cạnh, rồi đối chiếu lại các mặt bên.",
+      "role": "guide"
     }
   }
 }

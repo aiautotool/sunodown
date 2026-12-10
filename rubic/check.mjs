@@ -479,7 +479,7 @@ console.log('Video backdrops: eight named palettes and safe persistence fallback
 const voiceBank=videoVoiceBank();
 assert(Object.values(voiceBank).filter(c=>c.role==='move').length===180,'36 moves x 5 natural variants');
 const namedFormulas=Object.values(voiceBank).filter(c=>c.role==='group'&&c.id.endsWith('-a'));
-assert(Object.keys(voiceBank).length===310&&namedFormulas.length===12,'310 recordings and 12 named formulas');
+assert(Object.keys(voiceBank).length===319&&namedFormulas.length===12,'319 recordings and 12 named formulas');
 let lessonSeed=0xcafed00d;
 function lessonRand(n){lessonSeed^=lessonSeed<<13;lessonSeed^=lessonSeed>>>17;lessonSeed^=lessonSeed<<5;return (lessonSeed>>>0)%n}
 const lessonGoals={'white-cross':teachWhiteCross,'white-layer':teachWhiteLayer,middle:teachF2L,
@@ -489,12 +489,19 @@ const lessonGoals={'white-cross':teachWhiteCross,'white-layer':teachWhiteLayer,m
 const lessonCases=range(250).map(i=>apply(solved(),range(i<12?i+1:24).map(()=>NAMES[lessonRand(18)])));
 for(const a of [...TEACH_FISH,...TEACH_ANTI])lessonCases.push(apply(solved(),inverse(a)));
 const lessonSeen=new Set();
+const formulaKinds=new Set();
 for(const c of lessonCases){
  const route=teachBeginner(c);
  assert(isSolved(apply(c,route.moves)),'lesson reaches solved state');
  if(!route.moves.length){assert(isSolved(c)&&!route.chapters.length,'already solved');continue}
  const snapshot={...videoSnapshot(3,toFacelets(c),route.moves),chapters:route.chapters};
  const plan=videoTeachPlan(snapshot),timeline=videoTimeline(snapshot);
+ const parts=teachStudyParts(snapshot),teachingPlan=videoTeachPlan({...snapshot,formulaStudy:true});
+ assert(same(parts.flatMap(p=>p.moves),route.moves),'named chunks and setup reconstruct every exact original move');
+ assert(parts[0].first===0&&parts.at(-1).end===route.moves.length&&parts.every((p,i)=>p.first+(p.moves.length)===p.end&&(!i||p.first===parts[i-1].end)),'chunks are contiguous without swapping or inventing moves');
+ assert(teachingPlan.filter(p=>p.kind==='move').every(p=>p.studyPart&&p.studyPart.moves[p.index-p.studyPart.first]===p.m),'step detail is attached at the exact solver action boundary');
+ for(const p of parts){if(p.code){formulaKinds.add(p.code);assert(p.when&&p.goal&&videoVoiceBank()['study-'+p.code],'named formula is accompanied by a reason and real narration');}else assert(p.moves.length<=6,'pure setup stays a small separate block, never named as a formula');}
+
  assert(same(plan.filter(p=>p.kind==='move').map(p=>p.m),route.moves),'lesson narration leaves turns intact');
  assert(timeline.scenes.filter(p=>p.chapter).length===route.chapters.length,'chapter markers');
  for(const ch of route.chapters){
@@ -519,6 +526,7 @@ for(const c of lessonCases){
  for(const frame of plan){assert(voiceBank[frame.key]?.text===frame.speech,'lesson uses recorded line');if(frame.kind==='guide')assert(frame.before===frame.after,'guide does not move the cube')}
 }
 assert(Object.keys(lessonGoals).every(k=>lessonSeen.has(k)),'fixture set covers all beginner chapters');
+assert(same([...formulaKinds].sort(),['antisune','corner','middle-inverse','middle-left','middle-right','pll-t','pll-u','sune','yellow-cross']),'all nine known teaching families, including both insertions and permutations, reached on real cases');
 console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas verified');
 {
  for(const id of ['yellow-cross-dot','yellow-cross-el','yellow-cross-line','yellow-l-orient']){
