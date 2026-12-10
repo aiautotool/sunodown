@@ -1810,6 +1810,18 @@
       "duration": 3.096,
       "audio_sha256": "f65f0f23d61c5ea638f549ef4e0661fabaf4076adfacb7bf1887f535d87c4d7a",
       "approved": false
+    },
+    "teach-pll-h-intro": {
+      "sha256": "6a8717b3db53865fae18bada17c6e279917e7eb04c1d8266371d2232f4d3c398",
+      "duration": 7.896,
+      "audio_sha256": "926719cf8cdd105e158874836bdef59f3eebf15985a66e97366d1552f1ff73e4",
+      "approved": false
+    },
+    "teach-pll-h-done": {
+      "sha256": "03b114152f10dcdb65ce835606bfbdec44f32452c9f15a265af00966061070a1",
+      "duration": 5.664,
+      "audio_sha256": "121aef0b0728cb1b4003e1accecdfa7cdbe44daa2f803f60a0ffe2c6ce5045b2",
+      "approved": false
     }
   }
 }

@@ -2327,6 +2327,16 @@
       "text": "Để dễ quan sát mặt bên trái, hình minh họa sẽ đổi góc nhìn. Hãy giữ nguyên tên các mặt theo hướng ban đầu của khối.",
       "role": "view",
       "face": "L"
+    },
+    "teach-pll-h-intro": {
+      "id": "teach-pll-h-intro",
+      "text": "Đây là hoán vị chữ H. Bốn góc đã đúng chỗ, nhưng hai cặp cạnh đối diện bị đổi chỗ. Với cách cầm trong bài này, công thức chỉ dùng mặt phải và mặt vàng.",
+      "role": "guide"
+    },
+    "teach-pll-h-done": {
+      "id": "teach-pll-h-done",
+      "text": "Cả bốn hàng bên đã khớp tâm. Nhớ dấu hiệu của hoán vị chữ H: góc đúng chỗ, hai cặp cạnh đối diện cần đổi.",
+      "role": "guide"
     }
   }
 }
