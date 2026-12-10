@@ -569,6 +569,28 @@ console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas
  assert(singleManualDraft([washed])[2]==='?','ambiguous light cell remains editable instead of guessed');
  assert(isSolved(apply(fromFacelets(colors),["F'","U'","R'"])),'known fixture solves by inverse');
  console.log('Single camera to manual color: partial calibrated references, wrong center, ambiguous color and exact solve covered');
+{
+ assert(guidedNextFace(scanDraft({}))==='F','front green first, white points up');
+ const solid={F:'FFFFFFFFF',R:'RRRRRRRRR'};
+ assert(guidedNextFace(scanDraft(solid),'FR','R')==='B','follow around the four side centers in order');
+ assert(guidedNextFace(scanDraft({U:'UUUUUU???'}))==='U','finish a partially read face first');
+ assert(guidedTurnFace('123456789')==='741852963','rotate pixels, not target colors; fixed center stays in place');
+ for(const f of FACES){
+  const center=nxPosition(3,f,4);
+  function offset(i){return nxPosition(3,f,i).map((v,j)=>(v-center[j])/2)}
+  assert(same(offset(1),normals[GUIDED_TOP[f]])&&same(offset(5),normals[GUIDED_RIGHT[f]]),'physical orientation of '+f+' exactly matches its two displayed adjacent centers');
+ }
+ const original='UUDUUUUUU',ref=w=>[...w].map(c=>rgbRef(c)),frames=range(5).map(()=>ref(original));
+ frames[0][2]=rgbRef('R');frames[1][2]=rgbRef('B'); // noisy sticker withheld, strong white preserved
+ const r=guidedScanVote(frames,'U');
+ assert(r.colors==='UU?UUUUUU','unstable cell never overwrites a measured sticker');
+ assert(guidedScanVote(frames,'F')===null,'wrong center rejected');
+ assert(guidedMergeColors('UU?UUUUUU','UUDUUUUUU')==='UUDUUUUUU'&&guidedMergeColors('UURUUUUUU','UUDUUUUUU')===null,'fill holes but refuse conflicting orientation');
+ const raw={v:1,at:1,manual:true,colors:scanDraft(solid),low:[],picks:[],aligned:'FR'};
+ assert(reviewCheckpointValue(raw,1000)&&!reviewCheckpointValue({...raw,aligned:'FF'},1000)&&!reviewCheckpointValue({...raw,aligned:'U'},1000),'only fully saved distinct alignments persist');
+}
+console.log('Guided camera: temporal vote, no bad center, no overwrites, exact orientation anchors');
+
 }
 {
  const test=toFacelets(apply(solved(),['R','U','F'])),view=['U','F','R'].map(f=>test.slice(FACES.indexOf(f)*9,FACES.indexOf(f)*9+9).split('').map(rgbRef));

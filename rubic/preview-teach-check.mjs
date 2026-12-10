@@ -1029,6 +1029,52 @@ try{
  assert(mp3Responses.some(x=>x.status===200&&x.url.includes('group-right-up-a.mp3')),'actual named formula voice loaded');
  await clickTrusted('[data-vt=next]');
  assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 4/4'&&!document.querySelector('#videoCanvas').dataset.rhythmBeat"),'all four legal moves finish once without stale active word');
+
+ await clickTrusted('[data-vt=back]');
+ await evaluate("localStorage.removeItem('rubic-scan-review-v1');location.hash='scan'");
+ await clickTrusted('.scan-note [data-action=guided-scan]');
+ await until(()=>evaluate("!!document.querySelector('[data-manual-command=guided-open]')"));
+ const guidedPose=()=>evaluate("document.querySelector('.guided-pose')?.textContent");
+ assert(await guidedPose()==='Nhìn thẳng: Xanh láPhía trên: TrắngBên phải: Đỏ','front, top and right match the cube orientation');
+ const guidedColors='UUUUUUBDDLBBLRRDRRDFFDFFRRRFFFDDBDDBFFRLLRLLULLLUBBUBB';
+ const guidedFirst=guidedColors.slice(18,27),guidedPalette={U:'#f4f5fa',R:'#f34b58',F:'#25c77e',D:'#f9d34f',L:'#ff963c',B:'#427df5'};
+ await evaluate(`(()=>{
+  const draw=CanvasRenderingContext2D.prototype.drawImage,im=document.createElement('canvas'),palette=${JSON.stringify(guidedPalette)};let wrong=true,frame=0;
+  window.guidedCorrectCenter=()=>{wrong=false};window.restoreGuidedDraw=()=>{CanvasRenderingContext2D.prototype.drawImage=draw};
+  CanvasRenderingContext2D.prototype.drawImage=function(src,...args){
+   if(src instanceof HTMLVideoElement&&src.closest('#guidedScreen')&&src.videoWidth){
+    im.width=src.videoWidth;im.height=src.videoHeight;const g=im.getContext('2d'),w=im.width,h=im.height,side=Math.min(w,h)*.58;
+    g.fillStyle='#243341';g.fillRect(0,0,w,h);frame++;
+    [...${JSON.stringify(guidedFirst)}].forEach((color,i)=>{
+     if(wrong&&i===4)color='R';
+     if(i===8)color=frame%2?'L':'U';
+     g.fillStyle=palette[color];g.fillRect((w-side)/2+(i%3)*side/3,(h-side)/2+Math.floor(i/3)*side/3,side/3+1,side/3+1)
+    });return draw.call(this,im,...args)
+   }return draw.call(this,src,...args)
+  };
+ })()`);
+ await clickTrusted('[data-manual-command=guided-open]');
+ await until(()=>evaluate("document.querySelector('#guidedScreen video')?.readyState>=2"));
+ await sleep(930);
+ assert(await evaluate("document.querySelector('[data-manual-command=guided-take]').disabled"),'red center cannot be saved as the front green face');
+ await evaluate("window.guidedCorrectCenter()");
+ await until(()=>evaluate("!document.querySelector('[data-manual-command=guided-take]').disabled&&document.querySelector('#guidedStatus').textContent.includes('7/8')"),9500);
+ await clickTrusted('[data-manual-command=guided-take]');
+ await evaluate("window.restoreGuidedDraw()");
+ await until(()=>evaluate(`document.querySelector('[data-manual-cell="8"]')?.textContent==='?'`));
+ assert(await evaluate("!document.querySelector('#guidedScreen')"),'camera closes after taking the good cells');
+ await clickTrusted('[data-manual-color='+guidedFirst[8]+']');await clickTrusted('[data-manual-cell="8"]');
+ await clickTrusted('[data-manual-command=save]');
+ assert(await guidedPose()==='Nhìn thẳng: ĐỏPhía trên: TrắngBên phải: Xanh dương','save moves directly to the correct next face');
+ for(const f of 'RBLUD'){
+  const i='URFDLB'.indexOf(f)*9;
+  for(let j=0;j<9;j++)if(j!==4){await clickTrusted('[data-manual-color='+guidedColors[i+j]+']');await clickTrusted('[data-manual-cell="'+j+'"]')}
+  await clickTrusted('[data-manual-command=save]');
+ }
+ assert(await evaluate("(()=>{const v=JSON.parse(localStorage.getItem('rubic-scan-review-v1'));return v.colors==="+JSON.stringify(guidedColors)+"&&v.aligned==='FRBLUD'&&!document.querySelector('#scanOrientation')})()"),'six faces captured in canonical orientation with no lost or fabricated sticker');
+ await clickTrusted('[data-action=validate]');
+ await until(()=>evaluate("location.hash==='#solve'&&!!document.querySelector('#solveCount')"));
+ console.log('Guided scan: actual camera draw, wrong center rejected, unstable cell blank, auto-next, exact 54 and no orientation guessing.');
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
