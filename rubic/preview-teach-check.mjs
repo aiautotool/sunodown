@@ -572,6 +572,20 @@ try{
  await clickTrusted('[data-vt=next]');
  await clickTrusted('#vtFormulaBack');
  assert((await formulaCard()).time===fishCard.time,'replay returns to this named chunk, not the whole solve');
+ assert(await evaluate("document.querySelector('#vtStudyReview').hidden"),'end recap is hidden during regular practice');
+ await evaluate("(()=>{const s=document.querySelector('#vtSeek');s.value=+s.max-.18;s.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await clickTrusted('#vtToggle');
+ await until(()=>evaluate("!document.querySelector('#vtStudyReview').hidden"),8000);
+ assert(await evaluate("document.querySelector('#vtReviewCount').textContent.startsWith('2 cụm')&&document.querySelectorAll('#vtReviewList details:not([open])').length===2"),'only encountered formulas appear; answers start folded');
+ const suneReview="#vtReviewList article[data-review-part='6']";
+ await clickTrusted(suneReview+' summary');
+ const recap=await evaluate("(()=>{const d=document.querySelector("+JSON.stringify(suneReview)+");return {why:d.querySelector('[data-review-cue]').textContent,moves:d.querySelector('[data-review-seq]').textContent}})()");
+ assert(recap.why===fishCard.reason&&recap.moves===fishCard.shown,'review displays the exact fish cue and turns on the entered cube');
+ await clickTrusted(suneReview+' [data-vt=review-jump]');
+ const recalled=await formulaCard();
+ assert(recalled.time===fishCard.time&&recalled.step===fishCard.step&&recalled.reason===fishCard.reason&&!recalled.strip,'review returns to the actual starting pose without showing answers');
+ await clickTrusted('#vtReviewReturn');
+ assert(await evaluate("!document.querySelector('#vtStudyReview').hidden&&document.querySelector('#vtStep').textContent==='Bước 13/13'"),'return to completed lesson without rerunning the cube');
  await setChapter('fish');
 
  const diagnostics=await evaluate("(()=>{const c=document.querySelector('#videoCanvas'),a=c.getContext('2d').getImageData(54,232,84,84).data;let yellow=0;for(let i=0;i<a.length;i+=4)if(a[i]>215&&a[i+1]>145&&a[i+2]<115)yellow++;return {shape:c.dataset.videoPhase,renderer:c.dataset.cubeRenderer,yellow}})()");

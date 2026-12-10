@@ -512,6 +512,12 @@ for(const c of lessonCases){
  const snapshot={...videoSnapshot(3,toFacelets(c),route.moves),chapters:route.chapters};
  const plan=videoTeachPlan(snapshot),timeline=videoTimeline(snapshot);
  const parts=teachStudyParts(snapshot),teachingPlan=videoTeachPlan({...snapshot,formulaStudy:true});
+ const study={...snapshot,formulaStudy:true},studyTimeline=videoTimeline(study),review=videoStudyReview(study,studyTimeline);
+ const keys=parts.filter(x=>x.code);
+ assert(!videoStudyReview(snapshot,studyTimeline).length,'review never changes the classic or quick player');
+ assert(review.reduce((n,p)=>n+p.count,0)===keys.length,'exact named occurrences, with no setup turns in review');
+ assert(review.every(r=>keys.some(p=>p.first===r.first&&p.code===r.code&&p.when===r.when&&same(p.moves,r.moves))&&r.state===snapshot.states[r.first]&&studyTimeline.scenes.find(s=>s.start===r.start)?.studyPart.first===r.first),'review card restores the actual original pose and exact formula');
+ assert(new Set(review.map(p=>JSON.stringify([p.code,p.moves,p.when,p.goal]))).size===review.length,'different orientations or cues stay separate; true duplicates grouped');
  assert(same(parts.flatMap(p=>p.moves),route.moves),'named chunks and setup reconstruct every exact original move');
  assert(parts[0].first===0&&parts.at(-1).end===route.moves.length&&parts.every((p,i)=>p.first+(p.moves.length)===p.end&&(!i||p.first===parts[i-1].end)),'chunks are contiguous without swapping or inventing moves');
  assert(teachingPlan.filter(p=>p.kind==='move').every(p=>p.studyPart&&p.studyPart.moves[p.index-p.studyPart.first]===p.m),'step detail is attached at the exact solver action boundary');
