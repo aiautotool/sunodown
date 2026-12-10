@@ -1045,6 +1045,29 @@ try{
 
  const guidedColors='UUUUUUBDDLBBLRRDRRDFFDFFRRRFFFDDBDDBFFRLLRLLULLLUBBUBB';
  const guidedFirst=guidedColors.slice(18,27),guidedPalette={U:'#f4f5fa',R:'#f34b58',F:'#25c77e',D:'#f9d34f',L:'#ff963c',B:'#427df5'};
+ await clickTrusted('[data-manual-color='+guidedFirst[0]+']');
+ await clickTrusted('[data-manual-cell="0"]');
+ await clickTrusted('[data-manual-command=cube-open]');
+ await until(()=>evaluate("!!document.querySelector('#guidedCubeCanvas')?.dataset.centers"));
+ const cubeVisible=()=>evaluate("document.querySelector('#guidedCubeCanvas')?.dataset.visible");
+ assert((await cubeVisible()).includes('F')&&!(await cubeVisible()).includes('B'),'rear face initially hidden');
+ for(let i=0;i<3&&!(await cubeVisible()).includes('B');i++){
+  const c=await evaluate("(()=>{const r=document.querySelector('#guidedCubeCanvas').getBoundingClientRect();return {x:r.x+r.width*.82,y:r.y+r.height*.52,dx:r.width*.62}})()");
+  await send('Input.dispatchMouseEvent',{type:'mousePressed',x:c.x,y:c.y,button:'left',clickCount:1});
+  for(let j=1;j<=6;j++)await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:c.x-c.dx*j/6,y:c.y,button:'left',buttons:1});
+  await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:c.x-c.dx,y:c.y,button:'left',clickCount:1});
+ }
+ await until(async()=>((await cubeVisible())||'').includes('B'));
+ const rear=await evaluate("(()=>{const c=document.querySelector('#guidedCubeCanvas'),r=c.getBoundingClientRect(),[x,y]=JSON.parse(c.dataset.centers).B;return {x:r.left+x*r.width/c.width,y:r.top+y*r.height/c.height}})()");
+ await send('Input.dispatchMouseEvent',{type:'mousePressed',...rear,button:'left',clickCount:1});
+ await send('Input.dispatchMouseEvent',{type:'mouseReleased',...rear,button:'left',clickCount:1});
+ await until(()=>evaluate("!document.querySelector('#guidedCubeCanvas')&&document.querySelector('#guidedCubeThumb')?.dataset.face==='B'"));
+ assert((await guidedPose()).includes('Xanh dương'),'touching the rotated rear face changes the actual scan target');
+ await clickTrusted('[data-manual-command=cube-open]');await clickTrusted('[data-cube-face=F]');
+ await until(()=>evaluate("document.querySelector('#guidedCubeThumb')?.dataset.face==='F'"));
+ assert(await evaluate("document.querySelector('#guidedCubeThumb').dataset.tiles[0]==="+JSON.stringify(guidedFirst[0])),'partial edit was retained across face selection');
+ await clickTrusted('#guidedConfirm');
+
  await evaluate(`(()=>{
   const draw=CanvasRenderingContext2D.prototype.drawImage,im=document.createElement('canvas'),palette=${JSON.stringify(guidedPalette)};let wrong=true,frame=0;
   window.guidedCorrectCenter=()=>{wrong=false};window.restoreGuidedDraw=()=>{CanvasRenderingContext2D.prototype.drawImage=draw};
@@ -1071,6 +1094,8 @@ try{
  await evaluate("window.restoreGuidedDraw()");
  await until(()=>evaluate(`document.querySelector('[data-manual-cell="8"]')?.textContent==='?'`));
  assert(await evaluate("!document.querySelector('#guidedScreen')"),'camera closes after taking the good cells');
+ assert(await evaluate("document.querySelector('#guidedCubeThumb').dataset.face==='F'&&document.querySelector('#guidedCubeThumb').dataset.tiles==="+JSON.stringify(guidedFirst.slice(0,8)+'?')),'3D thumbnail updates the exact scanned face, only the doubtful sticker stays blank');
+
  assert(await evaluate("document.querySelector('.palette').getBoundingClientRect().bottom<innerHeight"),'capture feedback does not push the color palette out of view');
 
  await clickTrusted('[data-manual-color='+guidedFirst[8]+']');await clickTrusted('[data-manual-cell="8"]');

@@ -590,6 +590,17 @@ console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas
  assert(reviewCheckpointValue(raw,1000)&&!reviewCheckpointValue({...raw,aligned:'FF'},1000)&&!reviewCheckpointValue({...raw,aligned:'U'},1000),'only fully saved distinct alignments persist');
 }
 console.log('Guided camera: temporal vote, no bad center, no overwrites, exact orientation anchors');
+{
+ for(const yaw of [-179,-144,-85,-34,0,34,88,145,179])for(const pitch of [-70,-34,0,36,70]){
+  const faces=scanCubeProjection(yaw,pitch);
+  assert(faces.length>=1&&faces.length<=3&&new Set(faces.map(a=>a.face)).size===faces.length,'only camera-facing cube panels are projected');
+  for(const f of faces)assert(f.tiles.length===9&&f.points.flat().every(n=>n>0&&n<360)&&scanCubeHit(faces,...f.center)===f.face,'each visible square has an exact clickable region');
+ }
+ assert(scanCubeHit(scanCubeProjection(0,0),180,180)==='F'&&scanCubeHit(scanCubeProjection(180,0),180,180)==='B','turning 180 degrees selects the opposing physical face');
+ assert(scanCubeHit(scanCubeProjection(34,-34),0,0)===null,'outside the cube never selects a face');
+}
+console.log('Scan cube picker geometry: visible face hit-testing, full tilt and all sides');
+
 
 }
 {
