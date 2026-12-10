@@ -987,6 +987,30 @@ try{
  assert((await readRecall()).at==='0'&&(await readRecall()).colors===initialRecall.colors,'retry resets the exact same practice puzzle');
  console.log('Four-beat recall: wrong answer leaves cube unchanged, optional hint, exact four-turn solve, reset.');
 
+ // Verify the same finish reaches DOM 3D, the input canvas, and the video mesh.
+ const styleName='rubic-soft-gloss-v1';
+ await clickTrusted('nav [data-action=practice]');
+ await clickTrusted('[data-training-case]');
+ await until(()=>evaluate("document.querySelector('.scene .cube')?.dataset.cubeStyle==='rubic-soft-gloss-v1'"));
+ assert(await evaluate("getComputedStyle(document.querySelector('.scene .sticker'),'::after').backgroundImage.includes('linear-gradient')"),'practice keeps its original geometry and applies the new finish to actual sticker caps');
+ await evaluate("location.hash='solve'");
+ await until(()=>evaluate("document.querySelector('.scene .cube')?.dataset.cubeStyle==='rubic-soft-gloss-v1'"));
+ const styleCheck=()=>evaluate(`(()=>{
+  const can=document.querySelector('#entryCube'),ctx=can.getContext('2d'),p=JSON.parse(can.dataset.tileCenters)[4],a=ctx.getImageData(Math.round(p[0]-4),Math.round(p[1]-3),1,1).data,b=ctx.getImageData(Math.round(p[0]+4),Math.round(p[1]+3),1,1).data;
+  return [can.dataset.cubeStyle,a[1],b[1],a[0],b[0]];
+ })()`);
+ await evaluate("localStorage.removeItem('rubic-manual-colors-v1-3');localStorage.removeItem('rubic-scan-review-v1')");
+ const lensUrl=new URL(target.href);lensUrl.searchParams.set('cubeFinishQA','fresh');lensUrl.hash='scan';
+ await send('Page.navigate',{url:lensUrl.href});
+ await until(()=>evaluate("document.querySelector('#entryCube')?.dataset.cubeStyle==='rubic-soft-gloss-v1'"));
+ await clickTrusted('[data-paint-face=F]');
+ const shade=await styleCheck();
+ assert(shade[0]===styleName&&shade[1]>shade[3]+40&&shade[2]>shade[4]+40&&Math.abs(shade[1]-shade[2])>3,'the actual green cap remains green and varies across the glossy highlight: '+shade);
+ await evaluate("location.hash='video-lessons/white-check-a'");
+ await clickTrusted('.video-library-link [data-error-id=white-check-a]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')&&document.querySelector('#videoCanvas')?.dataset.cubeStyle==='rubic-soft-gloss-v1'"));
+ assert(await evaluate("document.querySelector('#videoCanvas').dataset.cubeRenderer==='webgl'"),'same finish reaches actual WebGL video, not a thumbnail');
+ console.log('Glossy 3D material: actual CSS practice/solver, manual capture-free canvas and WebGL lesson share the profile; cap highlights preserve hue.');
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
