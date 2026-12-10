@@ -600,6 +600,15 @@ console.log('Guided camera: temporal vote, no bad center, no overwrites, exact o
  assert(scanCubeHit(scanCubeProjection(34,-34),0,0)===null,'outside the cube never selects a face');
 }
 console.log('Scan cube picker geometry: visible face hit-testing, full tilt and all sides');
+{
+ assert(guidedSolidFill(scanDraft({}),'F','????F????')==='FFFFFFFFF','explicit solid fill replaces eight inputs');
+ assert(guidedSolidFill(scanDraft({}),'F','F???F?FF?')==='FFFFFFFFF','keeps already measured matching cells');
+ assert(guidedSolidFill(scanDraft({}),'F','R???F????')===null,'never overwrite a different existing color on the face');
+ assert(guidedSolidFill(scanDraft({U:'F???U????'}),'F','????F????')===null,'refuse to exceed nine when color already sits on another face');
+ assert(guidedSolidFill(scanDraft({}),'FF','????F????')===null&&guidedSolidFill(scanDraft({}),'F','FFFFFFFFF')===null,'only a real incomplete face can be filled');
+}
+console.log('Guided solid face: explicit fill only, known colors preserved, nine-color limit');
+
 
 
 }

@@ -1110,6 +1110,29 @@ try{
  await clickTrusted('[data-action=validate]');
  await until(()=>evaluate("location.hash==='#solve'&&!!document.querySelector('#solveCount')"));
  console.log('Guided scan: actual camera draw, wrong center rejected, unstable cell blank, auto-next, exact 54 and no orientation guessing.');
+
+ // A real R scramble leaves the red face solid. Enter it in one action and
+ // ensure the 3D preview and saved states reflect the intended, real puzzle.
+ await evaluate("localStorage.removeItem('rubic-scan-review-v1');location.hash='scan'");
+ await clickTrusted('.scan-note [data-action=guided-scan]');
+ await clickTrusted('[data-manual-command=cube-open]');
+ await clickTrusted('[data-cube-face=R]');
+ await until(()=>evaluate("document.querySelector('#guidedCubeThumb')?.dataset.face==='R'"));
+ const solidBtn='[data-manual-command=solid-fill]';
+ await until(()=>evaluate("document.querySelector('[data-manual-command=solid-fill]')?.textContent.includes('đỏ')"));
+ await clickTrusted(solidBtn);
+ assert(await evaluate("document.querySelector('#guidedCubeThumb').dataset.tiles==='RRRRRRRRR'&&!localStorage.getItem('rubic-scan-review-v1')"),'eight claimed stickers arrive only in the current draft before saving');
+ await clickTrusted('[data-manual-command=solid-undo]');
+ assert(await evaluate("document.querySelector('#guidedCubeThumb').dataset.tiles==='????R????'"),'undo reinstates exactly the original blank cells');
+ await clickTrusted('[data-manual-color=F]');
+ await clickTrusted('[data-manual-cell="0"]');
+ assert(await evaluate("!document.querySelector('[data-manual-command=solid-fill]')"),'mixed existing color stops bulk entry');
+ await clickTrusted('[data-manual-command=clear]');
+ await clickTrusted(solidBtn);
+ await clickTrusted('[data-manual-command=save]');
+ await until(()=>evaluate("document.querySelector('#guidedCubeThumb')?.dataset.face==='B'"));
+ assert(await evaluate("(()=>{const v=JSON.parse(localStorage.getItem('rubic-scan-review-v1'));return v.aligned==='R'&&v.colors.slice(9,18)==='RRRRRRRRR'&&v.colors.split('R').length===10})()"),'one solid red face persisted, automatic next remains correct with exactly nine red stickers');
+ console.log('Solid-face entry: eight taps to one, undo works, mixed colors protected, saved red face goes straight to blue.');
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
