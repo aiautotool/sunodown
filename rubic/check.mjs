@@ -675,6 +675,18 @@ console.log('Guided solid face: explicit fill only, known colors preserved, nine
  assert(same(dirs,['0,-1','-1,0','0,1','1,0'])&&same(VIDEO_RHYTHM.map(b=>b.cue),['Lên','Qua trái','Xuống','Về phải']),'physical front-edge direction matches every caption');
  assert(nxApply(3,nxSolved(3),Array.from({length:6},()=>snap.moves).flat())===nxSolved(3),'six repeats on a solved cube really return it to its starting state');
 }
+
+{
+ const snap=videoClassicSnapshot(VIDEO_RHYTHM_ID);
+ const wrong=rhythmRecallResult(snap,0,'U');
+ assert(!wrong.ok&&wrong.at===0&&wrong.colors===snap.start,'a wrong pick never turns the practice cube');
+ for(let i=0;i<4;i++){
+  const a=rhythmRecallResult(snap,i,snap.moves[i]);
+  assert(a.ok&&a.at===i+1&&a.colors===nxTurn(3,snap.states[i],snap.moves[i]),'correct pick applies exactly one physical layer turn');
+ }
+ assert(!rhythmRecallResult(snap,0,'L')&&!rhythmRecallResult(snap,4,'R'),'invalid and completed moves do nothing');
+}
+console.log('Rhythm recall: exactly four chosen moves, wrong pick preserves state');
 const shelf=videoClassicCards();
 assert(shelf.length===15&&new Set(shelf.map(c=>c[0])).size===15,'fifteen distinct classics');
 for(const card of shelf){

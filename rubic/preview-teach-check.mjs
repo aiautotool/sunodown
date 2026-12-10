@@ -1133,6 +1133,30 @@ try{
  await until(()=>evaluate("document.querySelector('#guidedCubeThumb')?.dataset.face==='B'"));
  assert(await evaluate("(()=>{const v=JSON.parse(localStorage.getItem('rubic-scan-review-v1'));return v.aligned==='R'&&v.colors.slice(9,18)==='RRRRRRRRR'&&v.colors.split('R').length===10})()"),'one solid red face persisted, automatic next remains correct with exactly nine red stickers');
  console.log('Solid-face entry: eight taps to one, undo works, mixed colors protected, saved red face goes straight to blue.');
+
+ await evaluate("location.hash='video-lessons/right-hand-four'");
+ await until(()=>evaluate(`!!document.querySelector('.video-library-link a[href="#rhythm-drill"]')`));
+ await evaluate(`document.querySelector('.video-library-link a[href="#rhythm-drill"]').click()`);
+ await until(()=>evaluate("document.querySelector('#rhythmRecall')?.dataset.step==='0'"));
+ const readRecall=()=>evaluate(`(()=>{const p=document.querySelector('#rhythmRecall');return {at:p.dataset.step,colors:document.querySelector('#rhythmRecallCube').dataset.colors,text:document.querySelector('#rhythmRecallFeedback').textContent}})()`);
+ const initialRecall=await readRecall();
+ assert(await evaluate("(()=>{const nav=document.querySelector('nav').getBoundingClientRect(),choice=document.querySelector('.rhythm-drill-choices').getBoundingClientRect();return choice.height>=44&&choice.bottom<=nav.top})()"),'all four targets are visible above phone navigation');
+
+ assert(initialRecall.text.includes('được ẩn')&&initialRecall.colors.length===54,'starts without the formula on the actual source cube');
+ await clickTrusted('[data-rhythm-answer=U]');
+ assert((await readRecall()).colors===initialRecall.colors&&(await readRecall()).at==='0'&&(await readRecall()).text.includes('vẫn giữ nguyên'),'wrong first pick never turns the cube');
+ await clickTrusted('[data-rhythm-command=hint]');
+ assert((await readRecall()).text.includes('tầng phải lên')&&(await readRecall()).colors===initialRecall.colors,'optional physical hint, not an automatic turn');
+ for(const [i,move] of ['R','U',"R'","U'"].entries()){
+  const before=await readRecall();
+  await clickTrusted('[data-rhythm-answer='+JSON.stringify(move)+']');
+  await until(async()=>(await readRecall()).at===String(i+1),5000);
+  assert((await readRecall()).colors!==before.colors,'one correct step animates the actual cube');
+ }
+ assert((await readRecall()).colors==='UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB','whole real puzzle solved exactly after four answers');
+ await clickTrusted('[data-rhythm-command=restart]');
+ assert((await readRecall()).at==='0'&&(await readRecall()).colors===initialRecall.colors,'retry resets the exact same practice puzzle');
+ console.log('Four-beat recall: wrong answer leaves cube unchanged, optional hint, exact four-turn solve, reset.');
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
