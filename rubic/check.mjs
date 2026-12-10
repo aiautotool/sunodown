@@ -558,6 +558,17 @@ console.log('White corners: a legal three-corner cycle is white on top but not i
 console.log('Middle edge: source colors, target, lesson timing and declared chapter state verified');
 
 {
+ const timeline=videoTimeline(videoClassicSnapshot('middle-right'));
+ const moving=timeline.scenes.find(s=>s.kind==='move'&&s.viewDuration>0),holding=timeline.scenes.find(s=>s.kind==='guide');
+ assert(moving&&holding,'test with actual emitted audio and camera movements');
+ const align=videoAt(timeline,moving.start+.1),turn=videoAt(timeline,moving.start+moving.viewDuration+.1),guide=videoAt(timeline,holding.start+.1);
+ assert(align.aligning&&videoCaptionFor(align).includes('Chỉ đổi cách cầm khối')&&!videoCaptionFor(align).includes(turn.scene.speech),'during camera repositioning do not tell learner to turn early');
+ assert(videoCaptionFor(turn)===turn.scene.speech&&videoCaptionFor(guide)===guide.scene.speech,'turn and guide captions use the same current narrator text');
+}
+console.log('Video captions: actual scene text, with safe guidance while changing camera angles');
+
+
+{
  for(const [id,answer] of [['middle','Khe trái'],['middle-right','Khe phải']]){
   const base=videoClassicSnapshot(id),snapshot={...base,story:2},timeline=videoTimeline(snapshot);
   const q=timeline.scenes.filter(s=>s.quizCard?.kind==='middle-slot');

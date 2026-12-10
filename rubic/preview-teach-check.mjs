@@ -138,6 +138,22 @@ try{
  await clickTrusted('[data-classic-id=middle]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
  if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
+
+ assert(await evaluate("document.querySelector('#vtCaptionPanel').hidden&&document.querySelector('#vtCaptionToggle').getAttribute('aria-pressed')==='false'"),'text captions are opt-in');
+ await clickTrusted('#vtCaptionToggle');
+ assert(await evaluate("!document.querySelector('#vtCaptionPanel').hidden&&document.querySelector('#vtCaptionToggle').getAttribute('aria-pressed')==='true'&&document.querySelector('#vtCaptionLine').getAttribute('aria-live')==='polite'"),'text is visible and accessible');
+ await clickTrusted('#vtMute');
+ const captionTest=await evaluate(`(()=>{
+  const p=document.querySelector('#vtCaptionPanel'),line=document.querySelector('#vtCaptionLine'),seek=document.querySelector('#vtSeek'),sel=document.querySelector('#vtChapters'),canvas=document.querySelector('#videoCanvas');
+  seek.value=0;seek.dispatchEvent(new Event('input',{bubbles:true}));const intro=line.textContent;
+  sel.value='middle';sel.dispatchEvent(new Event('change',{bubbles:true}));const chapter=line.textContent;
+  const font=parseFloat(getComputedStyle(line).fontSize),bounds=p.getBoundingClientRect(),video=canvas.getBoundingClientRect(),toggle=document.querySelector('#vtCaptionToggle').getBoundingClientRect();
+  return {intro,chapter,font,y:bounds.top,videoBottom:video.bottom,videoHeight:video.height,right:bounds.right,toggleWidth:toggle.width,transport:document.querySelector('.vt-transport').getBoundingClientRect().bottom,saved:localStorage.getItem('rubic-video-caption-text')};
+ })()`);
+ assert(captionTest.intro.includes('Tầng trắng đã xong rồi')&&captionTest.chapter!==captionTest.intro&&captionTest.chapter.toLowerCase().includes('tầng giữa'),'caption follows exact seek position while muted');
+ assert(captionTest.font>=16&&captionTest.videoHeight>130&&captionTest.transport<=600&&captionTest.y>=captionTest.videoBottom&&captionTest.right<=390&&captionTest.toggleWidth>=44&&captionTest.saved==='on','caption and playback controls fit around a visible 3D video on a phone '+JSON.stringify(captionTest));
+ await clickTrusted('#vtMute');
+
  const mid=await evaluate(`(()=>{
   const p=document.querySelector('#vtChapters'),seek=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas');
   p.value='middle';p.dispatchEvent(new Event('change',{bubbles:true}));
@@ -160,6 +176,12 @@ try{
  await clickTrusted('[data-classic-id=middle-right]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
  if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
+
+ assert(await evaluate("!document.querySelector('#vtCaptionPanel').hidden&&document.querySelector('#vtCaptionLine').textContent.length>30"),'the selection follows to another video');
+ await clickTrusted('#vtCaptionToggle');
+ assert(await evaluate("document.querySelector('#vtCaptionPanel').hidden&&localStorage.getItem('rubic-video-caption-text')==='off'"),'turning captions off restores more space and persists');
+ console.log('Video captions: text follows chapter seek when muted, stays visibly below 3D, persists across lessons and can be turned off');
+
  const mirror=await evaluate(`(()=>{
   const p=document.querySelector('#vtChapters'),seek=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas');
   p.value='middle';p.dispatchEvent(new Event('change',{bubbles:true}));
