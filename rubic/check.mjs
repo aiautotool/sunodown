@@ -506,6 +506,21 @@ for(const a of [...TEACH_FISH,...TEACH_ANTI])lessonCases.push(apply(solved(),inv
 const lessonSeen=new Set();
 const formulaKinds=new Set();
 const formulaEntryCases=new Set(),formulaResultCases=new Set();
+for(const j of [3,4,5,6,11,12,13,14]){
+ const moves=TEACH_PLL[j],start=apply(solved(),inverse(moves)),route=teachBeginner(start);
+ const snap={...videoSnapshot(3,toFacelets(start),route.moves),chapters:route.chapters,formulaStudy:true};
+ const part=teachStudyParts(snap).find(x=>x.code==='pll-u'),timeline=videoTimeline(snap,{},true);
+ const scene=timeline.scenes.find(x=>x.key==='study-pll-u'),turn=timeline.scenes.find(x=>x.studyPart===scene.studyPart&&x.kind==='move'),motion=part.pllMotion;
+ const before=fromFacelets(snap.states[part.first]),after=fromFacelets(snap.states[part.end]);
+ assert(motion.cycle.length===3&&motion.fixed.from===motion.fixed.to,'mirrored PLL U examples show exactly one actual fixed slot');
+ for(const k of [...motion.cycle,motion.fixed])assert(before.ep[ec.indexOf('D'+k.from)]===after.ep[ec.indexOf('D'+k.to)],'each arrow tracks physical edge identity, including held edge');
+ assert(videoPllStudyFrame(videoAt(timeline,scene.start+scene.viewDuration+.02))&&videoPllStudyFrame(videoAt(timeline,turn.start+turn.turnStart+.2))===null,'recognition cue never persists through a layer turn');
+ if(j===3||j===11)assert(motion.cycle.map(p=>p.from+p.to).join(',')===(j===3?'FL,LR,RF':'FR,RL,LF'),'opposite U variants have opposite arrows and same fixed B');
+}
+{
+ const before=toFacelets(apply(solved(),inverse(TEACH_PLL[7]))),after=toFacelets(solved());
+ assert(videoPllStudyMotion(before,after)===null,'T permutation never gets three-edge arrows');
+}
 for (const [j,moves] of TEACH_MIDDLE.slice(3,11).entries()){
  const c=apply(solved(),inverse(moves)),route=teachBeginner(c);
  const snap={...videoSnapshot(3,toFacelets(c),route.moves),chapters:route.chapters,formulaStudy:true};

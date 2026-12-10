@@ -1107,6 +1107,23 @@ try{
   assert(cue.swatches.includes('37,199,126')&&cue.swatches.includes(other),'actual sticker colors rendered at formula entry: '+JSON.stringify(cue));
  }
  console.log('Imported middle edge: verified left and right title, exact target, and physical grip; color swatches agree in the video canvas.');
+
+ for(const [side,expected,secondColor,colors] of [
+  ['a','FL,LR,RF','255,150,60','UUUUUUUUURRRRRRRFRFFFFFFFLFDDDDDDDDDLLLLLLLRLBBBBBBBBB'],
+  ['b','FR,RL,LF','243,75,88','UUUUUUUUURRRRRRRLRFFFFFFFRFDDDDDDDDDLLLLLLLFLBBBBBBBBB']
+ ]){
+  const url=new URL(target.href);url.searchParams.set('pllStudyQA',side);url.hash='scan';
+  await evaluate("localStorage.setItem('rubic-manual-colors-v1-3',"+JSON.stringify(JSON.stringify({colors,face:'F'}))+")");
+  await send('Page.navigate',{url:url.href});
+  await until(()=>evaluate("document.querySelector('[data-action=validate-teach]')?.disabled===false"));
+  await clickTrusted('[data-action=validate-teach]');
+  await until(()=>evaluate("!document.querySelector('#vtExportLite')?.disabled&&document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"),30000);
+  const card=await findPart('last-permutation','pll-u');
+  const cue=await evaluate("(()=>{const c=document.querySelector('#videoCanvas'),d=c.dataset,g=c.getContext('2d');return {marker:d.pllStudy,cycle:d.pllStudyCycle,fixed:d.pllStudyFixed,text:document.querySelector('#vtFormulaPose').textContent,swatches:[74,168,526].map(x=>Array.from(g.getImageData(x,775,1,1).data).slice(0,3).join(','))}})()");
+  assert(card.title.includes('ba cạnh')&&cue.marker==='rubic-pll-motion-v1'&&cue.cycle===expected&&cue.fixed==='B'&&cue.text.includes('xanh dương đứng yên'),'actual imported PLL arrows in both directions: '+JSON.stringify(cue));
+  assert(cue.swatches.join('|')==='37,199,126|'+secondColor+'|66,125,245','matching center swatches drawn in the video: '+JSON.stringify(cue));
+ }
+ console.log('Imported PLL: both opposite cycles reflect exact physical slots and the same stationary edge.');
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}

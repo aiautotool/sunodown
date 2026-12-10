@@ -1697,6 +1697,29 @@ function videoPllSides(state){
  });
  return {rows,matching:rows.filter(r=>r.match).length};
 }
+const VIDEO_PLL_MOTION='rubic-pll-motion-v1';
+// Read the actual edge permutation of this chunk; center labels are positions, not guesses from the solve string.
+function videoPllStudyMotion(before,after){
+ if(!videoPllSides(before)||!videoPllSides(after))return null;
+ const a=fromFacelets(before),b=fromFacelets(after);
+ if(a.cp.some((p,i)=>p!==b.cp[i])||a.co.some((v,i)=>v!==b.co[i])||a.eo.some((v,i)=>v!==b.eo[i])||
+    a.ep.some((p,i)=>!TEACH_DOWN.includes(i)&&p!==b.ep[i]))return null;
+ const rows=videoPllSides(before).rows;
+ const pairs=rows.map(row=>{
+  const at=ec.indexOf('D'+row.face),next=b.ep.indexOf(a.ep[at]);
+  return {from:row.face,to:TEACH_DOWN.includes(next)?ec[next][1]:null,sticker:row.stickers[1]};
+ });
+ const stationary=pairs.filter(p=>p.from===p.to);
+ if(pairs.some(p=>!p.to)||stationary.length!==1)return null;
+ const moving=pairs.filter(p=>p.from!==p.to),next=moving.find(p=>p.from===moving[0].to),last=moving.find(p=>p.from===next?.to);
+ if(!next||!last||last.to!==moving[0].from||new Set([moving[0],next,last]).size!==3)return null;
+ return {fixed:stationary[0],cycle:[moving[0],next,last]};
+}
+function videoPllStudyFrame(frame){
+ const s=frame.scene,p=s.studyPart;
+ if(!p?.pllMotion||s.index!==p.first||s.quiz||frame.aligning)return null;
+ return (s.kind==='move'?frame.ready:s.kind==='guide'&&s.key==='study-pll-u')?p.pllMotion:null;
+}
 function videoPllUCycle(state){
  const rows=videoPllSides(state)?.rows;
  if(!rows||rows.filter(r=>r.match).map(r=>r.face).join('')!=='B'||!rows.every(r=>r.stickers[0]===r.center&&r.stickers[2]===r.center))return null;
@@ -2010,7 +2033,7 @@ function teachStudyParts(snapshot){
    const first=i,end=i+seq.length;i=end;
    if(!same(seq,snapshot.moves.slice(first,end)))return [];
    const before=snapshot.states[first],after=snapshot.states[end];
-   let code='',name='',when='',goal='';
+   let code='',name='',when='',goal='',pllMotion=null;
    if(ch.id==='white-cross'){
     name='Dựng dấu cộng trắng';when='Tìm cạnh trắng. Màu còn lại của viên cạnh phải gặp tâm bên cùng màu.';goal='Dấu cộng chỉ đúng khi cả bốn màu bên khớp tâm.';
    }else if(seq.length===1){
@@ -2054,13 +2077,15 @@ function teachStudyParts(snapshot){
     const j=TEACH_PLL.findIndex(x=>same(x,seq));
     const edge=(j-3)%8<4;
     code=edge?'pll-u':'pll-t';name=edge?'Hoán vị ba cạnh':'Hoán vị chữ T';
-    when='Mặt vàng đã kín nhưng màu ở bên hông chưa khớp tâm.';goal=edge?'Xem ba cạnh đổi chỗ, không đổi hướng mặt vàng.':'Xem cặp góc và cặp cạnh được đổi vị trí.';
+    if(edge)pllMotion=videoPllStudyMotion(before,after);
+    when=pllMotion?'Nhìn hàng bên: cạnh ở mặt '+LABELS[pllMotion.fixed.from].toLowerCase()+' đứng yên trong cụm này. Ba cạnh còn lại đi theo mũi tên.':'Mặt vàng đã kín nhưng màu ở bên hông chưa khớp tâm.';
+    goal=edge?'Xem ba cạnh đổi chỗ, không đổi hướng mặt vàng.':'Xem cặp góc và cặp cạnh được đổi vị trí.';
    }
    if(!name){name='Nước chuẩn bị';when='Đưa khối về đúng mẫu tiếp theo.';goal='Không gán tên công thức khi chưa khớp mẫu.';}
    const prev=parts.at(-1);
    if(!code&&prev&&!prev.code&&prev.stage===ch.id&&prev.name===name&&prev.moves.length+seq.length<=6){
     prev.end=end;prev.moves.push(...seq);
-   }else parts.push({stage:ch.id,first,end,code,name,when,goal,moves:[...seq]});
+   }else parts.push({stage:ch.id,first,end,code,name,when,goal,moves:[...seq],...(pllMotion?{pllMotion}:{})});
   }
   if(i!==ch.end)return [];
  }
@@ -3821,6 +3846,21 @@ function vtDrawFormulaResult(c,result){
  }
  vtText(c,'→',330,769,30,'#8fdfd8','850','center');
 }
+function vtDrawPllStudy(c,motion){
+ const chip=(p,x,y,fixed)=>{
+  vtRound(c,x,y,145,37,9,fixed?'#27454e':'#223d52');
+  vtRound(c,x+8,y+9,18,18,4,COLORS[p.from]);
+  vtText(c,p.from,x+34,y+18,16,'#eff7fb','800');
+  vtText(c,fixed?'ĐỨNG YÊN':'→',x+77,y+18,fixed?11:18,'#a4e8df','800','center');
+  if(!fixed){
+   vtRound(c,x+102,y+9,18,18,4,COLORS[p.to]);
+   vtText(c,p.to,x+128,y+18,16,'#eff7fb','800');
+  }
+ };
+ vtText(c,'BA CẠNH ĐỔI CHỖ · Ô CHỈ MÀU TÂM',60,743,16,'#e4f0f6','800');
+ for(const [i,p] of motion.cycle.entries())chip(p,58+i*151,758,false);
+ chip(motion.fixed,511,758,true);
+}
 function vtDraw(canvas,time,project=vt,recording=false){
  if(!canvas||!project)return;const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,scale=w/720;const frame=videoAt(project.timeline,time),{scene:s,local,progress,step,aligning}=frame,n=project.snapshot.n,m=s.kind==='move'?s.m:null,pose=videoPose(frame);
  const comparing=!recording&&(project.practice?.phase==='compare'||project.practice?.repeat?.stage==='settled')&&project.practice.scene===s
@@ -3858,6 +3898,10 @@ function vtDraw(canvas,time,project=vt,recording=false){
  const middle=studyEdge||(s.middleEdge&&!aligning&&!comparing?s.middleEdge:null);
  canvas.dataset.middleEntry=studyEdge?VIDEO_MIDDLE_ENTRY:'';
  const middleGuess=quizBeat?.phase==='question'&&!aligning&&!comparing?s.middleGuess:null;
+ const pllMotion=!comparing&&!project.errorTrial?videoPllStudyFrame(frame):null;
+ canvas.dataset.pllStudy=pllMotion?VIDEO_PLL_MOTION:'';
+ canvas.dataset.pllStudyCycle=pllMotion?.cycle.map(p=>p.from+p.to).join(',')||'';
+ canvas.dataset.pllStudyFixed=pllMotion?.fixed.from||'';
  const pll=s.pllSides&&!aligning&&!comparing?s.pllSides:null;
  const whiteCorners=s.whiteCorners&&!aligning&&!comparing?s.whiteCorners:null;
  canvas.dataset.whiteCornerMatches=whiteCorners?whiteCorners.matching+'/4':'';
@@ -4131,6 +4175,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
   vtText(c,(focus?'Tìm tâm '+LABELS[focus.color].toLowerCase()+' · ':'')+'Chưa xoay tầng',360,784,19,'#e5f3fa','700','center');
  }
  else if(aligning){vtWrap(c,pose.guide,64,736,590,23,30,2);}
+ else if(pllMotion){vtDrawPllStudy(c,pllMotion);}
  else if(entryCue){vtDrawFormulaEntry(c,entryCue,studyHidden?null:m);}
  else if(resultCue){vtDrawFormulaResult(c,resultCue);}
  else if(m){vtText(c,m.replace("'","′"),80,769,45,'#73eadf','800');vtText(c,m.endsWith('2')?'180°':m.endsWith("'")?'90° · Ngược chiều':'90° · Theo chiều',660,769,27,'#f5fbff','700','right')}
@@ -4239,8 +4284,9 @@ function vtFormulaUI(frame){
  const box=$('#vtFormulaLesson');if(!box)return;
  const part=frame.scene.studyPart,hidden=!!vt.formulaHidden;
  const entry=videoFormulaEntryCue(frame),pose=$('#vtFormulaPose');
- const edge=videoMiddleEntryFrame(frame);
- const poseText=entry?'Đối chiếu mặt vàng: trên lưới là tâm '+LABELS[entry.above].toLowerCase()+', bên phải là tâm '+LABELS[entry.right].toLowerCase()+'.':edge?'Giữ trắng ở trên, nhìn thẳng tâm '+LABELS[edge.anchor].toLowerCase()+'. Khe nằm bên '+(edge.direction==='left'?'trái':'phải')+' của tâm đó.':'';
+ const edge=videoMiddleEntryFrame(frame),pll=videoPllStudyFrame(frame);
+ const pllText=pll?'Theo các tâm bên: '+[...pll.cycle.map(p=>p.from),pll.cycle[0].from].map(f=>LABELS[f].toLowerCase()).join(' → ')+'. Cạnh ở mặt '+LABELS[pll.fixed.from].toLowerCase()+' đứng yên.':'';
+ const poseText=entry?'Đối chiếu mặt vàng: trên lưới là tâm '+LABELS[entry.above].toLowerCase()+', bên phải là tâm '+LABELS[entry.right].toLowerCase()+'.':edge?'Giữ trắng ở trên, nhìn thẳng tâm '+LABELS[edge.anchor].toLowerCase()+'. Khe nằm bên '+(edge.direction==='left'?'trái':'phải')+' của tâm đó.':pllText;
  if(pose.textContent!==poseText)pose.textContent=poseText;
  pose.hidden=!poseText;
  box.hidden=!part;
