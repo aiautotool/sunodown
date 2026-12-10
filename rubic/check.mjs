@@ -515,6 +515,27 @@ console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas
  assert(!videoYellowCrossResult(null)&&!videoYellowCrossResult(nxSolved(2)),'no fake completion for missing or other sizes');
  assert(!videoTeachPlan(videoClassicSnapshot('fish')).at(-1).yellowCrossResult,'fish ending is separate');
 }
+{
+ for(const [id,half] of [['fish',5],['fish-mirror',1]]){
+  const snap=videoClassicSnapshot(id),ch=snap.chapters[0],tl=videoTimeline({...snap,story:2});
+  const question=tl.scenes.find(s=>s.quizCard);
+  assert(question&&!videoFishFormulaCue(snap,videoAt(tl,question.start)),id+' no formula or half-turn spoiler in the question');
+  for(const scene of tl.scenes.filter(s=>s.kind==='move'||s.kind==='outro')){
+   const cue=videoFishFormulaCue(snap,videoAt(tl,scene.start+.01));
+   assert(same(cue?.moves,ch.formula)&&cue.half===half&&cue.count===7,id+' entire exact formula is stable through every move and final frame');
+  }
+  const other=videoClassicSnapshot('last-permutation');
+  const forged={...snap,moves:other.moves.slice(0,7)};
+  assert(!videoFishFormulaCue(forged,videoAt(tl,tl.total)),id+' rejects unrelated moves');
+ }
+ // Mimic a prior setup and following PLL: neither may enter the seven-cell strip.
+ const fish=videoClassicSnapshot('fish'),prefix=["D","D"],suffix=["R","R'"],f=fish.chapters[0];
+ const combined={...fish,moves:[...prefix,...fish.moves,...suffix],chapters:[{id:'fish-setup',index:0,end:2},{...f,index:2,end:9},{id:'last-permutation',index:9,end:11}]};
+ for(const [index,allowed] of [[1,false],[2,true],[8,true],[9,false],[10,false]]){
+  const cue=videoFishFormulaCue(combined,{scene:{kind:'move',index}});
+  assert(!!cue===allowed&&(!cue||same(cue.moves,f.formula)),'chapter strip is bounded exactly at '+index);
+ }
+}
 const shelf=videoClassicCards();
 assert(shelf.length===10&&new Set(shelf.map(c=>c[0])).size===10,'ten distinct classics');
 for(const card of shelf){

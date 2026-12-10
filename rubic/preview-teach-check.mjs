@@ -804,6 +804,17 @@ try{
  assert(await evaluate("document.querySelector('#vtPllStatus')?.textContent.includes('Không tính các góc')"),'four-edge checkpoint has accessible completion text');
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("!!document.querySelector('[data-classic-id=white-cross]')"));
+ // Last, to avoid priming the audio cache before network assertions above.
+ for(const [lesson,half,name] of [['fish','6','Sune'],['fish-mirror','2','Anti-Sune']]){
+  await evaluate("location.hash='video-lessons';");
+  await clickTrusted('[data-classic-id='+lesson+']');
+  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+  await evaluate("(()=>{const e=document.querySelector('#vtSeek');e.value=Number(e.max)-.3;e.dispatchEvent(new Event('input',{bubbles:true}))})()");
+  await until(()=>evaluate("document.querySelector('#videoCanvas')?.dataset.fishHalf==="+JSON.stringify(half)));
+  assert(await evaluate("(()=>{const c=document.querySelector('#videoCanvas'),m=c.dataset.fishFormula.split(' '),s=document.querySelector('#vtPllStatus');return m.length===7&&m[Number(c.dataset.fishHalf)-1]==='D2'&&s.textContent.startsWith("+JSON.stringify(name)+")})()"),'exact seven moves and accessible half-turn checkpoint for '+lesson);
+  await clickTrusted('[data-vt=back]');
+  await until(()=>evaluate("!!document.querySelector('[data-classic-id=white-cross]')"));
+ }
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
