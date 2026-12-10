@@ -96,13 +96,13 @@ try{
 
  const lessonLengths=()=>evaluate("[...document.querySelectorAll('.video-lesson-tile')].map(e=>[e.dataset.classicId||e.dataset.errorId,Number(e.dataset.lessonMoves),e.querySelector('.video-lesson-length').textContent])");
  const allLengths=await lessonLengths();
- assert(allLengths.length===13&&allLengths.every(([id,n,label])=>n>=1&&label===n+' nước xoay'),'all thirteen real lesson lengths are visible and valid');
+ assert(allLengths.length===14&&allLengths.every(([id,n,label])=>n>=1&&label===n+' nước xoay'),'all fourteen real lesson lengths are visible and valid');
  assert(allLengths.some(([id,n])=>id==='white-check-a'&&n===1)&&allLengths.some(([id,n])=>id==='yellow-l-orient'&&n===7),'exact unusual one- and seven-move lesson lengths');
  await clickTrusted('[data-show-short=true]');
  const shortLengths=await lessonLengths();
  assert(JSON.stringify(shortLengths)===JSON.stringify(allLengths.filter(([,n])=>n<=4)),'short mode preserves the correct groups and filters every lesson');
  assert(shortLengths.some(([id])=>id==='white-cross')&&shortLengths.some(([id])=>id==='white-layer')&&shortLengths.length<allLengths.length,'short mode includes first beginner foundations but not full library '+JSON.stringify(shortLengths));
- assert(await evaluate("document.activeElement.dataset.showShort==='true'&&document.activeElement.getAttribute('aria-pressed')==='true'&&document.querySelector('#videoLengthCount').textContent.includes('/ 13 bài')"),'filter remains focused and announces result');
+ assert(await evaluate("document.activeElement.dataset.showShort==='true'&&document.activeElement.getAttribute('aria-pressed')==='true'&&document.querySelector('#videoLengthCount').textContent.includes('/ 14 bài')"),'filter remains focused and announces result');
  await clickTrusted('[data-show-short=false]');
  assert(JSON.stringify(await lessonLengths())===JSON.stringify(allLengths),'all mode restores original curriculum order');
  console.log('Video library lengths: '+JSON.stringify(allLengths.map(x=>x.slice(0,2)))+'; exact short filter, accessible state and curriculum order verified');
@@ -908,6 +908,20 @@ try{
   await clickTrusted('[data-vt=back]');
   await until(()=>evaluate("!!document.querySelector('[data-classic-id=white-cross]')"));
  }
+
+ await evaluate("location.hash='video-lessons/white-corners-wrong'");
+ await clickTrusted('.video-library-link [data-error-id=white-corners-wrong]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ const cornerErrorData=()=>evaluate("(()=>{const d=document.querySelector('#videoCanvas').dataset;return [d.videoQuiz,d.videoQuizAnswer,d.whiteCornerUp,d.whiteCornerMatches,d.videoView]})()");
+ let cornerBefore=await cornerErrorData();
+ assert(cornerBefore[0]==='question'&&!cornerBefore[1]&&!cornerBefore[3],'wrong white corners held out of quiz overlay');
+ await clickTrusted('[data-vt=next]');
+ let cornerReveal=await cornerErrorData();
+ assert(cornerReveal[0]==='reveal'&&cornerReveal[1]==='1/4'&&cornerReveal[2]==='4/4'&&cornerReveal[3]==='1/4'&&cornerReveal[4]===cornerBefore[4],'same view, four white-up but only one correct');
+ await evaluate("(()=>{const e=document.querySelector('#vtSeek');e.value=Number(e.max)-.3;e.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await until(()=>evaluate("document.querySelector('#videoCanvas')?.dataset.whiteCornerMatches==='4/4'"));
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("location.hash==='#video-lessons/white-corners-wrong'"));
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}

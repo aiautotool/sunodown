@@ -568,6 +568,16 @@ console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas
  for(const mode of ['single','corner','smart','live'])assert(scanManualColors(mode,{smart:newScan()})===scanDraft({}),mode+' no-shot fallback');
  assert(firstManualFace(scanDraft({D:'D???D????'}))==='D'&&firstManualFace(scanDraft({}))==='U','partial later face chosen before untouched white face');
 }
+{
+ const snap=videoErrorSnapshot(VIDEO_WHITE_CORNER_ID),tl=videoTimeline(snap),plan=videoTeachPlan(snap);
+ assert(snap.moves.length===9&&snap.states.at(-1)===nxSolved(3)&&snap.start.slice(0,9)==='UUUUUUUUU','legal nine-turn correction starts from a deceptively white face');
+ assert(videoWhiteCrossConfirmed(snap.start)&&videoWhiteCornerCheck(snap.start).matching===1,'only one white corner is in the correct slot');
+ assert(videoErrorCards().includes(VIDEO_WHITE_CORNER_CARD)&&toFacelets(videoErrorCardCube(VIDEO_WHITE_CORNER_CARD))===snap.start,'library and share select actual sample');
+ const intro=tl.scenes[0],question=videoQuizPresentation(intro,intro.length-1.5),after=plan.find(s=>s.quizAnswer);
+ assert(question.countdown===2&&question.shownAnswer===''&&!intro.whiteCorners,'countdown neither labels wrong corners nor reveals the tally');
+ assert(after.quizAnswer.answer==='1/4'&&after.whiteCorners.matching===1&&plan.at(-1).whiteCorners.matching===4,'real before/after checks from the same puzzle');
+ assert(plan.every(scene=>videoVoiceBank()[scene.key]?.text===scene.speech),'all audio clips exist');
+}
 const shelf=videoClassicCards();
 assert(shelf.length===10&&new Set(shelf.map(c=>c[0])).size===10,'ten distinct classics');
 for(const card of shelf){
