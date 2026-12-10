@@ -1031,7 +1031,11 @@ try{
  assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 4/4'&&!document.querySelector('#videoCanvas').dataset.rhythmBeat"),'all four legal moves finish once without stale active word');
 
  await clickTrusted('[data-vt=back]');
- await evaluate("localStorage.removeItem('rubic-scan-review-v1');location.hash='scan'");
+ // Use a fresh document so earlier fake-camera streams and decoded 3D lessons cannot delay this camera startup.
+ await evaluate("localStorage.removeItem('rubic-scan-review-v1')");
+ const guidedUrl=new URL(target.href);guidedUrl.searchParams.set('guidedQA','fresh');guidedUrl.hash='scan';
+ await send('Page.navigate',{url:guidedUrl.href});
+ await until(()=>evaluate("location.hash==='#scan'&&!!document.querySelector('.scan-note [data-action=guided-scan]')"));
  await clickTrusted('.scan-note [data-action=guided-scan]');
  await until(()=>evaluate("!!document.querySelector('[data-manual-command=guided-open]')"));
  const guidedPose=()=>evaluate("document.querySelector('.guided-pose')?.textContent");
@@ -1057,7 +1061,8 @@ try{
   };
  })()`);
  await clickTrusted('[data-manual-command=guided-open]');
- await until(()=>evaluate("document.querySelector('#guidedScreen video')?.readyState>=2"));
+ await until(()=>evaluate("!!document.querySelector('#guidedScreen video')"),6000).catch(async e=>{throw Error(e.message+' opening guided panel: '+await evaluate("document.querySelector('.manual-entry')?.innerText"))});
+ await until(()=>evaluate("document.querySelector('#guidedScreen video')?.readyState>=2"),25000).catch(async e=>{throw Error(e.message+' starting camera: '+await evaluate("(()=>{const v=document.querySelector('#guidedScreen video');return JSON.stringify({message:document.querySelector('#guidedStatus')?.textContent,state:v?.readyState,stream:v?.srcObject?.active,width:v?.videoWidth})})()"))});
  await sleep(930);
  assert(await evaluate("document.querySelector('[data-manual-command=guided-take]').disabled"),'red center cannot be saved as the front green face');
  await evaluate("window.guidedCorrectCenter()");
