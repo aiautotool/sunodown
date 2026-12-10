@@ -55,6 +55,14 @@ try{
  })()`});
  // Preserve independent coverage of the optional Follow Face mode before testing the new default.
  await send('Page.addScriptToEvaluateOnNewDocument',{source:"try{localStorage.setItem('rubic-guide-camera','follow')}catch{}"});
+
+ await send('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{
+  window.rubicHintAudio=[];
+  const links=new WeakMap(),original=AudioNode.prototype.connect;
+  AudioNode.prototype.connect=function(dest,...args){const list=links.get(this)||[];list.push(dest);links.set(this,list);return original.call(this,dest,...args)};
+  const start=AudioBufferSourceNode.prototype.start;
+  AudioBufferSourceNode.prototype.start=function(...args){const outputs=(links.get(this)||[]).flatMap(k=>(links.get(k)||[]).map(n=>n.constructor.name));window.rubicHintAudio.push({outputs,argc:args.length,seconds:this.buffer?.duration||0});return start.apply(this,args)};
+ })()`});
  await send('Page.navigate',{url:target.href});
  if(process.env.RUBIC_EXPECTED_RELEASE)await until(()=>evaluate("document.querySelector('meta[name=rubic-release]')?.content==="+JSON.stringify(process.env.RUBIC_EXPECTED_RELEASE)),25000);
  await until(()=>evaluate("!!document.querySelector('[data-puzzle-size=\"2\"]')"));
@@ -585,6 +593,24 @@ try{
  assert(!(await readResult()).marker,'no completed result while the sixth rotation is still moving');
  await resultSeek(fishCard.time);
  assert(mp3Responses.filter(r=>r.status===200&&/study-(yellow-cross|sune)\.mp3/.test(r.url)).length===2,'dedicated spoken formula names and usage supplied by real MP3s');
+
+ if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
+ await resultSeek(fishCard.time);
+ const hintState=()=>evaluate("(()=>{const b=document.querySelector('#vtFormulaHint'),t=document.querySelector('#vtFormulaHintText');return {on:b.getAttribute('aria-pressed')==='true',show:!t.hidden,words:t.textContent,step:document.querySelector('#vtStep').textContent,pos:+document.querySelector('#vtSeek').value,h:b.getBoundingClientRect().height,audio:window.rubicHintAudio.at(-1)}})()");
+ const preHint=await hintState();
+ await evaluate("window.rubicHintAudio.length=0");
+ await clickTrusted('#vtFormulaHint');
+ await until(async()=>(await hintState()).audio?.argc===0);
+ let hintAudioCheck=await hintState();
+ assert(hintAudioCheck.on&&hintAudioCheck.show&&hintAudioCheck.words.includes('hai nhịp ngắn, một nhịp dài')&&hintAudioCheck.step===preHint.step&&hintAudioCheck.pos===preHint.pos&&hintAudioCheck.h>=44,'play exact Sune mnemonic without moving the cube or video cursor: '+JSON.stringify(hintAudioCheck));
+ assert(hintAudioCheck.audio.seconds>4&&hintAudioCheck.audio.outputs.join(',')==='GainNode','real decoded voice goes to local monitor only, not a MediaStream recorder: '+JSON.stringify(hintAudioCheck.audio));
+ await clickTrusted('#vtFormulaHint');
+ assert(!(await hintState()).on&&(await hintState()).pos===preHint.pos,'stop leaves exact cursor untouched');
+ await clickTrusted('#vtFormulaHint');
+ await until(async()=>(await hintState()).on);
+ await clickTrusted('[data-vt=next]');
+ assert(!(await hintState()).on&&!((await hintState()).show),'changing the scene cancels the extra voice');
+ await resultSeek(fishCard.time);
  await clickTrusted('#vtFormulaRecall');
  let hiddenFormula=await formulaCard();
  assert(!hiddenFormula.shown&&!hiddenFormula.strip&&hiddenFormula.step===fishCard.step&&hiddenFormula.reason===fishCard.reason,'recall hides both written sequences and keeps the real clue and position');

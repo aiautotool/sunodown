@@ -550,6 +550,10 @@ for(const c of lessonCases){
  const parts=teachStudyParts(snapshot),teachingPlan=videoTeachPlan({...snapshot,formulaStudy:true});
  const study={...snapshot,formulaStudy:true},studyTimeline=videoTimeline(study),review=videoStudyReview(study,studyTimeline);
  const keys=parts.filter(x=>x.code);
+ for(const part of parts){
+  const hint=videoFormulaHintClip(studyTimeline,part);
+  assert(part.code?hint?.key==='study-'+part.code&&hint.speech===voiceBank[hint.key].text&&hint.studyPart?.stage===part.stage:hint===null,'on-demand explanation selects the verified stage recording, never setup');
+ }
  for(const p of parts)if(p.code==='middle-left'||p.code==='middle-right'){
   assert(videoMiddleEntry(snapshot,p,p.first)?.direction===p.code.slice(7),'any left/right name on a scrambled puzzle has a verified edge, slot and correct grip');
  }
