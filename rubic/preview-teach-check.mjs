@@ -1036,6 +1036,9 @@ try{
  await until(()=>evaluate("!!document.querySelector('[data-manual-command=guided-open]')"));
  const guidedPose=()=>evaluate("document.querySelector('.guided-pose')?.textContent");
  assert(await guidedPose()==='Nhìn thẳng: Xanh láPhía trên: TrắngBên phải: Đỏ','front, top and right match the cube orientation');
+ await viewport(390,600);
+ assert(await evaluate("(()=>{const grid=document.querySelector('.manual-grid').getBoundingClientRect(),palette=document.querySelector('.palette').getBoundingClientRect(),picker=document.querySelector('.manual-choose').getBoundingClientRect(),nav=document.querySelector('nav').getBoundingClientRect();return grid.top>0&&grid.bottom<palette.top&&palette.bottom<innerHeight&&nav.height===0&&picker.top>palette.bottom})()"),'color grid and palette fit above navigation; secondary face picker is out of their way');
+
  const guidedColors='UUUUUUBDDLBBLRRDRRDFFDFFRRRFFFDDBDDBFFRLLRLLULLLUBBUBB';
  const guidedFirst=guidedColors.slice(18,27),guidedPalette={U:'#f4f5fa',R:'#f34b58',F:'#25c77e',D:'#f9d34f',L:'#ff963c',B:'#427df5'};
  await evaluate(`(()=>{
