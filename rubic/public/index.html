@@ -1987,6 +1987,16 @@ function videoMiddleEdgeCue(snapshot,ch){
  }
  return null;
 }
+const VIDEO_MIDDLE_ENTRY='rubic-middle-entry-v1';
+function videoMiddleEntry(snapshot,part,index){
+ if(index!==part?.first||part.stage!=='middle'||!['middle-left','middle-right'].includes(part.code))return null;
+ const edge=videoMiddleEdgeCue(snapshot,{id:'middle',index,end:part.end});
+ return edge?.direction&&part.code==='middle-'+edge.direction?edge:null;
+}
+function videoMiddleEntryFrame(frame){
+ const s=frame.scene;
+ return !frame.aligning&&(s.kind==='move'?frame.ready:s.kind==='guide'&&s.key==='study-'+s.studyPart?.code)?s.studyEdge??null:null;
+}
 // The teaching solver returns exact chosen actions. Do not re-segment by
 // guessing substrings of a fast solution: each card must match its actual state.
 function teachStudyParts(snapshot){
@@ -2012,8 +2022,11 @@ function teachStudyParts(snapshot){
     const undo=dir<0&&member(TEACH_MIDDLE.slice(11),seq);
     if(dir>=0||undo){
      const edge=videoMiddleEdgeCue(snapshot,{id:'middle',index:first,end});
-     code=undo?'middle-inverse':dir<4?'middle-right':'middle-left';
-     name=undo?'Đảo cụm chèn cạnh':dir<4?'Chèn cạnh sang phải':'Chèn cạnh sang trái';
+     // The teaching sequences are mirrored onto D. From the white-up view,
+     // their physical left/right is reversed relative to the original U names.
+     const direction=dir<0?null:dir<4?'left':'right';
+     code=undo?'middle-inverse':'middle-'+direction;
+     name=undo?'Đảo cụm chèn cạnh':'Chèn cạnh sang '+(direction==='left'?'trái':'phải');
      when=edge?.anchor?'Cạnh '+edge.target.map(c=>LABELS[c].toLowerCase()).join('–')+'. Canh với tâm '+LABELS[edge.anchor].toLowerCase()+' trước.':'Tìm cạnh không có vàng; nhìn hai tâm của khe cần xử lý.';
      goal=undo?'Đối chiếu lại khe trước khi chèn cạnh.':'Hai mặt của viên cạnh cần khớp hai tâm bên.';
     }
@@ -2243,9 +2256,11 @@ function videoTeachPlan(snapshot){
    if(ch.cueOffset!==undefined&&i===ch.index+ch.cueOffset)guide('yellow-cross-form',i,{viewFace:'D',shapeFace:'D',patternMark:'cross',focus:'edge',group:ch.formula});
    const part=study.find(x=>x.first<=i&&i<x.end);
    const tag=part?.stage+':'+part?.code;
-   if(part?.code&&part.first===i&&!spokenStudy.has(tag)){spokenStudy.add(tag);put('study-'+part.code,i,'guide',part.name,{studyPart:part});}
+   const studyEdge=videoMiddleEntry(snapshot,part,i);
+   const details=part?{studyPart:part,studyEdge}:{};
+   if(part?.code&&part.first===i&&!spokenStudy.has(tag)){spokenStudy.add(tag);put('study-'+part.code,i,'guide',part.name,details);}
    const v=i===0?'first':i===moves.length-1?'last':['plain','next','flow'][(seed+i)%3];
-   put('move-'+moves[i].replace("'","-prime")+'-'+v,i,'move','Bước '+(i+1)+' / '+moves.length,part?{studyPart:part}:{});
+   put('move-'+moves[i].replace("'","-prime")+'-'+v,i,'move','Bước '+(i+1)+' / '+moves.length,details);
   }
   if(ch.id==='white-cross'&&ch.end<moves.length)celebrate(ch.end,'guide');
  }
@@ -3791,7 +3806,9 @@ function vtDraw(canvas,time,project=vt,recording=false){
  const story=videoStory(project.snapshot),accent=story?.hue||'#73eadf',layerCue=frame.ready&&(s.fixed||!!story||!recording&&!!project.practice),quizBeat=videoQuizPresentation(s,local);
  const marks=n===3&&s.shapeFace&&!m&&quizBeat?.phase!=='question'?videoPatternMarks(s.before,s.shapeFace,s.patternMark):[];
  const markColor={center:'#edf8ff',edge:'#85edff',corner:'#ffd27c'};
- const middle=s.middleEdge&&!aligning&&!comparing?s.middleEdge:null;
+ const studyEdge=!comparing&&!project.errorTrial?videoMiddleEntryFrame(frame):null;
+ const middle=studyEdge||(s.middleEdge&&!aligning&&!comparing?s.middleEdge:null);
+ canvas.dataset.middleEntry=studyEdge?VIDEO_MIDDLE_ENTRY:'';
  const middleGuess=quizBeat?.phase==='question'&&!aligning&&!comparing?s.middleGuess:null;
  const pll=s.pllSides&&!aligning&&!comparing?s.pllSides:null;
  const whiteCorners=s.whiteCorners&&!aligning&&!comparing?s.whiteCorners:null;
@@ -4013,6 +4030,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
   }else vtText(c,'KHE GIỮA HAI TÂM',215,747,15,'#b0cad7','800');
   const [a,b]=middle.target;
   vtText(c,LABELS[a]+' + '+LABELS[b],215,783,25,'#f3f8fc','800');
+  if(studyEdge)vtText(c,'Giữ trắng ở trên',656,747,15,'#ffe0a3','800','right');
  }
  else if(whiteCorners){
   const complete=whiteCorners.matching===4;
@@ -4172,9 +4190,10 @@ function vtFormulaUI(frame){
  const box=$('#vtFormulaLesson');if(!box)return;
  const part=frame.scene.studyPart,hidden=!!vt.formulaHidden;
  const entry=videoFormulaEntryCue(frame),pose=$('#vtFormulaPose');
- const poseText=entry?'Đối chiếu mặt vàng: trên lưới là tâm '+LABELS[entry.above].toLowerCase()+', bên phải là tâm '+LABELS[entry.right].toLowerCase()+'.':'';
+ const edge=videoMiddleEntryFrame(frame);
+ const poseText=entry?'Đối chiếu mặt vàng: trên lưới là tâm '+LABELS[entry.above].toLowerCase()+', bên phải là tâm '+LABELS[entry.right].toLowerCase()+'.':edge?'Giữ trắng ở trên, nhìn thẳng tâm '+LABELS[edge.anchor].toLowerCase()+'. Khe nằm bên '+(edge.direction==='left'?'trái':'phải')+' của tâm đó.':'';
  if(pose.textContent!==poseText)pose.textContent=poseText;
- pose.hidden=!entry;
+ pose.hidden=!poseText;
  box.hidden=!part;
  if(!part){box.dataset.key='';return}
  const done=Math.max(0,Math.min(part.moves.length,frame.step-part.first));

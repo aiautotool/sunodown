@@ -506,6 +506,17 @@ for(const a of [...TEACH_FISH,...TEACH_ANTI])lessonCases.push(apply(solved(),inv
 const lessonSeen=new Set();
 const formulaKinds=new Set();
 const formulaEntryCases=new Set();
+for (const [j,moves] of TEACH_MIDDLE.slice(3,11).entries()){
+ const c=apply(solved(),inverse(moves)),route=teachBeginner(c);
+ const snap={...videoSnapshot(3,toFacelets(c),route.moves),chapters:route.chapters,formulaStudy:true};
+ const part=teachStudyParts(snap)[0],side=j<4?'left':'right',timeline=videoTimeline(snap);
+ const cue=videoMiddleEntry(snap,part,0);
+ assert(part.code==='middle-'+side&&cue?.direction===side&&cue.anchor==='FLBR'[j%4]&&cue.stickers.length===2,'all eight formulas use the correct physical direction with white up');
+ assert(cue.stickers.every(k=>snap.states[0]['URFDLB'.indexOf(k.face)*9+k.slot]===k.color)&&videoMiddleEntry(snap,part,1)===null,'highlight only the target stickers before applying the formula');
+ const guide=timeline.scenes.find(x=>x.key==='study-middle-'+side),move=timeline.scenes.find(x=>x.kind==='move');
+ assert(guide&&move&&videoMiddleEntryFrame(videoAt(timeline,guide.start+guide.viewDuration+.02))?.direction===side&&videoMiddleEntryFrame(videoAt(timeline,move.start+move.turnStart+.16))===null,'named guide matches the action; hide cue before the layer moves');
+ assert(videoMiddleEntry(snap,{...part,code:'middle-inverse'},0)===null,'ejection does not claim an insertion direction');
+}
 assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
 let worksheetChecks=0;
 for(const c of lessonCases){

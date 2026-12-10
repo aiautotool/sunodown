@@ -1076,6 +1076,23 @@ try{
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')&&document.querySelector('#videoCanvas')?.dataset.cubeStyle==='rubic-soft-gloss-v1'"));
  assert(await evaluate("document.querySelector('#videoCanvas').dataset.cubeRenderer==='webgl'"),'same finish reaches actual WebGL video, not a thumbnail');
  console.log('Glossy 3D material: actual CSS practice/solver, manual capture-free canvas and WebGL lesson share the profile; cap highlights preserve hue.');
+
+ for(const [side,word,pair,other,colors] of [
+  ['left','trái','FL','255,150,60','UUUUUUUUURRRRRRRFBFFFDFFFFDDLBRDDFDDLLLLLBDDLBBBBBBLLR'],
+  ['right','phải','FR','243,75,88','UUUUUUUUURRRBRRRDDFFFFFDDFFBRDDDLDDFLLLLLLBFLBBBBBBLRR']
+ ]){
+  const edgeUrl=new URL(target.href);edgeUrl.searchParams.set('edgeEntryQA',side);edgeUrl.hash='scan';
+  await evaluate("localStorage.setItem('rubic-manual-colors-v1-3',"+JSON.stringify(JSON.stringify({colors,face:'F'}))+")");
+  await send('Page.navigate',{url:edgeUrl.href});
+  await until(()=>evaluate("document.querySelector('[data-action=validate-teach]')?.disabled===false"));
+  await clickTrusted('[data-action=validate-teach]');
+  await until(()=>evaluate("!document.querySelector('#vtExportLite')?.disabled&&document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"),30000);
+  const card=await findPart('middle','middle-'+side);
+  const cue=await evaluate("(()=>{const c=document.querySelector('#videoCanvas'),d=c.dataset,g=c.getContext('2d');return {marker:d.middleEntry,pair:d.middleTarget,direction:d.middleDirection,anchor:d.middleAnchor,hint:document.querySelector('#vtFormulaPose').textContent,swatches:[77,115].map(x=>Array.from(g.getImageData(x,779,1,1).data).slice(0,3).join(','))}})()");
+  assert(card.title.includes(word)&&cue.marker==='rubic-middle-entry-v1'&&cue.pair===pair&&cue.direction===side&&cue.anchor==='F'&&cue.hint.includes('Giữ trắng ở trên')&&cue.hint.includes('xanh lá')&&cue.hint.includes(word),'correct left/right from physical fixture: '+JSON.stringify(cue));
+  assert(cue.swatches.includes('37,199,126')&&cue.swatches.includes(other),'actual sticker colors rendered at formula entry: '+JSON.stringify(cue));
+ }
+ console.log('Imported middle edge: verified left and right title, exact target, and physical grip; color swatches agree in the video canvas.');
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
