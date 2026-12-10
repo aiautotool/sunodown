@@ -2337,6 +2337,16 @@
       "id": "teach-pll-h-done",
       "text": "Cả bốn hàng bên đã khớp tâm. Nhớ dấu hiệu của hoán vị chữ H: góc đúng chỗ, hai cặp cạnh đối diện cần đổi.",
       "role": "guide"
+    },
+    "teach-pll-ua": {
+      "id": "teach-pll-ua",
+      "text": "Đây là hoán vị U a. Để mặt xanh dương đã khớp ở phía sau. Cạnh có màu xanh lá đang ở mặt đỏ. Hãy nhìn ba cạnh đổi chỗ theo mũi tên.",
+      "role": "guide"
+    },
+    "teach-pll-ub": {
+      "id": "teach-pll-ub",
+      "text": "Đây là hoán vị U bê. Mặt xanh dương vẫn ở sau, nhưng cạnh có màu xanh lá đang ở mặt cam. Hãy nhìn ba cạnh đổi chỗ theo hướng ngược lại.",
+      "role": "guide"
     }
   }
 }

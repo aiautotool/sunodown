@@ -461,7 +461,7 @@ console.log('Video backdrops: eight named palettes and safe persistence fallback
 const voiceBank=videoVoiceBank();
 assert(Object.values(voiceBank).filter(c=>c.role==='move').length===180,'36 moves x 5 natural variants');
 const namedFormulas=Object.values(voiceBank).filter(c=>c.role==='group'&&c.id.endsWith('-a'));
-assert(Object.keys(voiceBank).length===303&&namedFormulas.length===12,'303 recordings and 12 named formulas');
+assert(Object.keys(voiceBank).length===305&&namedFormulas.length===12,'305 recordings and 12 named formulas');
 let lessonSeed=0xcafed00d;
 function lessonRand(n){lessonSeed^=lessonSeed<<13;lessonSeed^=lessonSeed>>>17;lessonSeed^=lessonSeed<<5;return (lessonSeed>>>0)%n}
 const lessonGoals={'white-cross':teachWhiteCross,'white-layer':teachWhiteLayer,middle:teachF2L,
@@ -587,16 +587,26 @@ console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas
  assert(snap.moves.length===11&&snap.moves.every(m=>m[0]==='R'||m[0]==='D')&&snap.states.at(-1)===nxSolved(3),'exact R/D-only sequence fixes the verified case');
  assert(plan[1].key==='teach-pll-h-intro'&&plan[1].pllHPairs?.length===2&&plan.at(-1).key==='teach-pll-h-done'&&plan.at(-1).pllSides.matching===4,'name spoken at guide and both color pairs visible');
 }
+{
+ for(const [id,cycle] of [['pll-ua',['R','F','L','R']],['pll-ub',['L','F','R','L']]]){
+  const snap=videoClassicSnapshot(id),plan=videoTeachPlan(snap),c=fromFacelets(snap.start);
+  const trained=trainingCases().find(t=>t.pll?.name===snap.pllU);
+  assert(same(snap.moves,teachAlg(trained.seq.join(' ')))&&same(c.cp,solved().cp)&&c.eo.every(e=>!e),'exact training formula converted to yellow D with fixed corners');
+  assert(same(videoPllUCycle(snap.start),cycle)&&videoPllSides(snap.start).rows.find(r=>r.match).face==='B','anchor is fixed and directional edge path uses actual colors');
+  assert(plan[0].viewFace==='B'&&plan[1].key==='teach-'+id&&same(plan[1].pllUCycle,cycle)&&plan.at(-1).pllSides.matching===4,'show intact back first, then explain the correct named cycle');
+ }
+ assert(!videoPllUCycle(videoClassicSnapshot(VIDEO_PLL_H_ID).start)&&!videoPllUCycle(nxSolved(3)),'do not label the H pattern or solved state as U');
+}
 const shelf=videoClassicCards();
-assert(shelf.length===11&&new Set(shelf.map(c=>c[0])).size===11,'eleven distinct classics');
+assert(shelf.length===13&&new Set(shelf.map(c=>c[0])).size===13,'thirteen distinct classics');
 for(const card of shelf){
  const snap=videoClassicSnapshot(card[0]),chapter=snap.chapters[0],plan=videoTeachPlan(snap);
  const right=card[0]==='middle-right';
- assert(chapter.id===(right?'middle':card[0]===VIDEO_PLL_H_ID?'last-permutation':card[0])&&chapter.index===0&&plan[0].key===(right?'story-coach-open':'story-open-'+chapter.id),'each classic starts at its real chapter with the intended narration');
+ assert(chapter.id===(right?'middle':(card[0]===VIDEO_PLL_H_ID||VIDEO_PLL_U[card[0]])?'last-permutation':card[0])&&chapter.index===0&&plan[0].key===(right?'story-coach-open':'story-open-'+chapter.id),'each classic starts at its real chapter with the intended narration');
  assert(snap.start===toFacelets(videoClassicCube(card))&&nxValidate(3,snap.start)&&snap.states.at(-1)===nxSolved(3),'preview, legal start and solved end');
  assert(plan.every(p=>voiceBank[p.key]?.text===p.speech),'existing narration available on every shelf lesson');
 }
-console.log('Classic video library: eleven real fixtures, correct chapter, verified solution and voice coverage');
+console.log('Classic video library: thirteen real fixtures, correct chapter, verified solution and voice coverage');
 {
  const lesson=videoClassicSnapshot('last-permutation'),before=videoPllSides(lesson.start),after=videoPllSides(lesson.states.at(-1));
  assert(before.matching===1&&same(before.rows.map(r=>r.stickers.join('')),['FLF','RFR','BBB','LRL']),'PLL checks exact side row against its own center');
@@ -609,7 +619,7 @@ console.log('PLL side rows: 1/4 to 4/4, confirms exact stickers and no premature
 {
  const from=videoClassicSnapshot('white-cross'),to=videoClassicSnapshot(videoNextLesson('white-cross')[0]);
  assert(from.states.at(-1)!==to.start&&videoNextLesson('white-cross')[0]==='white-layer','next recommendation is a different validated sample');
- assert(videoNextLesson('white-layer')[0]==='middle'&&videoNextLesson('fish')[0]==='fish-mirror'&&videoNextLesson('last-permutation')?.[0]===VIDEO_PLL_H_ID&&!videoNextLesson(VIDEO_PLL_H_ID)&&!videoNextLesson(null),'progression respects classic stages and stops after last');
+ assert(videoNextLesson('white-layer')[0]==='middle'&&videoNextLesson('fish')[0]==='fish-mirror'&&videoNextLesson('last-permutation')?.[0]===VIDEO_PLL_H_ID&&videoNextLesson(VIDEO_PLL_H_ID)?.[0]==='pll-ua'&&videoNextLesson('pll-ua')?.[0]==='pll-ub'&&!videoNextLesson('pll-ub')&&!videoNextLesson(null),'progression respects classic stages and stops after last');
  for(const [id,next] of VIDEO_LESSON_NEXT){
   assert(id!==next&&videoNextLesson(id)?.[0]===next,'recommendation points to a valid classic');
   const seen=new Set();for(let k=id;k;k=videoNextLesson(k)?.[0]){assert(!seen.has(k),'next lesson cannot cycle');seen.add(k)}

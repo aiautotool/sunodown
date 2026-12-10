@@ -1822,6 +1822,18 @@
       "duration": 5.664,
       "audio_sha256": "121aef0b0728cb1b4003e1accecdfa7cdbe44daa2f803f60a0ffe2c6ce5045b2",
       "approved": false
+    },
+    "teach-pll-ua": {
+      "sha256": "fd5f362b3cb20b2c338599714386dc3c2c9ca72b281d00f2d73813a8391dddfa",
+      "duration": 7.728,
+      "audio_sha256": "2e7eef2fb1e68b1e99449127e42d6fdb4250268db158deb3333da674bad9cc1d",
+      "approved": false
+    },
+    "teach-pll-ub": {
+      "sha256": "749c93e4cae3f8b0d6bba27f731173fb83c86e01a20e1551a8d368e57c3c3b7f",
+      "duration": 7.104,
+      "audio_sha256": "81c9753531ce9914b593ca9d6b9e4ed7376fa24ae1bcd3175e78bd1004c2a282",
+      "approved": false
     }
   }
 }

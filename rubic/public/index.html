@@ -1007,6 +1007,10 @@ function trainingGoal(c,t){
 function pllEdgeCycle(c){
  return c.ep.slice(0,4).map((to,from)=>({from,to})).filter(p=>p.from!==p.to);
 }
+const PLL_EDGE_ALGORITHMS=[
+ ['edge-cycle','Ua',"(R U' R U) R U (R U' R' U') R2"],
+ ['edge-cycle-inverse','Ub',"R2 U (R U R' U') R' U' (R' U R')"]
+];
 function trainingCases(){
  const out=[];
  function add(id,group,title,detail,formula,goal,opts={}){
@@ -1037,10 +1041,7 @@ function trainingCases(){
  }
  add('sune','Tầng cuối','Cá vàng (Sune)','Dấu cộng vàng đã có. Xoay các góc để hoàn thành mặt vàng.',"R U R' U R U2 R'",'yellow');
  add('antisune','Tầng cuối','Cá vàng đối xứng','Định hướng góc vàng bằng công thức đối xứng.',"R U2 R' U' R U' R'",'yellow');
- for(const [id,name,notation] of [
-  ['edge-cycle','Ua',"(R U' R U) R U (R U' R' U') R2"],
-  ['edge-cycle-inverse','Ub',"R2 U (R U R' U') R' U' (R' U R')"]
- ]){
+ for(const [id,name,notation] of PLL_EDGE_ALGORITHMS){
   const t=add(id,'Tầng cuối',name+' Perm','Mặt vàng đã xong; giữ mặt có hàng trên đúng ở phía sau.',trainSeq(notation.replace(/[()]/g,'')),'solved');
   t.pll={name,notation};
  }
@@ -1438,6 +1439,7 @@ const VIDEO_TEACH_TEXT={
 };
 const VIDEO_PLL_H_ID='pll-h';
 const VIDEO_PLL_H_FORM='R2 D2 R D2 R2 D2 R2 D2 R D2 R2'.split(' ');
+const VIDEO_PLL_U=Object.fromEntries(PLL_EDGE_ALGORITHMS.map(([,name,notation])=>['pll-'+name.toLowerCase(),{name,moves:teachAlg(notation.replace(/[()]/g,''))}]));
 const VIDEO_CLASSICS=[
  {section:'Hai tầng đầu',cards:[
   ['white-cross','Dấu cộng trắng','Ghép cạnh trắng và khớp màu bên hông.',"R L B"],
@@ -1454,7 +1456,8 @@ const VIDEO_CLASSICS=[
   ['fish','Cá vàng · Sune','Một góc vàng và đúng nhịp Sune.',"L D2 L' D' L D' L'"],
   ['fish-mirror','Cá vàng đối xứng · Anti-Sune','Phân biệt hình đối xứng và phép nửa vòng.',"L D L' D L D2 L'"],
   ['last-permutation','Đổi chỗ tầng cuối','Mặt vàng đã kín; chỉnh màu bên hông.',"L2 D L D L' D' L' D' L' D L'"],
-  [VIDEO_PLL_H_ID,'Hoán vị H · Hai cặp đối diện','Bốn góc đã đúng. Đổi hai cặp cạnh đối diện.',inverse(VIDEO_PLL_H_FORM).join(' ')]
+  [VIDEO_PLL_H_ID,'Hoán vị H · Hai cặp đối diện','Bốn góc đã đúng. Đổi hai cặp cạnh đối diện.',inverse(VIDEO_PLL_H_FORM).join(' ')],
+  ...Object.entries(VIDEO_PLL_U).map(([id,{name,moves}])=>[id,'Hoán vị '+name+' · Ba cạnh',name==='Ua'?'Nhìn cạnh xanh lá đang nằm ở mặt đỏ.':'Giữ nguyên hướng; cạnh xanh lá ở mặt cam.',inverse(moves).join(' ')])
  ]}
 ];
 const VIDEO_WHITE_DONE='teach-white-cross-done';
@@ -1506,6 +1509,13 @@ function videoPllSides(state){
   return {face,center,stickers,match:stickers.every(color=>color===center)};
  });
  return {rows,matching:rows.filter(r=>r.match).length};
+}
+function videoPllUCycle(state){
+ const rows=videoPllSides(state)?.rows;
+ if(!rows||rows.filter(r=>r.match).map(r=>r.face).join('')!=='B'||!rows.every(r=>r.stickers[0]===r.center&&r.stickers[2]===r.center))return null;
+ const moving=rows.filter(r=>r.face!=='B'),from=moving.find(r=>r.stickers[1]==='F')?.face,to=moving.find(r=>r.face==='F')?.stickers[1];
+ if(!from||!to||new Set([from,'F',to]).size!==3||!moving.some(r=>r.face===to&&r.stickers[1]===from))return null;
+ return [from,'F',to,from];
 }
 function videoPllHPairs(state){
  const rows=videoPllSides(state)?.rows;
@@ -1560,7 +1570,7 @@ const videoClassicCards=()=>VIDEO_CLASSICS.flatMap(g=>g.cards);
 const VIDEO_LESSON_NEXT=new Map([
  ['white-cross','white-layer'],['white-layer','middle'],['middle','middle-right'],['middle-right','yellow-cross-line'],
  ['yellow-cross-dot','fish'],['yellow-cross-el','fish'],['yellow-cross-line','fish'],
- ['fish','fish-mirror'],['fish-mirror','last-permutation'],['last-permutation',VIDEO_PLL_H_ID],['white-check-a','white-layer'],
+ ['fish','fish-mirror'],['fish-mirror','last-permutation'],['last-permutation',VIDEO_PLL_H_ID],[VIDEO_PLL_H_ID,'pll-ua'],['pll-ua','pll-ub'],['white-check-a','white-layer'],
  ['white-check-b','white-layer'],[VIDEO_WHITE_CORNER_ID,'white-layer'],['yellow-l-orient','fish']
 ]);
 function videoNextLesson(id){return videoClassicCards().find(card=>card[0]===VIDEO_LESSON_NEXT.get(id))||null}
@@ -1574,6 +1584,12 @@ function videoClassicSnapshot(id){
   const state=toFacelets(cube),moves=[...VIDEO_PLL_H_FORM];
   if(!videoPllHPairs(state)||!isSolved(apply(cube,moves)))throw Error('Mẫu hoán vị H chưa hợp lệ.');
   return {...videoSnapshot(3,state,moves),chapters:[{id:'last-permutation',index:0,end:moves.length}],story:1,pllH:true};
+ }
+ const u=VIDEO_PLL_U[id];
+ if(u){
+  const state=toFacelets(cube),moves=[...u.moves],cycle=videoPllUCycle(state);
+  if(!cycle||cycle[0]!==({Ua:'R',Ub:'L'})[u.name]||!isSolved(apply(cube,moves)))throw Error('Mẫu '+u.name+' chưa hợp lệ.');
+  return {...videoSnapshot(3,state,moves),chapters:[{id:'last-permutation',index:0,end:moves.length}],story:1,pllU:u.name};
  }
  const route=teachBeginner(cube),mirrored=id==='middle-right';
  if(route.chapters[0]?.id!==(mirrored?'middle':id))throw Error('Trạng thái không khớp bài video.');
@@ -1775,6 +1791,17 @@ function videoTeachPlan(snapshot){
   put('outro-b',moves.length,'outro','Đã có dấu cộng vàng!',{...data('done',videoYellowArms(states.at(-1))),yellowCrossResult:videoYellowCrossResult(states.at(-1))});
   return out;
  }
+ if(snapshot.pllU){
+  const start=videoPllSides(states[0]),end=videoPllSides(states.at(-1)),cycle=videoPllUCycle(states[0]),name=snapshot.pllU;
+  put('story-open-last-permutation',0,'intro','Tìm hàng đã khớp ở phía sau',{coldOpen:true,viewFace:'B',pllSides:start,pllUFixed:true});
+  put('teach-pll-'+name.toLowerCase(),0,'guide','Hoán vị '+name+' · Ba cạnh',{chapter:'last-permutation',viewFace:'D',pllSides:start,pllUCycle:cycle,pllUFixed:true});
+  for(let i=0;i<moves.length;i++){
+   const v=i===0?'first':i===moves.length-1?'last':i%2?'flow':'next';
+   put('move-'+moves[i].replace("'","-prime")+'-'+v,i,'move',name+' · '+(i+1)+'/'+moves.length);
+  }
+  put('outro-b',moves.length,'outro','Bốn mặt bên đã khớp',{viewFace:'D',pllSides:end});
+  return out;
+ }
  if(snapshot.pllH){
   const start=videoPllSides(states[0]),end=videoPllSides(states.at(-1));
   put('story-open-last-permutation',0,'intro','Mặt vàng kín, nhưng cạnh chưa đúng',{coldOpen:true,viewFace:'D',shapeFace:'D',pllSides:start});
@@ -1879,6 +1906,8 @@ function videoVoiceBank(){
  for(const [stage,[, ...lines]] of Object.entries(VIDEO_TEACH_TEXT))lines.forEach((line,i)=>add('teach-'+stage+'-'+'ab'[i],line,'guide',{stage}));
  for(const [id,[line,role]] of Object.entries(VIDEO_STORY_AUDIO))add(id,line,role);
  add(VIDEO_WHITE_DONE,VIDEO_WHITE_DONE_LINE,'guide',{stage:'white-cross-done'});
+ add("teach-pll-ua","Đây là hoán vị U a. Để mặt xanh dương đã khớp ở phía sau. Cạnh có màu xanh lá đang ở mặt đỏ. Hãy nhìn ba cạnh đổi chỗ theo mũi tên.",'guide');
+ add("teach-pll-ub","Đây là hoán vị U bê. Mặt xanh dương vẫn ở sau, nhưng cạnh có màu xanh lá đang ở mặt cam. Hãy nhìn ba cạnh đổi chỗ theo hướng ngược lại.",'guide');
  add("teach-pll-h-intro","Đây là hoán vị chữ H. Bốn góc đã đúng chỗ, nhưng hai cặp cạnh đối diện bị đổi chỗ. Với cách cầm trong bài này, công thức chỉ dùng mặt phải và mặt vàng.",'guide');
  add("teach-pll-h-done","Cả bốn hàng bên đã khớp tâm. Nhớ dấu hiệu của hoán vị chữ H: góc đúng chỗ, hai cặp cạnh đối diện cần đổi.",'guide');
  const patterns=[
@@ -2651,7 +2680,7 @@ function pllDiagram(t){
  t.start.ep.slice(0,4).map((piece,i)=>'<rect x="'+[106,38,-8,38][i]+'" y="'+[38,106,38,-8][i]+'" width="'+(i%2?28:6)+'" height="'+(i%2?6:28)+'" rx="2" fill="'+TRAIN_COLORS[colors[piece]]+'"/>').join('')+arrows+'<circle data-pll-fixed="'+fixed+'" cx="'+x+'" cy="'+y+'" r="5" stroke="#392538" stroke-width="2" fill="none"/><text x="52" y="126" fill="#aec2d6" text-anchor="middle" font-size="10">F · TRƯỚC</text></svg>';
 }
 function pllLibrary(){
- return '<section class="academy-page pll-library"><a href="#practice">‹ Luyện tập</a><div><span class="eyebrow">CÔNG THỨC LUYỆN · 3×3</span><h1>Hoán vị tầng cuối (PLL)</h1><p>Mặt vàng đã kín nhưng màu bên hông chưa khớp. Với Ua và Ub, đặt mặt có hàng trên đã đúng ra phía sau. Nhìn mũi tên để phân biệt ba cạnh đi theo hướng nào.</p></div><div class="pll-list">'+getTraining().filter(t=>t.pll).map(t=>'<button class="pll-card" data-training-case="'+t.id+'">'+pllDiagram(t)+'<span><strong>'+t.title+'</strong><small>'+(t.pll.name==='Ua'?'Ba cạnh đi ngược chiều kim đồng hồ':'Ba cạnh đi theo chiều kim đồng hồ')+' (nhìn từ trên)</small><code>'+esc(t.pll.notation)+'</code><small>'+(trainingRecords[t.id]?'✓ Đã luyện':'Luyện trên khối 3D →')+'</small></span></button>').join('')+'</div></section>';
+ return '<section class="academy-page pll-library"><a href="#practice">‹ Luyện tập</a><div><span class="eyebrow">CÔNG THỨC LUYỆN · 3×3</span><h1>Hoán vị tầng cuối (PLL)</h1><p>Mặt vàng đã kín nhưng màu bên hông chưa khớp. Với Ua và Ub, đặt mặt có hàng trên đã đúng ra phía sau. Nhìn mũi tên để phân biệt ba cạnh đi theo hướng nào.</p><p><a class="pll-video-link" href="#video-lessons/pll-ua">▶ Video Ua</a> · <a class="pll-video-link" href="#video-lessons/pll-ub">▶ Video Ub</a></p></div><div class="pll-list">'+getTraining().filter(t=>t.pll).map(t=>'<button class="pll-card" data-training-case="'+t.id+'">'+pllDiagram(t)+'<span><strong>'+t.title+'</strong><small>'+(t.pll.name==='Ua'?'Ba cạnh đi ngược chiều kim đồng hồ':'Ba cạnh đi theo chiều kim đồng hồ')+' (nhìn từ trên)</small><code>'+esc(t.pll.notation)+'</code><small>'+(trainingRecords[t.id]?'✓ Đã luyện':'Luyện trên khối 3D →')+'</small></span></button>').join('')+'</div></section>';
 }
 function trainingCatalog(){
  const cases=getTraining(),groups=['Tầng 1','Tầng 2','Tầng cuối','Hình mẫu'],done=cases.filter(t=>trainingRecords[t.id]).length;
@@ -3101,8 +3130,10 @@ function vtDraw(canvas,time,project=vt,recording=false){
  canvas.dataset.whiteCornerColors=whiteCorners?.corners.map(k=>k.colors.join('')).join(',')||'';
  canvas.dataset.pllMatches=pll?pll.matching+'/4':'';
  canvas.dataset.pllRows=pll?.rows.map(r=>r.stickers.join('')).join(',')||'';
- const hPairs=!aligning&&pll?s.pllHPairs:null;
+ const hPairs=!aligning&&pll?s.pllHPairs:null,uCycle=!aligning&&pll?s.pllUCycle:null,uFixed=!!(!aligning&&pll&&s.pllUFixed);
  canvas.dataset.pllHPairs=hPairs?.map(p=>p.join('')).join(',')||'';
+ canvas.dataset.pllUCycle=uCycle?.join('')||'';
+ canvas.dataset.pllUFixed=uFixed?'B':'';
  const title=s.title,yellowCross=!aligning&&!comparing?s.yellowCrossResult:null;
  canvas.dataset.yellowCrossResult=yellowCross?yellowCross.slots.length+'/4':'';
  canvas.dataset.orientPhase=s.orient?.phase||'';
@@ -3264,7 +3295,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  }
  else if(pll){
   const complete=pll.matching===4;
-  vtText(c,complete?'✓  HÔNG ĐÃ KHỚP TÂM':hPairs?'ĐỔI HAI CẶP CẠNH ĐỐI DIỆN':'MẶT VÀNG ĐỦ · KIỂM TRA HÔNG',61,745,19,'#f2f8fc','800');
+  vtText(c,complete?'✓  HÔNG ĐÃ KHỚP TÂM':hPairs?'ĐỔI HAI CẶP CẠNH ĐỐI DIỆN':uFixed?'XANH DƯƠNG Ở SAU ĐÃ KHỚP':'MẶT VÀNG ĐỦ · KIỂM TRA HÔNG',61,745,19,'#f2f8fc','800');
   vtText(c,pll.matching+'/4 mặt khớp',656,745,19,complete?'#a0f2cd':'#ffd781','800','right');
   for(const [i,row] of pll.rows.entries()){
    const x=61+i*151;
@@ -3334,6 +3365,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  else if(m){vtText(c,m.replace("'","′"),80,769,45,'#73eadf','800');vtText(c,m.endsWith('2')?'180°':m.endsWith("'")?'90° · Ngược chiều':'90° · Theo chiều',660,769,27,'#f5fbff','700','right')}
  else vtText(c,s.kind==='intro'?(s.coldOpen?'Quan sát khối trước khi xoay':project.snapshot.moves.length+' phép xoay · Cùng Rubi bắt đầu'):s.kind==='guide'?(s.group?s.group.map(m=>m.replace("'","′")).join('  '):s.recap?'Đọc tên trước, nhớ nhịp sau.':'Đã thực hiện '+s.index+' / '+project.snapshot.moves.length):'✓  '+project.snapshot.moves.length+' phép xoay hoàn tất',360,769,27,'#73eadf','700','center');
  if(hPairs)vtText(c,hPairs.map(p=>p.map(key=>LABELS[key]).join(' ↔ ')).join('   ·   '),360,823,17,'#ffe2a6','700','center');
+ if(uCycle)vtText(c,uCycle.map(k=>LABELS[k]).join('  →  '),360,823,19,'#ffe2a6','800','center');
  if(!aligning&&m)vtText(c,layerCue?'Chỉ xoay tầng đang viền sáng':pose.guide,360,823,17,layerCue?accent:'#b9d3df','600','center');
  vtRound(c,40,839,640,273,22,'#172d40');
  if(errorPairs){
@@ -3432,8 +3464,8 @@ function vtUI(){
   const white=a.scene.whiteCorners&&!a.aligning?a.scene.whiteCorners:null;
   const yellow=a.scene.yellowCrossResult&&!a.aligning?a.scene.yellowCrossResult:null;
   const formula=videoFishFormulaCue(vt.snapshot,a);
-  const pairs=pll?a.scene.pllHPairs:null;
-  const label=yellow?'Đã có dấu cộng vàng: bốn trên bốn cạnh vàng quanh tâm. Không tính các góc.':pairs?'Hoán vị H: '+pairs.map(p=>p.map(k=>LABELS[k]).join(' đổi chỗ với ')).join('; ')+'.':pll?'Mặt vàng đủ. '+pll.matching+' trên 4 mặt bên khớp tâm.':white?white.whiteUp+' trên 4 góc có ô trắng phía trên. '+white.matching+' trên 4 góc đúng khe ba màu.':formula?formula.name+', bảy nước. D hai: xoay nửa vòng ở nhịp '+(formula.half+1)+'.':'';
+  const pairs=pll?a.scene.pllHPairs:null,uCycle=pll?a.scene.pllUCycle:null;
+  const label=yellow?'Đã có dấu cộng vàng: bốn trên bốn cạnh vàng quanh tâm. Không tính các góc.':pairs?'Hoán vị H: '+pairs.map(p=>p.map(k=>LABELS[k]).join(' đổi chỗ với ')).join('; ')+'.':uCycle?'Giữ mặt xanh dương ở sau. Vòng đổi cạnh: '+uCycle.map(k=>LABELS[k]).join(' sang ')+'.':pll?'Mặt vàng đủ. '+pll.matching+' trên 4 mặt bên khớp tâm.':white?white.whiteUp+' trên 4 góc có ô trắng phía trên. '+white.matching+' trên 4 góc đúng khe ba màu.':formula?formula.name+', bảy nước. D hai: xoay nửa vòng ở nhịp '+(formula.half+1)+'.':'';
   if(status.textContent!==label)status.textContent=label;
  }
  $('#vtTime').textContent=vtClock(vtTime)+' / '+vtClock(vt.timeline.total);$('#vtStep').textContent='Bước '+a.step+'/'+vt.snapshot.moves.length;$('#vtSeek').max=vt.timeline.total;$('#vtSeek').value=vtTime;$('#vtToggle').textContent=vtPlaying?'Ⅱ Tạm dừng':vt.practice?.phase==='wait'?'▶ Xem nước này':vt.practice?.phase==='compare'?'▶ Tiếp tục':hold&&!vt.practice?'▶ Phát mốc tiếp theo':'▶ Phát';$('#vtMute').textContent=vtMuted?'🔇':'🔊';$('#vtSpeed').textContent=vtRate+'×';$('#vtStatus').textContent=vtMessage;$('.vt-export-buttons').hidden=!!vtDownload;for(const id of ['#vtExport','#vtExportLite']){const b=$(id);b.disabled=!!vtExport||vtLoading||!vtAudioReady||!!vtCapture?.finishing;b.hidden=!!vtDownload}$('#vtCaptureStatus').textContent=vtCapture?(vtCapture.finishing?'Đang hoàn tất tệp đã ghi…':vtCapture.recorder.state==='paused'?'Đã tạm dừng ghi · Phát tiếp để lưu':'Đang ghi trong lúc phát · Xem hết để tải ngay') : '';$('#vtExport').textContent='⬇ Xuất video';$('#vtExportLite').textContent='Xuất bản gọn · 432 × 768';if(vtExport)vtExportProgress(vtExport);$('#vtCancel').hidden=!vtExport;const link=$('#vtDownload');link.hidden=!vtDownload;if(vtDownload){link.href=vtDownload.url;link.download=vtDownload.name;link.textContent='Lưu '+vtDownload.name.split('.').at(-1).toUpperCase()+' · '+(vtDownload.bytes/1048576).toFixed(1)+' MB'}vtDraw($('#videoCanvas'),vtTime);
@@ -3725,7 +3757,7 @@ async function vtCopyLesson(){
  }
 }
 function vtRotateStory(){
- if(!vt?.snapshot.chapters||vt.snapshot.errorLesson||vt.snapshot.yellowOrientation||vt.snapshot.whiteCornerError||vt.snapshot.pllH||vtExport||vtLoading)return;
+ if(!vt?.snapshot.chapters||vt.snapshot.errorLesson||vt.snapshot.yellowOrientation||vt.snapshot.whiteCornerError||vt.snapshot.pllH||vt.snapshot.pllU||vtExport||vtLoading)return;
  vtStopPlaybackCapture();vtPause();vtAudioStop();
  if(vtDownload){URL.revokeObjectURL(vtDownload.url);vtDownload=null}
  vt.snapshot={...vt.snapshot,story:(vt.snapshot.story+1)%VIDEO_STORIES.length};
@@ -3748,7 +3780,7 @@ function vtRender(){
  const chapterReplay=chapters.length?'<button type="button" class="secondary wide" id="vtChapterReplay" data-vt="chapter-replay" hidden>↺ Xem lại mốc</button><p id="vtChapterReplayStatus" class="vt-replay-status" role="status" hidden></p>':'';
  const lessonShare=vt.lessonId?'<button type="button" class="secondary wide" data-vt="copy-lesson">Sao chép link bài học</button><label class="vt-share-link" id="vtShareField" hidden>Chạm giữ để sao chép link<input id="vtShareUrl" readonly inputmode="none" aria-label="Link bài học"></label>':'';
  const chapterPicker=chapters.length?'<select id="vtChapters" class="vt-chapters" aria-label="Đến mốc trong bài"><option value="">Đến mốc trong bài…</option>'+chapters.map(s=>'<option value="'+s.chapter+'">'+esc(s.title)+'</option>').join('')+'</select>':'';
- app.innerHTML='<section class="video-player"><div class="vt-top"><button data-vt="back" aria-label="Quay lại">‹</button><div><strong>Video hướng dẫn</strong><small>Rubik '+vt.snapshot.n+'×'+vt.snapshot.n+(story?' · '+esc(story.name):chapters.length?' · theo hình và công thức':' · lời giải của bạn')+'</small></div><button type="button" id="vtCaptionToggle" data-vt="captions" aria-pressed="false" aria-controls="vtCaptionPanel" aria-label="Lời dẫn dạng chữ" title="Hiện lời dẫn dạng chữ">Aa</button><button data-vt="fullscreen" aria-label="Toàn màn hình">⛶</button></div><div class="vt-stage"><div class="vt-screen"><canvas id="videoCanvas" width="720" height="1280" aria-label="Video Rubik 3D và phụ đề"></canvas></div><section id="vtCaptionPanel" class="vt-caption-panel" aria-label="Lời dẫn dạng chữ" hidden><p id="vtCaptionLine" aria-live="polite" aria-atomic="true"></p></section></div><div class="vt-controls" tabindex="0" role="region" aria-label="Điều khiển và tùy chọn video">'+(story&&!vt.snapshot.errorLesson&&!vt.snapshot.yellowOrientation&&!vt.snapshot.whiteCornerError&&!vt.snapshot.pllH?'<div class="vt-chapter-row">'+chapterPicker+'<button id="vtStory" data-vt="story" aria-label="Đổi kịch bản">↻ Đổi cách kể</button></div>':chapterPicker)+'<input id="vtSeek" type="range" min="0" step=".02" value="0" aria-label="Tua video"><div class="vt-times"><span id="vtTime"></span><span id="vtStep"></span></div><div class="vt-transport"><button data-vt="mute" id="vtMute">🔊</button><button data-vt="prev" aria-label="Cảnh trước">⏮</button><button data-vt="toggle" id="vtToggle">▶ Phát</button><button data-vt="next" aria-label="Cảnh sau">⏭</button><button data-vt="speed" id="vtSpeed">1×</button></div>'+orientTool+errorTool+practiceTool+chapterPause+chapterReplay+vtThemeMenu()+lessonShare+'<button id="vtThemeReplay" class="secondary wide" data-vt="theme-replay" hidden>↺ Phát từ đầu để lưu nền này</button><div class="vt-export-buttons"><button class="primary wide" data-vt="export" id="vtExport">⬇ Xuất video</button><button type="button" id="vtExportLite" class="secondary wide" data-vt="export-lite" title="Tệp nhỏ hơn, giữ hình 3D và lời đọc">Xuất bản gọn · 432 × 768</button></div><button data-vt="cancel" id="vtCancel" hidden>Hủy xuất</button><a class="vt-download" id="vtDownload" hidden>Lưu video</a><small id="vtCaptureStatus"></small><span id="vtPllStatus" class="pll-sr" role="status"></span><span id="vtViewCentersStatus" class="pll-sr" role="status"></span><small id="vtStatus" role="status"></small>'+vtNextLessonCard()+(vt.classic?'':'<button class="vt-back" data-vt="sync">Giải từng bước tại vị trí này →</button>')+'</div></section>';
+ app.innerHTML='<section class="video-player"><div class="vt-top"><button data-vt="back" aria-label="Quay lại">‹</button><div><strong>Video hướng dẫn</strong><small>Rubik '+vt.snapshot.n+'×'+vt.snapshot.n+(story?' · '+esc(story.name):chapters.length?' · theo hình và công thức':' · lời giải của bạn')+'</small></div><button type="button" id="vtCaptionToggle" data-vt="captions" aria-pressed="false" aria-controls="vtCaptionPanel" aria-label="Lời dẫn dạng chữ" title="Hiện lời dẫn dạng chữ">Aa</button><button data-vt="fullscreen" aria-label="Toàn màn hình">⛶</button></div><div class="vt-stage"><div class="vt-screen"><canvas id="videoCanvas" width="720" height="1280" aria-label="Video Rubik 3D và phụ đề"></canvas></div><section id="vtCaptionPanel" class="vt-caption-panel" aria-label="Lời dẫn dạng chữ" hidden><p id="vtCaptionLine" aria-live="polite" aria-atomic="true"></p></section></div><div class="vt-controls" tabindex="0" role="region" aria-label="Điều khiển và tùy chọn video">'+(story&&!vt.snapshot.errorLesson&&!vt.snapshot.yellowOrientation&&!vt.snapshot.whiteCornerError&&!vt.snapshot.pllH&&!vt.snapshot.pllU?'<div class="vt-chapter-row">'+chapterPicker+'<button id="vtStory" data-vt="story" aria-label="Đổi kịch bản">↻ Đổi cách kể</button></div>':chapterPicker)+'<input id="vtSeek" type="range" min="0" step=".02" value="0" aria-label="Tua video"><div class="vt-times"><span id="vtTime"></span><span id="vtStep"></span></div><div class="vt-transport"><button data-vt="mute" id="vtMute">🔊</button><button data-vt="prev" aria-label="Cảnh trước">⏮</button><button data-vt="toggle" id="vtToggle">▶ Phát</button><button data-vt="next" aria-label="Cảnh sau">⏭</button><button data-vt="speed" id="vtSpeed">1×</button></div>'+orientTool+errorTool+practiceTool+chapterPause+chapterReplay+vtThemeMenu()+lessonShare+'<button id="vtThemeReplay" class="secondary wide" data-vt="theme-replay" hidden>↺ Phát từ đầu để lưu nền này</button><div class="vt-export-buttons"><button class="primary wide" data-vt="export" id="vtExport">⬇ Xuất video</button><button type="button" id="vtExportLite" class="secondary wide" data-vt="export-lite" title="Tệp nhỏ hơn, giữ hình 3D và lời đọc">Xuất bản gọn · 432 × 768</button></div><button data-vt="cancel" id="vtCancel" hidden>Hủy xuất</button><a class="vt-download" id="vtDownload" hidden>Lưu video</a><small id="vtCaptureStatus"></small><span id="vtPllStatus" class="pll-sr" role="status"></span><span id="vtViewCentersStatus" class="pll-sr" role="status"></span><small id="vtStatus" role="status"></small>'+vtNextLessonCard()+(vt.classic?'':'<button class="vt-back" data-vt="sync">Giải từng bước tại vị trí này →</button>')+'</div></section>';
  $('#vtSeek').addEventListener('input',e=>vtSeek(+e.target.value));
  $('#vtChapters')?.addEventListener('change',e=>{const chapter=vt.timeline.scenes.find(s=>s.chapter===e.target.value);if(chapter)vtSeek(chapter.start);e.target.value=''});vtUI();
 }
