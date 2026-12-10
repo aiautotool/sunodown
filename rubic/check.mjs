@@ -490,8 +490,8 @@ assert(Object.values(voiceBank).filter(c=>c.role==='move').length===216,'36 move
   assert(same(turns.map(x=>x.m),z.moves)&&long[0].index===0&&long.length<=2,'fish teaches the exact seven moves without flooding the learner with directions');
   assert(turns.every(x=>voiceBank[x.key].move===x.m),'every chosen clip matches the move that is animated');
  }
- assert(voiceBank['study-sune'].text.includes('hai nhịp ngắn, một nhịp dài')&&voiceBank['study-antisune'].text.includes('một nhịp dài, hai nhịp ngắn'),'each fish gets its distinct state clue and mnemonic');
- assert(voiceBank['study-yellow-cross'].text.includes('mở cửa, bốn nhịp giữa')&&voiceBank['study-middle-left'].text.includes('một màu gặp tâm, màu kia chỉ lối'.replace(/^m/,'M')),'cross and middle edge use real mnemonic cues');
+ assert(voiceBank['study-sune'].text.includes('Đê, Đê, Đê hai')&&voiceBank['study-antisune'].text.includes('Đê hai, Đê phẩy, Đê phẩy'),'each fish gets its distinct state clue and mnemonic');
+ assert(voiceBank['study-yellow-cross'].text.includes('bốn nước giữa, rồi xoay ngược')&&voiceBank['study-middle-left'].text.includes('một màu gặp tâm, màu kia chỉ lối'.replace(/^m/,'M')),'cross and middle edge use real mnemonic cues');
 }
 const namedFormulas=Object.values(voiceBank).filter(c=>c.role==='group'&&c.id.endsWith('-a'));
 assert(Object.keys(voiceBank).length===355&&namedFormulas.length===12,'355 recordings and 12 named formulas');

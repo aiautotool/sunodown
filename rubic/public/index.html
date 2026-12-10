@@ -1598,13 +1598,13 @@ const VIDEO_TEACH_TEXT={
  ],
  "fish": [
   "Cá vàng · Sune",
-  "Nhìn một góc vàng ngửa: đó là mắt cá. So thêm ô vàng bên hông để cầm đúng hướng. Với Su nê, mặt vàng đi hai nhịp ngắn rồi một nhịp dài. Nửa vòng nằm gần cuối.",
-  "Cá vàng này gọi là Su nê. Nhớ mặt vàng đi ngắn, ngắn, dài. Nghe đến nhịp sáu thì xoay nửa vòng, rồi trả mặt bên."
+  "Tìm góc vàng duy nhất đang ngửa. Đó là mắt cá. So thêm ô vàng bên hông để cầm khối giống hình. Cụm Cá vàng có bảy nước.",
+  "Cá vàng thường, còn gọi là Su nê. Chỉ đếm các nước của mặt vàng: Đê, Đê, rồi Đê hai. Đến nước thứ sáu mới xoay nửa vòng."
  ],
  "fish-mirror": [
   "Cá vàng đối xứng · Anti-Sune",
-  "Cá vàng soi gương là An ti Su nê. Nhìn ô vàng bên hông để phân biệt với cá thường. Mặt vàng lần này đi dài, ngắn, ngắn. Nửa vòng đến ngay nhịp hai.",
-  "An ti Su nê. Nhớ câu dài trước, ngắn theo sau. Khi nghe Đê hai ở nhịp thứ hai, xoay tầng vàng nửa vòng."
+  "Cá vàng đối xứng, hay An ti Su nê. So ô vàng bên hông để phân biệt với cá thường. Nửa vòng mặt vàng ở nước thứ hai, không phải nước thứ sáu.",
+  "Cá vàng đối xứng. Mặt vàng chạy Đê hai, Đê phẩy, Đê phẩy. Nghe Đê hai ở nước thứ hai thì xoay nửa vòng."
  ],
  "last-permutation": [
   "Đổi chỗ tầng cuối",
@@ -2089,7 +2089,7 @@ function teachStudyParts(snapshot){
      const n=VIDEO_QUIZ_CORNERS.filter(k=>before[27+k]==='D').length;
      code=mirror?'antisune':'sune';name=mirror?'Cá vàng đối xứng (Anti-Sune)':'Cá vàng (Sune)';
      when=ch.id==='fish-setup'?'Mặt vàng hiện có '+n+' góc ngửa. Lượt này dùng để tạo đúng mẫu Cá vàng.':'Một góc vàng ngửa. So mắt cá và ô vàng bên hông với hình cùng hướng.';
-     goal='Mẹo nhớ: D2 nằm ở nhịp '+(mirror?'2':'6')+' trên 7.';
+     goal=mirror?'Chỉ ba nước mặt vàng: D2 → D′ → D′. D2 ở nước 2.':'Chỉ ba nước mặt vàng: D → D → D2. D2 ở nước 6.';
     }
    }else if(ch.id==='last-permutation'&&member(TEACH_PLL,seq)){
     const j=TEACH_PLL.findIndex(x=>same(x,seq));
@@ -2364,9 +2364,9 @@ function videoVoiceBank(){
  add("study-middle-right","Chèn cạnh sang phải. Tìm viên cạnh không có vàng. Nhớ câu này: một màu gặp tâm, màu kia chỉ lối. Nhìn màu còn lại chỉ về khe phải trên hình rồi hãy làm nguyên cụm.",'guide');
  add("study-middle-left","Chèn cạnh sang trái. Một màu gặp tâm, màu kia chỉ lối. Lần này khe nằm bên trái ở góc thao tác. Tưởng tượng soi gương bài chèn phải, rồi đọc đúng chữ trên hình.",'guide');
  add("study-middle-inverse","Cạnh vào nhầm nhà? Dùng cụm chèn cạnh đảo để lấy ra. So lại hai màu với hai tâm, rồi mới chọn cách chèn vào đúng khe.",'guide');
- add("study-yellow-cross","Dấu cộng vàng. Bỏ qua bốn góc, chỉ đếm cạnh quanh tâm: không có là chấm, hai cạnh kề thành chữ L, hai cạnh đối thành vạch. Căn theo hình. Nhớ nhịp: mở cửa, bốn nhịp giữa, rồi đóng lại.",'guide');
- add("study-sune","Cá vàng, còn gọi là Su nê. Khi có đúng một góc vàng ngửa, lấy góc ấy làm mắt cá rồi so màu bên hông với hình. Đọc vè theo mặt vàng: hai nhịp ngắn, một nhịp dài. Nửa vòng ở nhịp sáu.",'guide');
- add("study-antisune","Cá vàng đối xứng, hay An ti Su nê. Vẫn nhìn mắt cá và các ô vàng bên hông, nhưng đây là hình soi gương. Đổi câu vè: một nhịp dài, hai nhịp ngắn. Nửa vòng đến ngay nhịp hai.",'guide');
+ add("study-yellow-cross","Dấu cộng vàng. Chỉ nhìn bốn cạnh quanh tâm, bỏ qua các góc. Sáu nước chia làm ba đoạn: một nước mở, bốn nước giữa, rồi xoay ngược lại mặt đã mở. Làm theo đúng chữ đang sáng.",'guide');
+ add("study-sune","Cá vàng. Giữ khối theo hình. Chỉ nhớ ba lần xoay mặt vàng: Đê, Đê, Đê hai. Đê hai là nửa vòng, ở nước thứ sáu. Những nước xen giữa, cứ theo chữ đang sáng.",'guide');
+ add("study-antisune","Cá vàng đối xứng. Ba nước mặt vàng là Đê hai, Đê phẩy, Đê phẩy. Nửa vòng đến ngay ở nước thứ hai. Hai Đê phẩy sau đó xoay ngược, mỗi lần một góc vuông.",'guide');
  add("study-pll-u","Hoán vị vòng ba cạnh. Mặt vàng kín rồi, giờ nhìn bên hông: ba cạnh chạy vòng quanh, cạnh còn lại đứng yên. Xem mũi tên và màu tâm, đừng chỉ nhìn mặt vàng.",'guide');
  add("study-pll-t","Đây là hoán vị chữ T. Khi so với các tâm bên, hãy tìm một cặp góc và một cặp cạnh cần đổi chỗ. Nhớ hai cặp, không phải xoay hai lần. Làm trọn cụm rồi mới kiểm tra.",'guide');
  add('teach-daisy-open',"Bốn cánh trắng quanh tâm vàng tạo thành bông hoa trắng. Chưa lật cạnh vội. Xoay tầng vàng đến khi màu bên hông khớp với tâm cùng màu.",'guide');
@@ -2384,7 +2384,7 @@ function videoVoiceBank(){
   ["right-double","R U2 R'","Phải, nửa vòng, trả",["Cụm này gọi là Phải, nửa vòng, trả. Xoay mặt phải, xoay mặt trên nửa vòng rồi trả mặt phải.","Phải, nửa vòng, trả. Nhịp giữa là mặt trên xoay một trăm tám mươi độ, không phải chín mươi.","Nhớ từ khóa Phải, nửa vòng, trả. Hai nhịp ngoài cùng cùng ở mặt phải nhưng ngược chiều nhau."],"Phải, nửa vòng, trả: nhớ mặt trên ở giữa phải xoay đủ nửa vòng."],
   ["left-double","L' U2 L","Trái, nửa vòng, trả",["Đây là Trái, nửa vòng, trả. Trái ngược trước, trên nửa vòng, rồi trả mặt trái.","Đọc tên Trái, nửa vòng, trả. Nhịp đầu mặt trái xoay ngược; nhịp cuối mặt trái xoay theo chiều.","Trái, nửa vòng, trả. Đếm nhịp giữa thành hai phần tư vòng trên cùng một mặt."],"Trái, nửa vòng, trả: mặt trái xoay ngược ở đầu và trả lại ở cuối."],
   ["front-inverse","F U R U' R' F'","Mở trước, tay phải đảo, đóng",["Đây là Mở trước, tay phải đảo, đóng. Giữa hai lần xoay mặt trước là Tay phải bốn nhịp đảo.","Mở trước, tay phải đảo, đóng. Nhớ chữ đảo: ngay sau khi mở mặt trước, xoay mặt trên trước mặt phải.","Cũng là mở cửa rồi đóng cửa, nhưng ở giữa là Tay phải bốn nhịp đảo. Mặt trên đi đầu trong cụm giữa."],"Mở trước, tay phải đảo, đóng: mặt trên đi trước trong bốn nhịp ở giữa."],
-  ["sune","R U R' U R U2 R'","Cá vàng (Sune)",["Đây là công thức Cá vàng, còn gọi là Su nê. Mẹo nhớ: phải, trên, phải ngược, trên; rồi phải, trên nửa vòng, phải ngược.","Cá vàng, hay Su nê. Mặt trên đi hai nhịp ngắn, rồi mới đến nhịp nửa vòng.","Thử gọi tên Cá vàng trước khi xoay. Cụm này kết bằng phải, trên nửa vòng, phải ngược."],"Cá vàng, hay Su nê: trên nửa vòng nằm gần cuối, ngay trước nhịp phải ngược."],
+  ["sune","R U R' U R U2 R'","Cá vàng (Sune)",["Đây là công thức Cá vàng, còn gọi là Su nê. Mẹo nhớ: phải, trên, phải ngược, trên; rồi phải, trên nửa vòng, phải ngược.","Cá vàng, hay Su nê. Nhớ ba nước ở mặt trên: U, U, rồi U hai. U hai là nửa vòng ở nước thứ sáu; các nước xen giữa xoay mặt phải.","Thử gọi tên Cá vàng trước khi xoay. Cụm này kết bằng phải, trên nửa vòng, phải ngược."],"Cá vàng, hay Su nê: trên nửa vòng nằm gần cuối, ngay trước nhịp phải ngược."],
   ["antisune","R U2 R' U' R U' R'","Cá vàng đối xứng (Anti-Sune)",["Đây là Cá vàng đối xứng, còn gọi là An ti Su nê. Khác Cá vàng thường, mặt trên xoay nửa vòng ngay nhịp thứ hai.","Cá vàng đối xứng: phải, trên nửa vòng, phải ngược; rồi trên ngược, phải, trên ngược, phải ngược.","Mẹo phân biệt hai Cá vàng: ở bản đối xứng, nửa vòng đến sớm, ngay sau nhịp mặt phải đầu tiên."],"Cá vàng đối xứng, hay An ti Su nê: nhớ nửa vòng đến sớm, ở nhịp thứ hai."],
   ["sledge","R' F R F'","Búa tạ",["Đây là Búa tạ: phải ngược, trước, phải, trước ngược.","Búa tạ chỉ dùng mặt phải và mặt trước. Mẹo nhớ là mặt phải bắt đầu bằng chiều ngược.","Cùng đọc Búa tạ. Luân phiên phải và trước; nhịp đầu và nhịp cuối đều là chiều ngược."],"Búa tạ: phải ngược, trước, phải, trước ngược."],
   ["front-right-return","F R' F' R","Trước, phải ngược, trả",["Rubi gọi cụm này là Trước, phải ngược, trả. Mặt trước đi đầu, sau đó đến mặt phải ngược.","Trước, phải ngược, trả: trước, phải ngược, trước ngược, phải.","Nhớ Trước, phải ngược, trả. Hai nhịp đầu đưa hai mặt đi, rồi hai nhịp sau trả từng mặt."],"Trước, phải ngược, trả. Đọc đủ: trước, phải ngược, trước ngược, phải."]
@@ -2496,8 +2496,8 @@ function videoPhrasePlan(part){
  if(!part?.code)return null;
  const kind=part.code;
  const config=kind==='yellow-cross'?[TEACH_CROSS_FORM,[[1,'Mở'],[4,'Bốn nhịp'],[1,'Đóng']]]:
-  kind==='sune'&&part.stage==='fish'?[TEACH_FISH,[[4,'Hai D ngắn'],[3,'D2 gần cuối']]]:
-  kind==='antisune'&&part.stage==='fish-mirror'?[TEACH_ANTI,[[3,'D2 đầu cụm'],[4,'Hai D phẩy']]]:null;
+  kind==='sune'&&part.stage==='fish'?[TEACH_FISH,[[4,'D rồi D'],[3,'D2 ở nước 6']]]:
+  kind==='antisune'&&part.stage==='fish-mirror'?[TEACH_ANTI,[[3,'D2 ở nước 2'],[4,'D′ rồi D′']]]:null;
  if(!config||!config[0].some(seq=>seq.length===part.moves.length&&seq.every((m,i)=>part.moves[i]===m)))return null;
  let index=0;
  return config[1].map(([count,label])=>{const start=index;index+=count;return {start,end:index,label};});

@@ -586,7 +586,7 @@ try{
  await findPart('fish','sune');
  const readPhrases=()=>evaluate("(()=>{const d=document.querySelector('#videoCanvas').dataset,p=document.querySelector('#vtFormulaPhrase');return {code:d.formulaPhrase,groups:d.formulaPhraseGroups,at:d.formulaPhraseAt,rest:d.formulaPhraseRest,caption:p.hidden?'':p.textContent,cuts:document.querySelectorAll('#vtFormulaMoves [data-phrase-start]').length,active:document.querySelectorAll('#vtFormulaMoves [aria-current=step]').length,status:document.querySelector('#vtStep').textContent}})()");
  const fishPhrase=await readPhrases();
- assert(fishPhrase.code==='rubic-phrase-v1'&&fishPhrase.groups==='4+3'&&fishPhrase.at==='1'&&fishPhrase.caption.includes('Hai D ngắn')&&fishPhrase.cuts===1,'Sune uses a correctly placed four-plus-three phrase split');
+ assert(fishPhrase.code==='rubic-phrase-v1'&&fishPhrase.groups==='4+3'&&fishPhrase.at==='1'&&fishPhrase.caption.includes('D rồi D')&&fishPhrase.cuts===1,'Sune uses a correctly placed four-plus-three phrase split');
  await findPart('yellow-cross-line','yellow-cross');
  const crossPhrase=await readPhrases();
  assert(crossPhrase.groups==='1+4+1'&&crossPhrase.cuts===2&&crossPhrase.caption.includes('Mở'),'yellow cross is shown as open/four/close: '+JSON.stringify(crossPhrase));
@@ -619,7 +619,7 @@ try{
  await clickTrusted('#vtFormulaHint');
  await until(async()=>(await hintState()).audio?.argc===0);
  let hintAudioCheck=await hintState();
- assert(hintAudioCheck.on&&hintAudioCheck.show&&hintAudioCheck.words.includes('hai nhịp ngắn, một nhịp dài')&&hintAudioCheck.step===preHint.step&&hintAudioCheck.pos===preHint.pos&&hintAudioCheck.h>=44,'play exact Sune mnemonic without moving the cube or video cursor: '+JSON.stringify(hintAudioCheck));
+ assert(hintAudioCheck.on&&hintAudioCheck.show&&hintAudioCheck.words.includes('Đê, Đê, Đê hai')&&hintAudioCheck.step===preHint.step&&hintAudioCheck.pos===preHint.pos&&hintAudioCheck.h>=44,'play exact Sune mnemonic without moving the cube or video cursor: '+JSON.stringify(hintAudioCheck));
  assert(hintAudioCheck.audio.seconds>4&&hintAudioCheck.audio.outputs.join(',')==='GainNode','real decoded voice goes to local monitor only, not a MediaStream recorder: '+JSON.stringify(hintAudioCheck.audio));
  await clickTrusted('#vtFormulaHint');
  assert(!(await hintState()).on&&(await hintState()).pos===preHint.pos,'stop leaves exact cursor untouched');
