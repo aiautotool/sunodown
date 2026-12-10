@@ -570,6 +570,20 @@ try{
  assert(!fishCard.hidden&&fishCard.strip.split(' ')[5]==='D2'&&fishCard.reason.includes('mắt cá')&&fishCard.title.includes('Sune'),'on an imported puzzle the learner sees why this is Sune and the exact seven moves');
  const fishGrip=await formulaEntry();
  assert(fishGrip.code==='sune'&&fishGrip.pose==='D:F:R'&&fishGrip.tiles==='RDDDDDFDL'&&fishGrip.marks.includes('2:corner')&&fishGrip.access.includes('xanh lá')&&fishGrip.access.includes('đỏ')&&fishGrip.colors.join('|')==='243,75,88|37,199,126|243,75,88','real single fish eye and matching center orientation in the player: '+JSON.stringify(fishGrip));
+
+ const resultSeek=t=>evaluate("(()=>{const s=document.querySelector('#vtSeek');s.value="+t+";s.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ const readResult=()=>evaluate("(()=>{const c=document.querySelector('#videoCanvas'),d=c.dataset,g=c.getContext('2d');return {marker:d.formulaResult,tiles:d.formulaResultTiles,note:document.querySelector('#vtFormulaGoal').textContent,marks:[[90,742],[397,742]].map(([x,y])=>Array.from(g.getImageData(x,y,1,1).data).slice(0,3).join(',')),step:document.querySelector('#vtStep').textContent}})()");
+ await resultSeek(crossCard.time);
+ for(let i=0;i<9&&(await readResult()).step!=='Bước 5/13';i++)await clickTrusted('[data-vt=next]');
+ assert((await readResult()).step==='Bước 5/13','seek the verified sixth cross turn');
+ await clickTrusted('[data-vt=next]');
+ const nextSceneStart=+(await evaluate("document.querySelector('#vtSeek').value"));
+ await resultSeek(nextSceneStart-.55);
+ const crossAfter=await readResult();
+ assert(crossAfter.marker==='rubic-formula-result-v1'&&crossAfter.tiles==='DBBDDDLFD:RDDDDDFDL'&&crossAfter.note.includes('Chưa cần xét góc')&&crossAfter.step==='Bước 6/13'&&crossAfter.marks.join('|')==='66,125,245|249,211,79','two real boards in the same orientation with the actual edge change: '+JSON.stringify(crossAfter));
+ await resultSeek(nextSceneStart-2.15);
+ assert(!(await readResult()).marker,'no completed result while the sixth rotation is still moving');
+ await resultSeek(fishCard.time);
  assert(mp3Responses.filter(r=>r.status===200&&/study-(yellow-cross|sune)\.mp3/.test(r.url)).length===2,'dedicated spoken formula names and usage supplied by real MP3s');
  await clickTrusted('#vtFormulaRecall');
  let hiddenFormula=await formulaCard();

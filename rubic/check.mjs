@@ -505,7 +505,7 @@ const lessonCases=range(250).map(i=>apply(solved(),range(i<12?i+1:24).map(()=>NA
 for(const a of [...TEACH_FISH,...TEACH_ANTI])lessonCases.push(apply(solved(),inverse(a)));
 const lessonSeen=new Set();
 const formulaKinds=new Set();
-const formulaEntryCases=new Set();
+const formulaEntryCases=new Set(),formulaResultCases=new Set();
 for (const [j,moves] of TEACH_MIDDLE.slice(3,11).entries()){
  const c=apply(solved(),inverse(moves)),route=teachBeginner(c);
  const snap={...videoSnapshot(3,toFacelets(c),route.moves),chapters:route.chapters,formulaStudy:true};
@@ -546,6 +546,16 @@ for(const c of lessonCases){
   assert(ps.index===p.first&&entry.tiles===snapshot.states[p.first].slice(27,36)&&entry.face==='D'&&entry.above==='F'&&entry.right==='R','formula orientation is the exact post-setup state, with real neighboring centers');
   assert(entry.marks.some(x=>x.role==='center')&&(entry.code==='yellow-cross'?!entry.marks.some(x=>x.role==='corner'):entry.marks.filter(x=>x.role==='edge').length===4&&entry.marks.filter(x=>x.role==='corner').length===1),'only real edges for the cross or one actual fish eye');
   if(ps.kind==='move')assert(!videoFormulaEntryCue(videoAt(studyTimeline,ps.start+ps.turnStart+.15)),'orientation clears when the first move turns');
+ }
+ for(const sc of studyTimeline.scenes.filter(x=>x.formulaResult)){
+  const end=sc.start+sc.turnStart+sc.turnDuration,part=sc.studyPart,result=sc.formulaResult;
+  const beforeTurn=videoAt(studyTimeline,sc.start+sc.turnStart+.10),afterTurn=videoAt(studyTimeline,end+.05);
+  assert(!videoResultFrame(beforeTurn)&&videoResultFrame(afterTurn)===result&&sc.end-end>=1.2,'result stays hidden until the final turn and holds long enough to compare');
+  assert(sc.index+1===part.end&&result.before.tiles===snapshot.states[part.first].slice(27,36)&&result.after.tiles===snapshot.states[part.end].slice(27,36),'same exact yellow face at the true formula boundaries');
+  const keys=result.code==='yellow-cross'?[1,3,5,7]:[0,2,6,8];
+  assert(result.after.marks.every(i=>keys.includes(i)&&result.after.tiles[i]==='D')&&result.after.marks.length===4,'compare only the four actual relevant stickers');
+  assert(!videoCaptionFor(beforeTurn).includes('Đủ 4')&&videoCaptionFor(afterTurn)===result.text&&videoCaptionFor(afterTurn,false)!==result.text&&!result.text.includes('đã giải xong'),'spoken turn remains; result never falsely declares completion or gives away recall');
+  formulaResultCases.add(result.code);
  }
  if(review.length&&worksheetChecks<34){
   const [quiz,answer]=videoStudyWorksheet(review).split('PHẦN 2 · ĐÁP ÁN');
@@ -591,6 +601,7 @@ for(const c of lessonCases){
  }
  for(const frame of plan){assert(voiceBank[frame.key]?.text===frame.speech,'lesson uses recorded line');if(frame.kind==='guide')assert(frame.before===frame.after,'guide does not move the cube')}
 }
+assert(same([...formulaResultCases].sort(),['antisune','sune','yellow-cross']),'both fish and yellow-cross outcome families are actually reached');
 assert(same([...formulaEntryCases].sort(),['antisune','sune','yellow-cross']),'entry diagram covered by the three verified families');
 assert(worksheetChecks===34,'offline formatting verified across thirty-four real cube lessons');
 assert(Object.keys(lessonGoals).every(k=>lessonSeen.has(k)),'fixture set covers all beginner chapters');
