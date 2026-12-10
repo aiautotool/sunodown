@@ -777,6 +777,64 @@ try{
  await evaluate("localStorage.removeItem('rubic-scan-review-v1')");
  console.log('Manual scanner fallback: no camera, partial face, discard, reload, camera resume and mixed-input solve');
 
+ // Paint a known nonuniform camera sample, then use the normal single-face shutter.
+ const singleScramble='UUUUUULLDFBBFRRFRRFFRFFRDDRRRUDDBDDBFFDLLDLLBLLLUBBUBB';
+ await evaluate("location.hash='scan'");
+ await clickTrusted('[data-action=scan-menu]');
+ await clickTrusted('[data-action=single-scan]');
+ if(await evaluate("document.querySelector('[data-action=scan-auto]')?.getAttribute('aria-pressed')==='true'"))await clickTrusted('[data-action=scan-auto]');
+ await evaluate(`(()=>{
+  const control=document.createElement('canvas'), palette={U:'#f4f5fa',R:'#f34b58',F:'#25c77e',D:'#f9d34f',L:'#ff963c',B:'#427df5'};
+  const draw=CanvasRenderingContext2D.prototype.drawImage;
+  CanvasRenderingContext2D.prototype.drawImage=function(src,...args){
+   if(src instanceof HTMLVideoElement&&src.videoWidth&&location.hash==='#scan'){
+    control.width=src.videoWidth;control.height=src.videoHeight;
+    const g=control.getContext('2d'),w=control.width,h=control.height,side=Math.min(w,h)*.58;
+    g.fillStyle='#242431';g.fillRect(0,0,w,h);
+    [...'UUUUUULLD'].forEach((color,i)=>{g.fillStyle=palette[color];g.fillRect((w-side)/2+(i%3)*side/3,(h-side)/2+Math.floor(i/3)*side/3,side/3+1,side/3+1)});
+    return draw.call(this,control,...args);
+   }
+   return draw.call(this,src,...args);
+  };
+  window.restoreSingleDraw=()=>{CanvasRenderingContext2D.prototype.drawImage=draw};
+ })()`);
+ await clickTrusted('[data-action=scan-shutter]');
+ await until(()=>evaluate("document.querySelector('#scanShutterLabel')?.textContent==='Chụp'&&document.querySelector('video')?.videoWidth>0"));
+ await clickTrusted('[data-action=scan-shutter]');
+ await until(()=>evaluate("document.querySelector('#scancount')?.textContent.includes('1/6 mặt · 9/54 ô')"));
+ await clickTrusted('.scan-note [data-action=manual-scan]');
+ await until(()=>evaluate("!!document.querySelector('.manual-grid')"));
+ await evaluate("window.restoreSingleDraw()");
+ const singleCells=()=>evaluate("Array.from(document.querySelectorAll('[data-manual-cell]')).map(b=>b.getAttribute('aria-label')).join(',')");
+ const imported=await singleCells();
+ assert(imported.split('chưa nhập').length===4&&imported.split('Trắng').length===7&&await evaluate(checkpoint("colors")+".slice(0,9)==='UUUUUU???'"),'single camera retained six whites, left exactly three colors for entry: '+imported);
+ await send('Page.reload',{ignoreCache:true});
+ await until(()=>evaluate("!!document.querySelector('[data-review-manual=U]')"));
+ await clickTrusted('[data-review-manual=U]');
+ assert(await singleCells()===imported,'partial-only checkpoint survives reload without new capture');
+ for(const face of 'URFDLB'){
+  const j='URFDLB'.indexOf(face)*9;
+  if(face!=='U')await clickTrusted('[data-review-manual='+face+']');
+  for(let k=face==='U'?6:0;k<9;k++)if(k!==4){
+   await clickTrusted('[data-manual-color='+singleScramble[j+k]+']');
+   await clickTrusted('[data-manual-cell="'+k+'"]');
+  }
+  await clickTrusted('[data-manual-command=save]');
+ }
+ assert(await evaluate(checkpoint("colors")+'==='+JSON.stringify(singleScramble)),'single-shot plus manual result reconstructs all 54 exact colors');
+ await clickTrusted('[data-action=validate]');
+ for(let i=0;i<20&&await evaluate("location.hash!=='#solve'");i++){
+  await until(()=>evaluate("location.hash==='#solve'||!!document.querySelector('#scanOrientation')"));
+  if(await evaluate("location.hash==='#solve'"))break;
+  const q=await evaluate("document.querySelector('#scanOrientation')?.dataset.edge??null");
+  if(q===null)await clickTrusted('#scanOrientation [data-action=validate]');
+  else await clickTrusted('[data-orient-color='+singleScramble[+q]+']');
+ }
+ await until(()=>evaluate("location.hash==='#solve'&&!!document.querySelector('#solveCount')"));
+ await evaluate("localStorage.removeItem('rubic-scan-review-v1')");
+ console.log('Single camera mixed input: true shutter sampling, 6 white + 3 unknown, 54 exact colors and valid solve');
+
+
  await evaluate("location.hash='video-lessons'");
  await clickTrusted('[data-error-id=white-check-a]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));

@@ -536,6 +536,22 @@ console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas
   assert(!!cue===allowed&&(!cue||same(cue.moves,f.formula)),'chapter strip is bounded exactly at '+index);
  }
 }
+{
+ const colors=toFacelets(apply(solved(),['R','U','F']));
+ assert(colors==='UUUUUULLDFBBFRRFRRFFRFFRDDRRRUDDBDDBFFDLLDLLBLLLUBBUBB','known nonuniform single-camera handoff fixture');
+ const raw=[...FACES].map((_,i)=>colors.slice(i*9,i*9+9).split('').map(rgbRef)),first=singleManualDraft(raw.slice(0,1));
+ assert(first.slice(0,9)==='UUUUUU???'&&knownCount(first)===11,'one real white center preserves six whites, not three unmeasured colors');
+ const mixed=singleManualDraft(raw.slice(0,2));
+ assert(mixed.slice(9,18)==='??? ?RR?RR'.replace(' ','')&&mixed.slice(0,9)==='UUUUUU???','two measured refs add only confident red');
+ assert(singleManualDraft([])===scanDraft({}),'no-camera mode starts with six fixed centers');
+ const checkpoint={v:1,manual:true,at:1000,colors:first,low:[6,7,8],picks:[]};
+ assert(reviewCheckpointValue(checkpoint,1000)&&!reviewCheckpointValue({...checkpoint,colors:scanDraft({})},1000),'keeps partial assignments but not an empty six-center checkpoint');
+ assert(singleManualDraft([raw[1]])===scanDraft({}),'shot in wrong center order does not leak colors into draft');
+ const washed=raw[0].map(c=>[...c]);washed[2]=rgbRef('R').map((v,i)=>Math.round((v+rgbRef('U')[i])/2));
+ assert(singleManualDraft([washed])[2]==='?','ambiguous light cell remains editable instead of guessed');
+ assert(isSolved(apply(fromFacelets(colors),["F'","U'","R'"])),'known fixture solves by inverse');
+ console.log('Single camera to manual color: partial calibrated references, wrong center, ambiguous color and exact solve covered');
+}
 const shelf=videoClassicCards();
 assert(shelf.length===10&&new Set(shelf.map(c=>c[0])).size===10,'ten distinct classics');
 for(const card of shelf){

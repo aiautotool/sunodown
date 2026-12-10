@@ -675,6 +675,29 @@ function scanCounts(s){
  const counts=Object.fromEntries([...FACES].map(f=>[f,[...s].filter(x=>x===f).length]));
  return {counts,unknown:[...s].filter(x=>x==='?').length,excess:[...FACES].filter(f=>counts[f]>9),deficit:[...FACES].filter(f=>counts[f]<9)};
 }
+// A partial single-face scan has no measured reference for unscanned colors.
+function singleManualDraft(scans){
+ const valid=rgb=>Array.isArray(rgb)&&rgb.length===3&&rgb.every(v=>Number.isFinite(v)&&v>=0&&v<=255);
+ const refs={};
+ [...FACES].forEach((face,i)=>{
+  const sample=scans[i];if(!Array.isArray(sample)||sample.length!==9||!valid(sample[4]))return;
+  const [best,next]=rankColors(sample[4],{});
+  // Do not let a shot of the wrong center contaminate this draft.
+  if(best.f===face&&best.d<=39&&next.d-best.d>=9)refs[face]=sample[4];
+ });
+ const partial={};
+ [...FACES].forEach((face,i)=>{
+  if(!refs[face])return;
+  partial[face]=scans[i].map((rgb,j)=>{
+   if(j===4)return face;
+   if(!valid(rgb))return '?';
+   const [best,next]=rankColors(rgb,refs);
+   // Canonical colors for unmeasured faces act as vetoes, never as assignments.
+   return refs[best.f]&&best.d<=16&&next.d-best.d>=11?best.f:'?';
+  }).join('');
+ });
+ return scanDraft(partial);
+}
 function scanDraft(faces){return [...FACES].map(f=>faces[f]||'????'+f+'????').join('')}
 function draftFaces(s){return Object.fromEntries([...FACES].map((f,i)=>[f,s.slice(i*9,i*9+9)]))}
 function scanOutcome(faces,force=false){
@@ -727,7 +750,7 @@ function reviewOrientation(){
 const REVIEW_CHECKPOINT='rubic-scan-review-v1',REVIEW_TTL=24*60*60*1000;let manualCheckpoint=false;
 function reviewCheckpointValue(raw,now=Date.now()){
  if(!raw||raw.v!==1||!Number.isFinite(raw.at)||raw.at>now+60000||now-raw.at>=REVIEW_TTL)return null;
- if(typeof raw.colors!=='string'||!/^[URFDLB?]{54}$/.test(raw.colors)||knownCount(raw.colors)<(raw.manual===true?14:45))return null;
+ if(typeof raw.colors!=='string'||!/^[URFDLB?]{54}$/.test(raw.colors)||knownCount(raw.colors)<(raw.manual===true?7:45))return null;
  if([...FACES].some((f,i)=>raw.colors[i*9+4]!==f))return null;
  if(!Array.isArray(raw.low)||raw.low.length>48||!raw.low.every(i=>Number.isInteger(i)&&i>=0&&i<54&&i%9!==4))return null;
  if(!Array.isArray(raw.picks)||raw.picks.length>48||!raw.picks.every(p=>Array.isArray(p)&&p.length===2&&Number.isInteger(p[0])&&p[0]>=0&&p[0]<54&&typeof p[1]==='string'&&p[1].length===1&&FACES.includes(p[1])))return null;
@@ -2429,10 +2452,10 @@ function scanner(){
  const vision=scanMode==='live',flexible=scanMode==='smart',quick=scanMode!=='single',i=vision||flexible?0:quick?corners.length:scans.length,mode={live:'Tự nhận diện',smart:'Khung 3 mặt',corner:'Quét 2 góc',single:'Từng mặt'}[scanMode];
  const overlay=vision?'<svg id="visionOverlay" class="visionoverlay" preserveAspectRatio="xMidYMid meet"></svg><div id="targetGrid" class="scanframe" style="display:none">'+ '<i><b></b></i>'.repeat(9)+'</div>':quick?'<div class="cornerwrap">'+cornerOverlay(flexible?-1:i)+'</div>':'<div class="scanframe">'+ '<i><b></b></i>'.repeat(9)+'</div>';
  return '<section class="game-shell scan-game" aria-label="Quét Rubik"><div class="game-top"><button data-action="home" aria-label="Về trang chủ">‹</button><div class="game-top-title"><strong>Quét Rubik</strong><small>RUBIC · '+mode+'</small></div><button data-action="scan-menu" aria-label="Công cụ quét" aria-expanded="false">•••</button></div>'
- +'<div class="game-menu" id="scanMenu" hidden><strong>Chế độ quét</strong>'+[['live','Tự nhận diện','live-scan'],['smart','Khung 3 mặt','smart-scan'],['corner','Quét nhanh · 2 góc','quick-scan'],['single','Từng mặt · 6 lần','single-scan']].map(([m,l,a])=>'<button class="'+(scanMode===m?'active':'')+'" data-action="'+a+'">'+l+'</button>').join('')+'<strong>Công cụ</strong>'+(vision?buttons([['Khôi phục ô còn thiếu','infer-five'],['Quét riêng mặt còn thiếu','target-scan']]):'')+buttons([['Nhập / chỉnh màu','edit'],['Tắt camera','scan-stop'],['Quét lại từ đầu','reset-scan'],['Đóng','scan-menu']])+'<small>Chỉ xoay cả khối trong lúc quét, không xoay riêng các tầng.</small></div>'
+ +'<div class="game-menu" id="scanMenu" hidden><strong>Chế độ quét</strong>'+[['live','Tự nhận diện','live-scan'],['smart','Khung 3 mặt','smart-scan'],['corner','Quét nhanh · 2 góc','quick-scan'],['single','Từng mặt · 6 lần','single-scan']].map(([m,l,a])=>'<button class="'+(scanMode===m?'active':'')+'" data-action="'+a+'">'+l+'</button>').join('')+'<strong>Công cụ</strong>'+(vision?buttons([['Khôi phục ô còn thiếu','infer-five'],['Quét riêng mặt còn thiếu','target-scan']]):'')+buttons([[scanMode==='single'?'Nhập màu bằng tay':'Nhập / chỉnh màu',scanMode==='single'?'manual-scan':'edit'],['Tắt camera','scan-stop'],['Quét lại từ đầu','reset-scan'],['Đóng','scan-menu']])+'<small>Chỉ xoay cả khối trong lúc quét, không xoay riêng các tầng.</small></div>'
  +'<div class="scan-hud"><div class="row"><strong id="scanlabel">'+mode+'</strong><span id="scancount" class="muted">0/6 mặt · 0/54 ô</span></div><div class="bar"><i id="scanBar" style="width:0%"></i></div></div>'
  +'<div class="scan-stage"><div class="camera"><video autoplay muted playsinline></video>'+overlay+(vision?'<div class="scan-frame-corners"></div>':'')+'</div><div id="scanIdle" class="scan-idle"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 25V7H25 M55 7H73V25 M73 55V73H55 M25 73H7V55"/><path d="M40 16L63 29V55L40 68L17 55V29Z M17 29L40 42L63 29 M40 42V68 M28.5 22.5L51.5 35.5 M51.5 22.5L28.5 35.5 M28.5 35.5V61.5 M51.5 35.5V61.5 M17 42L40 55L63 42"/></svg><strong>Đưa Rubik vào camera</strong><small>Bấm nút Camera để bắt đầu</small></div></div><canvas hidden></canvas>'
- +'<div class="scan-note"><p id="guide">'+(vision?'Xoay chậm cả khối, để lộ viên tâm.':flexible?'Căn một góc bất kỳ vào lưới.':quick?quickGuide[i]||'':guide[i]||'')+'</p><div id="scanstatus" role="status">Camera chưa mở.</div>'+(vision?'<button class="manual-cta" data-action="manual-scan">Nhập màu bằng tay</button>'+checkpointOffer():'')+'</div>'
+ +'<div class="scan-note"><p id="guide">'+(vision?'Xoay chậm cả khối, để lộ viên tâm.':flexible?'Căn một góc bất kỳ vào lưới.':quick?quickGuide[i]||'':guide[i]||'')+'</p><div id="scanstatus" role="status">Camera chưa mở.</div>'+((vision||scanMode==='single')?'<button class="manual-cta" data-action="manual-scan">Nhập màu bằng tay</button>':'')+(vision||scanMode==='single'&&!scans.length?checkpointOffer():'')+'</div>'
  +'<div id="captured" aria-label="Tiến độ sáu mặt"></div>'
  +'<div class="game-dock scan-dock"><button class="scan-auto" data-action="scan-auto" aria-pressed="'+auto+'"><b>⟳</b><span id="scanAutoLabel">'+(auto?'Auto bật':'Auto tắt')+'</span></button><button class="scan-shutter" data-action="scan-shutter"><b></b><span id="scanShutterLabel">Camera</span></button><button class="game-next scan-next" data-action="finish-scan" '+(!vision?'disabled':'')+'><b>→</b>Kiểm tra & giải</button></div></section>';
 }
@@ -2469,10 +2492,14 @@ function pickManualFace(f){
 }
 function openManual(starter){
  if(current==='scan'){
-  if(scanMode!=='live')return;
-  draft=scanDraft(live.faces);low=range(54).filter(i=>draft[i]==='?');
+  const single=scanMode==='single';
+  if(!single&&scanMode!=='live')return;
+  draft=single?singleManualDraft(scans):scanDraft(live.faces);
+  low=range(54).filter(i=>draft[i]==='?');
   scanOrientation=null;scanReview=true;
-  reviewMessage='Đã giữ các mặt camera đọc được. Nhập tay hoặc quét tiếp các mặt còn thiếu.';
+  const read=knownCount(draft)-6;
+  reviewMessage=read?'Đã giữ '+read+' ô camera đọc được, ngoài 6 tâm cố định. Điền các ô còn trống hoặc quét bổ sung.':'Chưa có ô màu chắc chắn ngoài 6 tâm cố định. Bạn có thể nhập tay hoặc quét bổ sung.';
+  if(single&&read>0)saveReviewCheckpoint(true);
   stopCamera();
  }
  manualMode=true;
