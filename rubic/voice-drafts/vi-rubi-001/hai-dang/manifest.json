@@ -1846,6 +1846,24 @@
       "duration": 8.136,
       "audio_sha256": "8c7b6caceaafcda0eb13c47df939b555b5613093c104580bb6e05c024605f38b",
       "approved": false
+    },
+    "teach-white-twist-question": {
+      "sha256": "7a7992841ea4a5532aafae7f9aa90e9e4788a5024adbc49045c959c7648e5964",
+      "duration": 5.664,
+      "audio_sha256": "85e182584b4e9caac5fac555d3e7792c96bf9a7e7e46c26e546e23c423f22925",
+      "approved": false
+    },
+    "teach-white-twist-how": {
+      "sha256": "daa83077b7e36032c913191371df57a47bb25410399a2dd1bf4f4b0ecd4c6347",
+      "duration": 9.744,
+      "audio_sha256": "c72dfbb92583e4d99fb9b447340031f07f94a4e6f4bf041a2f190a4673d3e912",
+      "approved": false
+    },
+    "teach-white-twist-switch": {
+      "sha256": "7833693892a12047fe1f72550a6e8b2b664f4dbc6505de8b6ef6121eaaf5b2d0",
+      "duration": 6.768,
+      "audio_sha256": "942d821d7998b4a6fb57a3bb58a640d6f4a01e797bafd855793a6635de309bcd",
+      "approved": false
     }
   }
 }

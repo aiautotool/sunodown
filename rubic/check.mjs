@@ -479,7 +479,7 @@ console.log('Video backdrops: eight named palettes and safe persistence fallback
 const voiceBank=videoVoiceBank();
 assert(Object.values(voiceBank).filter(c=>c.role==='move').length===180,'36 moves x 5 natural variants');
 const namedFormulas=Object.values(voiceBank).filter(c=>c.role==='group'&&c.id.endsWith('-a'));
-assert(Object.keys(voiceBank).length===307&&namedFormulas.length===12,'307 recordings and 12 named formulas');
+assert(Object.keys(voiceBank).length===310&&namedFormulas.length===12,'310 recordings and 12 named formulas');
 let lessonSeed=0xcafed00d;
 function lessonRand(n){lessonSeed^=lessonSeed<<13;lessonSeed^=lessonSeed>>>17;lessonSeed^=lessonSeed<<5;return (lessonSeed>>>0)%n}
 const lessonGoals={'white-cross':teachWhiteCross,'white-layer':teachWhiteLayer,middle:teachF2L,
@@ -643,6 +643,15 @@ console.log('Guided solid face: explicit fill only, known colors preserved, nine
  assert(scanManualColors('corner',{corners:[view,flip]})===test,'opposite view is normalized, not mirrored/rotated into wrong slots');
  for(const mode of ['single','corner','smart','live'])assert(scanManualColors(mode,{smart:newScan()})===scanDraft({}),mode+' no-shot fallback');
  assert(firstManualFace(scanDraft({D:'D???D????'}))==='D'&&firstManualFace(scanDraft({}))==='U','partial later face chosen before untouched white face');
+}
+{
+ const twist=videoErrorSnapshot(VIDEO_WHITE_TWIST_ID),initial=videoWhiteCornerCheck(twist.start),checks=videoTeachPlan(twist),cube=fromFacelets(twist.start);
+ assert(twist.moves.length===18&&twist.states.at(-1)===nxSolved(3)&&videoWhiteCrossConfirmed(twist.start),'legal exact repair starts with the white cross and ends solved');
+ assert(same(cube.cp,solved().cp)&&same(cube.ep,solved().ep)&&cube.eo.every(x=>x===0)&&initial.placed===4&&initial.whiteUp===2,'only corner orientation is wrong; no piece is misplaced');
+ assert(same(initial.corners.filter(c=>!c.whiteUp).map(c=>FACES[Math.floor(c.whiteAt/9)]+c.whiteAt%9),['F2','F0']),'both white stickers are really on the visible front, not just highlights');
+ assert(checks[0].quizCard.answer==='Sai hướng'&&!checks[0].whiteCorners&&checks[1].whiteCorners.placed===4&&checks.at(-1).whiteCorners.whiteUp===4,'question and reveal separate position from orientation');
+ assert(checks.find(c=>c.key==='teach-white-twist-switch').index===8&&checks.filter(c=>c.kind==='move')[8].m==="U'",'middle stage really rotates only the white layer');
+ assert(checks.every(x=>videoVoiceBank()[x.key]?.text===x.speech),'all named explanation clips are real bank keys');
 }
 {
  const snap=videoErrorSnapshot(VIDEO_WHITE_CORNER_ID),tl=videoTimeline(snap),plan=videoTeachPlan(snap);

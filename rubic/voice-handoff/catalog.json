@@ -2357,6 +2357,21 @@
       "id": "teach-daisy-align",
       "text": "Cạnh xanh lá đã gặp tâm xanh lá. Xoay mặt trước nửa vòng để cánh trắng về tâm trắng. Các cạnh còn lại cũng làm như vậy: khớp màu trước, lật nửa vòng sau.",
       "role": "guide"
+    },
+    "teach-white-twist-question": {
+      "id": "teach-white-twist-question",
+      "text": "Hai ô trắng đang nằm ở bên hông. Bạn thử nhìn đủ ba màu của mỗi viên: góc đã ở đúng khe, hay cần đổi chỗ?",
+      "role": "intro"
+    },
+    "teach-white-twist-how": {
+      "id": "teach-white-twist-how",
+      "text": "Cả bốn góc đều đúng khe. Hai góc trước chỉ sai hướng. Với mẫu này, mình dùng hai lượt Trước Dưới bốn nhịp, chuyển tầng trên, rồi làm hai lượt đảo và trả tầng trên. Đừng vặn riêng viên góc.",
+      "role": "guide"
+    },
+    "teach-white-twist-switch": {
+      "id": "teach-white-twist-switch",
+      "text": "Giữ nguyên cả khối. Chỉ xoay tầng trắng để đưa góc thứ hai vào vị trí thao tác. Những ô đang lệch sẽ trở về sau khi làm hết đoạn.",
+      "role": "guide"
     }
   }
 }

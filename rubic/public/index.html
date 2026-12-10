@@ -1626,14 +1626,24 @@ function videoWhiteCornerErrorSnapshot(){
  if(state.slice(0,9)!=='UUUUUUUUU'||!videoWhiteCrossConfirmed(state)||detail?.whiteUp!==4||detail.matching!==1||!isSolved(apply(start,VIDEO_WHITE_CORNER_FORM)))throw Error('Mẫu góc trắng chưa hợp lệ.');
  return {...videoSnapshot(3,state,[...VIDEO_WHITE_CORNER_FORM]),chapters:[{id:'white-layer',index:0,end:9}],story:2,whiteCornerError:true};
 }
+const VIDEO_WHITE_TWIST_ID='white-corners-twisted';
+const VIDEO_WHITE_TWIST_CARD=[VIDEO_WHITE_TWIST_ID,'Góc trắng đúng khe, sai hướng','Bốn góc đúng vị trí nhưng hai ô trắng nằm bên hông. Nhận diện trước, chỉnh hướng sau.',''];
+const VIDEO_WHITE_TWIST_BEAT="F D F' D'".split(' '),VIDEO_WHITE_TWIST_PAIR=[...VIDEO_WHITE_TWIST_BEAT,...VIDEO_WHITE_TWIST_BEAT];
+const VIDEO_WHITE_TWIST_MOVES=[...VIDEO_WHITE_TWIST_PAIR,"U'",...inverse(VIDEO_WHITE_TWIST_PAIR),'U'];
+function videoWhiteTwistSnapshot(){
+ const start=apply(solved(),inverse(VIDEO_WHITE_TWIST_MOVES)),state=toFacelets(start),detail=videoWhiteCornerCheck(state);
+ if(!videoWhiteCrossConfirmed(state)||detail.placed!==4||detail.matching!==2||!isSolved(apply(start,VIDEO_WHITE_TWIST_MOVES)))throw Error('Mẫu xoắn góc chưa hợp lệ.');
+ return {...videoSnapshot(3,state,[...VIDEO_WHITE_TWIST_MOVES]),chapters:[{id:'white-layer',index:0,end:18}],story:2,whiteTwist:true};
+}
 function videoErrorCardCube(card){
+ if(card[0]===VIDEO_WHITE_TWIST_ID)return fromFacelets(videoWhiteTwistSnapshot().start);
  return card[0]===VIDEO_YELLOW_L_ID?fromFacelets(videoYellowOrientationSnapshot().start):card[0]===VIDEO_WHITE_CORNER_ID?fromFacelets(videoWhiteCornerErrorSnapshot().start):videoClassicCube(card);
 }
 const VIDEO_ERROR_CARDS=[
  ['white-check-a','Dấu cộng trắng lệch tâm','Mặt trên đã trắng. Thử kiểm tra bốn mặt bên.',"U"],
  ['white-check-b','Dấu cộng trắng: ca thứ hai','Cùng hình dấu cộng, nhưng cần một nước sửa khác.',"U2"]
 ];
-const videoErrorCards=()=>[...VIDEO_ERROR_CARDS,VIDEO_YELLOW_L_CARD,VIDEO_WHITE_CORNER_CARD];
+const videoErrorCards=()=>[...VIDEO_ERROR_CARDS,VIDEO_YELLOW_L_CARD,VIDEO_WHITE_CORNER_CARD,VIDEO_WHITE_TWIST_CARD];
 // The yellow face is D in narrated lessons. Check the entire adjacent
 // three-sticker row against its own center, not just the yellow face.
 function videoPllSides(state){
@@ -1662,9 +1672,9 @@ function videoWhiteCornerCheck(state){
  const slots=[8,6,0,2],labels=['Trước phải','Trước trái','Sau trái','Sau phải'];
  const corners=cf.slice(0,4).map((indices,i)=>{
   const colors=indices.map(at=>state[at]),centers=indices.map(at=>state[Math.floor(at/9)*9+4]);
-  return {slot:slots[i],label:labels[i],colors,centers,whiteUp:colors[0]==='U',match:colors.every((color,j)=>color===centers[j])};
+  return {slot:slots[i],label:labels[i],colors,centers,placed:colors.every(color=>centers.includes(color)),whiteAt:indices[colors.indexOf('U')],whiteUp:colors[0]==='U',match:colors.every((color,j)=>color===centers[j])};
  });
- return {corners,matching:corners.filter(x=>x.match).length,whiteUp:corners.filter(x=>x.whiteUp).length};
+ return {corners,placed:corners.filter(x=>x.placed).length,matching:corners.filter(x=>x.match).length,whiteUp:corners.filter(x=>x.whiteUp).length};
 }
 function videoWhiteCornerSideClues(state){
  if(state?.length!==54)return [];
@@ -1694,6 +1704,7 @@ function videoErrorAttempt(state,move){
  return {move,pairs,matched,correct:matched===4};
 }
 function videoErrorSnapshot(id){
+ if(id===VIDEO_WHITE_TWIST_ID)return videoWhiteTwistSnapshot();
  if(id===VIDEO_WHITE_CORNER_ID)return videoWhiteCornerErrorSnapshot();
  const card=VIDEO_ERROR_CARDS.find(c=>c[0]===id);
  if(!card)throw Error('Không tìm thấy bài luyện lỗi.');
@@ -1967,6 +1978,20 @@ function videoTeachPlan(snapshot){
   put('teach-pll-h-done',moves.length,'outro','Bốn mặt bên đã khớp',{viewFace:'D',pllSides:end});
   return out;
  }
+ if(snapshot.whiteTwist){
+  const data=i=>({...videoWhiteCornerCheck(states[i]),twistLesson:true});
+  const card={kind:'white-twist',choices:['Sai khe','Sai hướng'],answer:'Sai hướng',label:'Đúng khe, sai hướng'};
+  put('teach-white-twist-question',0,'intro','Hai ô trắng ở đâu?',{coldOpen:true,viewFace:'U',quiz:3,quizCard:card});
+  put('teach-white-twist-how',0,'guide','Đúng khe, sai hướng',{viewFace:'U',chapter:'white-layer',whiteCorners:data(0),quizAnswer:card,group:VIDEO_WHITE_TWIST_BEAT});
+  for(let i=0;i<moves.length;i++){
+   if(i===8)put('teach-white-twist-switch',i,'guide','Chuyển sang góc thứ hai');
+   const v=i===0?'first':i===moves.length-1?'last':i%2?'next':'flow';
+   const title=i<8?'Trước Dưới · Lượt '+(1+Math.floor(i/4))+'/2':i===8?'Chuyển góc: chỉ xoay tầng trắng':i<17?'Trước Dưới đảo · Lượt '+(1+Math.floor((i-9)/4))+'/2':'Trả tầng trắng';
+   put('move-'+moves[i].replace("'","-prime")+'-'+v,i,'move',title);
+  }
+  put('outro-b',moves.length,'outro','Bốn góc đều đúng hướng',{viewFace:'U',whiteCorners:data(moves.length)});
+  return out;
+ }
  if(snapshot.whiteCornerError){
   const initial=videoWhiteCornerCheck(states[0]),final=videoWhiteCornerCheck(states.at(-1));
   const answer=initial.matching+'/4',card={kind:'white-corners-count',choices:['1/4','2/4','4/4'],answer,label:answer+' góc đúng khe'};
@@ -2081,6 +2106,9 @@ function videoVoiceBank(){
  for(const [stage,[, ...lines]] of Object.entries(VIDEO_TEACH_TEXT))lines.forEach((line,i)=>add('teach-'+stage+'-'+'ab'[i],line,'guide',{stage}));
  for(const [id,[line,role]] of Object.entries(VIDEO_STORY_AUDIO))add(id,line,role);
  add(VIDEO_WHITE_DONE,VIDEO_WHITE_DONE_LINE,'guide',{stage:'white-cross-done'});
+ add("teach-white-twist-question","Hai ô trắng đang nằm ở bên hông. Bạn thử nhìn đủ ba màu của mỗi viên: góc đã ở đúng khe, hay cần đổi chỗ?","intro");
+ add("teach-white-twist-how","Cả bốn góc đều đúng khe. Hai góc trước chỉ sai hướng. Với mẫu này, mình dùng hai lượt Trước Dưới bốn nhịp, chuyển tầng trên, rồi làm hai lượt đảo và trả tầng trên. Đừng vặn riêng viên góc.","guide");
+ add("teach-white-twist-switch","Giữ nguyên cả khối. Chỉ xoay tầng trắng để đưa góc thứ hai vào vị trí thao tác. Những ô đang lệch sẽ trở về sau khi làm hết đoạn.","guide");
  add('teach-daisy-open',"Bốn cánh trắng quanh tâm vàng tạo thành bông hoa trắng. Chưa lật cạnh vội. Xoay tầng vàng đến khi màu bên hông khớp với tâm cùng màu.",'guide');
  add('teach-daisy-align',"Cạnh xanh lá đã gặp tâm xanh lá. Xoay mặt trước nửa vòng để cánh trắng về tâm trắng. Các cạnh còn lại cũng làm như vậy: khớp màu trước, lật nửa vòng sau.",'guide');
  add("teach-pll-ua","Đây là hoán vị U a. Để mặt xanh dương đã khớp ở phía sau. Cạnh có màu xanh lá đang ở mặt đỏ. Hãy nhìn ba cạnh đổi chỗ theo mũi tên.",'guide');
@@ -3575,6 +3603,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  const pll=s.pllSides&&!aligning&&!comparing?s.pllSides:null;
  const whiteCorners=s.whiteCorners&&!aligning&&!comparing?s.whiteCorners:null;
  canvas.dataset.whiteCornerMatches=whiteCorners?whiteCorners.matching+'/4':'';
+ canvas.dataset.whiteCornerPlaced=whiteCorners?.twistLesson?whiteCorners.placed+'/4':'';
  canvas.dataset.whiteCornerUp=whiteCorners?whiteCorners.whiteUp+'/4':'';
  canvas.dataset.whiteCornerColors=whiteCorners?.corners.map(k=>k.colors.join('')).join(',')||'';
  canvas.dataset.pllMatches=pll?pll.matching+'/4':'';
@@ -3629,6 +3658,21 @@ function vtDraw(canvas,time,project=vt,recording=false){
   }
   c.restore();
  }
+ const twistSideMarks=[];
+ if(whiteCorners?.twistLesson){
+  c.save();c.lineJoin='round';
+  for(const corner of whiteCorners.corners){
+   if(corner.whiteUp||corner.whiteAt===undefined)continue;
+   const side=FACES[Math.floor(corner.whiteAt/9)],tile=corner.whiteAt%9;
+   const trace=videoStickerTrace(side,tile,pose.camera,360,433,349*1.36);
+   if(!trace)continue;
+   twistSideMarks.push(side+tile);vtRoundedPoly(c,trace,.17);
+   c.strokeStyle='#0a1726';c.lineWidth=8;c.stroke();
+   c.strokeStyle='#7aeee1';c.lineWidth=4;c.stroke();
+  }
+  c.restore();
+ }
+ canvas.dataset.whiteTwistSideMarks=twistSideMarks.join(',');
  canvas.dataset.whiteCornerOutlined=whiteCornerMarks.join(',');
  const middleMarks=[];
  if(middle||middleGuess){
@@ -3733,7 +3777,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  vtRound(c,40,725,640,88,20,'#162f43');
  if(quizBeat?.phase==='question'){
   const {card,countdown}=quizBeat;
-  const prompt=card.kind==='middle-slot'?'Nhìn mặt '+LABELS[card.anchor].toLowerCase()+': chọn khe nào?':card.kind==='white-sides'?'Có mấy cạnh cùng màu với tâm bên?':card.kind==='white-corners-count'?'Có mấy góc khớp cả ba màu?':card.kind==='corner'?'Góc nào cùng màu với tâm?':card.kind==='count'?'Có bao nhiêu cạnh vàng?':'Các cạnh vàng tạo hình gì?';
+  const prompt=card.kind==='middle-slot'?'Nhìn mặt '+LABELS[card.anchor].toLowerCase()+': chọn khe nào?':card.kind==='white-sides'?'Có mấy cạnh cùng màu với tâm bên?':card.kind==='white-corners-count'?'Có mấy góc khớp cả ba màu?':card.kind==='white-twist'?'Hai góc trước gặp lỗi gì?':card.kind==='corner'?'Góc nào cùng màu với tâm?':card.kind==='count'?'Có bao nhiêu cạnh vàng?':'Các cạnh vàng tạo hình gì?';
   vtText(c,prompt,62,746,19,'#f3f8fc','800');
   vtText(c,countdown?'Còn '+countdown+' giây':'Nhìn hình và đoán',655,746,18,accent,'800','right');
   const width=(596-(card.choices.length-1)*10)/card.choices.length;
@@ -3745,7 +3789,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  else if(quizBeat?.phase==='reveal'){
   const a=quizBeat.card;
   vtText(c,'✓ Đáp án: '+a.label,360,752,28,accent,'800','center');
-  vtText(c,a.kind==='middle-slot'&&middle?middle.target.map(color=>LABELS[color]).join(' + ')+' · hai tâm cùng màu':a.kind==='white-sides'?'Đủ màu trắng vẫn chưa đủ':a.kind==='white-corners-count'?'So cả màu trắng và hai màu bên':a.kind==='corner'?(s.chapter==='fish-mirror'?'Cá vàng đối xứng · Anti-Sune':'Cá vàng · Sune'):'Tiếp theo: hoàn thành Dấu cộng vàng',360,785,20,'#e5f6ff','700','center');
+  vtText(c,a.kind==='middle-slot'&&middle?middle.target.map(color=>LABELS[color]).join(' + ')+' · hai tâm cùng màu':a.kind==='white-sides'?'Đủ màu trắng vẫn chưa đủ':a.kind==='white-corners-count'?'So cả màu trắng và hai màu bên':a.kind==='white-twist'?'Viền xanh: ô trắng đang ở bên hông':a.kind==='corner'?(s.chapter==='fish-mirror'?'Cá vàng đối xứng · Anti-Sune':'Cá vàng · Sune'):'Tiếp theo: hoàn thành Dấu cộng vàng',360,785,20,'#e5f6ff','700','center');
  }
  else if(pll){
   const complete=pll.matching===4;
@@ -3780,7 +3824,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  else if(whiteCorners){
   const complete=whiteCorners.matching===4;
   vtText(c,'GÓC TRẮNG · SO CẢ 3 MÀU',61,747,18,'#f2f8fc','800');
-  vtText(c,whiteCorners.whiteUp+'/4 ô trắng · '+whiteCorners.matching+'/4 đúng khe',657,747,18,complete?'#a0f2cd':'#ffd781','800','right');
+  vtText(c,(whiteCorners.twistLesson?whiteCorners.placed+'/4 đúng khe · '+whiteCorners.whiteUp+'/4 trắng lên':whiteCorners.whiteUp+'/4 ô trắng · '+whiteCorners.matching+'/4 đúng khe'),657,747,18,complete?'#a0f2cd':'#ffd781','800','right');
   whiteCorners.corners.forEach((corner,i)=>{
    const x=61+i*151;
    vtRound(c,x,761,143,43,8,corner.match?'#274c48':'#263b51');
@@ -3965,7 +4009,7 @@ function vtUI(){
   const formula=videoFishFormulaCue(vt.snapshot,a);
   const pairs=pll?a.scene.pllHPairs:null,uCycle=pll?a.scene.pllUCycle:null;
   const cue=vt.snapshot.rhythm&&a.scene.kind==='move'?VIDEO_RHYTHM[a.scene.index]:null;
-  const label=cue?'Nhịp '+(a.scene.index+1)+' trên 4. '+cue.hand+'.':yellow?'Đã có dấu cộng vàng: bốn trên bốn cạnh vàng quanh tâm. Không tính các góc.':pairs?'Hoán vị H: '+pairs.map(p=>p.map(k=>LABELS[k]).join(' đổi chỗ với ')).join('; ')+'.':uCycle?'Giữ mặt xanh dương ở sau. Vòng đổi cạnh: '+uCycle.map(k=>LABELS[k]).join(' sang ')+'.':pll?'Mặt vàng đủ. '+pll.matching+' trên 4 mặt bên khớp tâm.':white?white.whiteUp+' trên 4 góc có ô trắng phía trên. '+white.matching+' trên 4 góc đúng khe ba màu.':formula?formula.name+', bảy nước. D hai: xoay nửa vòng ở nhịp '+(formula.half+1)+'.':'';
+  const label=cue?'Nhịp '+(a.scene.index+1)+' trên 4. '+cue.hand+'.':yellow?'Đã có dấu cộng vàng: bốn trên bốn cạnh vàng quanh tâm. Không tính các góc.':pairs?'Hoán vị H: '+pairs.map(p=>p.map(k=>LABELS[k]).join(' đổi chỗ với ')).join('; ')+'.':uCycle?'Giữ mặt xanh dương ở sau. Vòng đổi cạnh: '+uCycle.map(k=>LABELS[k]).join(' sang ')+'.':pll?'Mặt vàng đủ. '+pll.matching+' trên 4 mặt bên khớp tâm.':white?(white.twistLesson?white.placed+' trên 4 góc đúng khe. '+white.whiteUp+' trên 4 góc có ô trắng hướng lên.':white.whiteUp+' trên 4 góc có ô trắng phía trên. '+white.matching+' trên 4 góc đúng khe ba màu.'):formula?formula.name+', bảy nước. D hai: xoay nửa vòng ở nhịp '+(formula.half+1)+'.':'';
   if(status.textContent!==label)status.textContent=label;
  }
  $('#vtTime').textContent=vtClock(vtTime)+' / '+vtClock(vt.timeline.total);$('#vtStep').textContent='Bước '+a.step+'/'+vt.snapshot.moves.length;$('#vtSeek').max=vt.timeline.total;$('#vtSeek').value=vtTime;$('#vtToggle').textContent=vtPlaying?'Ⅱ Tạm dừng':vt.practice?.phase==='wait'?'▶ Xem nước này':vt.practice?.phase==='compare'?'▶ Tiếp tục':hold&&!vt.practice?'▶ Phát mốc tiếp theo':'▶ Phát';$('#vtMute').textContent=vtMuted?'🔇':'🔊';$('#vtSpeed').textContent=vtRate+'×';$('#vtStatus').textContent=vtMessage;$('.vt-export-buttons').hidden=!!vtDownload;for(const id of ['#vtExport','#vtExportLite']){const b=$(id);b.disabled=!!vtExport||vtLoading||!vtAudioReady||!!vtCapture?.finishing;b.hidden=!!vtDownload}$('#vtCaptureStatus').textContent=vtCapture?(vtCapture.finishing?'Đang hoàn tất tệp đã ghi…':vtCapture.recorder.state==='paused'?'Đã tạm dừng ghi · Phát tiếp để lưu':'Đang ghi trong lúc phát · Xem hết để tải ngay') : '';$('#vtExport').textContent='⬇ Xuất video';$('#vtExportLite').textContent='Xuất bản gọn · 432 × 768';if(vtExport)vtExportProgress(vtExport);$('#vtCancel').hidden=!vtExport;vtDownloadUI();vtDraw($('#videoCanvas'),vtTime);
@@ -4299,7 +4343,7 @@ function vtToggleFixedView(){
  vtUI();
 }
 function vtRotateStory(){
- if(!vt?.snapshot.chapters||vt.snapshot.errorLesson||vt.snapshot.yellowOrientation||vt.snapshot.whiteCornerError||vt.snapshot.pllH||vt.snapshot.pllU||vt.snapshot.daisy||vt.snapshot.rhythm||vtExport||vtLoading)return;
+ if(!vt?.snapshot.chapters||vt.snapshot.errorLesson||vt.snapshot.yellowOrientation||vt.snapshot.whiteCornerError||vt.snapshot.whiteTwist||vt.snapshot.pllH||vt.snapshot.pllU||vt.snapshot.daisy||vt.snapshot.rhythm||vtExport||vtLoading)return;
  vtStopPlaybackCapture();vtPause();vtAudioStop();
  if(vtDownload){URL.revokeObjectURL(vtDownload.url);vtDownload=null}
  vt.snapshot={...vt.snapshot,story:(vt.snapshot.story+1)%VIDEO_STORIES.length};
