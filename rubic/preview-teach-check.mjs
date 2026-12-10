@@ -86,7 +86,7 @@ try{
   writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-video-home.png'),Buffer.from(screenshot.data,'base64'));
  }
  await clickTrusted(hero);
- await until(()=>evaluate("location.hash==='#video-lessons'&&document.querySelectorAll('[data-classic-id]').length===13"));
+ await until(()=>evaluate("location.hash==='#video-lessons'&&document.querySelectorAll('[data-classic-id]').length===14"));
  if(process.env.RUNNER_TEMP){
   const screenshot=await send('Page.captureScreenshot',{format:'png'});
   writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-video-library.png'),Buffer.from(screenshot.data,'base64'));
@@ -96,13 +96,13 @@ try{
 
  const lessonLengths=()=>evaluate("[...document.querySelectorAll('.video-lesson-tile')].map(e=>[e.dataset.classicId||e.dataset.errorId,Number(e.dataset.lessonMoves),e.querySelector('.video-lesson-length').textContent])");
  const allLengths=await lessonLengths();
- assert(allLengths.length===17&&allLengths.every(([id,n,label])=>n>=1&&label===n+' nước xoay'),'all seventeen real lesson lengths are visible and valid');
+ assert(allLengths.length===18&&allLengths.every(([id,n,label])=>n>=1&&label===n+' nước xoay'),'all eighteen real lesson lengths are visible and valid');
  assert(allLengths.some(([id,n])=>id==='white-check-a'&&n===1)&&allLengths.some(([id,n])=>id==='yellow-l-orient'&&n===7),'exact unusual one- and seven-move lesson lengths');
  await clickTrusted('[data-show-short=true]');
  const shortLengths=await lessonLengths();
  assert(JSON.stringify(shortLengths)===JSON.stringify(allLengths.filter(([,n])=>n<=4)),'short mode preserves the correct groups and filters every lesson');
  assert(shortLengths.some(([id])=>id==='white-cross')&&shortLengths.some(([id])=>id==='white-layer')&&shortLengths.length<allLengths.length,'short mode includes first beginner foundations but not full library '+JSON.stringify(shortLengths));
- assert(await evaluate("document.activeElement.dataset.showShort==='true'&&document.activeElement.getAttribute('aria-pressed')==='true'&&document.querySelector('#videoLengthCount').textContent.includes('/ 17 bài')"),'filter remains focused and announces result');
+ assert(await evaluate("document.activeElement.dataset.showShort==='true'&&document.activeElement.getAttribute('aria-pressed')==='true'&&document.querySelector('#videoLengthCount').textContent.includes('/ 18 bài')"),'filter remains focused and announces result');
  await clickTrusted('[data-show-short=false]');
  assert(JSON.stringify(await lessonLengths())===JSON.stringify(allLengths),'all mode restores original curriculum order');
  console.log('Video library lengths: '+JSON.stringify(allLengths.map(x=>x.slice(0,2)))+'; exact short filter, accessible state and curriculum order verified');
@@ -132,7 +132,7 @@ try{
  await until(async()=>(await getTurn())?.result==='waiting');
  assert((await getTurn()).text.includes('0 đúng lần đầu'),'restart clears score');
  await clickTrusted('.turn-drill a[href="#video-lessons"]');
- await until(()=>evaluate("location.hash==='#video-lessons'&&document.querySelectorAll('[data-classic-id]').length===13"));
+ await until(()=>evaluate("location.hash==='#video-lessons'&&document.querySelectorAll('[data-classic-id]').length===14"));
  console.log('Turn notation: all 6 face snapshots match the animated angles; wrong answer does not move the face, score and retry verified on phone width');
 
  await clickTrusted('[data-classic-id=middle]');
@@ -385,9 +385,9 @@ try{
  await evaluate("location.hash='video-lessons/yellow-l-orient'");
  await until(()=>evaluate("document.querySelector('.video-library-link button')?.dataset.errorId==='yellow-l-orient'"));
  await evaluate("location.hash='video-lessons/not-a-real-lesson'");
- await until(()=>evaluate("document.querySelector('.video-library-link')?.textContent.includes('Không tìm thấy')&&document.querySelectorAll('[data-classic-id]').length===13"));
+ await until(()=>evaluate("document.querySelector('.video-library-link')?.textContent.includes('Không tìm thấy')&&document.querySelectorAll('[data-classic-id]').length===14"));
  await evaluate("location.hash='video-lessons'");
- await until(()=>evaluate("!document.querySelector('.video-library-link')&&document.querySelectorAll('[data-classic-id]').length===13"));
+ await until(()=>evaluate("!document.querySelector('.video-library-link')&&document.querySelectorAll('[data-classic-id]').length===14"));
  console.log('Public lesson links: exact fresh entry, autoplay opt-in, clean copied URL, fallback, back, yellow L and unknown ID');
  // Real 3×3 white-cross practice at a phone-sized viewport.
  await clickTrusted('[data-classic-id=white-cross]');
@@ -952,6 +952,18 @@ try{
   await clickTrusted('[data-vt=back]');
   await until(()=>evaluate("location.hash==='#video-lessons/"+id+"'"));
  }
+ await evaluate("location.hash='video-lessons/white-daisy'");
+ await clickTrusted('.video-library-link [data-classic-id=white-daisy]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ await until(()=>evaluate("document.querySelector('#videoCanvas')?.dataset.videoPatternFace==='D'"));
+ assert(await evaluate("(()=>{const d=document.querySelector('#videoCanvas').dataset;return d.daisyPlaced==='0'&&!d.daisyMatches&&d.videoPatternSlots==='4:center,1:edge,3:edge,5:edge,7:edge'})()"),'four white markers around the yellow center, no false side match');
+ await clickTrusted('[data-vt=next]');
+ await clickTrusted('[data-vt=next]');
+ await until(()=>evaluate("document.querySelector('#videoCanvas')?.dataset.daisyMatches==='FRBL'"));
+ assert(['teach-daisy-open','teach-daisy-align'].every(k=>mp3Responses.some(r=>r.status===200&&r.url.includes(k+'.mp3'))),'real voice for the flower and how to line up the first edge');
+ await evaluate("(()=>{const e=document.querySelector('#vtSeek');e.value=Number(e.max)-.3;e.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await until(()=>evaluate("document.querySelector('#videoCanvas')?.dataset.videoStage==='white-cross-done'&&document.querySelector('#videoCanvas').dataset.daisyPlaced==='4'"));
+ assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 5/5'"),'verify the last state without counting the corners');
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}

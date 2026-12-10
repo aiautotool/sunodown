@@ -1834,6 +1834,18 @@
       "duration": 7.104,
       "audio_sha256": "81c9753531ce9914b593ca9d6b9e4ed7376fa24ae1bcd3175e78bd1004c2a282",
       "approved": false
+    },
+    "teach-daisy-open": {
+      "sha256": "92aa4abc1fcb00ef2a10ba2232fba05a2c6b07f63551a725b1bf80d9c4b615c1",
+      "duration": 6.144,
+      "audio_sha256": "b8f5e32992423728e159d4010c4099cdf8cd219693056d43a10cc0b0fa06905e",
+      "approved": false
+    },
+    "teach-daisy-align": {
+      "sha256": "25d386c6be0c200ad34f10fca9c894f3c6cec9544892d1f58f591d44bf98489e",
+      "duration": 8.136,
+      "audio_sha256": "8c7b6caceaafcda0eb13c47df939b555b5613093c104580bb6e05c024605f38b",
+      "approved": false
     }
   }
 }

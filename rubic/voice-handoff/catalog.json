@@ -2347,6 +2347,16 @@
       "id": "teach-pll-ub",
       "text": "Đây là hoán vị U bê. Mặt xanh dương vẫn ở sau, nhưng cạnh có màu xanh lá đang ở mặt cam. Hãy nhìn ba cạnh đổi chỗ theo hướng ngược lại.",
       "role": "guide"
+    },
+    "teach-daisy-open": {
+      "id": "teach-daisy-open",
+      "text": "Bốn cánh trắng quanh tâm vàng tạo thành bông hoa trắng. Chưa lật cạnh vội. Xoay tầng vàng đến khi màu bên hông khớp với tâm cùng màu.",
+      "role": "guide"
+    },
+    "teach-daisy-align": {
+      "id": "teach-daisy-align",
+      "text": "Cạnh xanh lá đã gặp tâm xanh lá. Xoay mặt trước nửa vòng để cánh trắng về tâm trắng. Các cạnh còn lại cũng làm như vậy: khớp màu trước, lật nửa vòng sau.",
+      "role": "guide"
     }
   }
 }

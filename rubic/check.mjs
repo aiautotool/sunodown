@@ -461,7 +461,7 @@ console.log('Video backdrops: eight named palettes and safe persistence fallback
 const voiceBank=videoVoiceBank();
 assert(Object.values(voiceBank).filter(c=>c.role==='move').length===180,'36 moves x 5 natural variants');
 const namedFormulas=Object.values(voiceBank).filter(c=>c.role==='group'&&c.id.endsWith('-a'));
-assert(Object.keys(voiceBank).length===305&&namedFormulas.length===12,'305 recordings and 12 named formulas');
+assert(Object.keys(voiceBank).length===307&&namedFormulas.length===12,'307 recordings and 12 named formulas');
 let lessonSeed=0xcafed00d;
 function lessonRand(n){lessonSeed^=lessonSeed<<13;lessonSeed^=lessonSeed>>>17;lessonSeed^=lessonSeed<<5;return (lessonSeed>>>0)%n}
 const lessonGoals={'white-cross':teachWhiteCross,'white-layer':teachWhiteLayer,middle:teachF2L,
@@ -597,16 +597,24 @@ console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas
  }
  assert(!videoPllUCycle(videoClassicSnapshot(VIDEO_PLL_H_ID).start)&&!videoPllUCycle(nxSolved(3)),'do not label the H pattern or solved state as U');
 }
+{
+ const snap=videoClassicSnapshot(VIDEO_DAISY_ID),plan=videoTeachPlan(snap),st=snap.states.map(videoDaisyState);
+ assert(same(snap.moves,["D'","F2","R2","B2","L2"]),'exact align-and-flip path');
+ assert(same(st[0].petals.map(p=>p.edge),['L','F','R','B'])&&st[0].petals.every(p=>p.white&&!p.match),'four real white petals; no matched side before D prime');
+ assert(same(st.map(x=>x.placed.join('')),['','','F','FR','FRB','FRBL']),'only flip a matched edge; count comes from actual states');
+ assert(same(videoPatternMarks(snap.start,'D','daisy').map(x=>x.slot),[4,1,3,5,7]),'yellow center and the actual four white edge markers');
+ assert(plan[0].key==='teach-daisy-open'&&plan[2].key==='teach-daisy-align'&&plan.at(-1).crossConfirmed&&videoNextLesson(VIDEO_DAISY_ID)[0]==='white-layer','narrate the flower and first match before confirming the finished cross');
+}
 const shelf=videoClassicCards();
-assert(shelf.length===13&&new Set(shelf.map(c=>c[0])).size===13,'thirteen distinct classics');
+assert(shelf.length===14&&new Set(shelf.map(c=>c[0])).size===14,'fourteen distinct classics');
 for(const card of shelf){
  const snap=videoClassicSnapshot(card[0]),chapter=snap.chapters[0],plan=videoTeachPlan(snap);
- const right=card[0]==='middle-right';
- assert(chapter.id===(right?'middle':(card[0]===VIDEO_PLL_H_ID||VIDEO_PLL_U[card[0]])?'last-permutation':card[0])&&chapter.index===0&&plan[0].key===(right?'story-coach-open':'story-open-'+chapter.id),'each classic starts at its real chapter with the intended narration');
+ const right=card[0]==='middle-right',flower=card[0]===VIDEO_DAISY_ID;
+ assert(chapter.id===(flower?'white-cross':right?'middle':(card[0]===VIDEO_PLL_H_ID||VIDEO_PLL_U[card[0]])?'last-permutation':card[0])&&chapter.index===0&&plan[0].key===(flower?'teach-daisy-open':right?'story-coach-open':'story-open-'+chapter.id),'each classic starts at its real chapter with the intended narration');
  assert(snap.start===toFacelets(videoClassicCube(card))&&nxValidate(3,snap.start)&&snap.states.at(-1)===nxSolved(3),'preview, legal start and solved end');
  assert(plan.every(p=>voiceBank[p.key]?.text===p.speech),'existing narration available on every shelf lesson');
 }
-console.log('Classic video library: thirteen real fixtures, correct chapter, verified solution and voice coverage');
+console.log('Classic video library: fourteen real fixtures, correct chapter, verified solution and voice coverage');
 {
  const lesson=videoClassicSnapshot('last-permutation'),before=videoPllSides(lesson.start),after=videoPllSides(lesson.states.at(-1));
  assert(before.matching===1&&same(before.rows.map(r=>r.stickers.join('')),['FLF','RFR','BBB','LRL']),'PLL checks exact side row against its own center');
@@ -738,9 +746,9 @@ for(const card of videoClassicCards()){
  if(!scene.patternMark)continue;
  const face=scene.shapeFace,marks=videoPatternMarks(scene.before,face,scene.patternMark),off=FACES.indexOf(face)*9;
  assert(marks[0].role==='center'&&marks[0].slot===4,'center labelled');
- const expected=[1,3,5,7].filter(i=>scene.before[off+i]===face);
+ const edgeColor=scene.patternMark==='daisy'?'U':face,expected=[1,3,5,7].filter(i=>scene.before[off+i]===edgeColor);
  assert(same(marks.filter(m=>m.role==='edge').map(m=>m.slot),expected),'only the actually matching edges are marked');
- assert(marks.every(m=>scene.before[off+m.slot]===face),'no wrong-color sticker marked');
+ assert(marks.every(m=>scene.before[off+m.slot]===(m.role==='edge'?edgeColor:face)),'no wrong-color sticker marked');
  if(scene.patternMark==='fish')assert(marks.length===6&&marks.at(-1).role==='corner','fish is center, four edges and one corner');
  for(const mark of marks){
   const front=videoStickerTrace(face,mark.slot,videoCamera(videoViewIndex(face)),360,433,349*1.36);
