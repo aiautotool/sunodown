@@ -552,6 +552,22 @@ console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas
  assert(isSolved(apply(fromFacelets(colors),["F'","U'","R'"])),'known fixture solves by inverse');
  console.log('Single camera to manual color: partial calibrated references, wrong center, ambiguous color and exact solve covered');
 }
+{
+ const test=toFacelets(apply(solved(),['R','U','F'])),view=['U','F','R'].map(f=>test.slice(FACES.indexOf(f)*9,FACES.indexOf(f)*9+9).split('').map(rgbRef));
+ const smart=newScan(),info=identifyCorner(view);
+ assert(same(info.order,['U','F','R']),'synthetic corner is correctly identified');
+ addCorner(smart,view,info);
+ const keep=i=>i%9===4||('UFR'.includes(FACES[Math.floor(i/9)])&&'UFR'.includes(test[i]))?test[i]:'?';
+ const expected=range(54).map(keep).join('');
+ assert(knownCount(expected)>15&&expected.slice(0,9)==='UUUUUU???','fixture is nonuniform');
+ assert(scanManualColors('smart',{smart})===expected,'smart three-face mode retains only measured colors');
+ assert(scanManualColors('corner',{corners:[view]})===expected,'fixed two-corner mode uses exactly the correct grid mapping');
+ const all=[...FACES].map((f,i)=>test.slice(i*9,i*9+9).split('').map(rgbRef));
+ const flip=[range(9).map(n=>all[3][n%3*3+2-Math.floor(n/3)]),[...all[4]].reverse(),[...all[5]].reverse()];
+ assert(scanManualColors('corner',{corners:[view,flip]})===test,'opposite view is normalized, not mirrored/rotated into wrong slots');
+ for(const mode of ['single','corner','smart','live'])assert(scanManualColors(mode,{smart:newScan()})===scanDraft({}),mode+' no-shot fallback');
+ assert(firstManualFace(scanDraft({D:'D???D????'}))==='D'&&firstManualFace(scanDraft({}))==='U','partial later face chosen before untouched white face');
+}
 const shelf=videoClassicCards();
 assert(shelf.length===10&&new Set(shelf.map(c=>c[0])).size===10,'ten distinct classics');
 for(const card of shelf){

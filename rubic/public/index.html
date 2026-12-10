@@ -698,6 +698,16 @@ function singleManualDraft(scans){
  });
  return scanDraft(partial);
 }
+function scanManualColors(mode,{faces={},scans=[],corners=[],smart=null}={}){
+ if(mode==='single')return singleManualDraft(scans);
+ if(mode==='corner')return singleManualDraft(cornerToScans(corners));
+ if(mode==='smart')return smart?.shots?scanEvidence(smart).known:scanDraft({});
+ return scanDraft(faces);
+}
+function firstManualFace(colors){
+ const incomplete=[...FACES].filter((_,i)=>knownCount(colors.slice(i*9,i*9+9))<9);
+ return incomplete.find(f=>knownCount(colors.slice(FACES.indexOf(f)*9,FACES.indexOf(f)*9+9))>1)||incomplete[0]||FACES[0];
+}
 function scanDraft(faces){return [...FACES].map(f=>faces[f]||'????'+f+'????').join('')}
 function draftFaces(s){return Object.fromEntries([...FACES].map((f,i)=>[f,s.slice(i*9,i*9+9)]))}
 function scanOutcome(faces,force=false){
@@ -2452,10 +2462,10 @@ function scanner(){
  const vision=scanMode==='live',flexible=scanMode==='smart',quick=scanMode!=='single',i=vision||flexible?0:quick?corners.length:scans.length,mode={live:'Tự nhận diện',smart:'Khung 3 mặt',corner:'Quét 2 góc',single:'Từng mặt'}[scanMode];
  const overlay=vision?'<svg id="visionOverlay" class="visionoverlay" preserveAspectRatio="xMidYMid meet"></svg><div id="targetGrid" class="scanframe" style="display:none">'+ '<i><b></b></i>'.repeat(9)+'</div>':quick?'<div class="cornerwrap">'+cornerOverlay(flexible?-1:i)+'</div>':'<div class="scanframe">'+ '<i><b></b></i>'.repeat(9)+'</div>';
  return '<section class="game-shell scan-game" aria-label="Quét Rubik"><div class="game-top"><button data-action="home" aria-label="Về trang chủ">‹</button><div class="game-top-title"><strong>Quét Rubik</strong><small>RUBIC · '+mode+'</small></div><button data-action="scan-menu" aria-label="Công cụ quét" aria-expanded="false">•••</button></div>'
- +'<div class="game-menu" id="scanMenu" hidden><strong>Chế độ quét</strong>'+[['live','Tự nhận diện','live-scan'],['smart','Khung 3 mặt','smart-scan'],['corner','Quét nhanh · 2 góc','quick-scan'],['single','Từng mặt · 6 lần','single-scan']].map(([m,l,a])=>'<button class="'+(scanMode===m?'active':'')+'" data-action="'+a+'">'+l+'</button>').join('')+'<strong>Công cụ</strong>'+(vision?buttons([['Khôi phục ô còn thiếu','infer-five'],['Quét riêng mặt còn thiếu','target-scan']]):'')+buttons([[scanMode==='single'?'Nhập màu bằng tay':'Nhập / chỉnh màu',scanMode==='single'?'manual-scan':'edit'],['Tắt camera','scan-stop'],['Quét lại từ đầu','reset-scan'],['Đóng','scan-menu']])+'<small>Chỉ xoay cả khối trong lúc quét, không xoay riêng các tầng.</small></div>'
+ +'<div class="game-menu" id="scanMenu" hidden><strong>Chế độ quét</strong>'+[['live','Tự nhận diện','live-scan'],['smart','Khung 3 mặt','smart-scan'],['corner','Quét nhanh · 2 góc','quick-scan'],['single','Từng mặt · 6 lần','single-scan']].map(([m,l,a])=>'<button class="'+(scanMode===m?'active':'')+'" data-action="'+a+'">'+l+'</button>').join('')+'<strong>Công cụ</strong>'+(vision?buttons([['Khôi phục ô còn thiếu','infer-five'],['Quét riêng mặt còn thiếu','target-scan']]):'')+buttons([[vision?'Nhập / chỉnh màu':'Nhập màu bằng tay',vision?'edit':'manual-scan'],['Tắt camera','scan-stop'],['Quét lại từ đầu','reset-scan'],['Đóng','scan-menu']])+'<small>Chỉ xoay cả khối trong lúc quét, không xoay riêng các tầng.</small></div>'
  +'<div class="scan-hud"><div class="row"><strong id="scanlabel">'+mode+'</strong><span id="scancount" class="muted">0/6 mặt · 0/54 ô</span></div><div class="bar"><i id="scanBar" style="width:0%"></i></div></div>'
  +'<div class="scan-stage"><div class="camera"><video autoplay muted playsinline></video>'+overlay+(vision?'<div class="scan-frame-corners"></div>':'')+'</div><div id="scanIdle" class="scan-idle"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 25V7H25 M55 7H73V25 M73 55V73H55 M25 73H7V55"/><path d="M40 16L63 29V55L40 68L17 55V29Z M17 29L40 42L63 29 M40 42V68 M28.5 22.5L51.5 35.5 M51.5 22.5L28.5 35.5 M28.5 35.5V61.5 M51.5 35.5V61.5 M17 42L40 55L63 42"/></svg><strong>Đưa Rubik vào camera</strong><small>Bấm nút Camera để bắt đầu</small></div></div><canvas hidden></canvas>'
- +'<div class="scan-note"><p id="guide">'+(vision?'Xoay chậm cả khối, để lộ viên tâm.':flexible?'Căn một góc bất kỳ vào lưới.':quick?quickGuide[i]||'':guide[i]||'')+'</p><div id="scanstatus" role="status">Camera chưa mở.</div>'+((vision||scanMode==='single')?'<button class="manual-cta" data-action="manual-scan">Nhập màu bằng tay</button>':'')+(vision||scanMode==='single'&&!scans.length?checkpointOffer():'')+'</div>'
+ +'<div class="scan-note"><p id="guide">'+(vision?'Xoay chậm cả khối, để lộ viên tâm.':flexible?'Căn một góc bất kỳ vào lưới.':quick?quickGuide[i]||'':guide[i]||'')+'</p><div id="scanstatus" role="status">Camera chưa mở.</div>'+'<button class="manual-cta" data-action="manual-scan">Nhập màu bằng tay</button>'+(!scanUiState().faces?checkpointOffer():'')+'</div>'
  +'<div id="captured" aria-label="Tiến độ sáu mặt"></div>'
  +'<div class="game-dock scan-dock"><button class="scan-auto" data-action="scan-auto" aria-pressed="'+auto+'"><b>⟳</b><span id="scanAutoLabel">'+(auto?'Auto bật':'Auto tắt')+'</span></button><button class="scan-shutter" data-action="scan-shutter"><b></b><span id="scanShutterLabel">Camera</span></button><button class="game-next scan-next" data-action="finish-scan" '+(!vision?'disabled':'')+'><b>→</b>Kiểm tra & giải</button></div></section>';
 }
@@ -2492,18 +2502,16 @@ function pickManualFace(f){
 }
 function openManual(starter){
  if(current==='scan'){
-  const single=scanMode==='single';
-  if(!single&&scanMode!=='live')return;
-  draft=single?singleManualDraft(scans):scanDraft(live.faces);
+  draft=scanManualColors(scanMode,{faces:live.faces,scans,corners,smart});
   low=range(54).filter(i=>draft[i]==='?');
   scanOrientation=null;scanReview=true;
   const read=knownCount(draft)-6;
   reviewMessage=read?'Đã giữ '+read+' ô camera đọc được, ngoài 6 tâm cố định. Điền các ô còn trống hoặc quét bổ sung.':'Chưa có ô màu chắc chắn ngoài 6 tâm cố định. Bạn có thể nhập tay hoặc quét bổ sung.';
-  if(single&&read>0)saveReviewCheckpoint(true);
+  if(read>0)saveReviewCheckpoint(true);
   stopCamera();
  }
  manualMode=true;
- pickManualFace(starter||[...FACES].find(f=>knownCount(manualSlice(f))<9)||FACES[0]);
+ pickManualFace(starter||firstManualFace(draft));
  go('edit');window.scrollTo(0,0);
 }
 function manualEdit(){

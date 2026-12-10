@@ -834,6 +834,41 @@ try{
  await evaluate("localStorage.removeItem('rubic-scan-review-v1')");
  console.log('Single camera mixed input: true shutter sampling, 6 white + 3 unknown, 54 exact colors and valid solve');
 
+ // Each corner mode retains the same compatible measured subset from an actual shutter.
+ const cornerColors='UUUUUULLDFBBFRRFRRFFRFFRDDRRRUDDBDDBFFDLLDLLB'+'LLLUBBUBB';
+ const measured=[...cornerColors].map((c,i)=>i%9===4||('UFR'.includes('URFDLB'[Math.floor(i/9)])&&'UFR'.includes(c))?c:'?').join('');
+ const points=[[[50,17.89],[60.57,23.89],[71.33,30],[39.43,23.89],[50,30],[60.76,36.22],[28.67,30],[39.24,36.22],[50,42.55]],[[23.33,39.5],[34,45.83],[44.67,52.17],[23.33,52.17],[34,58.5],[44.67,64.83],[23.33,64.83],[34,71.17],[44.67,77.5]],[[55.33,52.17],[66,45.83],[76.67,39.5],[55.33,64.83],[66,58.5],[76.67,52.17],[55.33,77.5],[66,71.17],[76.67,64.83]]];
+ for(const [mode,title] of [['smart-scan','Khung 3 mặt'],['quick-scan','Quét 2 góc']]){
+  await evaluate("location.hash='scan'");
+  await clickTrusted('[data-action=scan-menu]');
+  await clickTrusted('[data-action='+mode+']');
+  if(await evaluate("document.querySelector('[data-action=scan-auto]')?.getAttribute('aria-pressed')==='true'"))await clickTrusted('[data-action=scan-auto]');
+  await evaluate(`(()=>{
+   const source=document.createElement('canvas'), colors=['UUUUUULLD','FFRFFRDDR','FBBFRRFRR'];
+   const palette={U:'#f4f5fa',R:'#f34b58',F:'#25c77e',D:'#f9d34f',L:'#ff963c',B:'#427df5'},draw=CanvasRenderingContext2D.prototype.drawImage;
+   CanvasRenderingContext2D.prototype.drawImage=function(src,...args){
+    if(src instanceof HTMLVideoElement&&src.videoWidth&&location.hash==='#scan'){
+     const w=source.width=src.videoWidth,h=source.height=src.videoHeight,sz=Math.min(w,h),g=source.getContext('2d');g.fillStyle='#242431';g.fillRect(0,0,w,h);
+     ${JSON.stringify(points)}.forEach((face,j)=>face.forEach(([x,y],i)=>{g.fillStyle=palette[colors[j][i]];g.beginPath();g.arc((w-sz)/2+x*sz/100,(h-sz)/2+y*sz/100,sz*.039,0,Math.PI*2);g.fill()}));
+     return draw.call(this,source,...args);
+    }
+    return draw.call(this,src,...args);
+   };
+   window.restoreCornerDraw=()=>{CanvasRenderingContext2D.prototype.drawImage=draw};
+  })()`);
+  await clickTrusted('[data-action=scan-shutter]');
+  await until(()=>evaluate("document.querySelector('#scanShutterLabel')?.textContent==='Chụp'&&document.querySelector('video')?.videoWidth>0"));
+  await clickTrusted('[data-action=scan-shutter]');
+  await until(()=>evaluate("document.querySelector('#scancount').textContent.includes('3/6 mặt')"));
+  await clickTrusted('.scan-note [data-action=manual-scan]');
+  await until(()=>evaluate("!!document.querySelector('.manual-grid')"));
+  await evaluate("window.restoreCornerDraw()");
+  assert(await evaluate(checkpoint("colors")+'==='+JSON.stringify(measured)),title+' preserves exactly the measured subset and its orientations');
+  await evaluate("localStorage.removeItem('rubic-scan-review-v1')");
+ }
+ console.log('Corner camera manual fallback: both modes capture a real sample, exact measured subset preserved');
+
+
 
  await evaluate("location.hash='video-lessons'");
  await clickTrusted('[data-error-id=white-check-a]');
