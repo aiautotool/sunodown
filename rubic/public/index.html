@@ -4273,6 +4273,10 @@ function vtDraw(canvas,time,project=vt,recording=false){
  else if(pllMotion){vtDrawPllStudy(c,pllMotion);}
  else if(entryCue){vtDrawFormulaEntry(c,entryCue,studyHidden?null:m);}
  else if(resultCue){vtDrawFormulaResult(c,resultCue);}
+ else if(phrase?.rest){
+  vtText(c,'✓  XONG ĐOẠN '+(phrase.group+1)+'/'+phrase.plan.length,62,769,23,'#9cebd4','800');
+  vtText(c,'Tiếp: '+phrase.plan[phrase.group+1].label,660,769,22,'#e6f2f7','750','right');
+ }
  else if(m){vtText(c,m.replace("'","′"),80,769,45,'#73eadf','800');vtText(c,m.endsWith('2')?'180°':m.endsWith("'")?'90° · Ngược chiều':'90° · Theo chiều',660,769,27,'#f5fbff','700','right')}
  else vtText(c,s.kind==='intro'?(s.coldOpen?'Quan sát khối trước khi xoay':project.snapshot.moves.length+' phép xoay · Cùng Rubi bắt đầu'):s.kind==='guide'?(studyHidden?'Tự nhẩm trước khi xem':s.group?s.group.map(m=>m.replace("'","′")).join('  '):s.recap?'Đọc tên trước, nhớ nhịp sau.':'Đã thực hiện '+s.index+' / '+project.snapshot.moves.length):'✓  '+project.snapshot.moves.length+' phép xoay hoàn tất',360,769,27,'#73eadf','700','center');
  if(hPairs)vtText(c,hPairs.map(p=>p.map(key=>LABELS[key]).join(' ↔ ')).join('   ·   '),360,823,17,'#ffe2a6','700','center');
@@ -4449,7 +4453,7 @@ function vtFormulaUI(frame){
  const phraseLine=$('#vtFormulaPhrase'),phraseText=phrase?.label||'';
  if(phraseLine.textContent!==phraseText)phraseLine.textContent=phraseText;
  phraseLine.hidden=!phrase;
- const key=[part.first,active,done,hidden,quizzing,!!vtExport].join(':');
+ const key=[part.first,active,done,hidden,quizzing,!!vtExport,!!phrase?.rest].join(':');
  if(box.dataset.key===key)return;box.dataset.key=key;
  box.dataset.kind=part.code?'formula':'setup';
  $('#vtFormulaTitle').textContent=part.name;
@@ -4458,7 +4462,7 @@ function vtFormulaUI(frame){
  $('#vtFormulaGoal').textContent=result?result.text:part.goal;
  $('#vtFormulaGoal').hidden=quizzing;
  const cells=$('#vtFormulaMoves');cells.hidden=hidden;
- cells.innerHTML=hidden?'':part.moves.map((move,i)=>'<span '+(active===i?'aria-current="step"':'')+' '+(i<done?'data-done ':'')+' '+(phrase?.plan.some(g=>g.start===i&&i>0)?'data-phrase-start':'')+'>'+esc(notation(move))+'</span>').join('');
+ cells.innerHTML=hidden?'':part.moves.map((move,i)=>'<span '+(active===i&&!phrase?.rest?'aria-current="step"':'')+' '+(i<done?'data-done ':'')+' '+(phrase?.plan.some(g=>g.start===i&&i>0)?'data-phrase-start':'')+'>'+esc(notation(move))+'</span>').join('');
  const recall=$('#vtFormulaRecall');recall.textContent=hidden?'Hiện các nước':'Tự nhẩm';recall.setAttribute('aria-pressed',String(hidden));recall.disabled=!!vtExport;recall.hidden=quizzing;
  $('#vtFormulaBack').disabled=!!vtExport;
  $('#vtFormulaPrompt').hidden=!hidden||quizzing;

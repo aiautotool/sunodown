@@ -584,7 +584,7 @@ try{
 
  if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
  await resultSeek(fishCard.time);
- const readPhrases=()=>evaluate("(()=>{const d=document.querySelector('#videoCanvas').dataset,p=document.querySelector('#vtFormulaPhrase');return {code:d.formulaPhrase,groups:d.formulaPhraseGroups,at:d.formulaPhraseAt,rest:d.formulaPhraseRest,caption:p.hidden?'':p.textContent,cuts:document.querySelectorAll('#vtFormulaMoves [data-phrase-start]').length,status:document.querySelector('#vtStep').textContent}})()");
+ const readPhrases=()=>evaluate("(()=>{const d=document.querySelector('#videoCanvas').dataset,p=document.querySelector('#vtFormulaPhrase');return {code:d.formulaPhrase,groups:d.formulaPhraseGroups,at:d.formulaPhraseAt,rest:d.formulaPhraseRest,caption:p.hidden?'':p.textContent,cuts:document.querySelectorAll('#vtFormulaMoves [data-phrase-start]').length,active:document.querySelectorAll('#vtFormulaMoves [aria-current=step]').length,status:document.querySelector('#vtStep').textContent}})()");
  const fishPhrase=await readPhrases();
  assert(fishPhrase.code==='rubic-phrase-v1'&&fishPhrase.groups==='4+3'&&fishPhrase.at==='1'&&fishPhrase.caption.includes('Hai D ngắn')&&fishPhrase.cuts===1,'Sune uses a correctly placed four-plus-three phrase split');
  await resultSeek(crossCard.time);
@@ -597,7 +597,7 @@ try{
   pauseTime=phraseStart-offset;await resultSeek(pauseTime);
   crossRest=await readPhrases();if(crossRest.rest==='yes'&&crossRest.at==='1')break;
  }
- assert(crossRest.rest==='yes'&&crossRest.at==='1'&&crossRest.caption==='Nghỉ một nhịp'&&crossRest.status==='Bước 1/13','verified pause after first turn; no extra turn or shifted cube counter: '+JSON.stringify(crossRest));
+ assert(crossRest.rest==='yes'&&crossRest.at==='1'&&crossRest.caption==='Nghỉ một nhịp'&&crossRest.active===0&&crossRest.status==='Bước 1/13','verified pause after first turn; no extra turn or shifted cube counter: '+JSON.stringify(crossRest));
  await resultSeek(crossCard.time);
  for(let i=0;i<9&&(await readResult()).step!=='Bước 5/13';i++)await clickTrusted('[data-vt=next]');
  assert((await readResult()).step==='Bước 5/13','seek the verified sixth cross turn');
