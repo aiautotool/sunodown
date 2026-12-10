@@ -505,6 +505,7 @@ const lessonCases=range(250).map(i=>apply(solved(),range(i<12?i+1:24).map(()=>NA
 for(const a of [...TEACH_FISH,...TEACH_ANTI])lessonCases.push(apply(solved(),inverse(a)));
 const lessonSeen=new Set();
 const formulaKinds=new Set();
+const formulaEntryCases=new Set();
 assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
 let worksheetChecks=0;
 for(const c of lessonCases){
@@ -516,6 +517,15 @@ for(const c of lessonCases){
  const parts=teachStudyParts(snapshot),teachingPlan=videoTeachPlan({...snapshot,formulaStudy:true});
  const study={...snapshot,formulaStudy:true},studyTimeline=videoTimeline(study),review=videoStudyReview(study,studyTimeline);
  const keys=parts.filter(x=>x.code);
+ for(const ps of studyTimeline.scenes){
+  const a=videoAt(studyTimeline,ps.start+ps.viewDuration+.005),entry=videoFormulaEntryCue(a);
+  if(!entry)continue;
+  const p=ps.studyPart;
+  formulaEntryCases.add(entry.code);
+  assert(ps.index===p.first&&entry.tiles===snapshot.states[p.first].slice(27,36)&&entry.face==='D'&&entry.above==='F'&&entry.right==='R','formula orientation is the exact post-setup state, with real neighboring centers');
+  assert(entry.marks.some(x=>x.role==='center')&&(entry.code==='yellow-cross'?!entry.marks.some(x=>x.role==='corner'):entry.marks.filter(x=>x.role==='edge').length===4&&entry.marks.filter(x=>x.role==='corner').length===1),'only real edges for the cross or one actual fish eye');
+  if(ps.kind==='move')assert(!videoFormulaEntryCue(videoAt(studyTimeline,ps.start+ps.turnStart+.15)),'orientation clears when the first move turns');
+ }
  if(review.length&&worksheetChecks<34){
   const [quiz,answer]=videoStudyWorksheet(review).split('PHẦN 2 · ĐÁP ÁN');
   assert(quiz.includes('PHẦN 1 · TỰ NHẨM')&&answer&&quiz.includes('phía trên lưới:'),'offline guide gives orientation, and separates clues from answers');
@@ -560,6 +570,7 @@ for(const c of lessonCases){
  }
  for(const frame of plan){assert(voiceBank[frame.key]?.text===frame.speech,'lesson uses recorded line');if(frame.kind==='guide')assert(frame.before===frame.after,'guide does not move the cube')}
 }
+assert(same([...formulaEntryCases].sort(),['antisune','sune','yellow-cross']),'entry diagram covered by the three verified families');
 assert(worksheetChecks===34,'offline formatting verified across thirty-four real cube lessons');
 assert(Object.keys(lessonGoals).every(k=>lessonSeen.has(k)),'fixture set covers all beginner chapters');
 assert(same([...formulaKinds].sort(),['antisune','corner','middle-inverse','middle-left','middle-right','pll-t','pll-u','sune','yellow-cross']),'all nine known teaching families, including both insertions and permutations, reached on real cases');

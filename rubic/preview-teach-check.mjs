@@ -561,10 +561,15 @@ try{
   for(let count=0;count<20;count++){const card=await formulaCard();if(card.code===code)return card;await clickTrusted('[data-vt=next]')}
   throw Error('missing learner card '+code);
  }
+ const formulaEntry=()=>evaluate("(()=>{const c=document.querySelector('#videoCanvas'),d=c.dataset,ctx=c.getContext('2d');return {code:d.formulaEntry,pose:d.formulaEntryPose,tiles:d.formulaEntryTiles,marks:d.formulaEntrySlots,access:document.querySelector('#vtFormulaPose').textContent,colors:[[69,743],[162,782],[383,782]].map(([x,y])=>Array.from(ctx.getImageData(x,y,1,1).data).slice(0,3).join(','))}})()");
  const crossCard=await findPart('yellow-cross-line','yellow-cross');
  assert(!crossCard.hidden&&crossCard.strip.split(' ').length===6&&crossCard.reason.includes('đường thẳng')&&crossCard.title.includes('dấu cộng vàng'),'actual line is recognized and its exact six-turn chunk stays together');
+ const crossGrip=await formulaEntry();
+ assert(crossGrip.code==='yellow-cross'&&crossGrip.pose==='D:F:R'&&crossGrip.tiles==='DBBDDDLFD'&&crossGrip.marks==='4:center,3:edge,5:edge'&&crossGrip.colors.join('|')==='249,211,79|37,199,126|243,75,88','exact two edge markers, neighboring centers and cross pattern of the real imported cube: '+JSON.stringify(crossGrip));
  const fishCard=await findPart('fish','sune');
  assert(!fishCard.hidden&&fishCard.strip.split(' ')[5]==='D2'&&fishCard.reason.includes('mắt cá')&&fishCard.title.includes('Sune'),'on an imported puzzle the learner sees why this is Sune and the exact seven moves');
+ const fishGrip=await formulaEntry();
+ assert(fishGrip.code==='sune'&&fishGrip.pose==='D:F:R'&&fishGrip.tiles==='RDDDDDFDL'&&fishGrip.marks.includes('2:corner')&&fishGrip.access.includes('xanh lá')&&fishGrip.access.includes('đỏ')&&fishGrip.colors.join('|')==='243,75,88|37,199,126|243,75,88','real single fish eye and matching center orientation in the player: '+JSON.stringify(fishGrip));
  assert(mp3Responses.filter(r=>r.status===200&&/study-(yellow-cross|sune)\.mp3/.test(r.url)).length===2,'dedicated spoken formula names and usage supplied by real MP3s');
  await clickTrusted('#vtFormulaRecall');
  let hiddenFormula=await formulaCard();
