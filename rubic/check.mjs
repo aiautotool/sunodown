@@ -773,6 +773,26 @@ for(const [id] of videoClassicCards()){
  }
 }
 console.log('Practice: hold and reveal every classic turn in all three stories');
+{
+ const scene=videoTimeline(videoClassicSnapshot('fish-mirror')).scenes.find(s=>s.kind==='move'&&s.m==='D2');
+ const w=videoPracticeWindow(scene),seen=[];
+ let repeat={round:1,stage:'ready',until:VIDEO_REPEAT_PRE_MS},time=w.before,now=0;
+ for(let i=0;i<1000&&repeat;i++){
+  now+=16;
+  const next=videoPracticeRepeatTick(scene,repeat,time,now,.016);
+  if(next.repeat?.stage!==repeat.stage)seen.push(repeat.round+':'+repeat.stage);
+  if(repeat.stage==='ready')assert(next.time===w.before,'exact ready state');
+  if(repeat.stage==='turn')assert(next.time>=time&&next.time<=w.after&&next.time-time<=.016*.75+1e-9,'replay is slower and cannot reach the next move');
+  if(next.repeat?.stage==='settled')assert(next.time===w.after,'complete the half turn without overshoot');
+  if(repeat.stage==='settled'&&next.repeat?.stage==='ready')assert(next.time===w.before&&next.repeat.round===repeat.round+1,'rewind exactly one move and keep the same state');
+  repeat=next.repeat;time=next.time;
+ }
+ assert(!repeat&&time===w.after&&same(seen,[1,2,3].flatMap(i=>['ready','turn','settled'].map(p=>i+':'+p))),'exactly three slow repeats, one post-turn result, no extra move');
+ const gap=videoPracticeRepeatTick(scene,{round:1,stage:'turn'},w.before,9000,8);
+ assert(gap.time-w.before<=.06+1e-9,'tab scheduling gap cannot skip the entire slow rotation');
+}
+console.log('Slow practice loop: exact three repeats of D2, steady before and after, no index drift');
+
 for(const card of videoClassicCards()){
  const snap=videoClassicSnapshot(card[0]);
  for(const s of videoTimeline(snap).scenes.filter(s=>s.kind==='move')){

@@ -429,6 +429,24 @@ try{
  await until(()=>practicePhase('reveal'),4000);
  await until(()=>practicePhase('compare'),5000);
  assert(await evaluate("document.querySelector('#vtSeek').value")===afterPractice.time,'replay returns to the same post-turn frame');
+ const practiceLoopState=(round,stage)=>evaluate("(()=>{const p=document.querySelector('#vtPractice').dataset;return p.loopRound==="+JSON.stringify(String(round))+"&&p.loopStage==="+JSON.stringify(stage)+"})()");
+ const loopButton='#vtPracticeLoop';
+ await clickTrusted(loopButton);
+ for(let i=1;i<=3;i++){
+  await until(()=>practiceLoopState(i,'turn'),5500);
+  assert(await evaluate("document.querySelector('#vtPracticeLabel').textContent")==afterPractice.label,'loop never selects a different move');
+  await until(()=>practiceLoopState(i,'settled'),5500);
+  const held=await compareFrame();
+  assert(held.side==='after'&&held.time===afterPractice.time&&held.view===practiceAfter.view&&held.slots===practiceAfter.slots,'each round lands on the same facelets and camera');
+ }
+ await until(()=>practicePhase('compare'),4000);
+ assert(await evaluate("document.querySelector('#vtPracticeLoop').textContent.includes('3 lần')&&!document.querySelector('#vtCaptureStatus').textContent&&document.querySelector('#vtDownload').hidden"),'three repeats complete without creating a partial download');
+ await clickTrusted(loopButton);
+ await until(()=>practiceLoopState(1,'turn'),4500);
+ await clickTrusted(loopButton);
+ await until(()=>practicePhase('compare'),4500);
+ assert((await compareFrame()).time===afterPractice.time,'stop safely holds the same after state');
+
  await clickTrusted('#vtPracticeAction');
  await until(()=>practicePhase('wait'),12000);
  assert(await evaluate("document.querySelector('#vtPracticeLabel').textContent.startsWith('Nước 2/')&&document.querySelector('#vtStep').textContent.startsWith('Bước 1/')"),'next waits before exactly the second move');

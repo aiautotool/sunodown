@@ -2087,6 +2087,21 @@ function videoPracticeWindow(scene){
  const after=Math.min(scene.end-.004,scene.start+scene.turnStart+scene.turnDuration+.025);
  return {before,after};
 }
+const VIDEO_REPEAT_ROUNDS=3,VIDEO_REPEAT_RATE=.75,VIDEO_REPEAT_PRE_MS=520,VIDEO_REPEAT_POST_MS=640;
+function videoPracticeRepeatTick(scene,repeat,time,now,delta){
+ const {before,after}=videoPracticeWindow(scene);
+ if(repeat.stage==='ready'){
+  if(now>=repeat.until)return {time:before,repeat:{...repeat,stage:'turn'}};
+  return {time:before,repeat};
+ }
+ if(repeat.stage==='turn'){
+  const next=Math.min(after,time+Math.min(.08,Math.max(0,delta))*VIDEO_REPEAT_RATE);
+  return {time:next,repeat:next>=after?{...repeat,stage:'settled',until:now+VIDEO_REPEAT_POST_MS}:repeat};
+ }
+ if(now<repeat.until)return {time:after,repeat};
+ return repeat.round===VIDEO_REPEAT_ROUNDS?{time:after,repeat:null}:
+  {time:before,repeat:{round:repeat.round+1,stage:'ready',until:now+VIDEO_REPEAT_PRE_MS}};
+}
 function videoPracticeTarget(timeline,time){
  return timeline.scenes.find(s=>s.kind==='move'&&videoPracticeWindow(s).after>time)??null;
 }
@@ -3138,7 +3153,7 @@ function vtDrawViewCenters(c,centers,y,target){
 }
 function vtDraw(canvas,time,project=vt,recording=false){
  if(!canvas||!project)return;const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height,scale=w/720;const frame=videoAt(project.timeline,time),{scene:s,local,progress,step,aligning}=frame,n=project.snapshot.n,m=s.kind==='move'?s.m:null,pose=videoPose(frame);
- const comparing=!recording&&project.practice?.phase==='compare'&&project.practice.scene===s
+ const comparing=!recording&&(project.practice?.phase==='compare'||project.practice?.repeat?.stage==='settled')&&project.practice.scene===s
   ?videoPracticeCompare(s,project.practice.compareSide||'after'):null;
  canvas.dataset.videoCompare=comparing?.side||'';
  canvas.dataset.videoCompareSlots=comparing?.marks.filter(m=>m.trace).map(m=>m.face+m.slot).join(',')||'';
@@ -3582,14 +3597,19 @@ function vtPracticeUI(){
  const practice=vt.practice,phase=practice?.phase||'off',scene=practice?.scene;
  toggle.disabled=vtLoading||!!vtExport||!!vtCapture?.finishing;
  toggle.setAttribute('aria-pressed',String(!!practice));
- const panel=$('#vtPractice'),compareSide=practice?.compareSide||'after';
- const key=phase+':'+(scene?.index??'')+':'+!!vtExport+':'+!!vt.practiceOptions+':'+compareSide;
+ const panel=$('#vtPractice'),compareSide=practice?.compareSide||'after',repeat=practice?.repeat;
+ const loop=$('#vtPracticeLoop'),round=repeat?.round||0;
+ const key=phase+':'+(scene?.index??'')+':'+!!vtExport+':'+!!vt.practiceOptions+':'+compareSide+':'+round+':'+(repeat?.stage||'');
  if(panel.dataset.state===key)return;
  panel.dataset.state=key;panel.dataset.phase=phase;panel.hidden=!practice;
+ panel.dataset.loopRound=round?String(round):'';panel.dataset.loopStage=repeat?.stage||'';
+ loop.hidden=!!vtExport||(!repeat&&phase!=='compare');
+ loop.textContent=repeat?'Dừng lặp':'Lặp chậm 3 lần';
+
  const controls=$('.vt-controls'),more=$('#vtPracticeMore'),closed=!!practice&&!vt.practiceOptions&&!vtExport;
  controls.dataset.practiceOptions=closed?'closed':'open';
- $('.video-player').dataset.practiceZoom=String(closed&&['wait','reveal','compare'].includes(phase));
- $('.video-player').dataset.practiceCompare=String(phase==='compare');
+ $('.video-player').dataset.practiceZoom=String(closed&&['wait','reveal','compare','loop'].includes(phase));
+ $('.video-player').dataset.practiceCompare=String(phase==='compare'||repeat?.stage==='settled');
  more.hidden=!practice;more.setAttribute('aria-expanded',String(!!vt.practiceOptions));more.textContent=vt.practiceOptions?'Ẩn tùy chọn video':'Tùy chọn video';
  const label=$('#vtPracticeLabel'),instruction=$('#vtPracticeHint'),action=$('#vtPracticeAction'),again=$('#vtPracticeAgain');
  action.hidden=!!vtExport||!['wait','compare'].includes(phase);again.hidden=!!vtExport||phase!=='compare';
@@ -3597,7 +3617,7 @@ function vtPracticeUI(){
  if(!compare.hidden)compare.querySelectorAll('[data-compare-side]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.compareSide===compareSide)));
  if(!practice)return;
  label.textContent=scene?'Nước '+(scene.index+1)+'/'+vt.snapshot.moves.length+' · '+notation(scene.m):'Kết bài';
- instruction.textContent=phase==='wait'?desc(scene.m).trim()+' Hãy xoay khối thật, rồi xem mẫu.':phase==='compare'?'Cùng góc nhìn. Viền vàng chỉ ô đổi màu.':phase==='reveal'?'Quan sát tầng đổi chỗ trên cùng một khối Rubik.':phase==='done'?'Không còn nước xoay nào.':'Giữ khối thật theo góc nhìn của video. Video sẽ dừng trước nước xoay.';
+ instruction.textContent=repeat?'Lần '+round+'/3 · '+(repeat.stage==='ready'?'Nhìn tầng chuẩn bị xoay.':repeat.stage==='settled'?'Quan sát vị trí mới.':'Theo dõi nước xoay chậm.') :phase==='wait'?desc(scene.m).trim()+' Hãy xoay khối thật, rồi xem mẫu.':phase==='compare'?'Cùng góc nhìn. Viền vàng chỉ ô đổi màu.':phase==='reveal'?'Quan sát tầng đổi chỗ trên cùng một khối Rubik.':phase==='done'?'Không còn nước xoay nào.':'Giữ khối thật theo góc nhìn của video. Video sẽ dừng trước nước xoay.';
  if(!action.hidden)action.textContent=phase==='wait'?'Xem nước này':scene.index+1<vt.snapshot.moves.length?'Nước tiếp theo':'Xem kết bài';
 }
 function vtPracticeApproach(){
@@ -3606,7 +3626,7 @@ function vtPracticeApproach(){
 }
 function vtPracticeToggle(){
  if(vtLoading||vtCapture?.finishing||vt.snapshot.n!==3)return;
- if(vt.practice){vt.practice=null;vtUI();return}
+ if(vt.practice){if(vt.practice.repeat){vtFinishPracticeLoop();vtPause()}vt.practice=null;vtUI();return}
  vtStopPlaybackCapture();vt.chapterReplay=null;vt.chapterReplayed=null;vt.practiceOptions=false;
  if(vtTime>=vt.timeline.total)vtTime=0;
  vtPracticeApproach();
@@ -3619,6 +3639,19 @@ function vtPracticeAction(replay=false){
  }else if(p.phase==='compare'){
   vtPracticeApproach();vtPlay();
  }
+}
+function vtFinishPracticeLoop(){
+ const p=vt?.practice;if(!p?.repeat)return;
+ vtTime=videoPracticeWindow(p.scene).after;p.repeat=null;p.phase='compare';p.compareSide='after';
+}
+function vtPracticeLoop(){
+ const p=vt?.practice;if(!p?.scene||vtExport||vtLoading)return;
+ if(p.repeat){vtFinishPracticeLoop();vtPause();return}
+ if(p.phase!=='compare'||vtPlaying)return;
+ vtStopPlaybackCapture();
+ p.repeat={round:1,stage:'ready',until:performance.now()+VIDEO_REPEAT_PRE_MS};
+ p.phase='loop';p.compareSide='after';vtTime=videoPracticeWindow(p.scene).before;
+ vtPlay();
 }
 function vtPracticeCompareSide(side){
  if(vt.practice?.phase!=='compare'||vtPlaying||!['before','after'].includes(side))return;
@@ -3662,6 +3695,12 @@ function vtTick(now){
  }
  const proposed=Math.min(vt.timeline.total,vtTime+delta*vtRate),stop=videoPracticeStop(vt.practice,proposed);
  vtStamp=now;
+ if(vt.practice?.repeat){
+  const p=vt.practice,result=videoPracticeRepeatTick(p.scene,p.repeat,vtTime,now,delta);
+  vtTime=result.time;
+  if(!result.repeat){vtFinishPracticeLoop();vtPause();return}
+  p.repeat=result.repeat;vtUI();vtFrame=requestAnimationFrame(vtTick);return;
+ }
  if(stop){vtTime=stop.time;vt.practice.phase=stop.phase;vtPause();return}
  const rehearsal=vt.chapterReplay;
  if(rehearsal&&proposed>=rehearsal.to){
@@ -3823,7 +3862,7 @@ function vtRender(){
  const orientTool=vt.snapshot.yellowOrientation?'<section class="vt-orient-panel" id="vtOrientPanel" aria-label="Đối chiếu hướng chữ L" hidden><strong id="vtOrientTitle"></strong><div class="vt-orient-diagrams" id="vtOrientDiagrams"></div><p id="vtOrientNotice"></p></section><button type="button" id="vtOrientMore" class="secondary wide" data-vt="orient-options" aria-expanded="false">Tùy chọn video</button>':'';
  const errorChoice='<div id="vtErrorChoices" class="vt-error-choices" hidden><div class="vt-error-options" role="group" aria-label="Chọn nước xoay mặt trắng">'+VIDEO_ERROR_TURNS.map(([move,label,arrow])=>'<button type="button" data-vt="error-pick" data-error-turn="'+esc(move)+'" aria-pressed="false"><span aria-hidden="true">'+arrow+'</span> '+esc(label)+'</button>').join('')+'</div><p id="vtErrorFeedback" class="vt-error-feedback" role="status"></p><div class="vt-error-choice-footer"><button type="button" class="secondary" data-vt="error-end">Quay lại video</button><button type="button" id="vtErrorApply" class="primary" data-vt="error-apply" hidden>Xem cách xoay</button></div></div>';
  const errorTool=vt.snapshot.errorLesson?'<section class="vt-error-panel" id="vtErrorPanel" hidden aria-label="So màu cạnh với tâm"><strong id="vtErrorTitle"></strong><div class="vt-error-pairs" id="vtErrorPairs"></div>'+errorChoice+'</section><div class="vt-error-tools"><button type="button" id="vtTryFix" class="primary wide" data-vt="error-try">Tự chọn nước sửa</button><button type="button" id="vtErrorMore" class="secondary wide" data-vt="error-options" aria-expanded="false">Tùy chọn video</button></div>':'';
- const practiceTool=vt.snapshot.n===3?'<button type="button" id="vtPracticeToggle" class="secondary vt-practice-toggle" data-vt="practice-toggle" aria-pressed="false">Tập theo từng nước</button><section id="vtPractice" class="vt-practice" aria-label="Tập theo từng nước" hidden><strong id="vtPracticeLabel"></strong><p id="vtPracticeHint" aria-live="polite"></p><div id="vtPracticeCompare" class="vt-practice-compare" role="group" aria-label="So khối trước và sau nước xoay" hidden><button type="button" data-vt="practice-compare" data-compare-side="before" aria-pressed="false">Trước xoay</button><button type="button" data-vt="practice-compare" data-compare-side="after" aria-pressed="true">Sau xoay</button></div><div class="vt-practice-actions"><button type="button" id="vtPracticeAction" class="primary" data-vt="practice-action" hidden>Xem nước này</button><button type="button" id="vtPracticeAgain" class="secondary" data-vt="practice-replay" hidden>Xem lại nước này</button></div></section><button type="button" id="vtPracticeMore" class="secondary wide" data-vt="practice-more" aria-expanded="false" hidden>Tùy chọn video</button>':'';
+ const practiceTool=vt.snapshot.n===3?'<button type="button" id="vtPracticeToggle" class="secondary vt-practice-toggle" data-vt="practice-toggle" aria-pressed="false">Tập theo từng nước</button><section id="vtPractice" class="vt-practice" aria-label="Tập theo từng nước" hidden><strong id="vtPracticeLabel"></strong><p id="vtPracticeHint" aria-live="polite"></p><div id="vtPracticeCompare" class="vt-practice-compare" role="group" aria-label="So khối trước và sau nước xoay" hidden><button type="button" data-vt="practice-compare" data-compare-side="before" aria-pressed="false">Trước xoay</button><button type="button" data-vt="practice-compare" data-compare-side="after" aria-pressed="true">Sau xoay</button></div><div class="vt-practice-actions"><button type="button" id="vtPracticeAction" class="primary" data-vt="practice-action" hidden>Xem nước này</button><button type="button" id="vtPracticeAgain" class="secondary" data-vt="practice-replay" hidden>Xem lại nước này</button><button type="button" id="vtPracticeLoop" class="secondary" data-vt="practice-loop" aria-describedby="vtPracticeHint" hidden>Lặp chậm 3 lần</button></div></section><button type="button" id="vtPracticeMore" class="secondary wide" data-vt="practice-more" aria-expanded="false" hidden>Tùy chọn video</button>':'';
  const chapterPause=chapters.length>1?'<button type="button" class="secondary wide vt-chapter-hold" id="vtChapterPause" data-vt="chapter-pause" aria-pressed="false">Tự dừng ở mỗi mốc</button><div role="status" id="vtChapterNotice" hidden></div>':'';
  const chapterReplay=chapters.length?'<button type="button" class="secondary wide" id="vtChapterReplay" data-vt="chapter-replay" hidden>↺ Xem lại mốc</button><p id="vtChapterReplayStatus" class="vt-replay-status" role="status" hidden></p>':'';
  const lessonShare=vt.lessonId?'<button type="button" class="secondary wide" data-vt="copy-lesson">Sao chép link bài học</button><label class="vt-share-link" id="vtShareField" hidden>Chạm giữ để sao chép link<input id="vtShareUrl" readonly inputmode="none" aria-label="Link bài học"></label>':'';
@@ -4046,7 +4085,7 @@ async function vtExportOffline(project,profile){
  }
 }
 async function vtExportVideo(id){
- if(!vt||vtExport||vtDownload||!vtAudioReady||vtCapture?.finishing)return;vtStopPlaybackCapture();vtPause();
+ if(!vt||vtExport||vtDownload||!vtAudioReady||vtCapture?.finishing)return;vtFinishPracticeLoop();vtStopPlaybackCapture();vtPause();
  const project=vt,profile=videoExportProfile(id);
  if(await vtExportOffline(project,profile)||vt!==project)return;
  return vtExportRealtime(profile);
@@ -4094,6 +4133,7 @@ function vtHandle(b){
  else if(a==='practice-toggle')vtPracticeToggle();
  else if(a==='practice-more'){vt.practiceOptions=!vt.practiceOptions;vtUI()}
  else if(a==='practice-compare')vtPracticeCompareSide(b.dataset.compareSide);
+ else if(a==='practice-loop')vtPracticeLoop();
  else if(a==='practice-action'||a==='practice-replay')vtPracticeAction(a==='practice-replay');
  else if(a==='theme')vtChangeTheme(b.dataset.videoThemeId);
  else if(a==='theme-replay'){vt.themeReplay=false;vtPause();vtSeek(0);vtPlay()}
