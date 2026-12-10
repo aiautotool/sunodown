@@ -568,6 +568,14 @@ for(const c of lessonCases){
  }
  for(const sc of studyTimeline.scenes.filter(x=>x.formulaResult)){
   const end=sc.start+sc.turnStart+sc.turnDuration,part=sc.studyPart,result=sc.formulaResult;
+  const quiz=videoFormulaQuizModel(study,part);
+  assert(quiz?.tiles===result.before.tiles&&quiz.moves.length===part.end-part.first,'recall starts from the exact opening face and uses only this formula');
+  for(const [i,answer] of quiz.moves.entries()){
+   const options=videoFormulaQuizOptions(quiz.moves,i);
+   assert(options.length===3&&new Set(options).size===3&&options.includes(answer)&&options.some(n=>n[0]!==answer[0])&&options.every(n=>NAMES.includes(n)),'three valid distinct options, exactly one correct turn and at least one wrong face');
+  }
+  assert(!videoFormulaQuizOptions(quiz.moves,quiz.moves.length).length&&!videoFormulaQuizModel(study,{...part,code:''}),'do not quiz a setup turn or after finishing');
+
   const beforeTurn=videoAt(studyTimeline,sc.start+sc.turnStart+.10),afterTurn=videoAt(studyTimeline,end+.05);
   assert(!videoResultFrame(beforeTurn)&&videoResultFrame(afterTurn)===result&&sc.end-end>=1.2,'result stays hidden until the final turn and holds long enough to compare');
   assert(sc.index+1===part.end&&result.before.tiles===snapshot.states[part.first].slice(27,36)&&result.after.tiles===snapshot.states[part.end].slice(27,36),'same exact yellow face at the true formula boundaries');

@@ -611,6 +611,23 @@ try{
  await clickTrusted('[data-vt=next]');
  assert(!(await hintState()).on&&!((await hintState()).show),'changing the scene cancels the extra voice');
  await resultSeek(fishCard.time);
+
+ const formulaQuizState=()=>evaluate("(()=>{const p=document.querySelector('#vtFormulaQuiz'),d=document.querySelector('#videoCanvas').dataset,b=document.querySelector('#vtFormulaQuizBoard');return {show:!p.hidden,at:+p.dataset.index,label:document.querySelector('#vtFormulaQuizCount').textContent,msg:document.querySelector('#vtFormulaQuizFeedback').textContent,picks:[...document.querySelectorAll('#vtFormulaQuizChoices button')].map(b=>b.dataset.pick),h:document.querySelector('#vtFormulaQuizChoices button').getBoundingClientRect().height,pattern:b.dataset.tiles,cube:d.formulaQuizBoard,step:document.querySelector('#vtStep').textContent,time:+document.querySelector('#vtSeek').value,strip:d.studyMoves,visibleChoices:!document.querySelector('#vtFormulaQuizChoices').hidden,answerPanel:document.querySelector('#vtFormulaMoves').textContent}})()");
+ await clickTrusted('#vtFormulaQuizToggle');
+ const quizStart=await formulaQuizState(),answers=fishCard.strip.split(' ');
+ assert(quizStart.show&&quizStart.at===0&&quizStart.pattern==='RDDDDDFDL'&&quizStart.cube.slice(27,36)===quizStart.pattern&&quizStart.h>=44&&!quizStart.strip&&!quizStart.answerPanel,'frozen opening cube, genuine fish pattern and no visible answer strip: '+JSON.stringify(quizStart));
+ const chooseQuiz=move=>clickTrusted('#vtFormulaQuizChoices button[data-pick='+JSON.stringify(move)+']');
+ await chooseQuiz(quizStart.picks.find(m=>m!==answers[0]));
+ let wrongFormulaQuiz=await formulaQuizState();
+ assert(wrongFormulaQuiz.at===0&&wrongFormulaQuiz.cube===quizStart.cube&&wrongFormulaQuiz.msg.includes('Thử lại')&&wrongFormulaQuiz.time===quizStart.time,'wrong turn never advances or seeks');
+ for(const [i,move] of answers.entries()){
+  await chooseQuiz(move);
+  assert((await formulaQuizState()).at===i+1,'exactly one correct turn advances a single nhịp '+(i+1));
+ }
+ const achievedFormulaQuiz=await formulaQuizState();
+ assert(achievedFormulaQuiz.label==='Đúng 7/7 nhịp'&&!achievedFormulaQuiz.visibleChoices&&achievedFormulaQuiz.time===quizStart.time&&achievedFormulaQuiz.step===quizStart.step,'seven-turn recall is validated without touching the video cursor');
+ await clickTrusted('#vtFormulaQuizToggle');
+ assert(!(await formulaQuizState()).show&&(await formulaCard()).shown===fishCard.shown,'closing restores the original formula at the same playback point');
  await clickTrusted('#vtFormulaRecall');
  let hiddenFormula=await formulaCard();
  assert(!hiddenFormula.shown&&!hiddenFormula.strip&&hiddenFormula.step===fishCard.step&&hiddenFormula.reason===fishCard.reason,'recall hides both written sequences and keeps the real clue and position');
