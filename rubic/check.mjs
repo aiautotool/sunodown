@@ -517,6 +517,13 @@ for (const [j,moves] of TEACH_MIDDLE.slice(3,11).entries()){
  assert(guide&&move&&videoMiddleEntryFrame(videoAt(timeline,guide.start+guide.viewDuration+.02))?.direction===side&&videoMiddleEntryFrame(videoAt(timeline,move.start+move.turnStart+.16))===null,'named guide matches the action; hide cue before the layer moves');
  assert(videoMiddleEntry(snap,{...part,code:'middle-inverse'},0)===null,'ejection does not claim an insertion direction');
 }
+{
+ const colors='DDBLUBLLDBRLDRRFDLUULBFFFBDULRLDRUUDRFFFLURDRUBBUBRFFB',route=teachBeginner(fromFacelets(colors));
+ const snapshot={...videoSnapshot(3,colors,route.moves),chapters:route.chapters,formulaStudy:true};
+ const p=teachStudyParts(snapshot).find(x=>x.first===18);
+ assert(p.name==='Đưa cạnh ra tầng vàng'&&!p.code&&!videoMiddleEntry(snapshot,p,18),'a forward eight-turn sequence used to release the wrong edge is not taught as a right insertion');
+ assert(!videoTimeline(snapshot).scenes.some(s=>s.index===18&&s.key==='study-middle-right'),'no insertion voice or colors appear at an ejection');
+}
 assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
 let worksheetChecks=0;
 for(const c of lessonCases){
@@ -528,6 +535,9 @@ for(const c of lessonCases){
  const parts=teachStudyParts(snapshot),teachingPlan=videoTeachPlan({...snapshot,formulaStudy:true});
  const study={...snapshot,formulaStudy:true},studyTimeline=videoTimeline(study),review=videoStudyReview(study,studyTimeline);
  const keys=parts.filter(x=>x.code);
+ for(const p of parts)if(p.code==='middle-left'||p.code==='middle-right'){
+  assert(videoMiddleEntry(snapshot,p,p.first)?.direction===p.code.slice(7),'any left/right name on a scrambled puzzle has a verified edge, slot and correct grip');
+ }
  for(const ps of studyTimeline.scenes){
   const a=videoAt(studyTimeline,ps.start+ps.viewDuration+.005),entry=videoFormulaEntryCue(a);
   if(!entry)continue;
@@ -556,7 +566,7 @@ for(const c of lessonCases){
  assert(same(parts.flatMap(p=>p.moves),route.moves),'named chunks and setup reconstruct every exact original move');
  assert(parts[0].first===0&&parts.at(-1).end===route.moves.length&&parts.every((p,i)=>p.first+(p.moves.length)===p.end&&(!i||p.first===parts[i-1].end)),'chunks are contiguous without swapping or inventing moves');
  assert(teachingPlan.filter(p=>p.kind==='move').every(p=>p.studyPart&&p.studyPart.moves[p.index-p.studyPart.first]===p.m),'step detail is attached at the exact solver action boundary');
- for(const p of parts){if(p.code){formulaKinds.add(p.code);assert(p.when&&p.goal&&videoVoiceBank()['study-'+p.code],'named formula is accompanied by a reason and real narration');}else assert(p.moves.length<=6,'pure setup stays a small separate block, never named as a formula');}
+ for(const p of parts){if(p.code){formulaKinds.add(p.code);assert(p.when&&p.goal&&videoVoiceBank()['study-'+p.code],'named formula is accompanied by a reason and real narration');}else assert(p.moves.length<=6||(p.stage==='middle'&&p.moves.length===8&&['Đưa cạnh ra tầng vàng','Chuẩn bị cạnh tầng giữa'].includes(p.name)&&!videoMiddleEntry(snapshot,p,p.first)),'orientation or preparatory extraction is separate from a named insertion');}
 
  assert(same(plan.filter(p=>p.kind==='move').map(p=>p.m),route.moves),'lesson narration leaves turns intact');
  assert(timeline.scenes.filter(p=>p.chapter).length===route.chapters.length,'chapter markers');

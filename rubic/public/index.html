@@ -2025,10 +2025,19 @@ function teachStudyParts(snapshot){
      // The teaching sequences are mirrored onto D. From the white-up view,
      // their physical left/right is reversed relative to the original U names.
      const direction=dir<0?null:dir<4?'left':'right';
-     code=undo?'middle-inverse':'middle-'+direction;
-     name=undo?'Đảo cụm chèn cạnh':'Chèn cạnh sang '+(direction==='left'?'trái':'phải');
-     when=edge?.anchor?'Cạnh '+edge.target.map(c=>LABELS[c].toLowerCase()).join('–')+'. Canh với tâm '+LABELS[edge.anchor].toLowerCase()+' trước.':'Tìm cạnh không có vàng; nhìn hai tâm của khe cần xử lý.';
-     goal=undo?'Đối chiếu lại khe trước khi chèn cạnh.':'Hai mặt của viên cạnh cần khớp hai tâm bên.';
+     if(direction&&edge?.direction===direction){
+      code='middle-'+direction;
+      name='Chèn cạnh sang '+(direction==='left'?'trái':'phải');
+      when='Cạnh '+edge.target.map(c=>LABELS[c].toLowerCase()).join('–')+'. Canh với tâm '+LABELS[edge.anchor].toLowerCase()+' trước.';
+      goal='Hai mặt của viên cạnh cần khớp hai tâm bên.';
+     }else{
+      const a=fromFacelets(before),b=fromFacelets(after);
+      const frees=TEACH_BELT.some(at=>TEACH_BELT.includes(a.ep[at])&&TEACH_DOWN.includes(b.ep.indexOf(a.ep[at])));
+      if(undo&&frees)code='middle-inverse';
+      name=frees?(undo?'Đảo cụm chèn cạnh':'Đưa cạnh ra tầng vàng'):'Chuẩn bị cạnh tầng giữa';
+      when=frees?'Cạnh chưa đúng khe. Đưa nó ra tầng vàng để căn lại.':'Cạnh chưa ở tư thế chèn. Quan sát lại màu của cạnh và tâm bên.';
+      goal='Đối chiếu lại khe trước khi chèn cạnh.';
+     }
     }
    }else if(ch.id.startsWith('yellow-cross')&&member(TEACH_CROSS_FORM,seq)){
     const slots=videoYellowArms(before),out=videoYellowArms(after),shape=!slots.length?'chấm':slots.length===2&&(slots[0]+slots[1]===8)?'đường thẳng':'chữ L';
