@@ -583,13 +583,13 @@ try{
  const readResult=()=>evaluate("(()=>{const c=document.querySelector('#videoCanvas'),d=c.dataset,g=c.getContext('2d');return {marker:d.formulaResult,tiles:d.formulaResultTiles,note:document.querySelector('#vtFormulaGoal').textContent,marks:[[90,742],[397,742]].map(([x,y])=>Array.from(g.getImageData(x,y,1,1).data).slice(0,3).join(',')),step:document.querySelector('#vtStep').textContent}})()");
 
  if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
- await resultSeek(fishCard.time);
+ await findPart('fish','sune');
  const readPhrases=()=>evaluate("(()=>{const d=document.querySelector('#videoCanvas').dataset,p=document.querySelector('#vtFormulaPhrase');return {code:d.formulaPhrase,groups:d.formulaPhraseGroups,at:d.formulaPhraseAt,rest:d.formulaPhraseRest,caption:p.hidden?'':p.textContent,cuts:document.querySelectorAll('#vtFormulaMoves [data-phrase-start]').length,active:document.querySelectorAll('#vtFormulaMoves [aria-current=step]').length,status:document.querySelector('#vtStep').textContent}})()");
  const fishPhrase=await readPhrases();
  assert(fishPhrase.code==='rubic-phrase-v1'&&fishPhrase.groups==='4+3'&&fishPhrase.at==='1'&&fishPhrase.caption.includes('Hai D ngắn')&&fishPhrase.cuts===1,'Sune uses a correctly placed four-plus-three phrase split');
- await resultSeek(crossCard.time);
+ await findPart('yellow-cross-line','yellow-cross');
  const crossPhrase=await readPhrases();
- assert(crossPhrase.groups==='1+4+1'&&crossPhrase.cuts===2&&crossPhrase.caption.includes('Mở'),'yellow cross is shown as open/four/close');
+ assert(crossPhrase.groups==='1+4+1'&&crossPhrase.cuts===2&&crossPhrase.caption.includes('Mở'),'yellow cross is shown as open/four/close: '+JSON.stringify(crossPhrase));
  for(let i=0;i<6&&(await readPhrases()).status!=='Bước 1/13';i++)await clickTrusted('[data-vt=next]');
  const phraseStart=+(await evaluate("document.querySelector('#vtSeek').value"));
  let crossRest,pauseTime;
