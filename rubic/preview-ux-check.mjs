@@ -179,6 +179,16 @@ try{
  assert(mixSizes.length>5&&mixSizes.every(n=>n<=48256),'export uses bounded audio windows: '+mixSizes);
  console.log('Export allocation: '+mixSizes.length+' audio windows, max '+Math.max(...mixSizes)+' PCM frames ('+(Math.max(...mixSizes)*4/1024).toFixed(0)+' KiB per render)');
  assert(await evaluate("!document.querySelector('#vtDownload').hidden"),'Export failed: '+await evaluate("document.querySelector('#vtStatus').textContent"));
+ const saveBarFit=()=>evaluate(`(()=>{
+ const bar=document.querySelector('#vtDownloadBar'),a=document.querySelector('#vtDownload'),r=a.getBoundingClientRect(),v=document.querySelector('.vt-screen').getBoundingClientRect();
+ return {bar:bar.parentElement.className,visible:!bar.hidden,clickable:a.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),
+  bounds:[r.left,r.top,r.right,r.bottom,r.height],screen:[innerWidth,innerHeight],atStage:v.bottom<=r.top+1,title:bar.querySelector('strong').textContent,href:a.getAttribute('href')};
+ })()`);
+ const fit=async label=>{
+  const x=await saveBarFit();
+  assert(x.bar==='vt-stage'&&x.visible&&x.clickable&&x.bounds[0]>=0&&x.bounds[1]>=0&&x.bounds[2]<=x.screen[0]&&x.bounds[3]<=x.screen[1]&&x.bounds[4]>=44&&x.atStage&&x.title===label&&x.href.startsWith('blob:'),'save bar is clickable in the video stage without scrolling: '+JSON.stringify(x));
+ };
+ await fit('Video đã sẵn sàng');
  const result=await evaluate("(async()=>{let r=await fetch(document.querySelector('#vtDownload').href),b=await r.blob(),a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return {base64:btoa(s),type:b.type}})()");
  const file=resolve(process.env.RUNNER_TEMP||dir,result.type.includes('mp4')?'rubic-v41-test-export.mp4':'rubic-v41-test-export.webm');writeFileSync(file,Buffer.from(result.base64,'base64'));
  assert(matchesTheme(file),'manual export uses the selected sunset background');
@@ -201,6 +211,8 @@ try{
  await clickTrusted('[data-vt=open]');
  await until(()=>evaluate("document.querySelector('#vtCaptureStatus')?.textContent.includes('Đang ghi')"),15000);
  const beforeAuto=await evaluate("window.rubicMixSizes.length");
+ assert(await evaluate("document.querySelector('#vtDownloadBar').hidden&&!document.querySelector('#vtDownload').hasAttribute('href')"),'no partial or stale download during playback');
+
  const duration=await evaluate("+document.querySelector('#vtSeek').max");
  await clickTrusted('#vtMute');
  await clickTrusted('#vtToggle');
@@ -209,8 +221,21 @@ try{
  await clickTrusted('#vtToggle');
  await until(()=>evaluate("!document.querySelector('#vtDownload')?.hidden&&document.querySelector('#vtExport')?.hidden"),45000);
  assert(await evaluate("window.rubicMixSizes.length")===beforeAuto,'not one offline mix allocation after natural completion');
+ await evaluate("document.querySelector('.vt-controls').scrollTop=0");
+ await fit('Đã ghi khi xem');
+ await viewport(360,600);await fit('Đã ghi khi xem');
+ await viewport(844,390);await fit('Đã ghi khi xem');
+ await viewport(390,600);await fit('Đã ghi khi xem');
+ await send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath:dir});
+ const filename=await evaluate("document.querySelector('#vtDownload').download");
+ await clickTrusted('#vtDownload');
+ const saved=await until(()=>{const f=join(dir,filename);try{const bytes=readFileSync(f);return bytes.length>1024?bytes:null}catch{return null}},10000);
+ assert(saved.length>1024&&await evaluate("window.rubicMixSizes.length")===beforeAuto,'actual download without rendering');
+ if(process.env.RUNNER_TEMP)writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-test-export-save-button.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+
  const auto=await evaluate("(async()=>{const b=await fetch(document.querySelector('#vtDownload').href).then(r=>r.blob()),a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode(...a.subarray(i,i+32768));return {base64:btoa(s),type:b.type}})()");
  const autoFile=resolve(process.env.RUNNER_TEMP||dir,'rubic-v41-playback-capture.'+(auto.type.includes('mp4')?'mp4':'webm'));
+ assert(saved.equals(Buffer.from(auto.base64,'base64')),'user download is the exact already recorded file');
  writeFileSync(autoFile,Buffer.from(auto.base64,'base64'));
  assert(matchesTheme(autoFile),'save after playback keeps the same selected sunset background');
  if(auto.type.includes('webm')){
@@ -231,6 +256,9 @@ try{
  console.log('Ready to save after play, no second render: '+av.toFixed(3)+' / '+aa.toFixed(3)+' s; narration peak '+noise[1]+' dB');
 
 
+ if(!await evaluate("document.querySelector('#vtThemePanel').open"))await clickTrusted('#vtThemePanel summary');
+ await clickTrusted('[data-video-theme-id=ocean]');
+ assert(await evaluate("document.querySelector('#vtDownloadBar').hidden&&!document.querySelector('#vtDownload').hasAttribute('href')"),'changing theme clears the old cached download and link');
  assert(!errors.length,'browser JS errors: '+errors.join('; '));
  console.log('Preview UX: one-turn cube solved, video autoplay, scene seek, accessible download and return to solved step passed');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
