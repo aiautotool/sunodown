@@ -53,6 +53,8 @@ try{
    return token;
   }}});
  })()`});
+ // Preserve independent coverage of the optional Follow Face mode before testing the new default.
+ await send('Page.addScriptToEvaluateOnNewDocument',{source:"try{localStorage.setItem('rubic-guide-camera','follow')}catch{}"});
  await send('Page.navigate',{url:target.href});
  if(process.env.RUBIC_EXPECTED_RELEASE)await until(()=>evaluate("document.querySelector('meta[name=rubic-release]')?.content==="+JSON.stringify(process.env.RUBIC_EXPECTED_RELEASE)),25000);
  await until(()=>evaluate("!!document.querySelector('[data-puzzle-size=\"2\"]')"));
@@ -982,6 +984,32 @@ try{
  await evaluate("(()=>{const e=document.querySelector('#vtSeek');e.value=Number(e.max)-.3;e.dispatchEvent(new Event('input',{bubbles:true}))})()");
  await until(()=>evaluate("document.querySelector('#videoCanvas')?.dataset.videoStage==='white-cross-done'&&document.querySelector('#videoCanvas').dataset.daisyPlaced==='4'"));
  assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 5/5'"),'verify the last state without counting the corners');
+
+ await evaluate("localStorage.removeItem('rubic-guide-camera');location.hash='video-lessons/fish-mirror'");
+ await clickTrusted('.video-library-link [data-classic-id=fish-mirror]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
+ assert(await evaluate("document.querySelector('#vtFixedToggle')?.getAttribute('aria-pressed')==='true'"),'clean entry uses a fixed camera');
+ const seekCamera=()=>evaluate(`(()=>{
+  const p=document.querySelector('#vtChapters'),e=document.querySelector('#vtSeek'),c=document.querySelector('#videoCanvas');
+  p.value='fish-mirror';p.dispatchEvent(new Event('change',{bubbles:true}));const start=+e.value, seen={};
+  for(let t=start;t<+e.max;t+=.22){
+   e.value=t;e.dispatchEvent(new Event('input',{bubbles:true}));
+   const d=c.dataset,move=d.fixedArrow;
+   if(move&&!seen[move])seen[move]={face:d.fixedInset,view:d.videoView,phase:d.videoPhase,layer:d.videoLayer,time:t};
+   if(seen.L&&seen.D2)break;
+  }
+  return seen;
+ })()`);
+ const fixedMoves=await seekCamera();
+ assert(fixedMoves.L?.face==='L'&&fixedMoves.D2?.face===''&&fixedMoves.L.view===fixedMoves.D2.view&&Object.values(fixedMoves).every(d=>d.phase==='prepare'&&d.layer),'hidden L inset and visible D2 share one camera and mark the real layer '+JSON.stringify(fixedMoves));
+ await evaluate("(()=>{const e=document.querySelector('#vtSeek');e.value="+JSON.stringify(fixedMoves.L.time)+";e.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ if(process.env.RUNNER_TEMP)writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-fixed-hidden.png'),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
+ const beforeToggle=await evaluate("document.querySelector('#vtStep').textContent");
+ await clickTrusted('#vtFixedToggle');
+ assert(await evaluate("document.querySelector('#vtFixedToggle').getAttribute('aria-pressed')==='false'&&localStorage.getItem('rubic-guide-camera')==='follow'&&document.querySelector('#vtStep').textContent==="+JSON.stringify(beforeToggle)),'the optional follow mode keeps the current move');
+ await clickTrusted('#vtFixedToggle');
+ assert(await evaluate("document.querySelector('#vtFixedToggle').getAttribute('aria-pressed')==='true'&&localStorage.getItem('rubic-guide-camera')==='fixed'"),'fixed mode setting persists');
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}

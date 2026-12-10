@@ -432,6 +432,24 @@ for(const n of PUZZLE_SIZES){
  });
 }
 console.log('Continuous 3D: stable facelets and steps, three target poses, smooth scene boundaries and separate layer/audio timing passed');
+{
+ const cases=[...videoClassicCards().map(c=>videoClassicSnapshot(c[0])),videoYellowOrientationSnapshot(),...videoErrorCards().filter(c=>c[0]!==VIDEO_YELLOW_L_ID).map(c=>videoErrorSnapshot(c[0]))];
+ for(const snap of cases){
+  const line=videoTimeline(snap,{},true);
+  const moves=line.scenes.filter(s=>s.kind==='move');
+  assert(same(moves.map(s=>s.m),snap.moves)&&moves.every((s,i)=>s.before===snap.states[i]&&s.after===snap.states[i+1]&&s.fromView===s.toView&&s.viewDuration===0),'fixed mode keeps exact solver states and never pans on a move');
+  assert(line.scenes.filter(s=>s.viewDuration>0).every(s=>s.kind!=='move'&&(s.chapter||s.kind==='outro')&&s.voiceAt>=s.viewDuration),'only real guide boundaries can reorient before the voice');
+ }
+ const generic=videoTimeline(videoSnapshot(3,nxApply(3,nxSolved(3),["R","D","F","L","B","U"]),["U'","B'","L'","F'","D'","R'"]),{},true);
+ assert(generic.scenes.every(s=>s.toView===0&&!s.key.startsWith('view-')),'no unsolicited change of grip in a raw solver video');
+ for(const face of FACES){
+  const a=videoTurnArc(3,face),b=videoTurnArc(3,face+"'"),c=videoTurnArc(3,face+'2');
+  assert(a.inset.at(-1)[1]>.55&&b.inset.at(-1)[1]<-.55&&c.inset.at(-1)[0]<-.61,'face-on clockwise, inverse and half-turn overlay for '+face);
+  assert([a,b,c].every(q=>q.points.every(v=>v.every(Number.isFinite)&&Math.abs(v[nxSpec(3,face).index])>3)),'arc stays on the actual plane of '+face);
+ }
+}
+console.log('Fixed video angle: unchanged cube turns; boundary-only reorientation and verified 6-face arrows');
+
 assert(videoAudioKey("Rw'")==='Rw-prime'&&videoNarration("Rw'").includes('hai lớp')&&videoNarration("Rw'").includes('ngược'),'wide voice');
 
 
