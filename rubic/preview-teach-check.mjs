@@ -1196,6 +1196,29 @@ try{
  await evaluate("restoreWhiteDraw()");
  assert(await evaluate("document.querySelector('#guidedCubeThumb').dataset.tiles==='UUUDUDUUU'"),'seven whites and two yellows still save exactly');
  console.log('Guided white face: flat start refused, real separators accept white, mixed face saves all nine exactly.');
+ // Detect an impossible tenth sticker before advancing, not after six faces.
+ await evaluate("localStorage.removeItem('rubic-scan-review-v1');location.hash='scan'");
+ await clickTrusted('.scan-note [data-action=guided-scan]');
+ await clickTrusted('[data-manual-face=R]');
+ await clickTrusted('[data-manual-command=solid-fill]');
+ await clickTrusted('[data-manual-command=save]');
+ await until(()=>evaluate("document.querySelector('#guidedCubeThumb')?.dataset.face==='B'"));
+ await clickTrusted('[data-manual-command=solid-fill]');
+ await clickTrusted('[data-manual-color=R]');
+ await clickTrusted('[data-manual-cell="0"]');
+ assert(await evaluate("document.querySelector('#guidedAudit').textContent.includes('Đỏ: 10/9')&&document.querySelector('[data-manual-cell=\"0\"]').hasAttribute('data-color-review')&&document.querySelector('[data-manual-command=save]').disabled"),'completed face with ten red stickers is flagged and cannot advance');
+ await clickTrusted('[data-audit-face=R]');
+ assert(await evaluate("document.querySelector('#guidedCubeThumb').dataset.tiles==='RRRRRRRRR'&&document.querySelectorAll('.manual-grid [data-color-review]').length===8"),'other affected face is one tap away and never marks a fixed center');
+ await clickTrusted('[data-audit-face=B]');
+ assert(await evaluate("document.querySelector('#guidedCubeThumb').dataset.tiles==='RBBBBBBBB'"),'reviewing another face preserves every unsaved tile');
+ await clickTrusted('[data-manual-color=B]');
+ await clickTrusted('[data-manual-cell="0"]');
+ assert(await evaluate("!document.querySelector('#guidedAudit')"),'correcting one sticker removes the count warning immediately');
+ await clickTrusted('#guidedConfirm');
+ assert(await evaluate("!document.querySelector('[data-manual-command=save]').disabled"),'the existing return-to-face orientation confirmation still unlocks save');
+ await clickTrusted('[data-manual-command=save]');
+ assert(await evaluate("(()=>{const v=JSON.parse(localStorage.getItem('rubic-scan-review-v1'));return v.colors.slice(9,18)==='RRRRRRRRR'&&v.colors.slice(45,54)==='BBBBBBBBB'&&v.aligned.includes('B')})()"),'both faces persisted exactly after correction');
+ console.log('Guided color count: tenth red reported before save; compare both faces, correct one sticker without losing progress.');
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}

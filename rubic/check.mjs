@@ -613,6 +613,10 @@ console.log('Guided white grid: reject a wall or flat glare, preserve actual whi
 }
 console.log('Scan cube picker geometry: visible face hit-testing, full tilt and all sides');
 {
+ const redAudit=guidedColorAudit(scanDraft({R:'RRRRRRRRR'}),'B','R???B????');
+ assert(redAudit.counts.R===10&&redAudit.excess.join('')==='R'&&redAudit.cells.join(',')==='0'&&redAudit.other.join('')==='R','first excess detected on partial face while excluding center as a repair candidate');
+ const returningAudit=guidedColorAudit(scanDraft({R:'RRRRRRRRR',B:'R???B????'}),'B','B???B????');
+ assert(returningAudit.counts.R===9&&!returningAudit.excess.length&&!returningAudit.other.length,'replacing the current draft never double-counts a stored face');
  assert(guidedSolidFill(scanDraft({}),'F','????F????')==='FFFFFFFFF','explicit solid fill replaces eight inputs');
  assert(guidedSolidFill(scanDraft({}),'F','F???F?FF?')==='FFFFFFFFF','keeps already measured matching cells');
  assert(guidedSolidFill(scanDraft({}),'F','R???F????')===null,'never overwrite a different existing color on the face');
