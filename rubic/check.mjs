@@ -623,16 +623,26 @@ console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas
  assert(same(videoPatternMarks(snap.start,'D','daisy').map(x=>x.slot),[4,1,3,5,7]),'yellow center and the actual four white edge markers');
  assert(plan[0].key==='teach-daisy-open'&&plan[2].key==='teach-daisy-align'&&plan.at(-1).crossConfirmed&&videoNextLesson(VIDEO_DAISY_ID)[0]==='white-layer','narrate the flower and first match before confirming the finished cross');
 }
+
+{
+ const snap=videoClassicSnapshot(VIDEO_RHYTHM_ID),line=videoTimeline(snap,{},true),plan=videoTeachPlan(snap);
+ assert(same(snap.moves,["R","U","R'","U'"])&&same(voiceBank['group-right-up-a'].moves,snap.moves)&&snap.states.at(-1)===nxSolved(3),'named voice instruction matches a legal four-beat solution');
+ assert(plan[0].speech.includes('Tay phải bốn nhịp')&&plan.at(-1).key==='recap-right-up','name taught then reinforced by the existing recorded recap');
+ assert(line.scenes.every(x=>x.toView===0&&!x.viewDuration),'the entire short lesson holds the same view');
+ const dirs=snap.moves.map(m=>{const spec=nxSpec(3,m),p=normals.F,rot=rotateVector(p,spec);return [Math.round(rot[0]),Math.round(rot[1])].join(',')});
+ assert(same(dirs,['0,-1','-1,0','0,1','1,0'])&&same(VIDEO_RHYTHM.map(b=>b.cue),['Lên','Qua trái','Xuống','Về phải']),'physical front-edge direction matches every caption');
+ assert(nxApply(3,nxSolved(3),Array.from({length:6},()=>snap.moves).flat())===nxSolved(3),'six repeats on a solved cube really return it to its starting state');
+}
 const shelf=videoClassicCards();
-assert(shelf.length===14&&new Set(shelf.map(c=>c[0])).size===14,'fourteen distinct classics');
+assert(shelf.length===15&&new Set(shelf.map(c=>c[0])).size===15,'fifteen distinct classics');
 for(const card of shelf){
  const snap=videoClassicSnapshot(card[0]),chapter=snap.chapters[0],plan=videoTeachPlan(snap);
- const right=card[0]==='middle-right',flower=card[0]===VIDEO_DAISY_ID;
- assert(chapter.id===(flower?'white-cross':right?'middle':(card[0]===VIDEO_PLL_H_ID||VIDEO_PLL_U[card[0]])?'last-permutation':card[0])&&chapter.index===0&&plan[0].key===(flower?'teach-daisy-open':right?'story-coach-open':'story-open-'+chapter.id),'each classic starts at its real chapter with the intended narration');
+ const right=card[0]==='middle-right',flower=card[0]===VIDEO_DAISY_ID,rhythm=card[0]===VIDEO_RHYTHM_ID;
+ assert(chapter.id===(flower?'white-cross':right?'middle':(card[0]===VIDEO_PLL_H_ID||VIDEO_PLL_U[card[0]])?'last-permutation':card[0])&&chapter.index===0&&plan[0].key===(rhythm?'group-right-up-a':flower?'teach-daisy-open':right?'story-coach-open':'story-open-'+chapter.id),'each classic starts at its real chapter with the intended narration');
  assert(snap.start===toFacelets(videoClassicCube(card))&&nxValidate(3,snap.start)&&snap.states.at(-1)===nxSolved(3),'preview, legal start and solved end');
  assert(plan.every(p=>voiceBank[p.key]?.text===p.speech),'existing narration available on every shelf lesson');
 }
-console.log('Classic video library: fourteen real fixtures, correct chapter, verified solution and voice coverage');
+console.log('Classic video library: fifteen real fixtures, correct chapter, verified solution and voice coverage');
 {
  const lesson=videoClassicSnapshot('last-permutation'),before=videoPllSides(lesson.start),after=videoPllSides(lesson.states.at(-1));
  assert(before.matching===1&&same(before.rows.map(r=>r.stickers.join('')),['FLF','RFR','BBB','LRL']),'PLL checks exact side row against its own center');
