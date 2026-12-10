@@ -159,6 +159,10 @@
 .vt-formula-actions button[hidden],.vt-formula-quiz-choices[hidden]{display:none}
 .vt-formula-quiz{display:grid;grid-template-columns:64px 1fr;gap:6px 12px;margin:3px 0 1px;padding:9px;border-radius:11px;background:#1b3645}
 .vt-formula-quiz[hidden]{display:none}
+.video-player[data-formula-quiz=on] .vt-controls,
+.video-player[data-formula-quiz=on] #vtFormulaBack,
+.video-player[data-formula-quiz=on] #vtFormulaPose,
+.video-player[data-formula-quiz=on] #vtFormulaWhy{display:none}
 .vt-formula-quiz-board{display:grid;grid-template-columns:repeat(3,17px);grid-template-rows:repeat(3,17px);gap:3px;align-self:center}
 .vt-formula-quiz-board span{border-radius:3px}
 .vt-formula-quiz-board [data-mark]{outline:1px solid #eff5ff}
@@ -4365,6 +4369,7 @@ function vtFormulaQuizUI(part){
  const label=q?'Thoát tự kiểm tra':'Tự kiểm tra nhịp';
  if(toggle.textContent!==label)toggle.textContent=label;
  if(toggle.getAttribute('aria-pressed')!==String(!!q))toggle.setAttribute('aria-pressed',String(!!q));
+ $('.video-player').dataset.formulaQuiz=q?'on':'off';
  panel.hidden=!q;
  if(!q){panel.quiz=null;return false}
  if(panel.quiz===q&&panel.dataset.index===String(q.index)&&panel.dataset.feedback===q.feedback)return true;
@@ -4377,7 +4382,7 @@ function vtFormulaQuizUI(part){
  panel.quiz=q;panel.dataset.index=String(q.index);panel.dataset.feedback=q.feedback;
  const done=q.index===q.moves.length,options=videoFormulaQuizOptions(q.moves,q.index);
  $('#vtFormulaQuizCount').textContent=done?'Đúng '+q.index+'/'+q.moves.length+' nhịp':'Nhịp '+(q.index+1)+' / '+q.moves.length;
- $('#vtFormulaQuizFeedback').textContent=done?'Đã nhớ đúng cả cụm. Bấm Phát để xem tiếp.':q.feedback==='wrong'?'Nhịp này chưa khớp. Thử lại nhé.':q.feedback==='ok'?'Đúng. Chọn nhịp tiếp theo.':'Nhìn mặt vàng lúc bắt đầu, rồi chọn từng nước.';
+ $('#vtFormulaQuizFeedback').textContent=done?'Đã nhớ đúng cả cụm. Thoát tự kiểm tra để xem tiếp.':q.feedback==='wrong'?'Nhịp này chưa khớp. Thử lại nhé.':q.feedback==='ok'?'Đúng. Chọn nhịp tiếp theo.':'Nhìn mặt vàng lúc bắt đầu, rồi chọn từng nước.';
  $('#vtFormulaQuizChoices').hidden=done;
  $('#vtFormulaQuizChoices').querySelectorAll('button').forEach((b,i)=>{
   b.dataset.pick=options[i]||'';b.textContent=options[i]?notation(options[i]):'';
