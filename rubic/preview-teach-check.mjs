@@ -436,7 +436,7 @@ try{
  assert(await evaluate("document.querySelector('#vtPractice').hidden&&document.querySelector('#vtPracticeToggle').getAttribute('aria-pressed')==='false'"),'can return to normal playback');
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("location.hash==='#video-lessons'"));
- await until(()=>evaluate("document.querySelectorAll('[data-error-id]').length===3"));
+ await until(()=>evaluate("document.querySelectorAll('[data-error-id]').length===4"));
  await clickTrusted('[data-error-id=white-check-a]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
  const errorQuestion=await evaluate(`(()=>{
@@ -912,9 +912,9 @@ try{
  await evaluate("location.hash='video-lessons/white-corners-wrong'");
  await clickTrusted('.video-library-link [data-error-id=white-corners-wrong]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
- const cornerErrorData=()=>evaluate("(()=>{const d=document.querySelector('#videoCanvas').dataset;return [d.videoQuiz,d.videoQuizAnswer,d.whiteCornerUp,d.whiteCornerMatches,d.videoView]})()");
+ const cornerErrorData=()=>evaluate("(()=>{const d=document.querySelector('#videoCanvas').dataset;return [d.videoQuiz,d.videoQuizAnswer,d.whiteCornerUp,d.whiteCornerMatches,d.videoView,d.whiteCornerQuizSides]})()");
  let cornerBefore=await cornerErrorData();
- assert(cornerBefore[0]==='question'&&!cornerBefore[1]&&!cornerBefore[3],'wrong white corners held out of quiz overlay');
+ assert(cornerBefore[0]==='question'&&!cornerBefore[1]&&!cornerBefore[3]&&cornerBefore[5]==='FFB,LRF,RBR,BLL','all four raw side clues shown but answer held back');
  await clickTrusted('[data-vt=next]');
  let cornerReveal=await cornerErrorData();
  assert(cornerReveal[0]==='reveal'&&cornerReveal[1]==='1/4'&&cornerReveal[2]==='4/4'&&cornerReveal[3]==='1/4'&&cornerReveal[4]===cornerBefore[4],'same view, four white-up but only one correct');

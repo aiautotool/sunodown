@@ -575,6 +575,7 @@ console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas
  assert(videoErrorCards().includes(VIDEO_WHITE_CORNER_CARD)&&toFacelets(videoErrorCardCube(VIDEO_WHITE_CORNER_CARD))===snap.start,'library and share select actual sample');
  const intro=tl.scenes[0],question=videoQuizPresentation(intro,intro.length-1.5),after=plan.find(s=>s.quizAnswer);
  assert(question.countdown===2&&question.shownAnswer===''&&!intro.whiteCorners,'countdown neither labels wrong corners nor reveals the tally');
+ assert(same(videoWhiteCornerSideClues(snap.start).map(x=>x.colors.join('')),['FFB','LRF','RBR','BLL']),'question shows the true corner patterns from all four side faces without counting them');
  assert(after.quizAnswer.answer==='1/4'&&after.whiteCorners.matching===1&&plan.at(-1).whiteCorners.matching===4,'real before/after checks from the same puzzle');
  assert(plan.every(scene=>videoVoiceBank()[scene.key]?.text===scene.speech),'all audio clips exist');
 }
