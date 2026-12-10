@@ -534,13 +534,12 @@ try{
  await evaluate("document.querySelector('[data-action=game-menu]').click()");
  await evaluate("document.querySelector('.game-menu [data-action=edit]').click()");
  await until(()=>evaluate("!!document.querySelector('[data-action=validate-teach]')"));
- const testCell=await evaluate("(()=>{const i=[...document.querySelectorAll('[data-cell]:not(:disabled)')].find(x=>!x.getAttribute('aria-label').endsWith('Trắng'));return {id:i.dataset.cell,face:[...document.querySelectorAll('[data-color]')].find(x=>i.getAttribute('aria-label').endsWith(x.getAttribute('aria-label'))).dataset.color}})()");
- await evaluate("document.querySelector('[data-color=U]').click()");
- await evaluate("document.querySelector('[data-cell=\""+testCell.id+"\"]').click()");
- await evaluate("document.querySelector('[data-action=validate-teach]').click()");
- assert(await evaluate("location.hash==='#edit'&&document.querySelector('#validation').classList.contains('error')"),'illegal sticker changes must not start a lesson');
- await evaluate("document.querySelector('[data-color="+testCell.face+"]').click()");
- await evaluate("document.querySelector('[data-cell=\""+testCell.id+"\"]').click()");
+ const testCell=await evaluate("(()=>{const t=[...document.querySelectorAll('[data-paint-cell]:not(:disabled)')].find(x=>!x.getAttribute('aria-label').endsWith('Trắng'));const n=Number(t.dataset.paintCell);return {n,color:document.querySelector('#entryCube').dataset.tiles[n]}})()");
+ await clickTrusted('[data-paint-cell="'+testCell.n+'"]');
+ await clickTrusted('[data-paint-color=U]');
+ assert(await evaluate("location.hash==='#edit'&&document.querySelector('.paint-warning').textContent.includes('10/9')&&document.querySelector('[data-action=validate-teach]').disabled"),'illegal color count must not start a lesson');
+ await clickTrusted('[data-paint-cell="'+testCell.n+'"]');
+ await clickTrusted('[data-paint-color='+testCell.color+']');
  await clickTrusted('[data-action=validate-teach]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"),45000);
  await evaluate("document.querySelector('#vtToggle').click()");
@@ -746,150 +745,6 @@ try{
  await until(()=>evaluate("location.hash==='#video'&&document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
  assert(await evaluate("document.querySelector('#vtChapters').options[1].value==='fish-mirror'"),'opens the correct narrated mirror lesson');
 
- // Camera fallback at a compact phone viewport. Seed only the interrupted scan for the mixed-input case.
- await evaluate("localStorage.removeItem('rubic-scan-review-v1');location.hash='scan'");
- await until(()=>evaluate("!!document.querySelector('[data-action=manual-scan]')"));
- await viewport(390,500);
- const bounds=await evaluate("(()=>{const b=document.querySelector('[data-action=manual-scan]').getBoundingClientRect();const n=document.querySelector('.scan-dock').getBoundingClientRect();return [b.top,b.bottom,b.height,n.top,n.bottom,innerHeight]})()");
- assert(bounds[2]>=44&&bounds[0]>=0&&bounds[1]<=bounds[3]&&bounds[4]<=bounds[5]+1,'manual fallback and scanner dock fit compact phone: '+bounds);
- await clickTrusted('[data-action=manual-scan]');
- await until(()=>evaluate("!!document.querySelector('.manual-grid')"));
- assert(await evaluate("document.querySelector('[data-manual-face=U]').getAttribute('aria-pressed')==='true'&&document.querySelector('[data-manual-cell=\"4\"]').disabled&&document.querySelector('[data-manual-command=save]').disabled"),'entry works without opening camera, fixed center and incomplete save guard');
- for(let i=0;i<9;i++)if(i!==4)await clickTrusted('[data-manual-cell="'+i+'"]');
- await clickTrusted('[data-manual-command=save]');
- const checkpoint=key=>"JSON.parse(localStorage.getItem('rubic-scan-review-v1'))?."+key;
- assert(await evaluate(checkpoint("manual")+'&&'+checkpoint("colors")+".slice(0,9)==='UUUUUUUUU'"),'single saved face persists locally even before 45 stickers');
- await send('Page.reload',{ignoreCache:true});
- await until(()=>evaluate("!!document.querySelector('[data-review-manual=U]')"));
- await clickTrusted('[data-action=resume-scan]');
- await until(()=>evaluate("document.querySelector('#scancount')?.textContent.includes('1/6 mặt · 9/54 ô')"));
- const realColors='UUUUUUBDDLBBLRRDRRDFFDFFRRRFFFDDBDDBFFRLLRLLULLLUBBUBB'; // solved + R U F2
- const incomplete=realColors.slice(0,26)+'?'+ '????D????'+realColors.slice(36);
- await evaluate("localStorage.setItem('rubic-scan-review-v1',JSON.stringify({v:1,at:Date.now(),colors:"+JSON.stringify(incomplete)+",low:[26],picks:[]}));location.hash='edit'");
- await send('Page.reload',{ignoreCache:true});
- await until(()=>evaluate("!!document.querySelector('[data-review-manual=F]')"));
- await clickTrusted('[data-review-manual=F]');
- assert(await evaluate("document.querySelector('[data-manual-cell=\"8\"]').textContent==='?'&&document.querySelector('[data-manual-face=F]').textContent.includes('8/9')"),'missing sticker is blank while eight scanned stickers remain');
- await clickTrusted('[data-manual-command=clear]');
- await clickTrusted('[data-manual-command=back]');
- await clickTrusted('[data-review-manual=F]');
- assert(await evaluate("document.querySelector('[data-manual-face=F]').textContent.includes('8/9')"),'discard does not delete scanned colors');
- await clickTrusted('[data-manual-color='+realColors[26]+']');
- await clickTrusted('[data-manual-cell="8"]');
- await clickTrusted('[data-manual-command=save]');
- await clickTrusted('[data-review-manual=D]');
- assert(await evaluate("document.querySelector('.manual-top').textContent.includes('Xanh lá')"),'correct adjacent center guide for the blank yellow face');
- for(let i=0;i<9;i++)if(i!==4){
-  await clickTrusted('[data-manual-color='+realColors[27+i]+']');
-  await clickTrusted('[data-manual-cell="'+i+'"]');
- }
- await clickTrusted('[data-manual-command=save]');
- assert(await evaluate(checkpoint("colors")+'==='+JSON.stringify(realColors)),'exactly reconstructs all 54 stickers without changing the scanned faces');
- await clickTrusted('[data-action=validate]');
- await until(()=>evaluate("location.hash==='#solve'||!!document.querySelector('#scanOrientation')"));
- for(let i=0;i<20&&await evaluate("location.hash!=='#solve'");i++){
-  const q=await evaluate("document.querySelector('#scanOrientation')?.dataset.edge??null");
-  if(q===null)await clickTrusted('#scanOrientation [data-action=validate]');
-  else await clickTrusted('[data-orient-color='+realColors[+q]+']');
-  await sleep(60);
- }
- await until(()=>evaluate("location.hash==='#solve'&&!!document.querySelector('#solveCount')"));
- await evaluate("localStorage.removeItem('rubic-scan-review-v1')");
- console.log('Manual scanner fallback: no camera, partial face, discard, reload, camera resume and mixed-input solve');
-
- // Paint a known nonuniform camera sample, then use the normal single-face shutter.
- const singleScramble='UUUUUULLDFBBFRRFRRFFRFFRDDRRRUDDBDDBFFDLLDLLBLLLUBBUBB';
- await evaluate("location.hash='scan'");
- await clickTrusted('[data-action=scan-menu]');
- await clickTrusted('[data-action=single-scan]');
- if(await evaluate("document.querySelector('[data-action=scan-auto]')?.getAttribute('aria-pressed')==='true'"))await clickTrusted('[data-action=scan-auto]');
- await evaluate(`(()=>{
-  const control=document.createElement('canvas'), palette={U:'#f4f5fa',R:'#f34b58',F:'#25c77e',D:'#f9d34f',L:'#ff963c',B:'#427df5'};
-  const draw=CanvasRenderingContext2D.prototype.drawImage;
-  CanvasRenderingContext2D.prototype.drawImage=function(src,...args){
-   if(src instanceof HTMLVideoElement&&src.videoWidth&&location.hash==='#scan'){
-    control.width=src.videoWidth;control.height=src.videoHeight;
-    const g=control.getContext('2d'),w=control.width,h=control.height,side=Math.min(w,h)*.58;
-    g.fillStyle='#242431';g.fillRect(0,0,w,h);
-    [...'UUUUUULLD'].forEach((color,i)=>{g.fillStyle=palette[color];g.fillRect((w-side)/2+(i%3)*side/3,(h-side)/2+Math.floor(i/3)*side/3,side/3+1,side/3+1)});
-    return draw.call(this,control,...args);
-   }
-   return draw.call(this,src,...args);
-  };
-  window.restoreSingleDraw=()=>{CanvasRenderingContext2D.prototype.drawImage=draw};
- })()`);
- await clickTrusted('[data-action=scan-shutter]');
- await until(()=>evaluate("document.querySelector('#scanShutterLabel')?.textContent==='Chụp'&&document.querySelector('video')?.videoWidth>0"));
- await clickTrusted('[data-action=scan-shutter]');
- await until(()=>evaluate("document.querySelector('#scancount')?.textContent.includes('1/6 mặt · 9/54 ô')"));
- await clickTrusted('.scan-note [data-action=manual-scan]');
- await until(()=>evaluate("!!document.querySelector('.manual-grid')"));
- await evaluate("window.restoreSingleDraw()");
- const singleCells=()=>evaluate("Array.from(document.querySelectorAll('[data-manual-cell]')).map(b=>b.getAttribute('aria-label')).join(',')");
- const imported=await singleCells();
- assert(imported.split('chưa nhập').length===4&&imported.split('Trắng').length===7&&await evaluate(checkpoint("colors")+".slice(0,9)==='UUUUUU???'"),'single camera retained six whites, left exactly three colors for entry: '+imported);
- await send('Page.reload',{ignoreCache:true});
- await until(()=>evaluate("!!document.querySelector('[data-review-manual=U]')"));
- await clickTrusted('[data-review-manual=U]');
- assert(await singleCells()===imported,'partial-only checkpoint survives reload without new capture');
- for(const face of 'URFDLB'){
-  const j='URFDLB'.indexOf(face)*9;
-  if(face!=='U')await clickTrusted('[data-review-manual='+face+']');
-  for(let k=face==='U'?6:0;k<9;k++)if(k!==4){
-   await clickTrusted('[data-manual-color='+singleScramble[j+k]+']');
-   await clickTrusted('[data-manual-cell="'+k+'"]');
-  }
-  await clickTrusted('[data-manual-command=save]');
- }
- assert(await evaluate(checkpoint("colors")+'==='+JSON.stringify(singleScramble)),'single-shot plus manual result reconstructs all 54 exact colors');
- await clickTrusted('[data-action=validate]');
- for(let i=0;i<20&&await evaluate("location.hash!=='#solve'");i++){
-  await until(()=>evaluate("location.hash==='#solve'||!!document.querySelector('#scanOrientation')"));
-  if(await evaluate("location.hash==='#solve'"))break;
-  const q=await evaluate("document.querySelector('#scanOrientation')?.dataset.edge??null");
-  if(q===null)await clickTrusted('#scanOrientation [data-action=validate]');
-  else await clickTrusted('[data-orient-color='+singleScramble[+q]+']');
- }
- await until(()=>evaluate("location.hash==='#solve'&&!!document.querySelector('#solveCount')"));
- await evaluate("localStorage.removeItem('rubic-scan-review-v1')");
- console.log('Single camera mixed input: true shutter sampling, 6 white + 3 unknown, 54 exact colors and valid solve');
-
- // Each corner mode retains the same compatible measured subset from an actual shutter.
- const cornerColors='UUUUUULLDFBBFRRFRRFFRFFRDDRRRUDDBDDBFFDLLDLLB'+'LLLUBBUBB';
- const measured=[...cornerColors].map((c,i)=>i%9===4||('UFR'.includes('URFDLB'[Math.floor(i/9)])&&'UFR'.includes(c))?c:'?').join('');
- const points=[[[50,17.89],[60.57,23.89],[71.33,30],[39.43,23.89],[50,30],[60.76,36.22],[28.67,30],[39.24,36.22],[50,42.55]],[[23.33,39.5],[34,45.83],[44.67,52.17],[23.33,52.17],[34,58.5],[44.67,64.83],[23.33,64.83],[34,71.17],[44.67,77.5]],[[55.33,52.17],[66,45.83],[76.67,39.5],[55.33,64.83],[66,58.5],[76.67,52.17],[55.33,77.5],[66,71.17],[76.67,64.83]]];
- for(const [mode,title] of [['smart-scan','Khung 3 mặt'],['quick-scan','Quét 2 góc']]){
-  await evaluate("location.hash='scan'");
-  await clickTrusted('[data-action=scan-menu]');
-  await clickTrusted('[data-action='+mode+']');
-  if(await evaluate("document.querySelector('[data-action=scan-auto]')?.getAttribute('aria-pressed')==='true'"))await clickTrusted('[data-action=scan-auto]');
-  await evaluate(`(()=>{
-   const source=document.createElement('canvas'), colors=['UUUUUULLD','FFRFFRDDR','FBBFRRFRR'];
-   const palette={U:'#f4f5fa',R:'#f34b58',F:'#25c77e',D:'#f9d34f',L:'#ff963c',B:'#427df5'},draw=CanvasRenderingContext2D.prototype.drawImage;
-   CanvasRenderingContext2D.prototype.drawImage=function(src,...args){
-    if(src instanceof HTMLVideoElement&&src.videoWidth&&location.hash==='#scan'){
-     const w=source.width=src.videoWidth,h=source.height=src.videoHeight,sz=Math.min(w,h),g=source.getContext('2d');g.fillStyle='#242431';g.fillRect(0,0,w,h);
-     ${JSON.stringify(points)}.forEach((face,j)=>face.forEach(([x,y],i)=>{g.fillStyle=palette[colors[j][i]];g.beginPath();g.arc((w-sz)/2+x*sz/100,(h-sz)/2+y*sz/100,sz*.039,0,Math.PI*2);g.fill()}));
-     return draw.call(this,source,...args);
-    }
-    return draw.call(this,src,...args);
-   };
-   window.restoreCornerDraw=()=>{CanvasRenderingContext2D.prototype.drawImage=draw};
-  })()`);
-  await clickTrusted('[data-action=scan-shutter]');
-  await until(()=>evaluate("document.querySelector('#scanShutterLabel')?.textContent==='Chụp'&&document.querySelector('video')?.videoWidth>0"));
-  await clickTrusted('[data-action=scan-shutter]');
-  await until(()=>evaluate("document.querySelector('#scancount').textContent.includes('3/6 mặt')"));
-  await clickTrusted('.scan-note [data-action=manual-scan]');
-  await until(()=>evaluate("!!document.querySelector('.manual-grid')"));
-  await evaluate("window.restoreCornerDraw()");
-  assert(await evaluate(checkpoint("colors")+'==='+JSON.stringify(measured)),title+' preserves exactly the measured subset and its orientations');
-  await evaluate("localStorage.removeItem('rubic-scan-review-v1')");
- }
- console.log('Corner camera manual fallback: both modes capture a real sample, exact measured subset preserved');
-
-
-
  await evaluate("location.hash='video-lessons'");
  await clickTrusted('[data-error-id=white-check-a]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
@@ -1048,109 +903,66 @@ try{
  assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 4/4'&&!document.querySelector('#videoCanvas').dataset.rhythmBeat"),'all four legal moves finish once without stale active word');
 
  await clickTrusted('[data-vt=back]');
- // Use a fresh document so earlier fake-camera streams and decoded 3D lessons cannot delay this camera startup.
- await evaluate("localStorage.removeItem('rubic-scan-review-v1')");
- const guidedUrl=new URL(target.href);guidedUrl.searchParams.set('guidedQA','fresh');guidedUrl.hash='scan';
- await send('Page.navigate',{url:guidedUrl.href});
- await until(()=>evaluate("location.hash==='#scan'&&!!document.querySelector('.scan-note [data-action=guided-scan]')"));
- await clickTrusted('.scan-note [data-action=guided-scan]');
- await until(()=>evaluate("!!document.querySelector('[data-manual-command=guided-open]')"));
- const guidedPose=()=>evaluate("document.querySelector('.guided-pose')?.textContent");
- assert(await guidedPose()==='Nhìn thẳng: Xanh láPhía trên: TrắngBên phải: Đỏ','front, top and right match the cube orientation');
- await viewport(390,600);
- assert(await evaluate("(()=>{const grid=document.querySelector('.manual-grid').getBoundingClientRect(),palette=document.querySelector('.palette').getBoundingClientRect(),picker=document.querySelector('.manual-choose').getBoundingClientRect(),nav=document.querySelector('nav').getBoundingClientRect();return grid.top>0&&grid.bottom<palette.top&&palette.bottom<innerHeight&&nav.height===0&&picker.top>palette.bottom})()"),'color grid and palette fit above navigation; secondary face picker is out of their way');
-
- const guidedColors='UUUUUUBDDLBBLRRDRRDFFDFFRRRFFFDDBDDBFFRLLRLLULLLUBBUBB';
- const guidedFirst=guidedColors.slice(18,27),guidedPalette={U:'#f4f5fa',R:'#f34b58',F:'#25c77e',D:'#f9d34f',L:'#ff963c',B:'#427df5'};
- await clickTrusted('[data-manual-color='+guidedFirst[0]+']');
- await clickTrusted('[data-manual-cell="0"]');
- await clickTrusted('[data-manual-command=cube-open]');
- await until(()=>evaluate("!!document.querySelector('#guidedCubeCanvas')?.dataset.centers"));
- const cubeVisible=()=>evaluate("document.querySelector('#guidedCubeCanvas')?.dataset.visible");
- assert((await cubeVisible()).includes('F')&&!(await cubeVisible()).includes('B'),'rear face initially hidden');
- for(let i=0;i<3&&!(await cubeVisible()).includes('B');i++){
-  const c=await evaluate("(()=>{const r=document.querySelector('#guidedCubeCanvas').getBoundingClientRect();return {x:r.x+r.width*.82,y:r.y+r.height*.52,dx:r.width*.62}})()");
-  await send('Input.dispatchMouseEvent',{type:'mousePressed',x:c.x,y:c.y,button:'left',clickCount:1});
-  for(let j=1;j<=6;j++)await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:c.x-c.dx*j/6,y:c.y,button:'left',buttons:1});
-  await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:c.x-c.dx,y:c.y,button:'left',clickCount:1});
+ // Physical cube entry has no camera route and paints only after choosing a cell.
+ const paintUrl=new URL(target.href);paintUrl.searchParams.set('manualCubeQA','fresh');paintUrl.hash='scan';
+ await send('Page.addScriptToEvaluateOnNewDocument',{source:"window.rubicCameraAttempts=0;Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:()=>{window.rubicCameraAttempts++;return Promise.reject(Error('camera must not be used'))}})"});
+ await evaluate("localStorage.removeItem('rubic-manual-colors-v1-3');localStorage.removeItem('rubic-scan-review-v1')");
+ await send('Page.navigate',{url:paintUrl.href});
+ await until(()=>evaluate("!!document.querySelector('#entryCube')"));
+ assert(await evaluate("!document.querySelector('video')&&document.querySelectorAll('[data-paint-color]:disabled').length===6&&document.querySelector('[data-paint-cell=\"4\"]').disabled"),'blank palette is unavailable before selecting a tile; center stays fixed');
+ const visiblePaint=()=>evaluate("document.querySelector('#entryCube').dataset.visible");
+ for(let i=0;i<4&&!(await visiblePaint()).includes('B');i++){
+  const v=await evaluate("(()=>{const r=document.querySelector('#entryCube').getBoundingClientRect();return {x:r.x+r.width*.83,y:r.y+r.height*.5,dx:r.width*.65}})()");
+  const touch=(type,x,y)=>send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});
+  await touch('touchStart',v.x,v.y);
+  for(let j=1;j<=5;j++)await touch('touchMove',v.x-v.dx*j/5,v.y);
+  await touch('touchEnd');
  }
- await until(async()=>((await cubeVisible())||'').includes('B'));
- const rear=await evaluate("(()=>{const c=document.querySelector('#guidedCubeCanvas'),r=c.getBoundingClientRect(),[x,y]=JSON.parse(c.dataset.centers).B;return {x:r.left+x*r.width/c.width,y:r.top+y*r.height/c.height}})()");
- await send('Input.dispatchMouseEvent',{type:'mousePressed',...rear,button:'left',clickCount:1});
- await send('Input.dispatchMouseEvent',{type:'mouseReleased',...rear,button:'left',clickCount:1});
- await until(()=>evaluate("!document.querySelector('#guidedCubeCanvas')&&document.querySelector('#guidedCubeThumb')?.dataset.face==='B'"));
- assert((await guidedPose()).includes('Xanh dương'),'touching the rotated rear face changes the actual scan target');
- await clickTrusted('[data-manual-command=cube-open]');await clickTrusted('[data-cube-face=F]');
- await until(()=>evaluate("document.querySelector('#guidedCubeThumb')?.dataset.face==='F'"));
- assert(await evaluate("document.querySelector('#guidedCubeThumb').dataset.tiles[0]==="+JSON.stringify(guidedFirst[0])),'partial edit was retained across face selection');
- await clickTrusted('#guidedConfirm');
-
- await evaluate(`(()=>{
-  const draw=CanvasRenderingContext2D.prototype.drawImage,im=document.createElement('canvas'),palette=${JSON.stringify(guidedPalette)};let wrong=true,frame=0;
-  window.guidedCorrectCenter=()=>{wrong=false};window.restoreGuidedDraw=()=>{CanvasRenderingContext2D.prototype.drawImage=draw};
-  CanvasRenderingContext2D.prototype.drawImage=function(src,...args){
-   if(src instanceof HTMLVideoElement&&src.closest('#guidedScreen')&&src.videoWidth){
-    im.width=src.videoWidth;im.height=src.videoHeight;const g=im.getContext('2d'),w=im.width,h=im.height,side=Math.min(w,h)*.58;
-    g.fillStyle='#243341';g.fillRect(0,0,w,h);frame++;
-    [...${JSON.stringify(guidedFirst)}].forEach((color,i)=>{
-     if(wrong&&i===4)color='R';
-     if(i===8)color=frame%2?'L':'U';
-     g.fillStyle=palette[color];g.fillRect((w-side)/2+(i%3)*side/3,(h-side)/2+Math.floor(i/3)*side/3,side/3+1,side/3+1)
-    });return draw.call(this,im,...args)
-   }return draw.call(this,src,...args)
-  };
- })()`);
- await clickTrusted('[data-manual-command=guided-open]');
- await until(()=>evaluate("!!document.querySelector('#guidedScreen video')"),6000).catch(async e=>{throw Error(e.message+' opening guided panel: '+await evaluate("document.querySelector('.manual-entry')?.innerText"))});
- await until(()=>evaluate("document.querySelector('#guidedScreen video')?.readyState>=2"),25000).catch(async e=>{throw Error(e.message+' starting camera: '+await evaluate("(()=>{const v=document.querySelector('#guidedScreen video');return JSON.stringify({message:document.querySelector('#guidedStatus')?.textContent,state:v?.readyState,stream:v?.srcObject?.active,width:v?.videoWidth})})()"))});
- await sleep(930);
- assert(await evaluate("document.querySelector('[data-manual-command=guided-take]').disabled"),'red center cannot be saved as the front green face');
- await evaluate("window.guidedCorrectCenter()");
- await until(()=>evaluate("!document.querySelector('[data-manual-command=guided-take]').disabled&&document.querySelector('#guidedStatus').textContent.includes('7/8')"),9500);
- await clickTrusted('[data-manual-command=guided-take]');
- await evaluate("window.restoreGuidedDraw()");
- await until(()=>evaluate(`document.querySelector('[data-manual-cell="8"]')?.textContent==='?'`));
- assert(await evaluate("!document.querySelector('#guidedScreen')"),'camera closes after taking the good cells');
- assert(await evaluate("document.querySelector('#guidedCubeThumb').dataset.face==='F'&&document.querySelector('#guidedCubeThumb').dataset.tiles==="+JSON.stringify(guidedFirst.slice(0,8)+'?')),'3D thumbnail updates the exact scanned face, only the doubtful sticker stays blank');
-
- assert(await evaluate("document.querySelector('.palette').getBoundingClientRect().bottom<innerHeight"),'capture feedback does not push the color palette out of view');
-
- await clickTrusted('[data-manual-color='+guidedFirst[8]+']');await clickTrusted('[data-manual-cell="8"]');
- await clickTrusted('[data-manual-command=save]');
- assert(await guidedPose()==='Nhìn thẳng: ĐỏPhía trên: TrắngBên phải: Xanh dương','save moves directly to the correct next face');
- for(const f of 'RBLUD'){
+ assert((await visiblePaint()).includes('B'),'drag the same 3D object around to the rear');
+ const rearPaint=await evaluate("(()=>{const c=document.querySelector('#entryCube'),r=c.getBoundingClientRect(),[x,y]=JSON.parse(c.dataset.centers).B;return {x:r.left+x*r.width/c.width,y:r.top+y*r.height/c.height}})()");
+ await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[rearPaint]});
+ await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await until(()=>evaluate("document.querySelector('#entryCube').dataset.face==='B'"));
+ const tileOnCube=await evaluate("(()=>{const c=document.querySelector('#entryCube'),r=c.getBoundingClientRect(),[x,y]=JSON.parse(c.dataset.tileCenters)[0];return {x:r.left+x*r.width/c.width,y:r.top+y*r.height/c.height}})()");
+ await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[tileOnCube]});
+ await send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ assert(await evaluate("document.querySelector('[data-paint-cell=\"0\"]').getAttribute('aria-pressed')==='true'&&document.querySelector('#paintPaletteLabel').textContent.includes('ô 1')&&!document.querySelector('[data-paint-color=R]').disabled&&document.querySelector('.paint-palette').getBoundingClientRect().bottom<innerHeight"),'phone shows the selected tile plus usable palette');
+ await clickTrusted('[data-paint-color=R]');
+ assert(await evaluate("document.querySelector('#entryCube').dataset.tiles==='R???B????'&&document.querySelectorAll('[data-paint-color]:disabled').length===6"),'tap tile then color repaints the chosen face immediately and clears selection');
+ await clickTrusted('[data-paint-face=F]');
+ await clickTrusted('[data-paint-face=B]');
+ await send('Page.reload');
+ await until(()=>evaluate("document.querySelector('#entryCube')?.dataset.tiles==='R???B????'"));
+ assert(await evaluate("window.rubicCameraAttempts===0&&!document.querySelector('video')"),'photos, camera, and permission prompts are not needed to resume');
+ const realCubeColors='UUUUUUBDDLBBLRRDRRDFFDFFRRRFFFDDBDDBFFRLLRLLULLLUBBUBB';
+ for(const f of 'FRBLUD'){
+  await clickTrusted('[data-paint-face='+f+']');
   const i='URFDLB'.indexOf(f)*9;
-  for(let j=0;j<9;j++)if(j!==4){await clickTrusted('[data-manual-color='+guidedColors[i+j]+']');await clickTrusted('[data-manual-cell="'+j+'"]')}
-  await clickTrusted('[data-manual-command=save]');
+  for(let j=0;j<9;j++)if(j!==4){
+   await clickTrusted('[data-paint-cell="'+j+'"]');
+   await clickTrusted('[data-paint-color='+realCubeColors[i+j]+']');
+  }
  }
- assert(await evaluate("(()=>{const v=JSON.parse(localStorage.getItem('rubic-scan-review-v1'));return v.colors==="+JSON.stringify(guidedColors)+"&&v.aligned==='FRBLUD'&&!document.querySelector('#scanOrientation')})()"),'six faces captured in canonical orientation with no lost or fabricated sticker');
+ assert(await evaluate("JSON.parse(localStorage.getItem('rubic-manual-colors-v1-3')).colors==="+JSON.stringify(realCubeColors)+"&&!document.querySelector('[data-action=validate]').disabled"),'full legal scrambled puzzle is saved in the exact six orientations');
+ await clickTrusted('[data-paint-cell="0"]');await clickTrusted('[data-paint-color=R]');
+ assert(await evaluate("document.querySelector('.paint-warning')?.textContent.includes('10/9')&&document.querySelector('[data-action=validate]').disabled"),'a tenth sticker is flagged before solve');
+ await clickTrusted('[data-paint=undo]');
  await clickTrusted('[data-action=validate]');
- await until(()=>evaluate("location.hash==='#solve'&&!!document.querySelector('#solveCount')"));
- console.log('Guided scan: actual camera draw, wrong center rejected, unstable cell blank, auto-next, exact 54 and no orientation guessing.');
-
- // A real R scramble leaves the red face solid. Enter it in one action and
- // ensure the 3D preview and saved states reflect the intended, real puzzle.
- await evaluate("localStorage.removeItem('rubic-scan-review-v1');location.hash='scan'");
- await clickTrusted('.scan-note [data-action=guided-scan]');
- await clickTrusted('[data-manual-command=cube-open]');
- await clickTrusted('[data-cube-face=R]');
- await until(()=>evaluate("document.querySelector('#guidedCubeThumb')?.dataset.face==='R'"));
- const solidBtn='[data-manual-command=solid-fill]';
- await until(()=>evaluate("document.querySelector('[data-manual-command=solid-fill]')?.textContent.includes('đỏ')"));
- await clickTrusted(solidBtn);
- assert(await evaluate("document.querySelector('#guidedCubeThumb').dataset.tiles==='RRRRRRRRR'&&!localStorage.getItem('rubic-scan-review-v1')"),'eight claimed stickers arrive only in the current draft before saving');
- await clickTrusted('[data-manual-command=solid-undo]');
- assert(await evaluate("document.querySelector('#guidedCubeThumb').dataset.tiles==='????R????'"),'undo reinstates exactly the original blank cells');
- await clickTrusted('[data-manual-color=F]');
- await clickTrusted('[data-manual-cell="0"]');
- assert(await evaluate("!document.querySelector('[data-manual-command=solid-fill]')"),'mixed existing color stops bulk entry');
- await clickTrusted('[data-manual-command=clear]');
- await clickTrusted(solidBtn);
- await clickTrusted('[data-manual-command=save]');
- await until(()=>evaluate("document.querySelector('#guidedCubeThumb')?.dataset.face==='B'"));
- assert(await evaluate("(()=>{const v=JSON.parse(localStorage.getItem('rubic-scan-review-v1'));return v.aligned==='R'&&v.colors.slice(9,18)==='RRRRRRRRR'&&v.colors.split('R').length===10})()"),'one solid red face persisted, automatic next remains correct with exactly nine red stickers');
- console.log('Solid-face entry: eight taps to one, undo works, mixed colors protected, saved red face goes straight to blue.');
-
+ await until(()=>evaluate("location.hash==='#solve'&&document.querySelector('#solveCount')?.textContent!=='0/0'"),30000);
+ console.log('Manual physical input: real touch rear selection, cell then color, autosave/reload, color guard, exact 54 and real solve. No camera.');
+ await evaluate("location.hash='home'");
+ for(const n of [2,4,5]){
+  await clickTrusted('[data-puzzle-size='+JSON.stringify(String(n))+']');
+  await clickTrusted('nav [data-action=scan]');
+  await until(()=>evaluate("document.querySelectorAll('[data-paint-cell]').length==="+n*n));
+  assert(await evaluate("JSON.parse(document.querySelector('#entryCube').dataset.tileCenters).length==="+n*n+"&&document.querySelectorAll('[data-paint-cell]:disabled').length==="+n%2+"&&window.rubicCameraAttempts===0"),'correct size and fixed-center behavior '+n);
+  await clickTrusted('[data-paint-cell="0"]');await clickTrusted('[data-paint-color=B]');
+  assert(await evaluate("document.querySelector('#entryCube').dataset.tiles[0]==='B'"),'3D updates per-size cell '+n);
+  await clickTrusted('nav [data-action=home]');
+ }
+ console.log('2×2, 4×4 and 5×5 color entry: correct grid and no camera.');
+ await clickTrusted('[data-puzzle-size="3"]');
+ await until(()=>evaluate("location.hash==='#home'"));
  await evaluate("location.hash='video-lessons/right-hand-four'");
  await until(()=>evaluate(`!!document.querySelector('.video-library-link a[href="#rhythm-drill"]')`));
  await evaluate(`document.querySelector('.video-library-link a[href="#rhythm-drill"]').click()`);
@@ -1175,67 +987,6 @@ try{
  assert((await readRecall()).at==='0'&&(await readRecall()).colors===initialRecall.colors,'retry resets the exact same practice puzzle');
  console.log('Four-beat recall: wrong answer leaves cube unchanged, optional hint, exact four-turn solve, reset.');
 
- // Fresh camera document prevents unrelated earlier media sessions from
- // affecting the exact guided control we test here.
- await evaluate("localStorage.removeItem('rubic-scan-review-v1')");
- const whiteUrl=new URL(target.href);whiteUrl.searchParams.set('guidedWhiteQA','fresh');whiteUrl.hash='scan';
- await send('Page.navigate',{url:whiteUrl.href});
- await until(()=>evaluate("location.hash==='#scan'&&!!document.querySelector('.scan-note [data-action=guided-scan]')"));
- await clickTrusted('.scan-note [data-action=guided-scan]');
- await clickTrusted('[data-manual-face=U]');
- await until(()=>evaluate("document.querySelector('#guidedCubeThumb')?.dataset.face==='U'"));
- await evaluate(`(()=>{
-  const raw=CanvasRenderingContext2D.prototype.drawImage,c=document.createElement('canvas');
-  let stage=0;window.whiteGridStage=x=>{stage=x};
-  window.restoreWhiteDraw=()=>{CanvasRenderingContext2D.prototype.drawImage=raw};
-  CanvasRenderingContext2D.prototype.drawImage=function(v,...args){
-   if(!(v instanceof HTMLVideoElement)||!v.closest('#guidedScreen')||!v.videoWidth)return raw.call(this,v,...args);
-   c.width=v.videoWidth;c.height=v.videoHeight;const g=c.getContext('2d'),w=c.width,h=c.height,b=Math.min(w,h)*.58;
-   g.fillStyle='#dde0e4';g.fillRect(0,0,w,h);
-   const x=(w-b)/2,y=(h-b)/2;
-   if(stage===1){
-    g.fillStyle='#363942';for(const k of [1,2]){g.fillRect(x+k*b/3-b*.009,y,b*.018,b);g.fillRect(x,y+k*b/3-b*.009,b,b*.018);}
-   }else if(stage===2){
-    g.fillStyle='#f7ce27';for(const i of [3,5])g.fillRect(x+(i%3)*b/3,y+Math.floor(i/3)*b/3,b/3,b/3);
-   }
-   return raw.call(this,c,...args);
-  };
- })()`);
- await clickTrusted('[data-manual-command=guided-open]');
- await until(()=>evaluate("document.querySelector('#guidedScreen video')?.readyState>=2"),25000);
- await until(()=>evaluate("document.querySelector('#guidedStatus')?.textContent.includes('Chưa thấy khe')"),9000);
- assert(await evaluate("document.querySelector('[data-manual-command=guided-take]').disabled&&document.querySelector('#guidedCubeThumb').dataset.tiles==='????U????'"),'pure white background never writes nine false whites to the 3D cube');
- await evaluate("whiteGridStage(1)");
- await until(()=>evaluate("!document.querySelector('[data-manual-command=guided-take]').disabled&&document.querySelector('#guidedCubeThumb').dataset.tiles==='UUUUUUUUU'"),12000);
- await evaluate("whiteGridStage(2)");
- await until(()=>evaluate("!document.querySelector('[data-manual-command=guided-take]').disabled&&document.querySelector('#guidedCubeThumb').dataset.tiles==='UUUDUDUUU'"),12000);
- await clickTrusted('[data-manual-command=guided-take]');
- await evaluate("restoreWhiteDraw()");
- assert(await evaluate("document.querySelector('#guidedCubeThumb').dataset.tiles==='UUUDUDUUU'"),'seven whites and two yellows still save exactly');
- console.log('Guided white face: flat start refused, real separators accept white, mixed face saves all nine exactly.');
- // Detect an impossible tenth sticker before advancing, not after six faces.
- await evaluate("localStorage.removeItem('rubic-scan-review-v1');location.hash='scan'");
- await clickTrusted('.scan-note [data-action=guided-scan]');
- await clickTrusted('[data-manual-face=R]');
- await clickTrusted('[data-manual-command=solid-fill]');
- await clickTrusted('[data-manual-command=save]');
- await until(()=>evaluate("document.querySelector('#guidedCubeThumb')?.dataset.face==='B'"));
- await clickTrusted('[data-manual-command=solid-fill]');
- await clickTrusted('[data-manual-color=R]');
- await clickTrusted('[data-manual-cell="0"]');
- assert(await evaluate("document.querySelector('#guidedAudit').textContent.includes('Đỏ: 10/9')&&document.querySelector('[data-manual-cell=\"0\"]').hasAttribute('data-color-review')&&document.querySelector('[data-manual-command=save]').disabled"),'completed face with ten red stickers is flagged and cannot advance');
- await clickTrusted('[data-audit-face=R]');
- assert(await evaluate("document.querySelector('#guidedCubeThumb').dataset.tiles==='RRRRRRRRR'&&document.querySelectorAll('.manual-grid [data-color-review]').length===8"),'other affected face is one tap away and never marks a fixed center');
- await clickTrusted('[data-audit-face=B]');
- assert(await evaluate("document.querySelector('#guidedCubeThumb').dataset.tiles==='RBBBBBBBB'"),'reviewing another face preserves every unsaved tile');
- await clickTrusted('[data-manual-color=B]');
- await clickTrusted('[data-manual-cell="0"]');
- assert(await evaluate("!document.querySelector('#guidedAudit')"),'correcting one sticker removes the count warning immediately');
- await clickTrusted('#guidedConfirm');
- assert(await evaluate("!document.querySelector('[data-manual-command=save]').disabled"),'the existing return-to-face orientation confirmation still unlocks save');
- await clickTrusted('[data-manual-command=save]');
- assert(await evaluate("(()=>{const v=JSON.parse(localStorage.getItem('rubic-scan-review-v1'));return v.colors.slice(9,18)==='RRRRRRRRR'&&v.colors.slice(45,54)==='BBBBBBBBB'&&v.aligned.includes('B')})()"),'both faces persisted exactly after correction');
- console.log('Guided color count: tenth red reported before save; compare both faces, correct one sticker without losing progress.');
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
