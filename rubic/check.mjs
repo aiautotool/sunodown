@@ -568,6 +568,17 @@ for(const c of lessonCases){
  }
  for(const sc of studyTimeline.scenes.filter(x=>x.formulaResult)){
   const end=sc.start+sc.turnStart+sc.turnDuration,part=sc.studyPart,result=sc.formulaResult;
+  const phrasing=videoPhrasePlan(part),expected=part.code==='yellow-cross'?[1,4,1]:part.code==='sune'?[4,3]:[3,4];
+  assert(same(phrasing.map(g=>g.end-g.start),expected),'real formula anchored to its exact grouping');
+  const endBeats=studyTimeline.scenes.filter(s=>s.studyPart===part&&s.phrasePause);
+  assert(endBeats.length===expected.length-1&&endBeats.every((s,i)=>s.index+1===part.first+phrasing[i].end),'a rest goes only between the actual phrases');
+  for(const rest of endBeats){
+   const middle=videoAt(studyTimeline,rest.start+rest.turnStart+.12),pause=videoAt(studyTimeline,rest.end-.25);
+   assert(!videoPhraseCue(middle).rest&&videoPhraseCue(pause).rest&&pause.progress===1&&pause.step===rest.index+1&&rest.end-rest.phrasePause>=rest.start+rest.voiceAt+rest.audio,'rest neither overlaps speech nor starts before a turn completes');
+   assert(videoCaptionFor(pause).startsWith('Nghỉ một nhịp')&&!videoCaptionFor(pause,false).startsWith('Nghỉ một nhịp'),'recall captions do not disclose phrase boundaries');
+  }
+  assert(videoPhrasePlan({...part,moves:part.moves.slice(1)})===null,'near-match does not get a misleading cadence');
+
   const quiz=videoFormulaQuizModel(study,part);
   assert(quiz?.tiles===result.before.tiles&&quiz.moves.length===part.end-part.first,'recall starts from the exact opening face and uses only this formula');
   for(const [i,answer] of quiz.moves.entries()){
