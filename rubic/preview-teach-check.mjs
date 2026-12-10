@@ -540,6 +540,8 @@ try{
  assert(await evaluate("location.hash==='#edit'&&document.querySelector('.paint-warning').textContent.includes('10/9')&&document.querySelector('[data-action=validate-teach]').disabled"),'illegal color count must not start a lesson');
  await clickTrusted('[data-paint-cell="'+testCell.n+'"]');
  await clickTrusted('[data-paint-color='+testCell.color+']');
+ await evaluate("location.hash='#scan'");
+ await until(()=>evaluate("location.hash==='#scan'&&!!document.querySelector('#entryCube')&&!document.querySelector('[data-action=validate-teach]').disabled"));
  await clickTrusted('[data-action=validate-teach]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"),45000);
  await evaluate("document.querySelector('#vtToggle').click()");
