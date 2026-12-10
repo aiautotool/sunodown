@@ -1157,6 +1157,45 @@ try{
  await clickTrusted('[data-rhythm-command=restart]');
  assert((await readRecall()).at==='0'&&(await readRecall()).colors===initialRecall.colors,'retry resets the exact same practice puzzle');
  console.log('Four-beat recall: wrong answer leaves cube unchanged, optional hint, exact four-turn solve, reset.');
+
+ // Fresh camera document prevents unrelated earlier media sessions from
+ // affecting the exact guided control we test here.
+ await evaluate("localStorage.removeItem('rubic-scan-review-v1')");
+ const whiteUrl=new URL(target.href);whiteUrl.searchParams.set('guidedWhiteQA','fresh');whiteUrl.hash='scan';
+ await send('Page.navigate',{url:whiteUrl.href});
+ await until(()=>evaluate("location.hash==='#scan'&&!!document.querySelector('.scan-note [data-action=guided-scan]')"));
+ await clickTrusted('.scan-note [data-action=guided-scan]');
+ await clickTrusted('[data-manual-face=U]');
+ await until(()=>evaluate("document.querySelector('#guidedCubeThumb')?.dataset.face==='U'"));
+ await evaluate(`(()=>{
+  const raw=CanvasRenderingContext2D.prototype.drawImage,c=document.createElement('canvas');
+  let stage=0;window.whiteGridStage=x=>{stage=x};
+  window.restoreWhiteDraw=()=>{CanvasRenderingContext2D.prototype.drawImage=raw};
+  CanvasRenderingContext2D.prototype.drawImage=function(v,...args){
+   if(!(v instanceof HTMLVideoElement)||!v.closest('#guidedScreen')||!v.videoWidth)return raw.call(this,v,...args);
+   c.width=v.videoWidth;c.height=v.videoHeight;const g=c.getContext('2d'),w=c.width,h=c.height,b=Math.min(w,h)*.58;
+   g.fillStyle='#dde0e4';g.fillRect(0,0,w,h);
+   const x=(w-b)/2,y=(h-b)/2;
+   if(stage===1){
+    g.fillStyle='#363942';for(const k of [1,2]){g.fillRect(x+k*b/3-b*.009,y,b*.018,b);g.fillRect(x,y+k*b/3-b*.009,b,b*.018);}
+   }else if(stage===2){
+    g.fillStyle='#f7ce27';for(const i of [3,5])g.fillRect(x+(i%3)*b/3,y+Math.floor(i/3)*b/3,b/3,b/3);
+   }
+   return raw.call(this,c,...args);
+  };
+ })()`);
+ await clickTrusted('[data-manual-command=guided-open]');
+ await until(()=>evaluate("document.querySelector('#guidedScreen video')?.readyState>=2"),25000);
+ await until(()=>evaluate("document.querySelector('#guidedStatus')?.textContent.includes('Chưa thấy khe')"),9000);
+ assert(await evaluate("document.querySelector('[data-manual-command=guided-take]').disabled&&document.querySelector('#guidedCubeThumb').dataset.tiles==='????U????'"),'pure white background never writes nine false whites to the 3D cube');
+ await evaluate("whiteGridStage(1)");
+ await until(()=>evaluate("!document.querySelector('[data-manual-command=guided-take]').disabled&&document.querySelector('#guidedCubeThumb').dataset.tiles==='UUUUUUUUU'"),12000);
+ await evaluate("whiteGridStage(2)");
+ await until(()=>evaluate("!document.querySelector('[data-manual-command=guided-take]').disabled&&document.querySelector('#guidedCubeThumb').dataset.tiles==='UUUDUDUUU'"),12000);
+ await clickTrusted('[data-manual-command=guided-take]');
+ await evaluate("restoreWhiteDraw()");
+ assert(await evaluate("document.querySelector('#guidedCubeThumb').dataset.tiles==='UUUDUDUUU'"),'seven whites and two yellows still save exactly');
+ console.log('Guided white face: flat start refused, real separators accept white, mixed face saves all nine exactly.');
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}

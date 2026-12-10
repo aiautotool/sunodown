@@ -591,6 +591,18 @@ console.log('Beginner route: 258 legal 3×3 cubes, all shapes and exact formulas
 }
 console.log('Guided camera: temporal vote, no bad center, no overwrites, exact orientation anchors');
 {
+ assert(guidedNeedsWhiteGrid('U','UUUUUUUUU')&&guidedNeedsWhiteGrid('U','UUUUUUUU?'),'all nine or eight plausible whites require visible grid');
+ assert(!guidedNeedsWhiteGrid('U','UUUDUDUUU')&&!guidedNeedsWhiteGrid('F','FFFFFFFFF'),'do not gate mixed white/yellow or other color paths');
+ const side=210;
+ const seams=(x,y,ofs=0)=>[70,140].some(k=>Math.abs(x-k-ofs)<3||Math.abs(y-k+ofs)<3);
+ assert(!guidedGridSeams(side,(x,y)=>239)&&!guidedGridSeams(side,(x,y)=>160+.19*x+.11*y),'flat wall and diffuse shadow are not cells');
+ assert(!guidedGridSeams(side,(x,y)=>Math.abs(x-70)<3?128:231),'one grout line is not a cube grid');
+ assert(guidedGridSeams(side,(x,y)=>seams(x,y)?168:234),'white stickers with visible seams accepted');
+ assert(guidedGridSeams(side,(x,y)=>(seams(x,y,4)?198:226)+.06*x-.04*y),'slightly offset seams and warm shadows remain visible');
+}
+console.log('Guided white grid: reject a wall or flat glare, preserve actual white cube and mixed faces');
+
+{
  for(const yaw of [-179,-144,-85,-34,0,34,88,145,179])for(const pitch of [-70,-34,0,36,70]){
   const faces=scanCubeProjection(yaw,pitch);
   assert(faces.length>=1&&faces.length<=3&&new Set(faces.map(a=>a.face)).size===faces.length,'only camera-facing cube panels are projected');

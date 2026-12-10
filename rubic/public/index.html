@@ -755,6 +755,35 @@ function guidedSolidFill(colors,face,cells){
  return face.repeat(9);
 }
 function guidedTurnFace(colors){return [6,3,0,7,4,1,8,5,2].map(i=>colors[i]).join('')}
+function guidedNeedsWhiteGrid(face,colors){
+ return face==='U'&&typeof colors==='string'&&/^[U?]{9}$/.test(colors)&&knownCount(colors)>=8;
+}
+// A nearly uniform frame is not evidence of nine stickers. Require narrow
+// darker separators at the same positions across rows / columns of the ROI.
+function guidedGridSeams(side,luma){
+ if(side<48)return false;
+ const step=side/3,drift=[-.12,-.09,-.06,-.03,0,.03,.06,.09,.12],along=[-.105,-.053,0,.053,.105];
+ const median=xs=>xs.sort((a,b)=>a-b)[Math.floor(xs.length/2)];
+ const axis=swap=>[1,2].reduce((score,k)=>{
+  const divider=k*step;
+  const line=(p,q)=>median(along.map(off=>swap?luma(q+off*step,p):luma(p,q+off*step)));
+  const evidence=drift.some(delta=>[.5,1.5,2.5].filter(j=>{
+   const q=j*step,dark=line(divider+delta*step,q);
+   const a=line(divider-.23*step,q),b=line(divider+.23*step,q);
+   return Number.isFinite(dark)&&Math.min(a,b)-dark>=10;
+  }).length>=2);
+  return score+Number(evidence);
+ },0);
+ const vertical=axis(false),horizontal=axis(true);
+ return vertical>=1&&horizontal>=1&&vertical+horizontal>=3;
+}
+function guidedWhiteCanvasHasGrid(canvas){
+ const w=canvas.width,h=canvas.height,side=Math.round(Math.min(w,h)*.58);
+ if(side<48)return false;
+ const ctx=canvas.getContext('2d',{willReadFrequently:true}),img=ctx.getImageData(Math.round((w-side)/2),Math.round((h-side)/2),side,side).data;
+ const luma=(x,y)=>{const i=(Math.round(y)*side+Math.round(x))*4;return .21*img[i]+.72*img[i+1]+.07*img[i+2]};
+ return guidedGridSeams(side,luma);
+}
 function guidedScanVote(frames,target,refs={}){
  if(target?.length!==1||!FACES.includes(target)||frames.length<4||frames.some(f=>!Array.isArray(f)||f.length!==9||f.some(p=>!Array.isArray(p)||p.length!==3||p.some(x=>!Number.isFinite(x)||x<0||x>255))))return null;
  const centers=frames.map(f=>f[4]),med=Array.from({length:3},(_,i)=>centers.map(x=>x[i]).sort((a,b)=>a-b)[Math.floor(centers.length/2)]);
@@ -2882,11 +2911,14 @@ async function startGuidedCamera(){
    if(v.readyState<2)return;
    try{
     const rgb=sample(v,cn);if(!rgb)return;
-    guidedWindow=[...guidedWindow.slice(-4),rgb];guidedSample=guidedScanVote(guidedWindow,f,guidedRefs);paintGuidedCube();
+    guidedWindow=[...guidedWindow.slice(-4),rgb];
+    const vote=guidedScanVote(guidedWindow,f,guidedRefs);
+    const flat=guidedNeedsWhiteGrid(f,vote?.colors)&&!guidedWhiteCanvasHasGrid(cn);
+    guidedSample=flat?null:vote;paintGuidedCube();
     const n=guidedSample?knownCount(guidedSample.colors)-1:0,b=$('[data-manual-command=guided-take]');
     if(b)b.disabled=n<1;
     $('#guidedScreen').querySelectorAll('i b').forEach((el,i)=>{el.style.background=COLORS[guidedSample?.colors[i]]||'transparent'});
-    const msg=guidedSample?'Có '+n+'/8 ô rõ. Ô chưa chắc để trống.':'Căn đúng tâm '+LABELS[f]+' và giữ yên một chút.';
+    const msg=flat?'Chưa thấy khe chia ô. Căn mặt trắng vào lưới, tránh chói. Nếu cả mặt trắng, có thể nhập nhanh bằng tay.':guidedSample?'Có '+n+'/8 ô rõ. Ô chưa chắc để trống.':'Căn đúng tâm '+LABELS[f]+' và giữ yên một chút.';
     const line=$('#guidedStatus');if(line&&line.textContent!==msg)line.textContent=msg;
    }catch{const line=$('#guidedStatus');if(line)line.textContent='Chưa đọc được ảnh. Bạn vẫn có thể điền màu bằng tay.';}
   },160);
