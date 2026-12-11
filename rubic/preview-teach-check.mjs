@@ -1156,6 +1156,19 @@ try{
   }
  }
  assert(await evaluate("JSON.parse(localStorage.getItem('rubic-manual-colors-v1-3')).colors==="+JSON.stringify(realCubeColors)+"&&!document.querySelector('[data-action=validate]').disabled"),'full legal scrambled puzzle is saved in the exact six orientations');
+ assert(await evaluate("!document.querySelector('[data-paint=find-missing]')&&document.querySelectorAll('[data-paint-face][data-complete=true]').length===6"),'complete faces and absence of remaining blank action agree');
+ await clickTrusted('[data-paint-face=B]');
+ await clickTrusted('[data-paint-cell="0"]');await clickTrusted('[data-paint=blank]');
+ await clickTrusted('[data-paint-face=F]');
+ assert(await evaluate("document.querySelector('[data-paint-face=B]').textContent.includes('8/9')&&document.querySelector('[data-paint-face=F]').textContent.includes('9/9')&&document.querySelector('[data-paint=find-missing]').textContent.endsWith('1')"),'shows the one incomplete face at phone width');
+ const beforeFind=await evaluate("JSON.parse(localStorage.getItem('rubic-manual-colors-v1-3')).colors");
+ await clickTrusted('[data-paint=find-missing]');
+ assert(await evaluate("document.querySelector('#entryCube').dataset.face==='B'&&document.querySelector('[data-paint-cell=\"0\"]').getAttribute('aria-pressed')==='true'&&document.querySelector('#paintPaletteLabel').textContent.includes('ô 1')&&JSON.parse(localStorage.getItem('rubic-manual-colors-v1-3')).colors==="+JSON.stringify(beforeFind)),'moves to the correct blank on B, does not guess or paint a color');
+ await clickTrusted('[data-paint-color='+realCubeColors[45]+']');
+ assert(await evaluate("document.querySelector('[data-paint-face=B]').dataset.complete==='true'&&!document.querySelector('[data-paint=find-missing]')&&JSON.parse(localStorage.getItem('rubic-manual-colors-v1-3')).colors==="+JSON.stringify(realCubeColors)),'repair keeps every other sticker exactly as entered');
+ await clickTrusted('[data-paint-face=D]');
+ console.log('3D color finder: real 53/54 state singles out B, selects actual blank and preserves all other colors.');
+
  await clickTrusted('[data-paint-cell="0"]');await clickTrusted('[data-paint-color=R]');
  assert(await evaluate("document.querySelector('.paint-warning')?.textContent.includes('10/9')&&document.querySelector('[data-action=validate]').disabled"),'a tenth sticker is flagged before solve');
  await clickTrusted('[data-paint=undo]');

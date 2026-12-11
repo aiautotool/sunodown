@@ -131,7 +131,7 @@
 .paint-layout{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .paint-model,.paint-work{min-width:0;border-radius:14px;background:#142236;padding:9px}
 #entryCube{display:block;width:min(100%,250px);aspect-ratio:1;margin:auto;touch-action:none;outline-offset:-2px}
-.paint-faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.paint-faces button,.paint-tools button{min-height:38px;padding:4px;font-size:12px}.paint-faces button[aria-pressed=true]{border-color:#70ffe1;color:#b8fff1}.paint-faces i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px}
+.paint-faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.paint-faces button,.paint-tools button{min-height:38px;padding:4px;font-size:12px}.paint-faces button[aria-pressed=true]{border-color:#70ffe1;color:#b8fff1}.paint-faces i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px}.paint-faces small{display:block;color:#a8c2d1;line-height:1;font-size:10px;margin-top:3px;font-variant-numeric:tabular-nums}.paint-faces button[data-complete=true] small{color:#9befc7}.paint-find{min-height:44px;display:block;width:100%;margin-top:6px}
 .paint-heading{display:flex;align-items:center;justify-content:space-between;gap:5px}.paint-heading h2{margin:0;font-size:16px}.paint-heading span,.paint-pose,.paint-status{font-size:12px}.paint-pose b{color:#b8fff1}
 .paint-grid{display:grid;grid-template-columns:repeat(var(--tiles),minmax(0,1fr));gap:4px;max-width:320px;margin:auto}.paint-grid button{border:1px solid #202b3b;border-radius:6px;aspect-ratio:1;padding:0;min-width:0;background:var(--tile);color:#081321;font-size:12px;font-weight:900}.paint-grid button[data-paint-excess]{outline:2px dashed #f5bc54;outline-offset:-3px}.paint-grid button[aria-pressed=true]{outline:3px solid #70ffe1;outline-offset:1px;z-index:1}
 .paint-status{margin:6px 0}.paint-palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.paint-palette button{background:var(--tile);min-height:44px;min-width:0;padding:2px;font-size:10px;color:#070c14;border:1px solid #0005;border-radius:7px}.paint-palette button:disabled{opacity:.48}.paint-palette b,.paint-palette small{display:block;line-height:1.2}.paint-tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}.paint-warning{color:#ffcd7b;margin:7px 0}.paint-done button{min-height:44px}.paint-page #validation{margin:10px 0}
@@ -775,6 +775,18 @@ function firstManualFace(colors){
  return incomplete.find(f=>knownCount(colors.slice(FACES.indexOf(f)*9,FACES.indexOf(f)*9+9))>1)||incomplete[0]||FACES[0];
 }
 const GUIDED_ORDER='FRBLUD',GUIDED_TOP={U:'B',R:'U',F:'U',D:'F',L:'U',B:'U'},GUIDED_RIGHT={U:'R',R:'B',F:'R',D:'R',L:'F',B:'L'};
+function paintMissingTarget(n,colors,active){
+ if(![2,3,4,5].includes(n)||typeof colors!=='string'||colors.length!==6*n*n)return null;
+ const width=n*n,i=GUIDED_ORDER.indexOf(active),order=i>0?GUIDED_ORDER.slice(i)+GUIDED_ORDER.slice(0,i):GUIDED_ORDER;
+ for(const face of order){
+  const offset=FACES.indexOf(face)*width;
+  for(let cell=0;cell<width;cell++){
+   if(n%2&&cell===Math.floor(width/2))continue;
+   if(colors[offset+cell]==='?')return {face,cell};
+  }
+ }
+ return null;
+}
 function guidedNextFace(colors,aligned='',from=''){
  const k=from.length===1?GUIDED_ORDER.indexOf(from):-1,order=GUIDED_ORDER.slice(k+1)+GUIDED_ORDER.slice(0,k+1);
  const missing=[...order].filter(f=>knownCount(colors.slice(FACES.indexOf(f)*9,FACES.indexOf(f)*9+9))<9);
@@ -3209,11 +3221,11 @@ function videoLibrary(){
   const count=videoSampleMoves(id,true);
   return '<button class="video-lesson-tile" data-vt="error-lesson" data-error-id="'+esc(id)+'" data-lesson-moves="'+count+'">'+nxMini(sample,3,id===VIDEO_YELLOW_L_ID?'D':'U')+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small><small class="video-lesson-length">'+count+' nước xoay</small></span><span class="video-lesson-play" aria-hidden="true">▶</span></button>';
  }).join('')+'</div></section>';
- return '<section class="academy-page video-library"><button class="video-library-back" data-action="home">‹ Trang chủ</button><div class="academy-welcome"><div><span class="academy-kicker">'+allClassics.length+' BÀI CỔ ĐIỂN · LUYỆN LỖI</span><h1>Học giải theo video</h1></div><span class="academy-mark">3×3</span></div><p class="academy-intro">Chọn mẫu để nghe công thức và xem khối mẫu xoay. Không cần quét hoặc nhập màu.</p>'+videoStudyPanel()+entry+'<section class="fish-recall" id="fishRecall" aria-label="Luyện nhớ Cá vàng">'+fishRecallPanel()+'</section>'+turnDrillLink()+videoLibraryLengthPanel(allErrors.length+allClassics.length,short)+errors+cards+'<section class="video-library-own"><h2>Bạn muốn giải khối thật?</h2><p>Dùng camera hoặc nhập màu. Các bài mẫu không thay dữ liệu khối của bạn.</p><div class="actions"><button data-action="scan">Nhập màu '+nxSizeLabel()+'</button><button data-action="edit">Nhập màu</button></div></section></section>';
+ return '<section class="academy-page video-library"><button class="video-library-back" data-action="home">‹ Trang chủ</button><div class="academy-welcome"><div><span class="academy-kicker">'+allClassics.length+' BÀI CỔ ĐIỂN · LUYỆN LỖI</span><h1>Học giải theo video</h1></div><span class="academy-mark">3×3</span></div><p class="academy-intro">Chọn mẫu để nghe công thức và xem khối mẫu xoay. Không cần quét hoặc nhập màu.</p>'+videoStudyPanel()+entry+'<section class="fish-recall" id="fishRecall" aria-label="Luyện nhớ Cá vàng">'+fishRecallPanel()+'</section>'+turnDrillLink()+videoLibraryLengthPanel(allErrors.length+allClassics.length,short)+errors+cards+'<section class="video-library-own"><h2>Bạn muốn giải khối thật?</h2><p>Nhập màu trực tiếp trên khối 3D. Các bài mẫu không đổi dữ liệu khối của bạn.</p><div class="actions"><button data-action="scan">Nhập màu '+nxSizeLabel()+'</button><button data-action="edit">Nhập màu</button></div></section></section>';
 }
 function home(){
  const a=academyStats(),t=a.next||getTraining()[0],chapter=a.worlds.find(w=>w.group===t.group);
- return '<section class="academy-page"><div class="academy-welcome"><div><span class="academy-kicker">RUBIC QUEST</span><h1>Hành trình<br>chinh phục Rubik</h1></div><span class="academy-mark">3×3</span></div>'+homeVideoHero()+nxPicker()+academyLevel(a)+'<div class="quest-hero" style="--world:'+chapter.color+'"><div class="quest-copy"><small>'+ (a.next?'MÀN TIẾP THEO':'LUYỆN LẠI')+'</small><h2>'+esc(t.title)+'</h2><p>'+esc(t.detail)+'</p></div>'+academyArt()+'<button class="quest-play" data-training-case="'+t.id+'">▶ '+(a.done?'Chơi tiếp':'Bắt đầu học')+' <span>→</span></button></div><div class="academy-section-title"><h3>Bản đồ hành trình</h3><button data-action="learn">Xem tất cả →</button></div><div class="world-grid">'+a.worlds.map((w,i)=>'<button class="world-card" style="--world:'+w.color+'" data-world="'+i+'"><span class="world-icon">'+w.icon+'</span><small>CHƯƠNG '+(i+1)+'</small><strong>'+w.name+'</strong><div class="world-track"><i style="width:'+w.done/w.total*100+'%"></i></div><small>'+w.done+'/'+w.total+' màn</small></button>').join('')+'</div><div class="academy-section-title"><h3>Khu vui chơi</h3></div><div class="academy-tools"><button data-action="practice"><b>◇</b><span><strong>Luyện theo dạng</strong><small>17 thử thách</small></span></button><button data-action="scan"><b>▣</b><span><strong>Rubik thật</strong><small>Quét & hướng dẫn</small></span></button><button data-action="training-free"><b>↻</b><span><strong>Chơi tự do</strong><small>Rubik 3D</small></span></button><button data-action="solve"><b>ϟ</b><span><strong>Giải nhanh</strong><small>Tìm lời giải</small></span></button></div></section>';
+ return '<section class="academy-page"><div class="academy-welcome"><div><span class="academy-kicker">RUBIC QUEST</span><h1>Hành trình<br>chinh phục Rubik</h1></div><span class="academy-mark">3×3</span></div>'+homeVideoHero()+nxPicker()+academyLevel(a)+'<div class="quest-hero" style="--world:'+chapter.color+'"><div class="quest-copy"><small>'+ (a.next?'MÀN TIẾP THEO':'LUYỆN LẠI')+'</small><h2>'+esc(t.title)+'</h2><p>'+esc(t.detail)+'</p></div>'+academyArt()+'<button class="quest-play" data-training-case="'+t.id+'">▶ '+(a.done?'Chơi tiếp':'Bắt đầu học')+' <span>→</span></button></div><div class="academy-section-title"><h3>Bản đồ hành trình</h3><button data-action="learn">Xem tất cả →</button></div><div class="world-grid">'+a.worlds.map((w,i)=>'<button class="world-card" style="--world:'+w.color+'" data-world="'+i+'"><span class="world-icon">'+w.icon+'</span><small>CHƯƠNG '+(i+1)+'</small><strong>'+w.name+'</strong><div class="world-track"><i style="width:'+w.done/w.total*100+'%"></i></div><small>'+w.done+'/'+w.total+' màn</small></button>').join('')+'</div><div class="academy-section-title"><h3>Khu vui chơi</h3></div><div class="academy-tools"><button data-action="practice"><b>◇</b><span><strong>Luyện theo dạng</strong><small>17 thử thách</small></span></button><button data-action="scan"><b>▣</b><span><strong>Rubik thật</strong><small>Nhập màu & hướng dẫn</small></span></button><button data-action="training-free"><b>↻</b><span><strong>Chơi tự do</strong><small>Rubik 3D</small></span></button><button data-action="solve"><b>ϟ</b><span><strong>Giải nhanh</strong><small>Tìm lời giải</small></span></button></div></section>';
 }
 function learn(){
  const a=academyStats();
@@ -5456,13 +5468,17 @@ function renderPaintPanel(focus=''){
  const chip=f=>'<i aria-hidden="true" style="background:'+COLORS[f]+'"></i>',label=f=>LABELS[f].toLowerCase();
  app.innerHTML='<section class="academy-page paint-page"><span class="eyebrow">RUBIK THẬT · '+n+'×'+n+'</span><h1>Nhập màu Rubik</h1><p class="paint-intro">Kéo để quay khối 3D. Chạm mặt muốn nhập, rồi chạm ô trên khối hoặc trên lưới.</p>'+videoOwnStudyPanel(n,d.colors)+
  '<div class="paint-layout"><div class="paint-model"><canvas id="entryCube" tabindex="0" width="360" height="360" aria-label="Khối Rubik 3D. Dùng phím mũi tên để xoay. Có thể chọn mặt bằng sáu nút bên dưới."></canvas>'+
- '<div class="paint-faces" aria-label="Chọn mặt">'+[...GUIDED_ORDER].map(f=>'<button data-paint-face="'+f+'" aria-pressed="'+(f===d.face)+'">'+chip(f)+LABELS[f]+'</button>').join('')+'</div></div>'+
+ '<div class="paint-faces" aria-label="Chọn mặt">'+[...GUIDED_ORDER].map(f=>{
+  const at=FACES.indexOf(f)*count,filled=knownCount(d.colors.slice(at,at+count));
+  return '<button data-paint-face="'+f+'" data-complete="'+(filled===count)+'" aria-label="'+LABELS[f]+': '+filled+' / '+count+' ô có màu" aria-pressed="'+(f===d.face)+'">'+chip(f)+LABELS[f]+'<small aria-hidden="true">'+filled+'/'+count+'</small></button>';
+ }).join('')+'</div></div>'+
  '<div class="paint-work"><div class="paint-heading"><h2>Mặt '+label(d.face)+'</h2><span role="status">'+knownCount(cells)+'/'+count+' ô</span></div><p class="paint-pose">Trên: <b>'+label(GUIDED_TOP[d.face])+'</b> · Bên phải: <b>'+label(GUIDED_RIGHT[d.face])+'</b></p>'+
  '<div class="paint-grid" style="--tiles:'+n+'" aria-label="Các ô của mặt '+label(d.face)+'">'+[...cells].map((c,i)=>'<button data-paint-cell="'+i+'" aria-pressed="'+(d.cell===i)+'" aria-label="Ô '+(i+1)+': '+(c==='?'?'chưa có màu':LABELS[c])+'" '+(n%2&&i===Math.floor(count/2)?'disabled title="Tâm cố định"':'')+' '+(excess.includes(c)?'data-paint-excess ':'')+'style="--tile:'+(COLORS[c]||'#324359')+'">'+(n%2&&i===Math.floor(count/2)?'Tâm':c==='?'?'?':'')+'</button>').join('')+'</div>'+
  '<div id="paintPaletteLabel" class="paint-status" role="status">'+(d.cell===null?'Chạm một ô rồi chọn màu.':'Chọn màu cho ô '+(d.cell+1)+'.')+'</div><div class="paint-palette" role="group" aria-labelledby="paintPaletteLabel">'+[...FACES].map(f=>'<button data-paint-color="'+f+'" '+(d.cell===null?'disabled ':'')+'title="'+LABELS[f]+'" aria-label="'+LABELS[f]+': '+counts[f]+'/'+count+'" style="--tile:'+COLORS[f]+'"><b>'+LABELS[f]+'</b><small>'+counts[f]+'/'+count+'</small></button>').join('')+'</div>'+
  '<div class="paint-tools">'+(d.cell!==null&&cells[d.cell]!=='?'?'<button data-paint="blank">Bỏ màu ô này</button>':'')+(solid?'<button data-paint="solid">Cả mặt màu '+label(d.face)+'</button>':'')+(d.undo?'<button data-paint="undo">Hoàn tác</button>':'')+(knownCount(cells)>(n%2?1:0)?'<button data-paint="clear">'+(d.confirm==='face'?'Bấm lại để xóa mặt':'Xóa màu mặt')+'</button>':'')+'</div></div></div>'+
  (excess.length?'<p class="paint-warning" role="status">Dư màu: '+excess.map(f=>LABELS[f]+' '+counts[f]+'/'+count).join(' · ')+'. Kiểm tra các ô có viền vàng.</p>':'')+
  '<p id="validation" class="status'+(d.error?' error':'')+'" role="status">'+esc(d.msg||(all?'Đã nhập đủ màu. Chọn cách giải.':nKnown+'/'+6*count+' ô đã có màu. Tiến độ lưu trên thiết bị này.'))+'</p>'+
+ (paintMissingTarget(n,d.colors,d.face)?'<button type="button" class="secondary paint-find" data-paint="find-missing">Tìm ô còn thiếu · '+(6*count-nKnown)+'</button>':'')+
  '<div class="actions paint-done">'+(n===3?'<button class="primary" data-paint="teach" data-action="validate-teach" '+(!all?'disabled':'')+'>▶ Học theo công thức</button>':'')+'<button class="'+(n===3?'secondary':'primary')+'" data-paint="solve" data-action="validate" '+(!all?'disabled':'')+'>Giải nhanh</button><button data-paint="reset-all">'+(d.confirm==='all'?'Bấm lại để nhập khối mới':'Nhập khối mới')+'</button></div></section>';
  paintDisplay();installSoundButtons();if(focus)$(focus)?.focus({preventScroll:true});
 }
@@ -5480,6 +5496,15 @@ function paintHandle(b){
  if(b.dataset.paintCell!==undefined){paintPickCell(+b.dataset.paintCell);return true}
  const a=b.dataset.paint,color=b.dataset.paintColor;
  if(!a&&!color)return false;
+ if(a==='find-missing'){
+  const target=paintMissingTarget(n,d.colors,d.face);
+  if(!target)return true;
+  d.face=target.face;d.cell=target.cell;[d.yaw,d.pitch]=paintPose(target.face);d.msg='';d.error=false;d.confirm=false;
+  const wanted='[data-paint-cell="'+target.cell+'"]';
+  paintPersist();renderPaintPanel(wanted);
+  $(wanted)?.scrollIntoView({block:'nearest',inline:'nearest'});
+  return true;
+ }
  if(a==='reset-all'){
   if(d.confirm!=='all'){d.confirm='all';renderPaintPanel('[data-paint=reset-all]');return true}
   d.undo=clone();d.colors=paintEmpty(n);d.cell=null;d.confirm=false;d.msg='';d.error=false;paintPersist();renderPaintPanel();return true;

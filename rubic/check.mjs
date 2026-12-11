@@ -51,6 +51,18 @@ console.log('Formula jump: exact start with narration, repeated chunks and no un
 }
 console.log('Automatic formula stop follows exact entries once, including repeat occurrences');
 {
+ assert(!paintMissingTarget(6,'?','F')&&!paintMissingTarget(3,'?','F'),'not used for invalid drafts');
+ for(const n of [2,3,4,5]){
+  const count=n*n,full=[...FACES].map(f=>f.repeat(count)).join('');
+  const fOff=FACES.indexOf('F')*count,bOff=FACES.indexOf('B')*count,points=new Set([fOff+1,bOff+count-1]);
+  const draft=[...full].map((f,i)=>points.has(i)?'?':f).join('');
+  assert(same(paintMissingTarget(n,draft,'F'),{face:'F',cell:1})&&same(paintMissingTarget(n,draft,'R'),{face:'B',cell:count-1}),'active face preferred, otherwise guide order: '+n);
+  assert(!paintMissingTarget(n,full,'D'),'complete input has no requested change');
+  if(n%2)assert(!paintMissingTarget(n,full.slice(0,count>>1)+'?'+full.slice((count>>1)+1),'U'),'fixed center is never highlighted');
+ }
+}
+console.log('Missing sticker finder: exact blank, remaining faces and fixed centers across four cube sizes');
+{
  const cube=toFacelets(apply(solved(),['R','U','F2','L']));
  for(const f of FACES)for(const end of ['',"'","2"]){
   const m=f+end,d=videoPracticeFaceGuide({m,before:cube});
