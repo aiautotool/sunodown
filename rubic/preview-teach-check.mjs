@@ -112,7 +112,7 @@ try{
  const shortLengths=await lessonLengths();
  assert(JSON.stringify(shortLengths)===JSON.stringify(allLengths.filter(([,n])=>n<=4)),'short mode preserves the correct groups and filters every lesson');
  assert(shortLengths.some(([id])=>id==='white-cross')&&shortLengths.some(([id])=>id==='white-layer')&&shortLengths.length<allLengths.length,'short mode includes first beginner foundations but not full library '+JSON.stringify(shortLengths));
- assert(await evaluate("document.activeElement.dataset.showShort==='true'&&document.activeElement.getAttribute('aria-pressed')==='true'&&document.querySelector('#videoLengthCount').textContent.includes('/ 20 bài')"),'filter remains focused and announces result');
+ assert(await evaluate("document.activeElement.dataset.showShort==='true'&&document.activeElement.getAttribute('aria-pressed')==='true'&&document.querySelector('#videoLengthCount').textContent.includes('/ "+allLengths.length+" bài')"),'filter remains focused and announces result');
  await clickTrusted('[data-show-short=false]');
  assert(JSON.stringify(await lessonLengths())===JSON.stringify(allLengths),'all mode restores original curriculum order');
  console.log('Video library lengths: '+JSON.stringify(allLengths.map(x=>x.slice(0,2)))+'; exact short filter, accessible state and curriculum order verified');
