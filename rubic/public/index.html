@@ -5398,6 +5398,19 @@ async function videoVoiceBankMatches(clips,expected,subtle=globalThis.crypto?.su
  if(!table.length||table.some(([k,d])=>!/^[A-Za-z0-9-]+$/.test(k)||!/^[0-9a-f]{64}$/.test(d||'')))return false;
  return await videoVoiceSha256(new TextEncoder().encode(JSON.stringify(table)),subtle)===expected;
 }
+async function videoVoiceFetch(url,timeout,live,request=globalThis.fetch){
+ const deadline=performance.now()+timeout;
+ const send=(ms,cache)=>request(url,{signal:AbortSignal.timeout(ms),cache});
+ const first=await send(timeout,'default');
+ if(![502,503,504].includes(first.status)||first.headers.get('Retry-After')||!live()||deadline-performance.now()<650)return first;
+ // A brief CDN failure need not leave the lesson silently running. Retry only once
+ // and only within the original time budget. Never retry missing or invalid audio.
+ await new Promise(resolve=>setTimeout(resolve,250));
+ const left=Math.floor(deadline-performance.now());
+ if(!live()||left<300)return first;
+ try{first.body?.cancel().catch(()=>{});}catch{}
+ return send(left,'reload');
+}
 async function vtLoadAudio(epoch,retry=null){
  vtLoading=true;vtMessage=retry?'Đang tải lại giọng đọc…':'Đang chuẩn bị giọng MC…';vtUI();
  try{
@@ -5410,7 +5423,7 @@ async function vtLoadAudio(epoch,retry=null){
   const release=document.querySelector('meta[name=rubic-release]')?.content||'v4';
   const bank='./voice-bank/'+VIDEO_VOICE_BANK_VERSION+'/', suffix='?v='+encodeURIComponent(release), manifestUrl=bank+'manifest.json'+suffix;
   const live=()=>epoch===vtEpoch&&!!vt;
-  const manifest=await fetch(manifestUrl,{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('Voice bank not published');return r.json()});
+  const manifest=await videoVoiceFetch(manifestUrl,10000,live).then(r=>{if(!r.ok)throw Error('Voice bank not published');return r.json()});
   if(!live())return;
   const releasedVoice=location.origin==='https://rubic.aiautotool.com'&&document.querySelector('meta[name=rubic-voice-release]')?.content==='hai-dang';
   const matchingAudio=manifest.voice==='Hải Đăng'&&keys.every(k=>/^[0-9a-f]{64}$/.test(manifest.clips?.[k]?.audio_sha256||''));
@@ -5428,7 +5441,7 @@ async function vtLoadAudio(epoch,retry=null){
    const error=Error('Voice bank not reviewed');error.voiceVersionChanged=crossRelease;throw error;
   }
   await videoVoiceQueue(keys.filter(key=>!vtBuffers.has(key)),8,live,async key=>{
-   const r=await fetch(bank+key+'.mp3'+suffix,{signal:AbortSignal.timeout(15000)});
+   const r=await videoVoiceFetch(bank+key+'.mp3'+suffix,15000,live);
    if(!r.ok)throw Error('Thiếu audio MC');
    const bytes=await r.arrayBuffer();
    if(!live())return;

@@ -33,6 +33,24 @@ const assert=(x,m)=>{if(!x)throw Error(m)};
  assert(await videoVoiceSha256(new TextEncoder().encode('not the voice'))!==a,'modified audio bytes cannot match');
 }
 console.log('Voice bank: compatibility requires the exact full roster of reviewed bytes, independent of UI revision.');
+{
+ const build=(status,retryAfter='')=>new Response('stub',{status,headers:retryAfter?{'Retry-After':retryAfter}:{}});
+ const probe=async (statuses,{live=()=>true,retryAfter='',timeout=1000}={})=>{
+  const calls=[];
+  const result=await videoVoiceFetch('/voice-bank/test.mp3',timeout,live,async (url,args)=>{calls.push([url,args.cache]);return build(statuses[calls.length-1],calls.length===1?retryAfter:'');});
+  return [result.status,...calls.map(x=>x[1])].join(',');
+ };
+ assert(await probe([503,200])==='200,default,reload','one temporary failure restores audio');
+ assert(await probe([502,504])==='504,default,reload','second failure ends recovery');
+ assert(await probe([404,200])==='404,default','missing files never retry');
+ assert(await probe([503,200],{retryAfter:'30'})==='503,default','server retry pause is respected');
+ assert(await probe([503,200],{live:()=>false})==='503,default','abandoned lesson is not retried');
+ let reads=0;
+ assert(await probe([503,200],{live:()=>++reads===1})==='503,default','navigating away during retry delay cancels');
+ assert(await probe([503,200],{timeout:500})==='503,default','no retry beyond time budget');
+}
+console.log('Voice loading: one bounded retry for gateway errors; all validation and manual fallback remain.');
+
 
 const notation=m=>m.replace("'",'′');
 const gameAssert=(x,m)=>{if(!x)throw Error(m)};
