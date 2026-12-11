@@ -2563,7 +2563,7 @@ function videoTimeline(snapshot,durations={},fixed=false){
   const length=Math.max(viewDuration,voiceAt+audio)+(item.quiz??(move?(story?.gap??1.10):.65))+resultHold+phrasePause,start=scenes.length?scenes.at(-1).end:0;
   scenes.push({...item,audio,start,end:start+length,length,turnStart:voiceAt+audio+.06,turnDuration:.76,fromView,toView,viewDuration,voiceAt,viewFace:face,fixed,formulaResult,phrasePlan,phrasePause});
   currentView=toView;
- }return {scenes,total:scenes.at(-1).end};
+ }return {scenes,milestones:scenes.filter(s=>s.chapter),total:scenes.at(-1).end};
 }
 function videoCaptionFor(frame,showResult=true){
  const result=showResult?videoResultFrame(frame):null;if(result)return result.text;
@@ -2635,6 +2635,23 @@ function videoPracticeRepeatTick(scene,repeat,time,now,delta){
 }
 function videoPracticeTarget(timeline,time){
  return timeline.scenes.find(s=>s.kind==='move'&&videoPracticeWindow(s).after>time)??null;
+}
+const VIDEO_MILESTONE_TITLES={
+ 'white-cross':'Dấu cộng trắng','white-layer':'Góc trắng','middle':'Cạnh tầng giữa','middle-right':'Cạnh tầng giữa',
+ 'yellow-cross-dot':'Dấu cộng vàng','yellow-cross-el':'Dấu cộng vàng','yellow-cross-line':'Dấu cộng vàng',
+ 'yellow-l-align':'Căn hướng chữ L','yellow-l-formula':'Dấu cộng vàng','fish-setup':'Tạo mẫu Cá vàng',
+ 'fish':'Cá vàng','fish-mirror':'Cá vàng đối xứng','last-permutation':'Đổi chỗ tầng cuối'
+};
+function videoMilestoneProgress(timeline,frame,hideName=false){
+ const list=timeline.milestones;
+ if(list?.length<2||!list?.length)return null;
+ const t=frame.scene.start+frame.local,at=list.findLastIndex(s=>s.start<=t),closing=frame.scene.kind==='outro';
+ const count=list.length,current=list[at],id=current?.chapter||'';
+ const until=list[at+1]?.start??timeline.total;
+ const fraction=current?Math.max(0,Math.min(1,(t-current.start)/Math.max(.001,until-current.start))):0;
+ let heading=closing?'Kết bài · '+count+' mốc':at<0?'Mở bài · '+count+' mốc':'Mốc '+(at+1)+'/'+count;
+ if(!closing&&current&&!hideName)heading+=' · '+(VIDEO_MILESTONE_TITLES[id]||current.title);
+ return {at,count,id,closing,fraction,heading};
 }
 function videoChapterBoundary(timeline,from,next){
  if(next<=from)return null;
@@ -4404,8 +4421,25 @@ function vtDraw(canvas,time,project=vt,recording=false){
    vtText(c,move.replace("'","′"),x+42.5,1159,24,active?'#0b2432':half?'#ffe290':from+i<step?'#7bd1a6':'#d5e6ef','800','center');
   });
  }
- vtRound(c,40,1206,640,7,4,'#304b5c');vtRound(c,40,1206,Math.max(1,640*time/project.timeline.total),7,4,accent);
- vtText(c,'rubic.aiautotool.com',360,1248,21,'#8cabbc','500','center');
+ const milestone=videoMilestoneProgress(project.timeline,frame,quizBeat?.phase==='question'||quizzing||studyHidden);
+ canvas.dataset.videoMilestone=milestone?milestone.closing?'end':milestone.id||'intro':'';
+ canvas.dataset.videoMilestoneLabel=milestone?.heading||'';
+ if(milestone){
+  const gap=6,segment=(640-gap*(milestone.count-1))/milestone.count;
+  for(let i=0;i<milestone.count;i++){
+   const x=40+i*(segment+gap),active=i===milestone.at&&!milestone.closing;
+   vtRound(c,x,1206,segment,10,4,active?'#477782':'#304b5c');
+   const amount=milestone.closing||i<milestone.at?1:active?milestone.fraction:0;
+   if(amount>0)vtRound(c,x,1206,Math.max(1,segment*amount),10,4,active?accent:'#72b8ad');
+  }
+  let label=milestone.heading;c.font='750 23px system-ui,sans-serif';
+  while(c.measureText(label).width>422&&label.length>1)label=label.replace(/…?$/,'').slice(0,-1)+'…';
+  vtText(c,label,40,1246,23,'#d5e9f1','750');
+  vtText(c,'rubic.aiautotool.com',680,1246,18,'#8cabbc','500','right');
+ }else{
+  vtRound(c,40,1206,640,7,4,'#304b5c');vtRound(c,40,1206,Math.max(1,640*time/project.timeline.total),7,4,accent);
+  vtText(c,'rubic.aiautotool.com',360,1248,21,'#8cabbc','500','center');
+ }
 }
 const VIDEO_CAPTION_KEY='rubic-video-caption-text';
 let vtCaptions=false;

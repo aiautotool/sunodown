@@ -575,11 +575,18 @@ try{
  assert(jumps.length===2&&jumps[0][1].includes('nước 1')&&jumps[1][1].includes('Sune')&&jumps[1][1].includes('nước 7'),'picker exposes true formulas in order, even without finishing: '+JSON.stringify(jumps));
  await setChapter(jumps[1][0]);
  const direct=await formulaCard();
+ const milestoneFooter=()=>evaluate("(()=>{const c=document.querySelector('#videoCanvas'),g=c.getContext('2d');return {name:c.dataset.videoMilestone,label:c.dataset.videoMilestoneLabel,pixels:[55,380].map(x=>Array.from(g.getImageData(x,1210,1,1).data).slice(0,3).join(','))}})()");
+ const secondMilestone=await milestoneFooter();
+ assert(secondMilestone.name==='fish'&&secondMilestone.label==='Mốc 2/2 · Cá vàng'&&secondMilestone.pixels[0]==='114,184,173'&&secondMilestone.pixels[1]!=='48,75,92','real footer at fish reads second stage and fills previous segment: '+JSON.stringify(secondMilestone));
+
  assert(direct.code==='sune'&&direct.step==='Bước 6/13'&&!direct.hidden,'jump goes exactly to Sune recognition, before any turn: '+JSON.stringify(direct));
  await new Promise(r=>setTimeout(r,350));
  assert((await formulaCard()).time===direct.time,'jump pauses to let the learner match the real cube');
  await setChapter(jumps[0][0]);
  const directCross=await formulaCard();
+ const firstMilestone=await milestoneFooter();
+ assert(firstMilestone.name==='yellow-cross-line'&&firstMilestone.label==='Mốc 1/2 · Dấu cộng vàng'&&firstMilestone.pixels[1]==='48,75,92','seeking backward restores the first stage and clears next segment');
+
  assert(directCross.code==='yellow-cross'&&directCross.step==='Bước 0/13','backward jump goes to the cross before any turn');
  await clickTrusted('#vtPracticeToggle');
  await until(()=>practicePhase('wait'),30000);

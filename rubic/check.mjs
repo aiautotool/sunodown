@@ -72,6 +72,17 @@ console.log('Face-on practice diagram: 18 exact directions, real facelets and ad
 }
 console.log('Related practice: seven real matching classic cases; no setup or unidentified variants');
 {
+ const move=(start,kind='move')=>({kind,start});
+ const list=[{chapter:'yellow-cross-line',start:2.37},{chapter:'fish',start:18.15}];
+ const tl={milestones:list,total:38.25};
+ const at=(start,local=0,hide=false,kind='move')=>videoMilestoneProgress(tl,{scene:move(start,kind),local},hide);
+ assert(at(0).heading==='Mở bài · 2 mốc'&&at(2.37).heading==='Mốc 1/2 · Dấu cộng vàng','exact first boundary and intro');
+ assert(at(18.149).at===0&&at(18.15).heading==='Mốc 2/2 · Cá vàng'&&at(18.15,0,true).heading==='Mốc 2/2','second boundary at exact scene, no answer during recall');
+ assert(at(38,0,false,'outro').heading==='Kết bài · 2 mốc'&&at(28.20).fraction>.49&&at(28.20).fraction<.51,'footer tracks the current stage, not guessed move counts');
+ assert(videoMilestoneProgress({milestones:list.slice(0,1)},{scene:move(1),local:0})===null,'single-stage and quick video retain the old progress bar');
+}
+console.log('Video milestones: exact chapter boundaries, local progress and hidden quiz title');
+{
  const start='UUUUUUUUURRRRRRRLFFFFFFFLDDDBBDDDLFDLLLLLLDRBBBBBBBRDF',now=1700000000000;
  const r={v:1,start,at:now,step:6,story:2,clip:'move-L-beat',layout:start};
  assert(videoOwnStudyValue(r,start,now)===r,'same original cube and valid marker');
