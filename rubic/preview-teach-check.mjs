@@ -106,7 +106,7 @@ try{
 
  const lessonLengths=()=>evaluate("[...document.querySelectorAll('.video-lesson-tile')].map(e=>[e.dataset.classicId||e.dataset.errorId,Number(e.dataset.lessonMoves),e.querySelector('.video-lesson-length').textContent])");
  const allLengths=await lessonLengths();
- assert(allLengths.length===20&&allLengths.every(([id,n,label])=>n>=1&&label===n+' nước xoay'),'all twenty real lesson lengths are visible and valid');
+ assert(allLengths.length===21&&allLengths.every(([id,n,label])=>n>=1&&label===n+' nước xoay'),'all twenty-one real lesson lengths are visible and valid');
  assert(allLengths.some(([id,n])=>id==='white-check-a'&&n===1)&&allLengths.some(([id,n])=>id==='yellow-l-orient'&&n===7),'exact unusual one- and seven-move lesson lengths');
  await clickTrusted('[data-show-short=true]');
  const shortLengths=await lessonLengths();
@@ -140,7 +140,7 @@ try{
  await until(()=>evaluate("document.querySelector('#videoLessonSearch')?.value==='Anti-Sun'&&!document.querySelector('#videoSearchCount')?.hidden"));
  assert(String(await searchIds())==='fish-mirror','search remains on the exact results after returning');
  await clickTrusted('[data-vt=library-clear]');
- assert((await searchIds()).length===20,'clearing returns the full lesson catalog');
+ assert((await searchIds()).length===21,'clearing returns the full lesson catalog');
  console.log('Lesson search: accentless names, Ua, combine short, correct lesson and restored search on back.');
  const savedKey='rubic-saved-video-lessons-v1';
  await clickTrusted('[data-save-lesson=pll-ua]');
@@ -159,7 +159,7 @@ try{
  assert(await evaluate("!!document.querySelector('#videoSavedEmpty')&&document.querySelector('#videoSavedFilter').textContent.endsWith('0')&&!document.querySelector('[data-video-search-item]')"),'unstar both and show constructive empty state');
  assert(await evaluate("JSON.parse(localStorage.getItem("+JSON.stringify(savedKey)+")).length===0"),'stores no removed lesson');
  await clickTrusted('[data-show-short=false]');
- assert((await searchIds()).length===20,'standard catalog stays unchanged after saving or removing');
+ assert((await searchIds()).length===21,'standard catalog stays unchanged after saving or removing');
  console.log('Saved lesson library: exact stars, locally persisted across reload, search intersection and empty state.');
 
 
@@ -517,7 +517,7 @@ try{
  assert(await evaluate("document.querySelector('#vtPractice').hidden&&document.querySelector('#vtPracticeToggle').getAttribute('aria-pressed')==='false'"),'can return to normal playback');
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("location.hash==='#video-lessons'"));
- await until(()=>evaluate("document.querySelectorAll('[data-error-id]').length===5"));
+ await until(()=>evaluate("document.querySelectorAll('[data-error-id]').length===6"));
  await clickTrusted('[data-error-id=white-check-a]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
  const errorQuestion=await evaluate(`(()=>{
@@ -974,6 +974,21 @@ try{
  })()`);
  assert(await evaluate("document.querySelector('#videoCanvas').dataset.lessonCueCount==='6/6'&&document.querySelector('#vtOrientNotice').textContent.includes('6/6')"),'six verified formula turns by final frame');
  assert(finalL.phase==='done'&&finalL.side==='1,3,5,7'&&finalL.step==='Bước 7/7','actual end has four arms after all seven turns');
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("location.hash==='#video-lessons'"));
+ await clickTrusted('[data-error-id=yellow-line-orient]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ const lineState=()=>evaluate("(()=>{const {dataset:d}=document.querySelector('#videoCanvas');return [d.orientPhase,d.orientSides,d.orientTarget,d.lessonCueCount,document.querySelector('#vtOrientNotice').textContent];})()");
+ const vertical=await lineState();
+ assert(vertical.slice(0,4).join('|')==='start|1,7|3,5|0/1'&&vertical[4].includes('D2 vẫn để vạch dọc'),'vertical pair compares to horizontal; half-turn explicitly ruled out');
+ await clickTrusted('#vtOrientMore');
+ await evaluate("(()=>{const e=document.querySelector('#vtChapters');e.value='yellow-l-formula';e.dispatchEvent(new Event('change',{bubbles:true}));})()");
+ await clickTrusted('#vtOrientMore');
+ const horizontal=await lineState();
+ assert(horizontal.slice(0,4).join('|')==='aligned|3,5|3,5|0/6'&&horizontal[4].includes('F L D L′ D′ F′'),'actual aligned state and exact six-move formula');
+ await evaluate("(()=>{const e=document.querySelector('#vtSeek');e.value=Number(e.max)-.25;e.dispatchEvent(new Event('input',{bubbles:true}));})()");
+ const crossLine=await lineState();
+ assert(crossLine.slice(0,4).join('|')==='done|1,3,5,7|3,5|6/6','real cross after six formula turns');
  await clickTrusted('[data-vt=back]');
  await until(()=>evaluate("location.hash==='#video-lessons'"));
  await clickTrusted('[data-vt=recall-start]');

@@ -1092,6 +1092,14 @@ console.log('Named white-cross checkpoint: only at verified 4/4 in guided lesson
  assert(plan.every(s=>voiceBank[s.key]?.text===s.speech),'correct audio keys for both guides and every turn');
 }
 console.log('Yellow L: demonstrate real wrong orientation, D prime aligns, fixed six turns make cross and solve.');
+{
+ const snap=videoErrorSnapshot(VIDEO_YELLOW_LINE_ID),[start,aligned]=snap.states,plan=videoTeachPlan(snap),fixed=VIDEO_YELLOW_LINE_FORMULA,cube=fromFacelets(start);
+ assert(same(videoYellowArms(start),[1,7])&&same(videoYellowArms(aligned),[3,5]),'vertical line becomes horizontal on actual cube');
+ assert(same(videoYellowArms(toFacelets(apply(cube,['D2']))),[1,7])&&!teachYellowCross(apply(cube,['D2',...fixed])),'half turn fails to align');
+ assert(snap.moves[0]==="D'"&&same(snap.moves.slice(1),fixed)&&snap.states.at(-1)===nxSolved(3),'exact setup and formula solve the sample');
+ assert(plan[0].key==='story-open-yellow-cross-line'&&plan[1].key==='teach-yellow-cross-line-a'&&same(plan[3].group,fixed),'line clips only and true teaching group');
+ assert(videoYellowLessonCue(snap,videoAt(videoTimeline(snap),0))?.count===1,'line setup is not part of the six moves');
+}
 
 
 for(const card of videoClassicCards()){
