@@ -28,6 +28,22 @@ gameAssert(!gameStepInfo([],0,true).next,'busy state');
 const assert=(x,m)=>{if(!x)throw Error(m)};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 {
+ const part={first:1,code:'yellow-cross',name:'Dấu cộng vàng'};
+ const repeat={...part,first:7},fish={first:13,code:'sune',stage:'fish-setup',name:'Cá vàng (Sune)'};
+ const at=(kind,key,index,start,studyPart)=>({kind,key,index,start,studyPart});
+ const timeline={scenes:[
+  at('move','move-D-first',0,1,{first:0,name:'Nước chuẩn bị'}),
+  at('guide','study-yellow-cross',1,3.071,part),at('move','move-F-beat',1,5.31,part),
+  at('move','move-R-beat',2,8.5,part),at('move','move-F-beat',7,20.007,repeat),
+  at('move','move-L-beat',13,41.019,fish)
+ ]};
+ const rows=videoFormulaJumps({formulaStudy:true},timeline);
+ assert(same(rows.map(({value,start})=>[value,start]),[['formula:1',3.071],['formula:7',20.007],['formula:13',41.019]]),'exact first narration and independent repeated formula without guide, never a setup move');
+ assert(rows[0].title.endsWith('nước 2')&&rows[2].title.includes('tạo mẫu'),'names show true move and distinguish making the fish');
+ assert(!videoFormulaJumps({},timeline).length,'old videos keep their current chapter navigation');
+}
+console.log('Formula jump: exact start with narration, repeated chunks and no unlabeled turns');
+{
  const log=[],states=[];
  class TestLock extends EventTarget{
   released=false;

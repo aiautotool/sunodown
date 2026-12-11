@@ -553,7 +553,7 @@ try{
  await clickTrusted('[data-action=validate-teach]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"),45000);
  await evaluate("document.querySelector('#vtToggle').click()");
- const labels=await evaluate("[...document.querySelector('#vtChapters').options].slice(1).map(o=>o.value)");
+ const labels=await evaluate("[...document.querySelectorAll('#vtChapters > option')].slice(1).map(o=>o.value)");
  assert(labels.join(',')==='yellow-cross-line,fish','actual lecture chapters: '+labels);
  const ids=mp3Responses.filter(x=>/teach-(yellow-cross-line|yellow-cross-form|fish)-[ab]\.mp3/.test(x.url));
  assert(ids.length===3&&ids.every(x=>x.status===200&&x.mimeType==='audio/mpeg'),'three real shape and formula recordings');
@@ -564,6 +564,16 @@ try{
   const box=document.querySelector('#vtFormulaLesson'),d=document.querySelector('#videoCanvas').dataset,e=document.querySelector('#vtSeek');
   return {hidden:box.hidden,code:d.studyPart,strip:d.studyMoves,title:document.querySelector('#vtFormulaTitle').textContent,reason:document.querySelector('#vtFormulaWhy').textContent,shown:[...document.querySelectorAll('#vtFormulaMoves span')].map(x=>x.textContent).join(' '),time:+e.value,step:document.querySelector('#vtStep').textContent};
  })()`);
+ const jumps=await evaluate("[...document.querySelectorAll('#vtChapters optgroup option')].map(o=>[o.value,o.textContent])");
+ assert(jumps.length===2&&jumps[0][1].includes('nước 1')&&jumps[1][1].includes('Sune')&&jumps[1][1].includes('nước 7'),'picker exposes true formulas in order, even without finishing: '+JSON.stringify(jumps));
+ await setChapter(jumps[1][0]);
+ const direct=await formulaCard();
+ assert(direct.code==='sune'&&direct.step==='Bước 6/13'&&!direct.hidden,'jump goes exactly to Sune recognition, before any turn: '+JSON.stringify(direct));
+ await new Promise(r=>setTimeout(r,350));
+ assert((await formulaCard()).time===direct.time,'jump pauses to let the learner match the real cube');
+ await setChapter(jumps[0][0]);
+ const directCross=await formulaCard();
+ assert(directCross.code==='yellow-cross'&&directCross.step==='Bước 0/13','backward jump goes to the cross before any turn');
  async function findPart(id,code){
   await setChapter(id);
   for(let count=0;count<20;count++){const card=await formulaCard();if(card.code===code)return card;await clickTrusted('[data-vt=next]')}
