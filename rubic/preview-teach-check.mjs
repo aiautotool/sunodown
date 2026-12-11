@@ -96,7 +96,7 @@ try{
   writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-video-home.png'),Buffer.from(screenshot.data,'base64'));
  }
  await clickTrusted(hero);
- await until(()=>evaluate("location.hash==='#video-lessons'&&document.querySelectorAll('[data-classic-id]').length===15"));
+ await until(()=>evaluate("location.hash==='#video-lessons'&&document.querySelectorAll('[data-classic-id]').length===16"));
  if(process.env.RUNNER_TEMP){
   const screenshot=await send('Page.captureScreenshot',{format:'png'});
   writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-video-library.png'),Buffer.from(screenshot.data,'base64'));
@@ -106,7 +106,7 @@ try{
 
  const lessonLengths=()=>evaluate("[...document.querySelectorAll('.video-lesson-tile')].map(e=>[e.dataset.classicId||e.dataset.errorId,Number(e.dataset.lessonMoves),e.querySelector('.video-lesson-length').textContent])");
  const allLengths=await lessonLengths();
- assert(allLengths.length===21&&allLengths.every(([id,n,label])=>n>=1&&label===n+' nước xoay'),'all twenty-one real lesson lengths are visible and valid');
+ assert(allLengths.length===22&&allLengths.every(([id,n,label])=>n>=1&&label===n+' nước xoay'),'all twenty-two real lesson lengths are visible and valid');
  assert(allLengths.some(([id,n])=>id==='white-check-a'&&n===1)&&allLengths.some(([id,n])=>id==='yellow-l-orient'&&n===7),'exact unusual one- and seven-move lesson lengths');
  await clickTrusted('[data-show-short=true]');
  const shortLengths=await lessonLengths();
@@ -140,7 +140,7 @@ try{
  await until(()=>evaluate("document.querySelector('#videoLessonSearch')?.value==='Anti-Sun'&&!document.querySelector('#videoSearchCount')?.hidden"));
  assert(String(await searchIds())==='fish-mirror','search remains on the exact results after returning');
  await clickTrusted('[data-vt=library-clear]');
- assert((await searchIds()).length===21,'clearing returns the full lesson catalog');
+ assert((await searchIds()).length===22,'clearing returns the full lesson catalog');
  console.log('Lesson search: accentless names, Ua, combine short, correct lesson and restored search on back.');
  const savedKey='rubic-saved-video-lessons-v1';
  await clickTrusted('[data-save-lesson=pll-ua]');
@@ -159,7 +159,7 @@ try{
  assert(await evaluate("!!document.querySelector('#videoSavedEmpty')&&document.querySelector('#videoSavedFilter').textContent.endsWith('0')&&!document.querySelector('[data-video-search-item]')"),'unstar both and show constructive empty state');
  assert(await evaluate("JSON.parse(localStorage.getItem("+JSON.stringify(savedKey)+")).length===0"),'stores no removed lesson');
  await clickTrusted('[data-show-short=false]');
- assert((await searchIds()).length===21,'standard catalog stays unchanged after saving or removing');
+ assert((await searchIds()).length===22,'standard catalog stays unchanged after saving or removing');
  console.log('Saved lesson library: exact stars, locally persisted across reload, search intersection and empty state.');
 
 
@@ -188,7 +188,7 @@ try{
  await until(async()=>(await getTurn())?.result==='waiting');
  assert((await getTurn()).text.includes('0 đúng lần đầu'),'restart clears score');
  await clickTrusted('.turn-drill a[href="#video-lessons"]');
- await until(()=>evaluate("location.hash==='#video-lessons'&&document.querySelectorAll('[data-classic-id]').length===15"));
+ await until(()=>evaluate("location.hash==='#video-lessons'&&document.querySelectorAll('[data-classic-id]').length===16"));
  console.log('Turn notation: all 6 face snapshots match the animated angles; wrong answer does not move the face, score and retry verified on phone width');
 
  await clickTrusted('[data-classic-id=middle]');
@@ -441,9 +441,9 @@ try{
  await evaluate("location.hash='video-lessons/yellow-l-orient'");
  await until(()=>evaluate("document.querySelector('.video-library-link button')?.dataset.errorId==='yellow-l-orient'"));
  await evaluate("location.hash='video-lessons/not-a-real-lesson'");
- await until(()=>evaluate("document.querySelector('.video-library-link')?.textContent.includes('Không tìm thấy')&&document.querySelectorAll('[data-classic-id]').length===15"));
+ await until(()=>evaluate("document.querySelector('.video-library-link')?.textContent.includes('Không tìm thấy')&&document.querySelectorAll('[data-classic-id]').length===16"));
  await evaluate("location.hash='video-lessons'");
- await until(()=>evaluate("!document.querySelector('.video-library-link')&&document.querySelectorAll('[data-classic-id]').length===15"));
+ await until(()=>evaluate("!document.querySelector('.video-library-link')&&document.querySelectorAll('[data-classic-id]').length===16"));
  console.log('Public lesson links: exact fresh entry, autoplay opt-in, clean copied URL, fallback, back, yellow L and unknown ID');
  // Real 3×3 white-cross practice at a phone-sized viewport.
  await clickTrusted('[data-classic-id=white-cross]');
@@ -1132,6 +1132,18 @@ try{
   await clickTrusted('[data-vt=back]');
   await until(()=>evaluate("location.hash==='#video-lessons/"+id+"'"));
  }
+ await evaluate("location.hash='video-lessons/pll-t'");
+ await clickTrusted('.video-library-link [data-classic-id=pll-t]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ await clickTrusted('[data-vt=next]');
+ await until(()=>evaluate("document.querySelector('#videoCanvas')?.dataset.pllTPairs==='0,2|1,7'"));
+ assert(await evaluate("document.querySelector('#videoCanvas').dataset.pllRows==='RBL,FRR,BFB,LLF'&&!document.querySelector('#vtPllTCue').hidden&&document.querySelector('#vtPllStatus').textContent.includes('hai góc kề mặt trước')"),'T guide highlights one pair of actual corners and one pair of actual edges');
+ assert(mp3Responses.some(x=>x.status===200&&x.url.includes('study-pll-t.mp3')),'actual spoken T guide loads');
+ await evaluate("(()=>{const e=document.querySelector('#vtSeek');e.value=Number(e.max)-.3;e.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await until(()=>evaluate("document.querySelector('#videoCanvas')?.dataset.pllMatches==='4/4'"));
+ assert(await evaluate("!document.querySelector('#videoCanvas').dataset.pllTPairs&&document.querySelector('#vtPllTCue').hidden&&document.querySelector('#vtStep').textContent==='Bước 14/14'"),'the last exact move clears both pairs and marks all four sides correct');
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("location.hash==='#video-lessons/pll-t'"));
  await evaluate("location.hash='video-lessons/white-daisy'");
  await clickTrusted('.video-library-link [data-classic-id=white-daisy]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));

@@ -959,15 +959,22 @@ console.log('Guided solid face: explicit fill only, known colors preserved, nine
 }
 console.log('Rhythm recall: exactly four chosen moves, wrong pick preserves state');
 const shelf=videoClassicCards();
-assert(shelf.length===15&&new Set(shelf.map(c=>c[0])).size===15,'fifteen distinct classics');
+assert(shelf.length===16&&new Set(shelf.map(c=>c[0])).size===16,'sixteen distinct classics');
+{
+ const t=videoClassicSnapshot(VIDEO_PLL_T_ID),start=t.start,scenes=videoTeachPlan(t);
+ assert(t.moves.length===14&&same(videoPllTPairs(start),{corners:[0,2],edges:[1,7]}),'T is two adjacent corners plus two opposite edges in actual D coordinates');
+ assert(!videoPllTPairs(videoClassicSnapshot(VIDEO_PLL_H_ID).start)&&!videoPllTPairs(videoClassicSnapshot('pll-ua').start),'T does not misidentify H or Ua');
+ assert(scenes[1].key==='study-pll-t'&&same(scenes[1].pllTPairs,videoPllTPairs(start)),'real T narration uses exact diagram and appears once');
+ assert(t.states.at(-1)===nxSolved(3)&&scenes.at(-1).pllSides.matching===4&&!scenes.at(-1).pllTPairs,'T demonstrates a fully solved sample and clears the arrows');
+}
 for(const card of shelf){
  const snap=videoClassicSnapshot(card[0]),chapter=snap.chapters[0],plan=videoTeachPlan(snap);
  const right=card[0]==='middle-right',flower=card[0]===VIDEO_DAISY_ID,rhythm=card[0]===VIDEO_RHYTHM_ID;
- assert(chapter.id===(flower?'white-cross':right?'middle':(card[0]===VIDEO_PLL_H_ID||VIDEO_PLL_U[card[0]])?'last-permutation':card[0])&&chapter.index===0&&plan[0].key===(rhythm?'group-right-up-a':flower?'teach-daisy-open':right?'story-coach-open':'story-open-'+chapter.id),'each classic starts at its real chapter with the intended narration');
+ assert(chapter.id===(flower?'white-cross':right?'middle':(card[0]===VIDEO_PLL_H_ID||card[0]===VIDEO_PLL_T_ID||VIDEO_PLL_U[card[0]])?'last-permutation':card[0])&&chapter.index===0&&plan[0].key===(rhythm?'group-right-up-a':flower?'teach-daisy-open':right?'story-coach-open':'story-open-'+chapter.id),'each classic starts at its real chapter with the intended narration');
  assert(snap.start===toFacelets(videoClassicCube(card))&&nxValidate(3,snap.start)&&snap.states.at(-1)===nxSolved(3),'preview, legal start and solved end');
  assert(plan.every(p=>voiceBank[p.key]?.text===p.speech),'existing narration available on every shelf lesson');
 }
-console.log('Classic video library: fifteen real fixtures, correct chapter, verified solution and voice coverage');
+console.log('Classic video library: sixteen real fixtures, correct chapter, verified solution and voice coverage');
 {
  const lesson=videoClassicSnapshot('last-permutation'),before=videoPllSides(lesson.start),after=videoPllSides(lesson.states.at(-1));
  assert(before.matching===1&&same(before.rows.map(r=>r.stickers.join('')),['FLF','RFR','BBB','LRL']),'PLL checks exact side row against its own center');
@@ -980,7 +987,7 @@ console.log('PLL side rows: 1/4 to 4/4, confirms exact stickers and no premature
 {
  const from=videoClassicSnapshot('white-cross'),to=videoClassicSnapshot(videoNextLesson('white-cross')[0]);
  assert(from.states.at(-1)!==to.start&&videoNextLesson('white-cross')[0]==='white-layer','next recommendation is a different validated sample');
- assert(videoNextLesson('white-layer')[0]==='middle'&&videoNextLesson('fish')[0]==='fish-mirror'&&videoNextLesson('last-permutation')?.[0]===VIDEO_PLL_H_ID&&videoNextLesson(VIDEO_PLL_H_ID)?.[0]==='pll-ua'&&videoNextLesson('pll-ua')?.[0]==='pll-ub'&&!videoNextLesson('pll-ub')&&!videoNextLesson(null),'progression respects classic stages and stops after last');
+ assert(videoNextLesson('white-layer')[0]==='middle'&&videoNextLesson('fish')[0]==='fish-mirror'&&videoNextLesson('last-permutation')?.[0]===VIDEO_PLL_H_ID&&videoNextLesson(VIDEO_PLL_H_ID)?.[0]==='pll-ua'&&videoNextLesson('pll-ua')?.[0]==='pll-ub'&&videoNextLesson('pll-ub')?.[0]===VIDEO_PLL_T_ID&&!videoNextLesson(VIDEO_PLL_T_ID)&&!videoNextLesson(null),'progression respects classic stages and stops after last');
  for(const [id,next] of VIDEO_LESSON_NEXT){
   assert(id!==next&&videoNextLesson(id)?.[0]===next,'recommendation points to a valid classic');
   const seen=new Set();for(let k=id;k;k=videoNextLesson(k)?.[0]){assert(!seen.has(k),'next lesson cannot cycle');seen.add(k)}
