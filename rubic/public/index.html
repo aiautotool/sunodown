@@ -5388,6 +5388,16 @@ function vtRetryVoice(){
  if(!vt?.voiceFailed||vtLoading||vtExport||vt.practice||vt.errorTrial||vt.formulaQuiz||vt.formulaClip||vt.chapterReplay)return;
  const at={timeline:vt.timeline,time:vtTime};vtPause();vtLoadAudio(++vtEpoch,at);
 }
+async function videoVoiceSha256(bytes,subtle=globalThis.crypto?.subtle){
+ if(!subtle)return '';
+ return Array.from(new Uint8Array(await subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function videoVoiceBankMatches(clips,expected,subtle=globalThis.crypto?.subtle){
+ if(!/^[0-9a-f]{64}$/.test(expected||'')||!clips||!subtle)return false;
+ const table=Object.keys(clips).sort().map(k=>[k,clips[k]?.audio_sha256]);
+ if(!table.length||table.some(([k,d])=>!/^[A-Za-z0-9-]+$/.test(k)||!/^[0-9a-f]{64}$/.test(d||'')))return false;
+ return await videoVoiceSha256(new TextEncoder().encode(JSON.stringify(table)),subtle)===expected;
+}
 async function vtLoadAudio(epoch,retry=null){
  vtLoading=true;vtMessage=retry?'Đang tải lại giọng đọc…':'Đang chuẩn bị giọng MC…';vtUI();
  try{
@@ -5404,14 +5414,25 @@ async function vtLoadAudio(epoch,retry=null){
   if(!live())return;
   const releasedVoice=location.origin==='https://rubic.aiautotool.com'&&document.querySelector('meta[name=rubic-voice-release]')?.content==='hai-dang';
   const matchingAudio=manifest.voice==='Hải Đăng'&&keys.every(k=>/^[0-9a-f]{64}$/.test(manifest.clips?.[k]?.audio_sha256||''));
+  const releasedManifest=releasedVoice&&/^[0-9a-f]{40}$/.test(release)&&/^[0-9a-f]{40}$/.test(manifest.release||'')&&manifest.preview!==true&&matchingAudio;
+  const crossRelease=releasedManifest&&manifest.release!==release;
+  // Cloudflare serves the current manifest even when an open tab still sends its previous release.
+  // Only keep playing across releases if the complete set of voice hashes is identical.
+  const expectedVoice=document.querySelector('meta[name=rubic-voice-fingerprint]')?.content;
+  const compatible=crossRelease&&await videoVoiceBankMatches(manifest.clips,expectedVoice);
+  if(!live())return;
   const accepted=(voicePreview&&manifest.preview===true&&manifest.approved===false&&matchingAudio)||
-    (releasedVoice&&/^[0-9a-f]{40}$/.test(release)&&manifest.release===release&&manifest.preview!==true&&matchingAudio)||
+    (releasedManifest&&(!crossRelease||compatible))||
     (manifest.approved===true&&keys.every(k=>manifest.clips?.[k]?.approved===true));
-  if(manifest.version!==VIDEO_VOICE_BANK_VERSION||!accepted)throw Error('Voice bank not reviewed');
+  if(manifest.version!==VIDEO_VOICE_BANK_VERSION||!accepted){
+   const error=Error('Voice bank not reviewed');error.voiceVersionChanged=crossRelease;throw error;
+  }
   await videoVoiceQueue(keys.filter(key=>!vtBuffers.has(key)),8,live,async key=>{
    const r=await fetch(bank+key+'.mp3'+suffix,{signal:AbortSignal.timeout(15000)});
    if(!r.ok)throw Error('Thiếu audio MC');
    const bytes=await r.arrayBuffer();
+   if(!live())return;
+   if(compatible&&await videoVoiceSha256(bytes)!==manifest.clips[key].audio_sha256)throw Error('Audio bytes do not match the reviewed voice');
    if(!live())return;
    const clip=await vtCtx.decodeAudioData(bytes);
    if(live())vtBuffers.set(key,clip);
@@ -5423,7 +5444,7 @@ async function vtLoadAudio(epoch,retry=null){
   if(retry){vt.chapterHold=null;vt.formulaHold=null;vt.chapterReplayed=null;}
   vtMessage=voicePreview||releasedVoice?'Giọng AI Hải Đăng':'Giọng MC tiếng Việt';
   vtMessage+=retry?' · Đã tải lại. Bấm phát để nghe tiếp.':voicePreview?' · bản thử · tự động phát':' · tự động phát';
- }catch(e){if(epoch!==vtEpoch||!vt)return;vtAudioReady=false;vt.voiceFailed=true;vtMessage='Chưa tải được giọng đọc. Bạn vẫn có thể xem hình và phụ đề.'}
+ }catch(e){if(epoch!==vtEpoch||!vt)return;vtAudioReady=false;vt.voiceFailed=true;vtMessage=e?.voiceVersionChanged?'Bản giọng đã đổi. Tải lại trang Rubic rồi mở lại video để nghe.':'Chưa tải được giọng đọc. Bạn vẫn có thể xem hình và phụ đề.'}
  finally{if(epoch===vtEpoch&&vt){
   const mark=vt.resumeStudy;
   if(mark){

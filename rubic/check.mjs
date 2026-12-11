@@ -17,7 +17,23 @@ const source=script[1];
 const core=source.slice(0,source.indexOf('const $=s=>document.querySelector(s)'));
 const gameHelper=source.slice(source.indexOf('function gameStepInfo('),source.indexOf('function solvePage(){'));
 const studyHelper=source.slice(source.indexOf('const VIDEO_STUDY_KEY='),source.indexOf('function videoStudyPanel(){'));
+const voiceBankHelper=source.slice(source.indexOf('async function videoVoiceSha256('),source.indexOf('async function vtLoadAudio('));
 const suite=`
+const assert=(x,m)=>{if(!x)throw Error(m)};
+{
+ const bytes=new TextEncoder().encode('voice');
+ const a=await videoVoiceSha256(bytes),b='b'.repeat(64);
+ const roster={z:{audio_sha256:b},a:{audio_sha256:a}};
+ const expected=await videoVoiceSha256(new TextEncoder().encode(JSON.stringify([['a',a],['z',b]])));
+ assert(await videoVoiceBankMatches(roster,expected),'same complete approved hashes allow UI revisions regardless of manifest order');
+ assert(!await videoVoiceBankMatches({a:roster.a},expected),'missing clip rejects');
+ assert(!await videoVoiceBankMatches({...roster,z:{audio_sha256:a}},expected),'updated clip rejects');
+ assert(!await videoVoiceBankMatches({...roster,z:{audio_sha256:'bad'}},expected),'malformed hash rejects');
+ assert(!await videoVoiceBankMatches(roster,expected,null),'no SubtleCrypto fails closed');
+ assert(await videoVoiceSha256(new TextEncoder().encode('not the voice'))!==a,'modified audio bytes cannot match');
+}
+console.log('Voice bank: compatibility requires the exact full roster of reviewed bytes, independent of UI revision.');
+
 const notation=m=>m.replace("'",'′');
 const gameAssert=(x,m)=>{if(!x)throw Error(m)};
 let steps=['U2','F2',"R'"];
@@ -26,7 +42,6 @@ gameAssert(gameStepInfo(steps,1).move==='F2'&&gameStepInfo(steps,1).next&&gameSt
 gameAssert(gameStepInfo(steps,3).done&&!gameStepInfo(steps,3).next&&gameStepInfo(steps,3).prev,'last step');
 gameAssert(!gameStepInfo([],0,true).next,'busy state');
 
-const assert=(x,m)=>{if(!x)throw Error(m)};
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 {
  const part={first:1,code:'yellow-cross',name:'Dấu cộng vàng'};
@@ -1390,5 +1405,5 @@ console.log('Quick scan 100 cases; all 24 orientations; inference 100 cases; mov
 
 `;
 const testDir=mkdtempSync(join(tmpdir(),'rubic-test-'));
-try{const file=join(testDir,'test.mjs');writeFileSync(file,core+'\n'+gameHelper+'\n'+studyHelper+'\n'+suite);execFileSync(process.execPath,[file],{stdio:'inherit'});}finally{rmSync(testDir,{recursive:true,force:true});}
+try{const file=join(testDir,'test.mjs');writeFileSync(file,core+'\n'+gameHelper+'\n'+studyHelper+'\n'+voiceBankHelper+'\n'+suite);execFileSync(process.execPath,[file],{stdio:'inherit'});}finally{rmSync(testDir,{recursive:true,force:true});}
 

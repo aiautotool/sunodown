@@ -46,11 +46,15 @@ sha = os.environ['GITHUB_SHA']
 assert re.fullmatch(r'[0-9a-f]{40}', sha)
 if production:
     manifest['release'] = sha
+    # Bind an open page to the approved audio bytes, not to unrelated UI deploys.
+    audio_hashes = [[key, manifest['clips'][key]['audio_sha256']] for key in sorted(manifest['clips'])]
+    assert all(re.fullmatch(r'[0-9a-f]{64}', digest) for _, digest in audio_hashes)
+    voice_fingerprint = hashlib.sha256(json.dumps(audio_hashes, separators=(',', ':')).encode('ascii')).hexdigest()
 else:
     manifest['preview'] = True
 (target / 'manifest.json').write_text(json.dumps(manifest, ensure_ascii=False) + '\n', encoding='utf-8')
 p = public / 'index.html'
 html = p.read_text(encoding='utf-8')
 assert html.count('<head>') == 1 and 'name="rubic-release"' not in html
-stamp = '<meta name="rubic-voice-release" content="hai-dang">' if production else '<meta name="robots" content="noindex,nofollow"><meta name="rubic-voice-preview" content="hai-dang">'
+stamp = ('<meta name="rubic-voice-release" content="hai-dang"><meta name="rubic-voice-fingerprint" content="' + voice_fingerprint + '">') if production else '<meta name="robots" content="noindex,nofollow"><meta name="rubic-voice-preview" content="hai-dang">'
 p.write_text(html.replace('<head>', '<head>' + stamp + '<meta name="rubic-release" content="' + sha + '">', 1), encoding='utf-8')
