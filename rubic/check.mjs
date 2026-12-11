@@ -1293,7 +1293,7 @@ assert(!audioPrefs({music:false,fx:false,volume:3}).music&&audioPrefs({volume:3}
  const first=new Promise(r=>{unlock=r});
  const queue=videoVoiceQueue(Array.from({length:20},(_,i)=>i),8,()=>active,async key=>{
   started.push(key);max=Math.max(max,++inFlight);
-  if(key===0)await first;
+  if(key===0)await first;else await Promise.resolve();
   inFlight--;finished.push(key);
  });
  await new Promise(r=>setImmediate(r));
