@@ -1350,6 +1350,24 @@ try{
  await clickTrusted('[data-paint=forget-study]');
  assert(!(await ownMark())&&await evaluate("!document.querySelector('[data-paint=resume-study]')"),'clearing the checkpoint leaves the original colors and removes only progress');
  console.log('Personal cube resume: same imported colors, exact paused move, other cube ignored, explicit clear verified.');
+ // Fail just one voice-bank request on a real lesson, then allow actual reviewed MP3s.
+ const retryUrl=new URL(target.href);retryUrl.searchParams.set('voiceRetryQA','once');retryUrl.hash='video-lessons';
+ await send('Page.navigate',{url:retryUrl.href});
+ await until(()=>evaluate("!!document.querySelector('[data-classic-id=white-cross]')"));
+ await evaluate(`(()=>{const real=window.fetch;let fail=true;window.rubicVoiceFaults=0;window.fetch=function(url,...args){if(fail&&String(url).includes('/manifest.json?')){fail=false;window.rubicVoiceFaults++;return Promise.reject(new TypeError('simulated offline audio'))}return real.call(this,url,...args)}})()`);
+ mp3Responses.length=0;
+ await clickTrusted('[data-classic-id=white-cross]');
+ await until(()=>evaluate("!document.querySelector('#vtVoiceRetry')?.hidden&&document.querySelector('#vtStatus')?.textContent.includes('Chưa tải được')"));
+ assert(await evaluate("window.rubicVoiceFaults===1&&document.querySelector('#vtExport').disabled"),'silent fallback never exports an incomplete voice');
+ if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
+ const silentMove=await evaluate("(()=>{const s=document.querySelector('#vtSeek');s.step='any';s.value=s.max;s.dispatchEvent(new Event('input',{bubbles:true}));return document.querySelector('#vtStep').textContent})()");
+ const [turn,moveCount]=silentMove.slice(5).split('/').map(Number);
+ assert(turn===moveCount&&moveCount>0,'silent viewing still reaches the final cube');
+ await clickTrusted('#vtVoiceRetry');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Đã tải lại')"),30000);
+ assert(await evaluate("document.querySelector('#vtVoiceRetry').hidden&&!document.querySelector('#vtExport').disabled&&document.querySelector('#vtSeek').value===document.querySelector('#vtSeek').max&&document.querySelector('#vtStep').textContent==="+JSON.stringify(silentMove)+"&&document.querySelector('#vtToggle').textContent.includes('Phát')"),'retry restores audible export and remains paused on the same final cube');
+ assert(mp3Responses.some(r=>r.status===200&&r.mimeType==='audio/mpeg'),'retry downloaded real voice, not a mock');
+ console.log('Voice retry: real MP3 recovered after a simulated network failure, same paused end frame and audio export enabled.');
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}

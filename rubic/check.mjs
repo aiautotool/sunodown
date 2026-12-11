@@ -1309,6 +1309,21 @@ assert(!audioPrefs({music:false,fx:false,volume:3}).music&&audioPrefs({volume:3}
  assert(rejected&&failed.length===1,'a missing or undecodable clip fails safely instead of starting an incomplete video');
 }
 console.log('Narration queue: eight slots, a slow clip never blocks queued clips, and errors/abandonment stop new work.');
+{
+ const prev={total:10,scenes:[
+  {kind:'guide',key:'x',index:0,start:0,end:3},
+  {kind:'move',key:'R',index:0,start:3,end:7,viewDuration:.5,turnStart:1,turnDuration:1},
+  {kind:'guide',key:'x',index:0,start:7,end:10}
+ ]};
+ const next={total:16,scenes:[
+  {kind:'guide',key:'x',index:0,start:0,end:6},
+  {kind:'move',key:'R',index:0,start:6,end:11,viewDuration:.5,turnStart:2,turnDuration:1},
+  {kind:'guide',key:'x',index:0,start:11,end:16}
+ ]};
+ assert(videoVoiceRestoreTime(prev,next,0)===0&&videoVoiceRestoreTime(prev,next,10)===16,'keep exact start or end');
+ assert(videoVoiceRestoreTime(prev,next,4.5)===8.5&&videoVoiceRestoreTime(prev,next,6)===10,'keep half-turned or settled cube after revised audio duration');
+ assert(videoVoiceRestoreTime(prev,next,8.5)===13.5,'same occurrence even if a voice cue repeats');
+}
 console.log('Audio score: 16 bars, event bounds, loop and saved preferences passed');
 console.log('Quest progression: XP, level, next mission and complete worlds passed');
 console.log('Academy: 17 legal training cases, goal predicates, shape recognition and deviation hints passed');
