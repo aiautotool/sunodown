@@ -618,6 +618,21 @@ try{
  await clickTrusted('#vtFormulaPause');
  await setChapter(jumps[0][0]);
  console.log('Automatic formula stop: exact real cross at 0/13 and Sune at 6/13, resumes without re-triggering.');
+ // Watch only the cross, then stop on its result rather than playing the fish.
+ const setClipSpeed=async()=>{for(let i=0;i<3;i++)await clickTrusted('#vtSpeed');};
+ await setClipSpeed();
+ await clickTrusted('#vtFormulaClip');
+ assert(await evaluate("document.querySelector('#vtStatus').textContent.includes('Đang xem riêng')&&document.querySelector('#vtFormulaClip').textContent==='Dừng xem cụm'"),'bounded replay starts the named formula');
+ await until(()=>evaluate("document.querySelector('#vtStatus').textContent.includes('Đã xem hết')"),45000);
+ const clipEnd=await formulaCard();
+ assert(clipEnd.code==='yellow-cross'&&clipEnd.step==='Bước 6/13'&&clipEnd.time<direct.time,'stops after all six exact turns, before Sune: '+JSON.stringify(clipEnd));
+ assert(await evaluate("document.querySelector('#videoCanvas').dataset.formulaResultTiles.endsWith('RDDDDDFDL')"),'clip actually holds on the new cross in the same puzzle');
+ await sleep(350);
+ assert((await formulaCard()).time===clipEnd.time,'stays on the final turn result');
+ await clickTrusted('#vtSpeed');
+ await setChapter(jumps[0][0]);
+ console.log('Formula replay: real six-turn cross settles and holds before Sune, with original video still available.');
+
 
  await clickTrusted('#vtPracticeToggle');
  await until(()=>practicePhase('wait'),30000);

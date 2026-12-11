@@ -51,6 +51,18 @@ console.log('Formula jump: exact start with narration, repeated chunks and no un
 }
 console.log('Automatic formula stop follows exact entries once, including repeat occurrences');
 {
+ const part={code:'sune',first:6,end:13};
+ const g={kind:'guide',key:'study-sune',index:6,start:4.217,studyPart:part};
+ const single={kind:'move',index:6,start:9,studyPart:part};
+ const end={kind:'move',index:12,start:33.5,end:37.183,turnStart:1.44,turnDuration:.76,studyPart:part};
+ const later={kind:'guide',start:37.183};
+ const a=videoFormulaClipWindow({scenes:[g,single,end,later]},part);
+ assert(a.start===g.start&&a.end>35.7&&a.end<later.start,'starts at exact spoken guide and stops after the last actual turn, before the following scene');
+ assert(videoFormulaClipWindow({scenes:[single,end,later]},part).start===single.start,'repeat without new recording starts at first move');
+ assert(!videoFormulaClipWindow({scenes:[g,single,later]},part)&&!videoFormulaClipWindow({scenes:[]},{first:0}),'reject missing last move or no recognized formula');
+}
+console.log('Formula clip: correct first scene and stable final state before next chapter');
+{
  assert(!paintMissingTarget(6,'?','F')&&!paintMissingTarget(3,'?','F'),'not used for invalid drafts');
  for(const n of [2,3,4,5]){
   const count=n*n,full=[...FACES].map(f=>f.repeat(count)).join('');
