@@ -1386,6 +1386,20 @@ try{
  assert(await evaluate("document.querySelector('#vtVoiceRetry').hidden&&!document.querySelector('#vtExport').disabled&&Math.abs(+document.querySelector('#vtSeek').value-+document.querySelector('#vtSeek').max)<.000001&&document.querySelector('#vtStep').textContent==="+JSON.stringify(silentMove)+"&&document.querySelector('#vtToggle').textContent.includes('Phát')"),'retry restores audible export and remains paused on the same final cube');
  assert(mp3Responses.some(r=>r.status===200&&r.mimeType==='audio/mpeg'),'retry downloaded real voice, not a mock');
  console.log('Voice retry: real MP3 recovered after a simulated network failure, same paused end frame and audio export enabled.');
+ const fallbackUrl=new URL(target.href);fallbackUrl.searchParams.set('captureUnavailableQA','yes');fallbackUrl.hash='video-lessons';
+ await send('Page.navigate',{url:fallbackUrl.href});
+ await until(()=>evaluate("!!document.querySelector('[data-error-id=white-check-a]')"));
+ await evaluate("Object.defineProperty(window,'MediaRecorder',{value:undefined,configurable:true})");
+ await clickTrusted('[data-error-id=white-check-a]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"),30000);
+ assert(await evaluate("document.querySelector('#vtDownloadFallback').hidden"),'no redundant fallback while a learner is still playing');
+ await evaluate("(()=>{const s=document.querySelector('#vtSeek');s.value=+s.max-.12;s.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await until(()=>evaluate("!document.querySelector('#vtDownloadFallback').hidden"));
+ assert(await evaluate("!document.querySelector('#vtDownloadFallbackButton').hidden&&document.querySelector('#vtDownloadFallbackHint').textContent.includes('xuất lại video có tiếng')&&document.querySelector('#vtDownloadBar').hidden"),'when no MediaRecorder exists, completion offers export rather than promising a nonexistent download');
+ await clickTrusted('#vtDownloadFallbackButton');
+ await until(()=>evaluate("document.querySelector('#vtDownload')?.href.startsWith('blob:')&&!document.querySelector('#vtDownload').hidden"),120000);
+ assert(await evaluate("document.querySelector('#vtDownloadFallback').hidden&&document.querySelector('#vtDownload').download.includes('-gon-')"),'real WebCodecs output replaces the fallback with the ordinary download');
+ console.log('No-recording fallback: end card exported a real compact video without MediaRecorder.');
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}
