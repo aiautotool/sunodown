@@ -1199,9 +1199,10 @@ try{
  const savedColors='UUUUUUUUURRRRRRRLFFFFFFFLDDDBBDDDLFDLLLLLLDRBBBBBBBRDF';
  const otherColors='UUUUUUUUURRRRRRRFRFFFFFFFLFDDDDDDDDDLLLLLLLRLBBBBBBBBB';
  const markKey='rubic-own-video-study-v1',draftKey='rubic-manual-colors-v1-3';
- const studyUrl=new URL(target.href);studyUrl.searchParams.set('ownStudyQA','1');studyUrl.hash='scan';
+ const studyUrl=new URL(target.href);studyUrl.hash='scan';let studyVisit=0;
  const editDraft=async colors=>{
   await evaluate("localStorage.setItem("+JSON.stringify(draftKey)+",JSON.stringify({colors:"+JSON.stringify(colors)+",face:'F'}))");
+  studyUrl.searchParams.set('ownStudyQA',String(++studyVisit));
   await send('Page.navigate',{url:studyUrl.href});
   await until(()=>evaluate("!!document.querySelector('[data-paint=teach]:not(:disabled)')"));
  };
