@@ -738,8 +738,10 @@ try{
 
  if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
  await resultSeek(fishCard.time);
+ await viewport(320,568);
  const hintState=()=>evaluate("(()=>{const b=document.querySelector('#vtFormulaHint'),t=document.querySelector('#vtFormulaHintText');return {on:b.getAttribute('aria-pressed')==='true',show:!t.hidden,words:t.textContent,step:document.querySelector('#vtStep').textContent,pos:+document.querySelector('#vtSeek').value,h:b.getBoundingClientRect().height,audio:window.rubicHintAudio.at(-1)}})()");
  const preHint=await hintState();
+ assert(await evaluate("(()=>{const s=document.querySelector('.vt-stage'),c=document.querySelector('.vt-controls'),card=document.querySelector('#vtFormulaLesson');return s.getBoundingClientRect().bottom<=c.getBoundingClientRect().top&&getComputedStyle(s).overflowY==='auto'&&s.contains(card)&&s.scrollHeight>s.clientHeight})()"),'short player keeps the tall formula card in a separate scroll area, clear of controls');
  await evaluate("window.rubicHintAudio.length=0");
  await clickTrusted('#vtFormulaHint');
  await until(async()=>(await hintState()).audio?.argc===0);
@@ -770,6 +772,7 @@ try{
  assert(achievedFormulaQuiz.label==='Đúng 7/7 nhịp'&&!achievedFormulaQuiz.visibleChoices&&achievedFormulaQuiz.time===quizStart.time&&achievedFormulaQuiz.step===quizStart.step,'seven-turn recall is validated without touching the video cursor');
  await clickTrusted('#vtFormulaQuizToggle');
  assert(!(await formulaQuizState()).show&&(await formulaCard()).shown===fishCard.shown,'closing restores the original formula at the same playback point');
+ await viewport(390,600);
  await clickTrusted('#vtFormulaRecall');
  let hiddenFormula=await formulaCard();
  assert(!hiddenFormula.shown&&!hiddenFormula.strip&&hiddenFormula.step===fishCard.step&&hiddenFormula.reason===fishCard.reason,'recall hides both written sequences and keeps the real clue and position');
