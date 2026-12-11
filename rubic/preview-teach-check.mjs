@@ -1139,6 +1139,20 @@ try{
  await until(()=>evaluate("document.querySelector('#videoCanvas')?.dataset.pllTPairs==='0,2|1,7'"));
  assert(await evaluate("document.querySelector('#videoCanvas').dataset.pllRows==='RBL,FRR,BFB,LLF'&&!document.querySelector('#vtPllTCue').hidden&&document.querySelector('#vtPllStatus').textContent.includes('hai góc kề mặt trước')"),'T guide highlights one pair of actual corners and one pair of actual edges');
  assert(mp3Responses.some(x=>x.status===200&&x.url.includes('study-pll-t.mp3')),'actual spoken T guide loads');
+ if(await evaluate("matchMedia('(max-width:759px) and (orientation:portrait)').matches&&CSS.supports('width','1cqw')")){
+  if(await evaluate("!document.querySelector('#vtCaptionPanel').hidden"))await clickTrusted('#vtCaptionToggle');
+  if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
+  const zoomState=()=>evaluate("(()=>{const q=s=>document.querySelector(s),c=q('#videoCanvas');return {style:getComputedStyle(c).position,width:c.getBoundingClientRect().width,source:[c.width,c.height].join('x'),time:q('#vtSeek').value,step:q('#vtStep').textContent,cc:!q('#vtCaptionPanel').hidden,leg:!q('#vtPllTCue').hidden,capture:q('#vtCaptureStatus').textContent};})()");
+  const small=await zoomState();
+  await clickTrusted('#vtCloseUp');
+  const large=await zoomState();
+  assert(large.style==='absolute'&&large.width>small.width*1.45&&large.source==='720x1280'&&large.time===small.time&&large.step===small.step&&large.capture===small.capture&&large.cc&&large.leg,'mobile close-up enlarges exactly the same frame and shows readable captions, without changing capture');
+  await clickTrusted('#vtCaptionToggle');
+  assert(!(await zoomState()).cc,'captions are independently optional in close-up');
+  await clickTrusted('#vtCloseUp');
+  const back=await zoomState();
+  assert(back.style===small.style&&back.time===small.time&&!back.cc&&back.leg,'full view returns to the same lesson time and original caption setting');
+ }
  await evaluate("(()=>{const e=document.querySelector('#vtSeek');e.value=Number(e.max)-.3;e.dispatchEvent(new Event('input',{bubbles:true}))})()");
  await until(()=>evaluate("document.querySelector('#videoCanvas')?.dataset.pllMatches==='4/4'"));
  assert(await evaluate("!document.querySelector('#videoCanvas').dataset.pllTPairs&&document.querySelector('#vtPllTCue').hidden&&document.querySelector('#vtStep').textContent==='Bước 14/14'"),'the last exact move clears both pairs and marks all four sides correct');
