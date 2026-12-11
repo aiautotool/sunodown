@@ -25,7 +25,7 @@ jobs:
       - name: Require successful exact 3D preview before production
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: cd1a2f53b70b24c1b90ca244db4c9a7a8ab58d5a
+          CANDIDATE: 10ce1fd3f7ba04eb4fb8c6c1992902d5db5d6e48
         run: |
           set -euo pipefail
           git diff --exit-code "$CANDIDATE" HEAD -- rubic
@@ -46,7 +46,7 @@ jobs:
       - name: Confirm production still runs the expected prior release
         run: |
           curl --retry 3 --retry-all-errors --max-time 12 -fsS -H 'Cache-Control: no-cache' "https://rubic.aiautotool.com/?preflight=$GITHUB_SHA" -o /tmp/rubic-prior.html
-          grep -Eq '<meta name="rubic-release" content="(ab9b8e9dbb10c86dbd822a756084aff6e5f940f6|'${GITHUB_SHA}')">' /tmp/rubic-prior.html
+          grep -Eq '<meta name="rubic-release" content="(adf079e571792d347201335a0e8d169a5190b1de|'${GITHUB_SHA}')">' /tmp/rubic-prior.html
       - name: Check solver and assemble release assets
         run: |
           node rubic/check.mjs
@@ -70,6 +70,7 @@ jobs:
                grep -Fq "$GITHUB_SHA" /tmp/rubic-release.html &&
                grep -Fq 'rubic-mesh-continuous-v1' /tmp/rubic-release.html &&
                grep -Fq 'name="rubic-voice-release" content="hai-dang"' /tmp/rubic-release.html &&
+               grep -Eq 'name="rubic-voice-fingerprint" content="[0-9a-f]{64}"' /tmp/rubic-release.html &&
                curl --max-time 15 -fsS "$u/$dir/manifest.json?v=$GITHUB_SHA" -o /tmp/rubic-release-manifest.json &&
                cmp -s /tmp/rubic-release-manifest.json "rubic/public/$dir/manifest.json" &&
                curl --max-time 15 -fsS "$u/$dir/move-R-prime-flow.mp3?v=$GITHUB_SHA" -o /tmp/rubic-release.mp3 &&
