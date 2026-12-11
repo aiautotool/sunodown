@@ -1315,6 +1315,13 @@ console.log('Narration queue: eight slots, a slow clip never blocks queued clips
  assert(videoSearchMatch('dau cong vang',tokens)&&!videoSearchMatch('dau cong trang',tokens),'all words must refer to the same lesson');
  assert(videoSearchMatch('Ua',videoSearchTokens('Hoán vị Ua · Ba cạnh'))&&!videoSearchMatch('Ua',videoSearchTokens('Qua trái hoặc Ub')),'short formula labels match a complete token, not a word suffix');
  assert(videoSearchMatch('Anti-Sun',videoSearchTokens('Cá vàng đối xứng · Anti-Sune')),'prefix for longer names and hyphen-insensitive notation');
+ const form=videoSearchNotation(" ( F L D L′ ) D’ F' ");
+ assert(same(form,["F","L","D","L'","D'","F'"]),'accept grouped notation and common prime characters');
+ assert(videoSearchNotation('Ua')===null&&videoSearchNotation('Anti-Sun')===null&&videoSearchNotation('dau cong vang')===null,'named searches unchanged');
+ assert(videoSearchMoveMatch(form,videoClassicSnapshot('yellow-cross-line').moves),'matches actual played sequence');
+ assert(!videoSearchMoveMatch(videoSearchNotation("F L D L D' F'"),videoClassicSnapshot('yellow-cross-line').moves),'plain and prime are distinct');
+ assert(!videoSearchMoveMatch(videoSearchNotation("F D L'"),videoClassicSnapshot('yellow-cross-line').moves),'moves must be adjacent and ordered');
+ assert(!videoSearchMoveMatch(videoSearchNotation("F2 L"),videoClassicSnapshot('yellow-cross-line').moves),'quarter and half turns are distinct');
 }
 {
  const prev={total:10,scenes:[

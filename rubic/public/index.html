@@ -2961,6 +2961,15 @@ function videoSearchMatch(query,words){
  const tokens=videoSearchTokens(query);
  return tokens.every(q=>words.some(w=>q.length<=2?w===q:w.startsWith(q)));
 }
+// Match the moves the lesson plays, never the scramble used to build its sample.
+function videoSearchNotation(value){
+ const normalized=String(value||'').trim().toUpperCase().replace(/[’′]/g,"'").replace(/[()]/g,' ');
+ const tokens=normalized.trim().split(/\s+/);
+ return (tokens.length>1||/['2]/.test(normalized))&&tokens.every(m=>/^[URFDLB](?:2|')?$/.test(m))?tokens:null;
+}
+function videoSearchMoveMatch(needle,moves){
+ return moves.some((_,i)=>needle.every((move,j)=>moves[i+j]===move));
+}
 const $=s=>document.querySelector(s), app=$('#app'), nav=$('#nav');let cube=solved(),draft=toFacelets(cube),low=[],selected='U',solution=[],cursor=0,initial=cube,busy=false,worker=null,run=0,playing=false,view=[-24,-34],stream=null,timer=null,scans=[],last=null,stable=0,auto=true,scanEpoch=0,lessonIndex=0,quiz=false,quizPos=0,practice=[],lessonStart=solved();let progress={};try{progress=JSON.parse(localStorage.getItem('rubic-progress')||'{}')}catch{}
 let soundPrefs=audioPrefs(null);try{soundPrefs=audioPrefs(JSON.parse(localStorage.getItem('rubic-sound-v2')||'null'))}catch{}
 let soundCtx=null,soundMaster=null,soundMusic=null,soundFx=null,soundTimer=null,soundNext=0,soundBar=0,soundEvent=0,soundEvents=questMusicEvents(0),soundUnlocked=false,soundDucked=false,soundPaused=false;
@@ -3353,9 +3362,9 @@ const VIDEO_SHORT_LIMIT=4,videoSampleCounts=new Map();
 function videoSampleMoves(id,error=false){
  if(!videoSampleCounts.has(id)){
   const snapshot=error?(id===VIDEO_YELLOW_L_ID?videoYellowOrientationSnapshot():videoErrorSnapshot(id)):videoClassicSnapshot(id);
-  videoSampleCounts.set(id,snapshot.moves.length);
+  videoSampleCounts.set(id,snapshot.moves);
  }
- return videoSampleCounts.get(id);
+ return videoSampleCounts.get(id).length;
 }
 function videoLibraryLengthPanel(total,short,saved){
  return '<section class="video-length-filter" aria-label="Lọc bài học"><div class="video-length-buttons"><button type="button" aria-pressed="'+(!videoShortOnly&&!videoSavedOnly)+'" data-vt="library-length" data-show-short="false">Tất cả bài</button><button type="button" aria-pressed="'+videoShortOnly+'" data-vt="library-length" data-show-short="true">Bài ngắn · ≤ '+VIDEO_SHORT_LIMIT+' nước</button><button type="button" id="videoSavedFilter" aria-pressed="'+videoSavedOnly+'" data-vt="library-saved">Đã lưu · '+saved+'</button></div><p id="videoLengthCount" role="status">'+(videoSavedOnly?'Có '+saved+' bài lưu trên trình duyệt này.':(videoShortOnly?'Hiện '+short+' / '+total+' bài.':'Có '+total+' bài.')+' Số nước không tính thời gian nghe hướng dẫn.')+'</p></section>';
@@ -3368,17 +3377,18 @@ function setVideoLibraryLength(short){
 }
 
 function videoLibrarySearchPanel(){
- return '<section class="video-search" aria-label="Tìm bài video"><label for="videoLessonSearch">Tìm bài hoặc công thức</label><div class="video-search-row"><input type="search" id="videoLessonSearch" maxlength="60" autocomplete="off" enterkeyhint="search" placeholder="Sune, Ua, dấu cộng…" value="'+esc(videoSearchQuery)+'"><button type="button" data-vt="library-clear" hidden>Xóa</button></div><p id="videoSearchCount" class="video-search-count" role="status" hidden></p></section>';
+ return '<section class="video-search" aria-label="Tìm bài video"><label for="videoLessonSearch">Tìm bài hoặc công thức</label><div class="video-search-row"><input type="search" id="videoLessonSearch" maxlength="60" autocomplete="off" enterkeyhint="search" placeholder="Sune, Ua, F L D L′ D′ F′…" value="'+esc(videoSearchQuery)+'"><button type="button" data-vt="library-clear" hidden>Xóa</button></div><p id="videoSearchCount" class="video-search-count" role="status" hidden></p></section>';
 }
 function videoLibrarySearchUI(){
  const board=$('.video-library');if(!board)return;
- const searching=videoSearchTokens(videoSearchQuery).length>0;
+ const notation=videoSearchNotation(videoSearchQuery),searching=!!notation||videoSearchTokens(videoSearchQuery).length>0;
  let count=0;
  for(const group of board.querySelectorAll('[data-video-search-group]')){
   let shown=0;
   for(const tile of group.querySelectorAll('[data-video-search-item]')){
    const words=tile.dataset.videoSearchItem.split(' ');
-   const hide=searching&&!videoSearchMatch(videoSearchQuery,words);
+   const id=tile.dataset.classicId||tile.dataset.errorId;
+   const hide=searching&&!(notation?videoSearchMoveMatch(notation,videoSampleCounts.get(id)||[]):videoSearchMatch(videoSearchQuery,words));
    tile.hidden=hide;const row=tile.closest('.video-lesson-row');if(row)row.hidden=hide;if(!hide)shown++;
   }
   group.hidden=searching&&shown===0;count+=shown;

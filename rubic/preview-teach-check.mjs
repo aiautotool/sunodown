@@ -118,6 +118,10 @@ try{
  console.log('Video library lengths: '+JSON.stringify(allLengths.map(x=>x.slice(0,2)))+'; exact short filter, accessible state and curriculum order verified');
  const searchIds=()=>evaluate("[...document.querySelectorAll('[data-video-search-item]:not([hidden])')].map(q=>q.dataset.classicId||q.dataset.errorId)");
  const searchFor=async text=>evaluate("(()=>{const el=document.querySelector('#videoLessonSearch');el.focus();el.value="+JSON.stringify(text)+";el.dispatchEvent(new Event('input',{bubbles:true}));})()");
+ await searchFor("L D L′ D L D2 L′");
+ assert(String(await searchIds())==='fish','exact seven-move Sune search follows the played solution, not its scramble');
+ await searchFor("L D L D L D2 L′");
+ assert((await searchIds()).length===0,'incorrect prime does not silently find the Sune lesson');
  await searchFor('dau cong vang');
  assert(JSON.stringify(await searchIds())===JSON.stringify(['yellow-cross-dot','yellow-cross-el','yellow-cross-line']),'accentless stage query finds all three exact cross lessons');
  await searchFor('Ua');
