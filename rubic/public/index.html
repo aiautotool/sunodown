@@ -5036,7 +5036,6 @@ async function vtBuildMusic(){
  vtMusicBuffer=await ctx.startRendering();
 }
 
-let vtVoiceManifest=null;
 async function vtLoadAudio(epoch){
  vtLoading=true;vtMessage='Đang chuẩn bị giọng MC…';vtUI();
  try{
@@ -5048,7 +5047,7 @@ async function vtLoadAudio(epoch){
   const release=document.querySelector('meta[name=rubic-release]')?.content||'v4';
   const bank='./voice-bank/'+VIDEO_VOICE_BANK_VERSION+'/', suffix='?v='+encodeURIComponent(release), manifestUrl=bank+'manifest.json'+suffix;
   const live=()=>epoch===vtEpoch&&!!vt;
-  const manifest=vtVoiceManifest?.url===manifestUrl?vtVoiceManifest.data:await fetch(manifestUrl,{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('Voice bank not published');return r.json()});
+  const manifest=await fetch(manifestUrl,{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('Voice bank not published');return r.json()});
   if(!live())return;
   const releasedVoice=location.origin==='https://rubic.aiautotool.com'&&document.querySelector('meta[name=rubic-voice-release]')?.content==='hai-dang';
   const matchingAudio=manifest.voice==='Hải Đăng'&&keys.every(k=>/^[0-9a-f]{64}$/.test(manifest.clips?.[k]?.audio_sha256||''));
@@ -5056,7 +5055,6 @@ async function vtLoadAudio(epoch){
     (releasedVoice&&/^[0-9a-f]{40}$/.test(release)&&manifest.release===release&&manifest.preview!==true&&matchingAudio)||
     (manifest.approved===true&&keys.every(k=>manifest.clips?.[k]?.approved===true));
   if(manifest.version!==VIDEO_VOICE_BANK_VERSION||!accepted)throw Error('Voice bank not reviewed');
-  vtVoiceManifest={url:manifestUrl,data:manifest};
   await videoVoiceQueue(keys.filter(key=>!vtBuffers.has(key)),8,live,async key=>{
    const r=await fetch(bank+key+'.mp3'+suffix,{signal:AbortSignal.timeout(15000)});
    if(!r.ok)throw Error('Thiếu audio MC');
