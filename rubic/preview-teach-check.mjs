@@ -409,6 +409,12 @@ try{
  assert(mp3Responses.some(x=>x.status===200&&x.mimeType==='audio/mpeg'&&/teach-white-cross-done\.mp3/.test(x.url)),'live source downloads real new white-cross audio');
  assert(beforePractice.step.startsWith('Bước 0/')&&beforePractice.phase==='prepare'&&/^[URFDLB]$/.test(beforePractice.layer)&&beforePractice.label.startsWith('Nước 1/'),'practice stops before the real highlighted first move');
  assert(await evaluate("!document.querySelector('#vtCaptureStatus').textContent&&document.querySelector('.vt-screen').getBoundingClientRect().height>=245&&getComputedStyle(document.querySelector('#videoCanvas')).objectFit==='cover'"),'practice stops automatic recording and enlarges the cube on the phone');
+ assert(await evaluate("!document.querySelector('#vtFaceTip').hidden&&!document.querySelector('#vtFaceTip').open"),'face-on aid does not open on its own');
+ await clickTrusted('#vtFaceTip summary');
+ const faceAid=await evaluate("(()=>{const e=document.querySelector('#vtFaceTip');return {open:e.open,face:e.dataset.face,tiles:e.dataset.tiles,angle:e.dataset.angle,paths:e.querySelectorAll('path').length,text:e.querySelector('.vt-face-tip-body').textContent}})()");
+ assert(faceAid.open&&faceAid.face===beforePractice.layer&&/^[URFDLB]{9}$/.test(faceAid.tiles)&&faceAid.paths===2&&faceAid.text.includes('Bên phải: tâm'),'face-on diagram and current move agree: '+JSON.stringify(faceAid));
+ assert(await evaluate("document.querySelector('#vtSeek').value")===beforePractice.time,'opening the diagram never turns the cube');
+ await clickTrusted('#vtFaceTip summary');
  await clickTrusted('#vtPracticeMore');
  assert(await evaluate("document.querySelector('#vtExport').getBoundingClientRect().height>0&&document.querySelector('#vtExport').disabled===false"),'full video export remains available under video options');
  await clickTrusted('#vtPracticeMore');
@@ -416,6 +422,7 @@ try{
  assert(await evaluate("document.querySelector('#vtSeek').value")===beforePractice.time,'no movement while the learner turns a real cube');
  await clickTrusted('#vtPracticeAction');
  await until(()=>practicePhase('compare'),5000);
+ assert(await evaluate("document.querySelector('#vtFaceTip').hidden&&!document.querySelector('#vtFaceTip').open"),'diagram is hidden after showing the move');
  const afterPractice=await evaluate("(()=>({step:document.querySelector('#vtStep').textContent,time:document.querySelector('#vtSeek').value,label:document.querySelector('#vtPracticeLabel').textContent}))()");
  assert(afterPractice.step.startsWith('Bước 1/')&&+afterPractice.time>+beforePractice.time&&afterPractice.label===beforePractice.label,'one turn completes and freezes on its result');
  const compareFrame=()=>evaluate(`(()=>{

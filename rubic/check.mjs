@@ -45,6 +45,18 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 }
 console.log('Formula jump: exact start with narration, repeated chunks and no unlabeled turns');
 {
+ const cube=toFacelets(apply(solved(),['R','U','F2','L']));
+ for(const f of FACES)for(const end of ['',"'","2"]){
+  const m=f+end,d=videoPracticeFaceGuide({m,before:cube});
+  const at=k=>FACES.indexOf(k)*9;
+  assert(d.face===f&&d.tiles===cube.slice(at(f),at(f)+9)&&d.above===cube[at(GUIDED_TOP[f])+4]&&d.right===cube[at(GUIDED_RIGHT[f])+4],'face diagram shows exact current stickers and centers '+m);
+  const [,y]=d.inset.at(-1);
+  assert(end==='2'?d.angle===180&&d.inset.at(-1)[0]<0:end==="'"?d.angle===-90&&y<0:d.angle===90&&y>0,'clockwise in face-on coordinates for '+m);
+ }
+ assert(!videoPracticeFaceGuide({m:'Rw',before:cube})&&!videoPracticeFaceGuide({m:'U',before:'?'})&&!videoPracticeFaceGuide(null),'only a real 3×3 outer layer has this diagram');
+}
+console.log('Face-on practice diagram: 18 exact directions, real facelets and adjacent centers');
+{
  const start='UUUUUUUUURRRRRRRLFFFFFFFLDDDBBDDDLFDLLLLLLDRBBBBBBBRDF',now=1700000000000;
  const r={v:1,start,at:now,step:6,story:2,clip:'move-L-beat',layout:start};
  assert(videoOwnStudyValue(r,start,now)===r,'same original cube and valid marker');
