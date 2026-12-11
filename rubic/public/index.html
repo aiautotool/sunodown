@@ -112,7 +112,7 @@
 @media(max-height:650px){.rhythm-drill canvas{width:min(100%,184px)}.rhythm-drill h1{margin-bottom:6px}.rhythm-drill .panel{padding:10px}}.turn-drill .panel{max-width:530px}.turn-drill .turn-reference{display:grid;justify-items:center;gap:7px;margin:12px 0}.turn-reference span{font-size:.82rem;color:#bbcbdc}.turn-reference span:before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:3px;background:var(--reference);margin-right:6px}.turn-diagram{width:132px;height:132px;display:block}.turn-diagram g{transform-origin:60px 60px;transition:transform .62s cubic-bezier(.25,.7,.33,1)}.turn-choices{display:grid;gap:7px}.turn-choices button{text-align:left;min-height:42px}.turn-choices button b{display:inline-block;min-width:1.4em;color:var(--cyan)}.turn-feedback{min-height:2.7em;margin:.7em 0}.turn-drill .row{gap:10px;flex-wrap:wrap}.turn-drill [data-result="correct"] .turn-feedback{color:#66e1b2}.turn-drill [data-result="retry"] .turn-feedback{color:#ffe09b}
 @media(prefers-reduced-motion:reduce){.turn-diagram g{transition:none}}
 
-.video-search{display:grid;gap:5px;margin:9px 0 6px}.video-search label{font-weight:650}.video-search .video-search-row{display:flex;gap:7px}.video-search input{flex:1;min-width:0;min-height:44px;padding:8px 10px;border:1px solid #355368;background:#101d2a;color:inherit;border-radius:10px;font:inherit}.video-search button{min-height:44px}.video-search-count{margin:4px 0;font-size:.82rem}.video-search-empty{padding:10px 12px;background:#152633;border-radius:10px}.video-library [data-video-search-item][hidden],.video-library [data-video-search-group][hidden],.video-library [data-video-search-aside][hidden],.video-library [data-video-search-empty][hidden],.video-search [hidden]{display:none!important}.video-length-filter{border:1px solid #294052;border-radius:15px;padding:10px 11px;background:#101d2a}.video-length-buttons{display:flex;gap:7px;flex-wrap:wrap}.video-length-buttons button{flex:1;min-width:min(120px,100%);min-height:44px;padding:7px 9px}.video-length-buttons button[aria-pressed="true"]{border-color:#43d9dd;background:#14333e;color:#8ef1ed}.video-length-filter p{margin:7px 0 0;font-size:.79rem}.video-lesson-tile .video-lesson-length{color:#97e5e0;font-weight:650}
+.video-lesson-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:5px;align-items:stretch;min-width:0}.video-lesson-row>.video-lesson-tile{width:100%;min-width:0}.video-lesson-row .video-lesson-play{display:none}.video-save-button{min-width:44px;min-height:44px;padding:0;color:#c6d8ea;border:1px solid #304a5e;border-radius:12px;background:#122337;font-size:1.4rem}.video-save-button[aria-pressed="true"]{color:#ffd772;border-color:#a48031;background:#352c20}.video-save-button:focus-visible{outline:2px solid #49dfdf;outline-offset:-3px}.video-library .video-lesson-row[hidden]{display:none!important}.video-search{display:grid;gap:5px;margin:9px 0 6px}.video-search label{font-weight:650}.video-search .video-search-row{display:flex;gap:7px}.video-search input{flex:1;min-width:0;min-height:44px;padding:8px 10px;border:1px solid #355368;background:#101d2a;color:inherit;border-radius:10px;font:inherit}.video-search button{min-height:44px}.video-search-count{margin:4px 0;font-size:.82rem}.video-search-empty{padding:10px 12px;background:#152633;border-radius:10px}.video-library [data-video-search-item][hidden],.video-library [data-video-search-group][hidden],.video-library [data-video-search-aside][hidden],.video-library [data-video-search-empty][hidden],.video-search [hidden]{display:none!important}.video-length-filter{border:1px solid #294052;border-radius:15px;padding:10px 11px;background:#101d2a}.video-length-buttons{display:flex;gap:7px;flex-wrap:wrap}.video-length-buttons button{flex:1;min-width:min(96px,100%);min-height:44px;padding:7px 9px}.video-length-buttons button[aria-pressed="true"]{border-color:#43d9dd;background:#14333e;color:#8ef1ed}.video-length-filter p{margin:7px 0 0;font-size:.79rem}.video-lesson-tile .video-lesson-length{color:#97e5e0;font-weight:650}
 
 .vt-stage{min-height:0;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto auto}
 .vt-download-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:min(100%,620px);margin:5px auto 0;padding:3px 4px 3px 10px;border:1px solid #38645f;border-radius:12px;background:#132e34}.vt-download-bar[hidden]{display:none}
@@ -3319,7 +3319,36 @@ function turnDrillHandle(b){
 }
 
 
-let videoShortOnly=false,videoSearchQuery='';
+let videoShortOnly=false,videoSavedOnly=false,videoSearchQuery='';
+const VIDEO_SAVED_LESSONS_KEY='rubic-saved-video-lessons-v1';
+function videoSavedLessons(){
+ try{
+  const raw=JSON.parse(localStorage.getItem(VIDEO_SAVED_LESSONS_KEY)||'[]');
+  if(Array.isArray(raw))return new Set(raw.filter(id=>typeof id==='string'&&videoSharedCard(id)));
+ }catch{}
+ return new Set();
+}
+function videoLibrarySaveButton(id,title,saved){
+ return '<button type="button" class="video-save-button" data-vt="library-save" data-save-lesson="'+esc(id)+'" aria-label="'+esc('Lưu bài '+title)+'" title="Lưu bài để luyện lại" aria-pressed="'+saved+'">'+(saved?'★':'☆')+'</button>';
+}
+function videoLibraryToggleSave(button){
+ const id=button.dataset.saveLesson,entry=videoSharedCard(id);if(!entry)return;
+ const saved=videoSavedLessons(),marked=!saved.has(id);
+ if(marked)saved.add(id);else saved.delete(id);
+ try{localStorage.setItem(VIDEO_SAVED_LESSONS_KEY,JSON.stringify([...saved]));}
+ catch{toast('Chưa lưu được bài trên trình duyệt này.');return;}
+ if(videoSavedOnly){const y=window.scrollY;render();window.scrollTo(0,y);$('#videoSavedFilter')?.focus({preventScroll:true});}
+ else{
+  button.setAttribute('aria-pressed',String(marked));button.textContent=marked?'★':'☆';
+  const tab=$('#videoSavedFilter');if(tab)tab.textContent='Đã lưu · '+saved.size;
+ }
+ toast(marked?'Đã lưu bài trên trình duyệt này.':'Đã bỏ lưu bài.');
+}
+function setVideoLibrarySaved(){
+ if(current!=='video-lessons'||videoSavedOnly)return;
+ videoSavedOnly=true;videoShortOnly=false;const y=window.scrollY;
+ render();window.scrollTo(0,y);$('#videoSavedFilter')?.focus({preventScroll:true});
+}
 const VIDEO_SHORT_LIMIT=4,videoSampleCounts=new Map();
 function videoSampleMoves(id,error=false){
  if(!videoSampleCounts.has(id)){
@@ -3328,12 +3357,12 @@ function videoSampleMoves(id,error=false){
  }
  return videoSampleCounts.get(id);
 }
-function videoLibraryLengthPanel(total,short){
- return '<section class="video-length-filter" aria-label="Chọn độ dài bài học"><div class="video-length-buttons"><button type="button" aria-pressed="'+!videoShortOnly+'" data-vt="library-length" data-show-short="false">Tất cả bài</button><button type="button" aria-pressed="'+videoShortOnly+'" data-vt="library-length" data-show-short="true">Bài ngắn · ≤ '+VIDEO_SHORT_LIMIT+' nước</button></div><p id="videoLengthCount" role="status">'+(videoShortOnly?'Hiện '+short+' / '+total+' bài.':'Có '+total+' bài.')+' Số nước không tính thời gian nghe hướng dẫn.</p></section>';
+function videoLibraryLengthPanel(total,short,saved){
+ return '<section class="video-length-filter" aria-label="Lọc bài học"><div class="video-length-buttons"><button type="button" aria-pressed="'+(!videoShortOnly&&!videoSavedOnly)+'" data-vt="library-length" data-show-short="false">Tất cả bài</button><button type="button" aria-pressed="'+videoShortOnly+'" data-vt="library-length" data-show-short="true">Bài ngắn · ≤ '+VIDEO_SHORT_LIMIT+' nước</button><button type="button" id="videoSavedFilter" aria-pressed="'+videoSavedOnly+'" data-vt="library-saved">Đã lưu · '+saved+'</button></div><p id="videoLengthCount" role="status">'+(videoSavedOnly?'Có '+saved+' bài lưu trên trình duyệt này.':(videoShortOnly?'Hiện '+short+' / '+total+' bài.':'Có '+total+' bài.')+' Số nước không tính thời gian nghe hướng dẫn.')+'</p></section>';
 }
 function setVideoLibraryLength(short){
- if(current!=='video-lessons'||videoShortOnly===short)return;
- videoShortOnly=short;const y=window.scrollY;
+ if(current!=='video-lessons'||videoShortOnly===short&&!videoSavedOnly)return;
+ videoShortOnly=short;videoSavedOnly=false;const y=window.scrollY;
  render();window.scrollTo(0,y);
  $('.video-length-buttons [data-show-short="'+short+'"]')?.focus({preventScroll:true});
 }
@@ -3350,14 +3379,14 @@ function videoLibrarySearchUI(){
   for(const tile of group.querySelectorAll('[data-video-search-item]')){
    const words=tile.dataset.videoSearchItem.split(' ');
    const hide=searching&&!videoSearchMatch(videoSearchQuery,words);
-   tile.hidden=hide;if(!hide)shown++;
+   tile.hidden=hide;const row=tile.closest('.video-lesson-row');if(row)row.hidden=hide;if(!hide)shown++;
   }
   group.hidden=searching&&shown===0;count+=shown;
  }
- board.querySelectorAll('[data-video-search-aside]').forEach(el=>{el.hidden=searching});
+ board.querySelectorAll('[data-video-search-aside]').forEach(el=>{el.hidden=searching||videoSavedOnly});
  const result=$('#videoSearchCount'),empty=board.querySelector('[data-video-search-empty]');
- result.hidden=!searching;result.textContent=searching?'Tìm thấy '+count+' bài'+(videoShortOnly?' trong Bài ngắn.':'.'):'';
- empty.hidden=!searching||count!==0;
+ result.hidden=!searching;result.textContent=searching?'Tìm thấy '+count+' bài'+(videoShortOnly?' trong Bài ngắn.':videoSavedOnly?' trong Đã lưu.':'.'):'';
+ empty.hidden=!searching||count!==0||!!$('#videoSavedEmpty');
  const clear=board.querySelector('[data-vt=library-clear]');clear.hidden=!videoSearchQuery;
 }
 function videoLibrarySearchChange(input){
@@ -3370,20 +3399,23 @@ function videoLibrary(){
  const entry=shared?'<section class="video-library-link" aria-labelledby="videoSharedTitle"><span class="academy-kicker">BÀI HỌC ĐƯỢC CHIA SẺ · 3×3</span><h2 id="videoSharedTitle">'+esc(shared.card[1])+'</h2><p>'+esc(shared.card[2])+'</p><button type="button" class="primary wide" data-vt="'+(shared.error?'error-lesson" data-error-id="':'classic-lesson" data-classic-id="')+esc(shared.card[0])+'">▶ Xem bài này</button>'+(shared.card[0]===VIDEO_RHYTHM_ID?rhythmRecallLink():'')+'</section>':location.hash.startsWith('#video-lessons/')?'<p class="video-library-link" role="status">Không tìm thấy bài này. Bạn vẫn có thể chọn bài khác bên dưới.</p>':'';
  if(fishRecall)requestAnimationFrame(paintFishRecall);
  if(videoSearchQuery)requestAnimationFrame(videoLibrarySearchUI);
- const allErrors=videoErrorCards(),allClassics=videoClassicCards();
+ const allErrors=videoErrorCards(),allClassics=videoClassicCards(),saved=videoSavedLessons();
  const isShort=(card,error=false)=>videoSampleMoves(card[0],error)<=VIDEO_SHORT_LIMIT;
  const short=allErrors.filter(c=>isShort(c,true)).length+allClassics.filter(c=>isShort(c)).length;
- const cards=VIDEO_CLASSICS.map(g=>({...g,cards:g.cards.filter(c=>!videoShortOnly||isShort(c))})).filter(g=>g.cards.length).map(g=>'<section class="video-library-group" data-video-search-group><h2>'+esc(g.section)+'</h2><div class="video-library-grid">'+g.cards.map(([id,title,detail,seq])=>{
+ const show=(c,error=false)=>videoSavedOnly?saved.has(c[0]):!videoShortOnly||isShort(c,error);
+ const cards=VIDEO_CLASSICS.map(g=>({...g,cards:g.cards.filter(c=>show(c))})).filter(g=>g.cards.length).map(g=>'<section class="video-library-group" data-video-search-group><h2>'+esc(g.section)+'</h2><div class="video-library-grid">'+g.cards.map(([id,title,detail,seq])=>{
   const sample=toFacelets(videoClassicCube([id,title,detail,seq])),face=videoNextFace(id);
   const count=videoSampleMoves(id);
-  return '<button class="video-lesson-tile" data-vt="classic-lesson" data-classic-id="'+esc(id)+'" data-video-search-item="'+videoSearchTokens(title+' '+g.section+' '+(id.startsWith('pll-')||id==='last-permutation'?'PLL':id.startsWith('fish')?'OLL':'')).join(' ')+'" data-lesson-moves="'+count+'">'+nxMini(sample,3,face)+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small><small class="video-lesson-length">'+count+' nước xoay</small></span><span class="video-lesson-play" aria-hidden="true">▶</span></button>';
+  return '<div class="video-lesson-row"><button class="video-lesson-tile" data-vt="classic-lesson" data-classic-id="'+esc(id)+'" data-video-search-item="'+videoSearchTokens(title+' '+g.section+' '+(id.startsWith('pll-')||id==='last-permutation'?'PLL':id.startsWith('fish')?'OLL':'')).join(' ')+'" data-lesson-moves="'+count+'">'+nxMini(sample,3,face)+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small><small class="video-lesson-length">'+count+' nước xoay</small></span><span class="video-lesson-play" aria-hidden="true">▶</span></button>'+videoLibrarySaveButton(id,title,saved.has(id))+'</div>';
  }).join('')+'</div></section>').join('');
- const errors='<section class="video-library-group" data-video-search-group><h2>Luyện lỗi thường gặp</h2><div class="video-library-grid">'+allErrors.filter(c=>!videoShortOnly||isShort(c,true)).map(card=>{
+ const errorCards=allErrors.filter(c=>show(c,true));
+ const errors=errorCards.length?'<section class="video-library-group" data-video-search-group><h2>Luyện lỗi thường gặp</h2><div class="video-library-grid">'+errorCards.map(card=>{
   const [id,title,detail]=card,sample=toFacelets(videoErrorCardCube(card));
   const count=videoSampleMoves(id,true);
-  return '<button class="video-lesson-tile" data-vt="error-lesson" data-error-id="'+esc(id)+'" data-video-search-item="'+videoSearchTokens(title+' luyện lỗi thường gặp').join(' ')+'" data-lesson-moves="'+count+'">'+nxMini(sample,3,id===VIDEO_YELLOW_L_ID?'D':'U')+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small><small class="video-lesson-length">'+count+' nước xoay</small></span><span class="video-lesson-play" aria-hidden="true">▶</span></button>';
- }).join('')+'</div></section>';
- return '<section class="academy-page video-library"><button class="video-library-back" data-action="home">‹ Trang chủ</button><div class="academy-welcome"><div><span class="academy-kicker">'+allClassics.length+' BÀI CỔ ĐIỂN · LUYỆN LỖI</span><h1>Học giải theo video</h1></div><span class="academy-mark">3×3</span></div><p class="academy-intro">Chọn mẫu để nghe công thức và xem khối mẫu xoay. Không cần quét hoặc nhập màu.</p>'+videoStudyPanel()+entry+videoLibrarySearchPanel()+'<div data-video-search-aside><section class="fish-recall" id="fishRecall" aria-label="Luyện nhớ Cá vàng">'+fishRecallPanel()+'</section>'+turnDrillLink()+'</div>'+videoLibraryLengthPanel(allErrors.length+allClassics.length,short)+'<p class="video-search-empty" data-video-search-empty hidden>Không có bài khớp. Thử tên ngắn hơn, hoặc chọn Tất cả bài.</p>'+errors+cards+'<section class="video-library-own"><h2>Bạn muốn giải khối thật?</h2><p>Nhập màu trực tiếp trên khối 3D. Các bài mẫu không đổi dữ liệu khối của bạn.</p><div class="actions"><button data-action="scan">Nhập màu '+nxSizeLabel()+'</button><button data-action="edit">Nhập màu</button></div></section></section>';
+  return '<div class="video-lesson-row"><button class="video-lesson-tile" data-vt="error-lesson" data-error-id="'+esc(id)+'" data-video-search-item="'+videoSearchTokens(title+' luyện lỗi thường gặp').join(' ')+'" data-lesson-moves="'+count+'">'+nxMini(sample,3,id===VIDEO_YELLOW_L_ID?'D':'U')+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small><small class="video-lesson-length">'+count+' nước xoay</small></span><span class="video-lesson-play" aria-hidden="true">▶</span></button>'+videoLibrarySaveButton(id,title,saved.has(id))+'</div>';
+ }).join('')+'</div></section>':'';
+ const savedEmpty=videoSavedOnly&&!saved.size?'<p id="videoSavedEmpty" class="video-search-empty">Chưa có bài đã lưu. Chọn Tất cả bài rồi bấm ngôi sao cạnh bài muốn luyện lại.</p>':'';
+ return '<section class="academy-page video-library"><button class="video-library-back" data-action="home">‹ Trang chủ</button><div class="academy-welcome"><div><span class="academy-kicker">'+allClassics.length+' BÀI CỔ ĐIỂN · LUYỆN LỖI</span><h1>Học giải theo video</h1></div><span class="academy-mark">3×3</span></div><p class="academy-intro">Chọn mẫu để nghe công thức và xem khối mẫu xoay. Không cần quét hoặc nhập màu.</p>'+videoStudyPanel()+entry+videoLibrarySearchPanel()+'<div data-video-search-aside '+(videoSavedOnly?'hidden':'')+'><section class="fish-recall" id="fishRecall" aria-label="Luyện nhớ Cá vàng">'+fishRecallPanel()+'</section>'+turnDrillLink()+'</div>'+videoLibraryLengthPanel(allErrors.length+allClassics.length,short,saved.size)+savedEmpty+'<p class="video-search-empty" data-video-search-empty hidden>Không có bài khớp. Thử tên ngắn hơn, hoặc chọn Tất cả bài.</p>'+errors+cards+'<section class="video-library-own"><h2>Bạn muốn giải khối thật?</h2><p>Nhập màu trực tiếp trên khối 3D. Các bài mẫu không đổi dữ liệu khối của bạn.</p><div class="actions"><button data-action="scan">Nhập màu '+nxSizeLabel()+'</button><button data-action="edit">Nhập màu</button></div></section></section>';
 }
 function home(){
  const a=academyStats(),t=a.next||getTraining()[0],chapter=a.worlds.find(w=>w.group===t.group);
@@ -5582,7 +5614,7 @@ async function vtExportRealtime(profile){
 }
 function vtCancelExport(){const j=vtExport;if(!j)return;j.cancelled=true;if(j.offline){vtMessage='Đang hủy xuất video…';vtUI();return}cancelAnimationFrame(j.raf);if(j.record.state!=='inactive')j.record.stop();else{j.stream.getTracks().forEach(t=>t.stop());j.ctx.close().catch(()=>{});vtExport=null}vtUI()}
 function vtHandle(b){
- const a=b.dataset.vt;if(!a)return false;if(a==='study-resume'){vtResumeStudy();return true}if(a==='study-forget'){if(current==='video-lessons'){forgetVideoStudy();render()}return true}if(a==='library'){videoShortOnly=false;videoSearchQuery='';go('video-lessons');return true;}if(a==='library-clear'){const input=$('#videoLessonSearch');if(input){input.value='';videoLibrarySearchChange(input);input.focus();}return true;}if(a==='library-length'){setVideoLibraryLength(b.dataset.showShort==='true');return true;}if(a==='classic-lesson'){vtOpenClassic(b.dataset.classicId);return true;}if(a==='error-lesson'){vtOpenError(b.dataset.errorId);return true;}if(a.startsWith('recall-')){handleFishRecall(b,a);return true;}if(a==='open'||a==='teach'){vtOpen(a==='teach');return true}if(!vt)return true;
+ const a=b.dataset.vt;if(!a)return false;if(a==='study-resume'){vtResumeStudy();return true}if(a==='study-forget'){if(current==='video-lessons'){forgetVideoStudy();render()}return true}if(a==='library'){videoShortOnly=false;videoSavedOnly=false;videoSearchQuery='';go('video-lessons');return true;}if(a==='library-save'){videoLibraryToggleSave(b);return true;}if(a==='library-saved'){setVideoLibrarySaved();return true;}if(a==='library-clear'){const input=$('#videoLessonSearch');if(input){input.value='';videoLibrarySearchChange(input);input.focus();}return true;}if(a==='library-length'){setVideoLibraryLength(b.dataset.showShort==='true');return true;}if(a==='classic-lesson'){vtOpenClassic(b.dataset.classicId);return true;}if(a==='error-lesson'){vtOpenError(b.dataset.errorId);return true;}if(a.startsWith('recall-')){handleFishRecall(b,a);return true;}if(a==='open'||a==='teach'){vtOpen(a==='teach');return true}if(!vt)return true;
  if(a==='cancel'){vtCancelExport();return true}if(vtExport){toast('Đang xuất video.');return true}
  if(a==='back'||a==='sync')vtBack(a==='sync');
  else if(a==='next-lesson')vtPlayNextLesson(b.dataset.nextLesson);

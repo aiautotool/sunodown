@@ -138,6 +138,26 @@ try{
  await clickTrusted('[data-vt=library-clear]');
  assert((await searchIds()).length===20,'clearing returns the full lesson catalog');
  console.log('Lesson search: accentless names, Ua, combine short, correct lesson and restored search on back.');
+ const savedKey='rubic-saved-video-lessons-v1';
+ await clickTrusted('[data-save-lesson=pll-ua]');
+ await clickTrusted('[data-save-lesson=white-check-a]');
+ assert(await evaluate("document.querySelector('[data-save-lesson=pll-ua]').getAttribute('aria-pressed')==='true'&&document.querySelector('#videoSavedFilter').textContent.endsWith('2')"),'separate save targets mark two exact lessons without opening them');
+ await clickTrusted('#videoSavedFilter');
+ assert(JSON.stringify(await searchIds())===JSON.stringify(['white-check-a','pll-ua']),'saved catalog contains only marked classic and error lesson');
+ await searchFor('Ua');assert(String(await searchIds())==='pll-ua','search works within saved lessons');
+ await clickTrusted('[data-vt=library-clear]');
+ await send('Page.reload',{ignoreCache:true});
+ await until(()=>evaluate("document.querySelector('#videoSavedFilter')?.textContent.endsWith('2')"));
+ await clickTrusted('#videoSavedFilter');
+ assert(JSON.stringify(await searchIds())===JSON.stringify(['white-check-a','pll-ua']),'saved state and exact identities survive reload');
+ await clickTrusted('[data-save-lesson=pll-ua]');
+ await clickTrusted('[data-save-lesson=white-check-a]');
+ assert(await evaluate("!!document.querySelector('#videoSavedEmpty')&&document.querySelector('#videoSavedFilter').textContent.endsWith('0')&&!document.querySelector('[data-video-search-item]')"),'unstar both and show constructive empty state');
+ assert(await evaluate("JSON.parse(localStorage.getItem("+JSON.stringify(savedKey)+")).length===0"),'stores no removed lesson');
+ await clickTrusted('[data-show-short=false]');
+ assert((await searchIds()).length===20,'standard catalog stays unchanged after saving or removing');
+ console.log('Saved lesson library: exact stars, locally persisted across reload, search intersection and empty state.');
+
 
  await clickTrusted('.video-library a[href="#turn-drill"]');
  const getTurn=()=>evaluate("(()=>{const q=document.querySelector('#turnDrillQuestion'),v=q?.querySelector('svg');return q?{round:+q.dataset.round,result:q.dataset.result,before:v.dataset.before,after:v.dataset.after,angle:+v.querySelector('g').dataset.angle,text:q.textContent}:null})()");
