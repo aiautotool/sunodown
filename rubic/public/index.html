@@ -2684,7 +2684,7 @@ function videoAt(timeline,time){
  return {scene,local,aligning,ready,progress:scene.kind==='move'?Math.max(0,Math.min(1,(local-scene.turnStart)/scene.turnDuration)):0,step:scene.kind==='move'?scene.index+(local>=scene.turnStart+scene.turnDuration?1:0):scene.index};
 }
 function videoVoiceRestoreTime(previous,next,time){
- if(time>=previous.total)return next.total;
+ if(time>=previous.total-.000001)return next.total;
  if(time<=0)return 0;
  const {scene,local}=videoAt(previous,time), at=previous.scenes.indexOf(scene);
  const matches=s=>s.kind===scene.kind&&s.key===scene.key&&s.index===scene.index;

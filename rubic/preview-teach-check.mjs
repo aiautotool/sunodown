@@ -1365,7 +1365,7 @@ try{
  assert(turn===moveCount&&moveCount>0,'silent viewing still reaches the final cube');
  await clickTrusted('#vtVoiceRetry');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Đã tải lại')"),30000);
- assert(await evaluate("document.querySelector('#vtVoiceRetry').hidden&&!document.querySelector('#vtExport').disabled&&document.querySelector('#vtSeek').value===document.querySelector('#vtSeek').max&&document.querySelector('#vtStep').textContent==="+JSON.stringify(silentMove)+"&&document.querySelector('#vtToggle').textContent.includes('Phát')"),'retry restores audible export and remains paused on the same final cube');
+ assert(await evaluate("document.querySelector('#vtVoiceRetry').hidden&&!document.querySelector('#vtExport').disabled&&Math.abs(+document.querySelector('#vtSeek').value-+document.querySelector('#vtSeek').max)<.000001&&document.querySelector('#vtStep').textContent==="+JSON.stringify(silentMove)+"&&document.querySelector('#vtToggle').textContent.includes('Phát')"),'retry restores audible export and remains paused on the same final cube');
  assert(mp3Responses.some(r=>r.status===200&&r.mimeType==='audio/mpeg'),'retry downloaded real voice, not a mock');
  console.log('Voice retry: real MP3 recovered after a simulated network failure, same paused end frame and audio export enabled.');
  assert(!errors.length,'UI errors: '+errors.join('; '));
