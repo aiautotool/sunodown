@@ -25,7 +25,7 @@ jobs:
       - name: Require successful exact 3D preview before production
         env:
           GH_TOKEN: ${{ github.token }}
-          CANDIDATE: da017f57ea537f5618cbd8f0f0ebc9e9d5c26937
+          CANDIDATE: 9ed83add6808abe77326f66d814a38c48a484f56
         run: |
           set -euo pipefail
           git diff --exit-code "$CANDIDATE" HEAD -- rubic
@@ -46,7 +46,7 @@ jobs:
       - name: Confirm production still runs the expected prior release
         run: |
           curl --retry 3 --retry-all-errors --max-time 12 -fsS -H 'Cache-Control: no-cache' "https://rubic.aiautotool.com/?preflight=$GITHUB_SHA" -o /tmp/rubic-prior.html
-          grep -Eq '<meta name="rubic-release" content="(d95181c9f5cb985aaaacc413531ba6ae0e2c413f|'${GITHUB_SHA}')">' /tmp/rubic-prior.html
+          grep -Eq '<meta name="rubic-release" content="(ba892e5a3883fab612f1222cb63efc5b531da643|'${GITHUB_SHA}')">' /tmp/rubic-prior.html
       - name: Check solver and assemble release assets
         run: |
           node rubic/check.mjs
