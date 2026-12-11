@@ -599,6 +599,26 @@ try{
  assert(firstMilestone.name==='yellow-cross-line'&&firstMilestone.label==='Mốc 1/2 · Dấu cộng vàng'&&firstMilestone.pixels[1]==='48,75,92','seeking backward restores the first stage and clears next segment');
 
  assert(directCross.code==='yellow-cross'&&directCross.step==='Bước 0/13','backward jump goes to the cross before any turn');
+ const readStop=()=>evaluate("(()=>{const b=document.querySelector('#vtToggle'),n=document.querySelector('#vtFormulaHoldNotice');return {time:+document.querySelector('#vtSeek').value,step:document.querySelector('#vtStep').textContent,notice:n.hidden?'':n.textContent,play:b.textContent}})()");
+ const preStop=t=>evaluate("(()=>{const s=document.querySelector('#vtSeek');s.value="+t+";s.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ assert(await evaluate("document.querySelector('#vtFormulaPause').getAttribute('aria-pressed')==='false'"),'automatic formula stops are opt-in');
+ await clickTrusted('#vtChapterPause');
+ await clickTrusted('#vtFormulaPause');
+ assert(await evaluate("document.querySelector('#vtChapterPause').getAttribute('aria-pressed')==='false'&&document.querySelector('#vtFormulaPause').getAttribute('aria-pressed')==='true'"),'only one kind of auto-pause can run');
+ for(const [caseInfo,name,n] of [[directCross,'dấu cộng vàng',1],[direct,'Sune',7]]){
+  await preStop(caseInfo.time-.4);
+  await clickTrusted('#vtToggle');
+  await until(async()=>(await readStop()).notice.includes(name),4500);
+  const stop=await readStop();
+  assert(stop.step===caseInfo.step&&stop.time===caseInfo.time&&stop.notice.includes('nước '+n)&&stop.play.includes('Bắt đầu cụm'),'holds at the exact formula profile, not the start of a broad chapter: '+JSON.stringify(stop));
+  await clickTrusted('#vtToggle');
+  await until(async()=>{const x=await readStop();return !x.notice&&x.time>stop.time+.08},3000);
+  await clickTrusted('#vtToggle');
+ }
+ await clickTrusted('#vtFormulaPause');
+ await setChapter(jumps[0][0]);
+ console.log('Automatic formula stop: exact real cross at 0/13 and Sune at 6/13, resumes without re-triggering.');
+
  await clickTrusted('#vtPracticeToggle');
  await until(()=>practicePhase('wait'),30000);
  await clickTrusted('#vtFaceTip summary');

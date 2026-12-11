@@ -45,6 +45,12 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 }
 console.log('Formula jump: exact start with narration, repeated chunks and no unlabeled turns');
 {
+ const rows=[{start:4.113,title:'Dấu cộng vàng · nước 1'},{start:27.045,title:'Dấu cộng vàng · nước 8'}];
+ assert(videoFormulaBoundary(rows,3.9,4.127)===rows[0]&&videoFormulaBoundary(rows,4.113,4.27)===null,'stop at exact boundary once and resume forward');
+ assert(videoFormulaBoundary(rows,4.3,28)===rows[1]&&videoFormulaBoundary(rows,33,2)==null,'repeated formula each gets a stop; backward seek does not trigger automatic hold');
+}
+console.log('Automatic formula stop follows exact entries once, including repeat occurrences');
+{
  const cube=toFacelets(apply(solved(),['R','U','F2','L']));
  for(const f of FACES)for(const end of ['',"'","2"]){
   const m=f+end,d=videoPracticeFaceGuide({m,before:cube});
