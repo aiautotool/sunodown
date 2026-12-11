@@ -80,7 +80,19 @@ try{
  await clickTrusted('.pll-library a');
  await until(()=>evaluate("location.hash==='#practice'&&!!document.querySelector('.pll-link')"));
  console.log('PLL Ua/Ub: reached from Practice, visual diagrams, 22 real turns, hidden formula and navigation passed');
- await clickTrusted('nav [data-action=home]');
+ await evaluate("location.hash='guide'");
+ await clickTrusted('[data-lesson="0"]');
+ const guideState=()=>evaluate("document.querySelector('#guideCube3D')?.dataset.facelets");
+ await until(guideState);
+ const guideStart=await guideState();
+ assert(await evaluate(`(()=>{const can=document.querySelector('#guideCube3D'),d=can.getContext('2d').getImageData(0,0,can.width,can.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>210&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>70)n++;return n>12000&&Object.keys(JSON.parse(can.dataset.centerLabels)).sort().join('')==='FRU'})()`),'Guide shows real color caps and keeps the cap labels');
+ await clickTrusted('[data-action=lesson-next]');
+ await until(()=>evaluate("document.querySelector('.guide-game .game-counter').textContent==='1/4'"));
+ assert(await guideState()!==guideStart,'Guide shows the new cube after applying the move');
+ await clickTrusted('[data-action=lesson-prev]');
+ await until(()=>evaluate("document.querySelector('.guide-game .game-counter').textContent==='0/4'"));
+ assert(await guideState()===guideStart,'Guide previous restores the actual opening cube');
+ await evaluate("location.hash='home'");
 
  await until(()=>evaluate("!!document.querySelector('[data-puzzle-size=\"2\"]')"));
  await evaluate("document.querySelector('[data-puzzle-size=\"2\"]').click()");
