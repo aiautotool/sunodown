@@ -1099,6 +1099,11 @@ console.log('Yellow L: demonstrate real wrong orientation, D prime aligns, fixed
  assert(snap.moves[0]==="D'"&&same(snap.moves.slice(1),fixed)&&snap.states.at(-1)===nxSolved(3),'exact setup and formula solve the sample');
  assert(plan[0].key==='story-open-yellow-cross-line'&&plan[1].key==='teach-yellow-cross-line-a'&&same(plan[3].group,fixed),'line clips only and true teaching group');
  assert(videoYellowLessonCue(snap,videoAt(videoTimeline(snap),0))?.count===1,'line setup is not part of the six moves');
+ const a=videoYellowLineChoice(snap,'D'),b=videoYellowLineChoice(snap,"D'"),c=videoYellowLineChoice(snap,'D2');
+ assert(a.match&&b.match&&!c.match&&same(a.slots,b.slots)&&same(c.slots,[1,7]),'two distinct quarter-turns are both correct, half-turn is not');
+ assert(a.tiles.join('')==='LFDDDDLLD'&&b.tiles.join('')==='DLLDDDDFL'&&c.tiles.join('')==='LDLLDFDDD','each preview uses the exact distinct cube colors');
+ assert(teachYellowCross(apply(fromFacelets(a.state),fixed))&&teachYellowCross(apply(fromFacelets(b.state),fixed))&&snap.states[0]===start,'both aligned results work and neither mutates the video');
+ assert(!videoYellowLineChoice(snap,'U')&&!videoYellowLineChoice(videoYellowOrientationSnapshot(false),'D'),'unrelated faces and lessons never enter the drill');
 }
 
 

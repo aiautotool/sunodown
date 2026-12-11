@@ -981,6 +981,15 @@ try{
  const lineState=()=>evaluate("(()=>{const {dataset:d}=document.querySelector('#videoCanvas');return [d.orientPhase,d.orientSides,d.orientTarget,d.lessonCueCount,document.querySelector('#vtOrientNotice').textContent];})()");
  const vertical=await lineState();
  assert(vertical.slice(0,4).join('|')==='start|1,7|3,5|0/1'&&vertical[4].includes('D2 vẫn để vạch dọc'),'vertical pair compares to horizontal; half-turn explicitly ruled out');
+ await clickTrusted('#vtLineTry');
+ assert(await evaluate("document.querySelector('#vtToggle').textContent==='▶ Phát'&&!document.querySelector('#vtLineChoices').hidden&&!document.querySelector('#vtOrientNotice').textContent.includes('D′')"),'optional drill pauses at the unsolved pose and withholds the clue');
+ const lineResult=()=>evaluate("(()=>{const q=s=>document.querySelector(s);return [q('#vtLineResult').dataset.result,q('#vtLineResultGrid').dataset.tiles,q('#vtStep').textContent,q('#videoCanvas').dataset.orientSides];})()");
+ for(const [move,result,tiles] of [['D2','retry','LDLLDFDDD'],['D','match','LFDDDDLLD'],["D'",'match','DLLDDDDFL']]){
+  await clickTrusted('[data-line-turn='+JSON.stringify(move)+']');
+  assert((await lineResult()).join('|')===[result,tiles,'Bước 0/7','1,7'].join('|'),'selected move previews exact sticker colors without changing the video: '+move);
+ }
+ await clickTrusted('#vtLineTry');
+ assert(await evaluate("document.querySelector('#vtLineChoices').hidden&&document.querySelector('#vtOrientNotice').textContent.includes('D′')"),'closing restores the original video hints');
  await clickTrusted('#vtOrientMore');
  await evaluate("(()=>{const e=document.querySelector('#vtChapters');e.value='yellow-l-formula';e.dispatchEvent(new Event('change',{bubbles:true}));})()");
  await clickTrusted('#vtOrientMore');
