@@ -2877,6 +2877,16 @@ function makeScreenWakeController(request,notify=()=>{}){
  }
  return {update,state:()=>status};
 }
+async function videoVoiceQueue(keys,width,live,load){
+ let cursor=0,failed=false;
+ async function worker(){
+  while(!failed&&live()&&cursor<keys.length){
+   const key=keys[cursor++];
+   try{await load(key)}catch(e){failed=true;throw e;}
+  }
+ }
+ await Promise.all(Array.from({length:Math.min(width,keys.length)},worker));
+}
 const $=s=>document.querySelector(s), app=$('#app'), nav=$('#nav');let cube=solved(),draft=toFacelets(cube),low=[],selected='U',solution=[],cursor=0,initial=cube,busy=false,worker=null,run=0,playing=false,view=[-24,-34],stream=null,timer=null,scans=[],last=null,stable=0,auto=true,scanEpoch=0,lessonIndex=0,quiz=false,quizPos=0,practice=[],lessonStart=solved();let progress={};try{progress=JSON.parse(localStorage.getItem('rubic-progress')||'{}')}catch{}
 let soundPrefs=audioPrefs(null);try{soundPrefs=audioPrefs(JSON.parse(localStorage.getItem('rubic-sound-v2')||'null'))}catch{}
 let soundCtx=null,soundMaster=null,soundMusic=null,soundFx=null,soundTimer=null,soundNext=0,soundBar=0,soundEvent=0,soundEvents=questMusicEvents(0),soundUnlocked=false,soundDucked=false,soundPaused=false;
@@ -5026,6 +5036,7 @@ async function vtBuildMusic(){
  vtMusicBuffer=await ctx.startRendering();
 }
 
+let vtVoiceManifest=null;
 async function vtLoadAudio(epoch){
  vtLoading=true;vtMessage='Đang chuẩn bị giọng MC…';vtUI();
  try{
@@ -5035,17 +5046,26 @@ async function vtLoadAudio(epoch){
   const previewHost=/^rubic-v41-preview\.[a-z0-9-]+\.workers\.dev$/.test(location.hostname);
   const voicePreview=previewHost&&document.querySelector('meta[name=rubic-voice-preview]')?.content==='hai-dang';
   const release=document.querySelector('meta[name=rubic-release]')?.content||'v4';
-  const manifest=await fetch('./voice-bank/'+VIDEO_VOICE_BANK_VERSION+'/manifest.json?v='+encodeURIComponent(release),{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('Voice bank not published');return r.json()});
+  const bank='./voice-bank/'+VIDEO_VOICE_BANK_VERSION+'/', suffix='?v='+encodeURIComponent(release), manifestUrl=bank+'manifest.json'+suffix;
+  const live=()=>epoch===vtEpoch&&!!vt;
+  const manifest=vtVoiceManifest?.url===manifestUrl?vtVoiceManifest.data:await fetch(manifestUrl,{signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error('Voice bank not published');return r.json()});
+  if(!live())return;
   const releasedVoice=location.origin==='https://rubic.aiautotool.com'&&document.querySelector('meta[name=rubic-voice-release]')?.content==='hai-dang';
   const matchingAudio=manifest.voice==='Hải Đăng'&&keys.every(k=>/^[0-9a-f]{64}$/.test(manifest.clips?.[k]?.audio_sha256||''));
   const accepted=(voicePreview&&manifest.preview===true&&manifest.approved===false&&matchingAudio)||
     (releasedVoice&&/^[0-9a-f]{40}$/.test(release)&&manifest.release===release&&manifest.preview!==true&&matchingAudio)||
     (manifest.approved===true&&keys.every(k=>manifest.clips?.[k]?.approved===true));
   if(manifest.version!==VIDEO_VOICE_BANK_VERSION||!accepted)throw Error('Voice bank not reviewed');
-  for(let i=0;i<keys.length;i+=8){
-   if(epoch!==vtEpoch||!vt)return;
-   await Promise.all(keys.slice(i,i+8).map(async key=>{if(vtBuffers.has(key))return;const r=await fetch('./voice-bank/'+VIDEO_VOICE_BANK_VERSION+'/'+key+'.mp3?v='+encodeURIComponent(release),{signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error('Thiếu audio MC');vtBuffers.set(key,await vtCtx.decodeAudioData(await r.arrayBuffer()))}));
-  }
+  vtVoiceManifest={url:manifestUrl,data:manifest};
+  await videoVoiceQueue(keys.filter(key=>!vtBuffers.has(key)),8,live,async key=>{
+   const r=await fetch(bank+key+'.mp3'+suffix,{signal:AbortSignal.timeout(15000)});
+   if(!r.ok)throw Error('Thiếu audio MC');
+   const bytes=await r.arrayBuffer();
+   if(!live())return;
+   const clip=await vtCtx.decodeAudioData(bytes);
+   if(live())vtBuffers.set(key,clip);
+  });
+  if(!live())return;
   if(soundPrefs.music)await vtBuildMusic().catch(()=>{});if(epoch!==vtEpoch||!vt)return;vtAudioReady=true;vt.timeline=videoTimeline(vt.snapshot,Object.fromEntries(keys.map(k=>[k,vtBuffers.get(k).duration])),vt.fixed);vtTime=0;vtMessage=voicePreview?'Giọng AI Hải Đăng · bản thử · tự động phát':releasedVoice?'Giọng AI Hải Đăng · tự động phát':'Giọng MC tiếng Việt · tự động phát';
  }catch(e){if(epoch!==vtEpoch||!vt)return;vtAudioReady=false;vtMessage='Chưa có bộ giọng AI đã duyệt. Có thể xem mô phỏng không tiếng; chưa thể xuất video.'}
  finally{if(epoch===vtEpoch&&vt){

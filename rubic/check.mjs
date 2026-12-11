@@ -1288,6 +1288,27 @@ assert(!audioPrefs({music:false,fx:false,volume:3}).music&&audioPrefs({volume:3}
   assert(videoFishContrast(i,actual.answer)===null&&videoFishContrast(i,null)===null,'no hint before a wrong answer or after correct');
  }
 }
+{
+ let inFlight=0,max=0,active=true,started=[],finished=[],unlock;
+ const first=new Promise(r=>{unlock=r});
+ const queue=videoVoiceQueue(Array.from({length:20},(_,i)=>i),8,()=>active,async key=>{
+  started.push(key);max=Math.max(max,++inFlight);
+  if(key===0)await first;
+  inFlight--;finished.push(key);
+ });
+ await new Promise(r=>setImmediate(r));
+ assert(started.length===20&&max===8&&!finished.includes(0),'a slow clip does not block subsequent positions; cap stays eight');
+ unlock();await queue;
+ assert(new Set(finished).size===20,'every requested clip finishes exactly once');
+ const aborted=[];
+ await videoVoiceQueue([0,1,2],2,()=>active,async key=>{aborted.push(key);active=false});
+ assert(aborted.length===1,'abandoned lesson stops starting more clips');
+ const failed=[];
+ let rejected=false;
+ try{await videoVoiceQueue([0,1,2],1,()=>true,async key=>{failed.push(key);throw Error('decode')});}catch(e){rejected=e.message==='decode'}
+ assert(rejected&&failed.length===1,'a missing or undecodable clip fails safely instead of starting an incomplete video');
+}
+console.log('Narration queue: eight slots, a slow clip never blocks queued clips, and errors/abandonment stop new work.');
 console.log('Audio score: 16 bars, event bounds, loop and saved preferences passed');
 console.log('Quest progression: XP, level, next mission and complete worlds passed');
 console.log('Academy: 17 legal training cases, goal predicates, shape recognition and deviation hints passed');
