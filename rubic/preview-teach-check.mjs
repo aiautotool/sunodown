@@ -581,6 +581,13 @@ try{
  await setChapter(jumps[0][0]);
  const directCross=await formulaCard();
  assert(directCross.code==='yellow-cross'&&directCross.step==='Bước 0/13','backward jump goes to the cross before any turn');
+ await clickTrusted('#vtPracticeToggle');
+ await until(()=>practicePhase('wait'),30000);
+ await clickTrusted('#vtFaceTip summary');
+ const importedFaceAid=await evaluate("(()=>{const tip=document.querySelector('#vtFaceTip');return {size:document.querySelector('.vt-screen').getBoundingClientRect().height,tiles:tip.dataset.tiles,open:tip.open}})()");
+ assert(importedFaceAid.open&&importedFaceAid.tiles==='FFFFFFLDD'&&importedFaceAid.size>=245,'the real cube remains visible beside the open aid: '+JSON.stringify(importedFaceAid));
+ await clickTrusted('#vtPracticeToggle');
+
  async function findPart(id,code){
   await setChapter(id);
   for(let count=0;count<20;count++){const card=await formulaCard();if(card.code===code)return card;await clickTrusted('[data-vt=next]')}
