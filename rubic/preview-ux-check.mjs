@@ -58,7 +58,7 @@ try{
  for(const {id} of diagrams){
   await clickTrusted('[data-training-case="'+id+'"]');
   await until(()=>evaluate("!!document.querySelector('.training-game .pll-help')"));
-  assert(await evaluate("document.querySelectorAll('.training-game .cubie').length===26"),'real 3D practice cube');
+  assert(await evaluate(`(()=>{const e=document.querySelector('#trainingCube3D'),d=e.getContext('2d').getImageData(0,0,e.width,e.height).data;let pixels=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>210&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>70)pixels++;return pixels>12000&&e.dataset.facelets.length===54&&Object.keys(JSON.parse(e.dataset.centerLabels)).sort().join('')==='FRU'})()`),'real shaded 3D practice cube with visible face labels');
   await clickTrusted('.pll-help summary');
   assert(await evaluate("document.querySelector('.pll-help').open"),'open start pattern on demand');
   await clickTrusted('.pll-help summary');
