@@ -116,6 +116,28 @@ try{
  await clickTrusted('[data-show-short=false]');
  assert(JSON.stringify(await lessonLengths())===JSON.stringify(allLengths),'all mode restores original curriculum order');
  console.log('Video library lengths: '+JSON.stringify(allLengths.map(x=>x.slice(0,2)))+'; exact short filter, accessible state and curriculum order verified');
+ const searchIds=()=>evaluate("[...document.querySelectorAll('[data-video-search-item]:not([hidden])')].map(q=>q.dataset.classicId||q.dataset.errorId)");
+ const searchFor=async text=>evaluate("(()=>{const el=document.querySelector('#videoLessonSearch');el.focus();el.value="+JSON.stringify(text)+";el.dispatchEvent(new Event('input',{bubbles:true}));})()");
+ await searchFor('dau cong vang');
+ assert(JSON.stringify(await searchIds())===JSON.stringify(['yellow-cross-dot','yellow-cross-el','yellow-cross-line']),'accentless stage query finds all three exact cross lessons');
+ await searchFor('Ua');
+ assert(String(await searchIds())==='pll-ua','short notation Ua matches the actual lesson, not Ub');
+ await clickTrusted('[data-show-short=true]');
+ await until(()=>evaluate("document.querySelector('[data-video-search-empty]')&&!document.querySelector('[data-video-search-empty]').hidden"));
+ assert((await searchIds()).length===0,'search and short filter intersect without losing query');
+ await clickTrusted('[data-vt=library-clear]');
+ assert((await searchIds()).length===4&&await evaluate("document.activeElement.id==='videoLessonSearch'"),'clear restores short list and keyboard focus');
+ await clickTrusted('[data-show-short=false]');
+ await searchFor('Anti-Su');
+ assert(String(await searchIds())==='fish-mirror','hyphen and partial formula name navigate to the exact matching lesson');
+ await clickTrusted('[data-classic-id=fish-mirror]');
+ await until(()=>evaluate("location.hash==='#video'"));
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("document.querySelector('#videoLessonSearch')?.value==='Anti-Su'&&!document.querySelector('#videoSearchCount')?.hidden"));
+ assert(String(await searchIds())==='fish-mirror','search remains on the exact results after returning');
+ await clickTrusted('[data-vt=library-clear]');
+ assert((await searchIds()).length===20,'clearing returns the full lesson catalog');
+ console.log('Lesson search: accentless names, Ua, combine short, correct lesson and restored search on back.');
 
  await clickTrusted('.video-library a[href="#turn-drill"]');
  const getTurn=()=>evaluate("(()=>{const q=document.querySelector('#turnDrillQuestion'),v=q?.querySelector('svg');return q?{round:+q.dataset.round,result:q.dataset.result,before:v.dataset.before,after:v.dataset.after,angle:+v.querySelector('g').dataset.angle,text:q.textContent}:null})()");
