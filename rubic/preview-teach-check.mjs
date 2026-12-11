@@ -1389,7 +1389,7 @@ try{
  const fallbackUrl=new URL(target.href);fallbackUrl.searchParams.set('captureUnavailableQA','yes');fallbackUrl.hash='video-lessons';
  await send('Page.navigate',{url:fallbackUrl.href});
  await until(()=>evaluate("!!document.querySelector('[data-error-id=white-check-a]')"));
- await evaluate("Object.defineProperty(window,'MediaRecorder',{value:undefined,configurable:true})");
+ await evaluate("void Object.defineProperty(window,'MediaRecorder',{value:undefined,configurable:true})");
  await clickTrusted('[data-error-id=white-check-a]');
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"),30000);
  assert(await evaluate("document.querySelector('#vtDownloadFallback').hidden"),'no redundant fallback while a learner is still playing');
