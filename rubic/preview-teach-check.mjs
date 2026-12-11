@@ -1194,6 +1194,40 @@ try{
   assert(cue.swatches.join('|')==='37,199,126|'+secondColor+'|66,125,245','matching center swatches drawn in the video: '+JSON.stringify(cue));
  }
  console.log('Imported PLL: both opposite cycles reflect exact physical slots and the same stationary edge.');
+
+ // A personal study marker never changes another cube, never autoplays on reload.
+ const savedColors='UUUUUUUUURRRRRRRLFFFFFFFLDDDBBDDDLFDLLLLLLDRBBBBBBBRDF';
+ const otherColors='UUUUUUUUURRRRRRRFRFFFFFFFLFDDDDDDDDDLLLLLLLRLBBBBBBBBB';
+ const markKey='rubic-own-video-study-v1',draftKey='rubic-manual-colors-v1-3';
+ const studyUrl=new URL(target.href);studyUrl.searchParams.set('ownStudyQA','1');studyUrl.hash='scan';
+ const editDraft=async colors=>{
+  await evaluate("localStorage.setItem("+JSON.stringify(draftKey)+",JSON.stringify({colors:"+JSON.stringify(colors)+",face:'F'}))");
+  await send('Page.navigate',{url:studyUrl.href});
+  await until(()=>evaluate("!!document.querySelector('[data-paint=teach]:not(:disabled)')"));
+ };
+ const ownMark=()=>evaluate("JSON.parse(localStorage.getItem("+JSON.stringify(markKey)+"))");
+ await evaluate("localStorage.removeItem("+JSON.stringify(markKey)+")");
+ await editDraft(savedColors);
+ await clickTrusted('[data-paint=teach]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"),30000);
+ await setChapter('formula:6');await clickTrusted('#vtToggle');
+ await until(async()=>(await ownMark())?.step===6);
+ const checkpoint=await ownMark();
+ assert(checkpoint.start===savedColors&&checkpoint.layout!==savedColors&&checkpoint.clip.startsWith('move-L-'),'stores real six-turn boundary and original input separately: '+JSON.stringify(checkpoint));
+ await editDraft(otherColors);
+ assert(await evaluate("!document.querySelector('[data-paint=resume-study]')"),'another valid physical cube never offers the old checkpoint');
+ await editDraft(savedColors);
+ assert(await evaluate("document.querySelector('[data-paint=resume-study]').textContent.includes('nước 7')"),'same physical cube offers exact next move after reloading');
+ await clickTrusted('[data-paint=resume-study]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Đối chiếu khối rồi bấm phát')"),30000);
+ const restored=await formulaCard();
+ assert(restored.step==='Bước 6/13'&&restored.code==='sune','restored real cube at the first Sune move');
+ await sleep(500);
+ assert((await formulaCard()).time===restored.time,'does not turn until the learner can match the physical cube');
+ await editDraft(savedColors);
+ await clickTrusted('[data-paint=forget-study]');
+ assert(!(await ownMark())&&await evaluate("!document.querySelector('[data-paint=resume-study]')"),'clearing the checkpoint leaves the original colors and removes only progress');
+ console.log('Personal cube resume: same imported colors, exact paused move, other cube ignored, explicit clear verified.');
  assert(!errors.length,'UI errors: '+errors.join('; '));
  console.log('3×3 direct from validated colors: invalid rejected, no quick solve required, line → yellow cross → fish, real narrated clips, chapter seek and correct solve cursor');
 }finally{server?.close();ws?.close();proc?.kill();await sleep(200);try{rmSync(dir,{recursive:true,force:true})}catch{}}

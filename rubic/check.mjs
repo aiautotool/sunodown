@@ -16,6 +16,7 @@ console.log('Rubic HTML module syntax OK');
 const source=script[1];
 const core=source.slice(0,source.indexOf('const $=s=>document.querySelector(s)'));
 const gameHelper=source.slice(source.indexOf('function gameStepInfo('),source.indexOf('function solvePage(){'));
+const studyHelper=source.slice(source.indexOf('const VIDEO_STUDY_KEY='),source.indexOf('function videoStudyPanel(){'));
 const suite=`
 const notation=m=>m.replace("'",'′');
 const gameAssert=(x,m)=>{if(!x)throw Error(m)};
@@ -43,6 +44,18 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  assert(!videoFormulaJumps({},timeline).length,'old videos keep their current chapter navigation');
 }
 console.log('Formula jump: exact start with narration, repeated chunks and no unlabeled turns');
+{
+ const start='UUUUUUUUURRRRRRRLFFFFFFFLDDDBBDDDLFDLLLLLLDRBBBBBBBRDF',now=1700000000000;
+ const r={v:1,start,at:now,step:6,story:2,clip:'move-L-beat',layout:start};
+ assert(videoOwnStudyValue(r,start,now)===r,'same original cube and valid marker');
+ for(const invalid of [{...r,step:0},{...r,story:3},{...r,at:now+61000},{...r,at:now-VIDEO_STUDY_TTL},{...r,layout:'?'},{...r,clip:'outro-a'}]){
+  assert(!videoOwnStudyValue(invalid,start,now),'invalid resume marker must not continue the lesson');
+ }
+ assert(!videoOwnStudyValue(r,'U'.repeat(54),now),'different input does not inherit a marker');
+ const scene={kind:'move',index:6,key:r.clip,before:r.layout,start:27.089};
+ assert(videoStudyScene({scenes:[scene]},r)===scene&&!videoStudyScene({scenes:[{...scene,before:'U'.repeat(54)}]},r),'exact verified next scene restored; changed state is never guessed');
+}
+console.log('Personal cube resume: original layout, exact next scene and seven-day expiry checked');
 {
  const log=[],states=[];
  class TestLock extends EventTarget{
@@ -1195,5 +1208,5 @@ console.log('Quick scan 100 cases; all 24 orientations; inference 100 cases; mov
 
 `;
 const testDir=mkdtempSync(join(tmpdir(),'rubic-test-'));
-try{const file=join(testDir,'test.mjs');writeFileSync(file,core+'\n'+gameHelper+'\n'+suite);execFileSync(process.execPath,[file],{stdio:'inherit'});}finally{rmSync(testDir,{recursive:true,force:true});}
+try{const file=join(testDir,'test.mjs');writeFileSync(file,core+'\n'+gameHelper+'\n'+studyHelper+'\n'+suite);execFileSync(process.execPath,[file],{stdio:'inherit'});}finally{rmSync(testDir,{recursive:true,force:true});}
 

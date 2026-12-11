@@ -1000,10 +1000,10 @@ function reviewOrientationPanel(){
  const diagram='<div class="orient-picture" aria-hidden="true">'+chip(q.above,'Tâm phía trên')+'<div class="orient-preview">'+range(9).map(i=>'<i '+(i===q.slot?'class="ask"':i===4?'style="background:'+COLORS[q.face]+'"':'')+'>'+(i===q.slot?'?':'')+'</i>').join('')+'</div>'+chip(q.face,'Tâm nhìn thẳng')+'</div>';
  return '<div class="review-orient" id="scanOrientation" data-count="'+choices.length+'" data-edge="'+q.at+'"><h3>Đối chiếu với khối thật</h3><p>Cầm <strong>tâm '+tone(q.face)+'</strong> nhìn thẳng và <strong>tâm '+tone(q.above)+'</strong> ở trên. Xoay cả khối, đừng xoay từng tầng.</p>'+diagram+'<p><strong>'+where+' hàng trên của mặt đang nhìn có màu gì?</strong></p><div class="orient-answers">'+q.colors.map(color=>'<button data-orient-color="'+color+'">'+chip(color,LABELS[color])+'</button>').join('')+'</div>'+undo+'<button data-orient-action="hide">Không chắc / Màu khác</button></div>';
 }
-function launchScannedSolve(s,route='choose'){
+function launchScannedSolve(s,route='choose',resume=null){
  const validated=fromFacelets(s);cube=validated;draft=s;low=[];scanReview=false;reviewMessage='';scanOrientation=null;
  stopCamera();resetSolution();
- if(route==='teach'&&!isSolved(cube)&&vtOpen(true,true))return;
+ if(route==='teach'&&!isSolved(cube)&&vtOpen(true,true,resume))return;
  go('solve');
  if(route==='quick')setTimeout(()=>{if(current==='solve'&&!solution.length)calculate()},80);
  else if(route==='teach'&&isSolved(cube))toast('Rubik đã hoàn chỉnh.');
@@ -2991,6 +2991,27 @@ function forgetVideoStudy(){try{localStorage.removeItem(VIDEO_STUDY_KEY)}catch{}
 function videoStudyScene(timeline,mark){
  return timeline.scenes.find(s=>s.kind==='move'&&s.index===mark.step&&s.key===mark.clip&&s.before===mark.layout)||null;
 }
+const VIDEO_OWN_STUDY_KEY='rubic-own-video-study-v1';
+function videoOwnStudyValue(r,start,now=Date.now()){
+ if(!r||r.v!==1||r.start!==start||typeof start!=='string'||!/^[URFDLB]{54}$/.test(start)||
+    !Number.isFinite(r.at)||r.at>now+60000||now-r.at>=VIDEO_STUDY_TTL||
+    !Number.isInteger(r.step)||r.step<1||r.step>300||!Number.isInteger(r.story)||r.story<0||r.story>=VIDEO_STORIES.length||
+    typeof r.clip!=='string'||!/^move-[A-Za-z0-9-]{1,48}$/.test(r.clip)||typeof r.layout!=='string'||!/^[URFDLB]{54}$/.test(r.layout))return null;
+ return r;
+}
+function readOwnVideoStudy(start){
+ try{return videoOwnStudyValue(JSON.parse(localStorage.getItem(VIDEO_OWN_STUDY_KEY)),start)}catch{return null}
+}
+function forgetOwnVideoStudy(start,at){
+ const current=readOwnVideoStudy(start);
+ if(!current||(at!==undefined&&current.at!==at))return;
+ try{localStorage.removeItem(VIDEO_OWN_STUDY_KEY)}catch{}
+}
+function videoOwnStudyPanel(n,colors){
+ const mark=n===3?readOwnVideoStudy(colors):null;
+ if(!mark)return '';
+ return '<section class="panel" id="ownStudyResume" aria-labelledby="ownStudyTitle"><h3 id="ownStudyTitle">Đang học khối này</h3><p>Tiếp từ nước '+(mark.step+1)+'. Đối chiếu khối thật với hình trước khi bấm phát. Mốc chỉ lưu trên trình duyệt này, tối đa 7 ngày.</p><div class="actions"><button type="button" class="primary" data-paint="resume-study">▶ Tiếp tục từ nước '+(mark.step+1)+'</button><button type="button" data-paint="forget-study">Xóa mốc</button></div></section>';
+}
 function videoStudyPanel(){
  const mark=readVideoStudy();if(!mark)return '';
  const card=videoSharedCard(mark.id)?.card;if(!card)return '';
@@ -4712,13 +4733,14 @@ function vtPlaySound(){
 
 }
 function vtTrackStudy(){
- if(!vt.classic||!vt.lessonId||vt.practice||vt.errorTrial||vt.chapterReplay||!vtAudioReady)return;
+ if((!vt.ownStudy&&(!vt.classic||!vt.lessonId))||vt.practice||vt.formulaQuiz||vt.errorTrial||vt.chapterReplay||!vtAudioReady)return;
  const step=videoAt(vt.timeline,vtTime).step;
  if(step<1||step>=vt.snapshot.moves.length||vt.savedStudyStep===step)return;
  const next=vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===step);
  if(!next)return;
- const mark={v:1,id:vt.lessonId,story:vt.snapshot.story??0,at:Date.now(),step,clip:next.key,layout:next.before};
- try{localStorage.setItem(VIDEO_STUDY_KEY,JSON.stringify(mark));vt.savedStudyStep=step}catch{}
+ const source=vt.ownStudy?{start:vt.snapshot.start}:{id:vt.lessonId};
+ const mark={v:1,...source,story:vt.snapshot.story??0,at:Date.now(),step,clip:next.key,layout:next.before};
+ try{localStorage.setItem(vt.ownStudy?VIDEO_OWN_STUDY_KEY:VIDEO_STUDY_KEY,JSON.stringify(mark));vt.savedStudyStep=step}catch{}
 }
 function vtReplayTarget(){
  return vt.chapterReplay||vt.chapterReplayed||videoChapterWindow(vt.timeline,vtTime,!!vt.chapterHold);
@@ -4760,6 +4782,7 @@ function vtTick(now){
   if(vt.reviewReturn){vt.formulaHidden=vt.reviewReturn.formulaHidden;vt.reviewReturn=null}
   vt.lessonEnded=true;
   if(vt.classic&&!vt.practice&&readVideoStudy()?.id===vt.lessonId){forgetVideoStudy();vt.savedStudyStep=null}
+  if(vt.ownStudy&&!vt.practice){forgetOwnVideoStudy(vt.snapshot.start);vt.savedStudyStep=null}
   vtPause(true);return;
  }
  vtTrackStudy();vtPlaySound();vtUI();vtFrame=requestAnimationFrame(vtTick);
@@ -4823,25 +4846,29 @@ async function vtLoadAudio(epoch){
   const mark=vt.resumeStudy;
   if(mark){
    const safe=videoStudyScene(vt.timeline,mark);
-   if(safe){vtTime=safe.start;vt.savedStudyStep=mark.step}
-   else if(readVideoStudy()?.at===mark.at){forgetVideoStudy();vtMessage+=' · Bài đã cập nhật, phát lại từ đầu.'}
+   if(safe){vtTime=safe.start;vt.savedStudyStep=mark.step;
+    if(vt.ownStudy)vtMessage+=' · Đối chiếu khối rồi bấm phát.';
+   }else if(vt.ownStudy){
+    forgetOwnVideoStudy(vt.snapshot.start,mark.at);vtMessage+=' · Bài đã đổi, kiểm tra lại từ đầu.';
+   }else if(readVideoStudy()?.at===mark.at){forgetVideoStudy();vtMessage+=' · Bài đã cập nhật, phát lại từ đầu.'}
    vt.resumeStudy=null;
   }
-  vtLoading=false;vtPlay()
+  vtLoading=false;if(mark&&vt.ownStudy)vtUI();else vtPlay()
  }}
 }
-function vtOpen(teach=false,validatedEditor=false){
+function vtOpen(teach=false,validatedEditor=false,resume=null){
  if((current!=='solve'&&!(teach&&validatedEditor&&(current==='edit'||current==='scan')))||animating||nxMoving||busy||nxBusy)return false;
  try{
   const n=puzzleSize,beginner=teach&&n===3;
   const startingCube=beginner&&!solution.length?cube:initial;
   const start=n===3?toFacelets(startingCube):nxInitial;
   const lesson=beginner?teachBeginner(startingCube):null;
+  const ownStudy=!!lesson&&validatedEditor,resumeStudy=ownStudy?videoOwnStudyValue(resume,start):null;
   const snapshot=videoSnapshot(n,start,lesson?.moves??(n===3?solution:nxSolution));
   if(lesson)Object.assign(snapshot,{
-   chapters:lesson.chapters,formulaStudy:true,story:([...start].reduce((k,x)=>(k*31+x.charCodeAt(0))>>>0,0)+videoStoryCount++)%VIDEO_STORIES.length
+   chapters:lesson.chapters,formulaStudy:true,story:resumeStudy?.story??([...start].reduce((k,x)=>(k*31+x.charCodeAt(0))>>>0,0)+videoStoryCount++)%VIDEO_STORIES.length
   });
-  vtStart(snapshot,{originalCursor:n===3?cursor:nxCursor,originalHistory:n===3?null:[...nxHistory]});
+  vtStart(snapshot,{originalCursor:n===3?cursor:nxCursor,originalHistory:n===3?null:[...nxHistory],ownStudy,resumeStudy});
   return true;
  }catch(e){toast(e.message);return false}
 }
@@ -5293,7 +5320,7 @@ function renderPaintPanel(focus=''){
  const nKnown=knownCount(d.colors),counts=scanCounts(d.colors).counts,excess=[...FACES].filter(f=>counts[f]>count);
  const all=nKnown===6*count&&!excess.length,solid=[...cells].every(c=>c==='?'||c===d.face)&&cells.includes('?')&&counts[d.face]===knownCount(cells);
  const chip=f=>'<i aria-hidden="true" style="background:'+COLORS[f]+'"></i>',label=f=>LABELS[f].toLowerCase();
- app.innerHTML='<section class="academy-page paint-page"><span class="eyebrow">RUBIK THẬT · '+n+'×'+n+'</span><h1>Nhập màu Rubik</h1><p class="paint-intro">Kéo để quay khối 3D. Chạm mặt muốn nhập, rồi chạm ô trên khối hoặc trên lưới.</p>'+
+ app.innerHTML='<section class="academy-page paint-page"><span class="eyebrow">RUBIK THẬT · '+n+'×'+n+'</span><h1>Nhập màu Rubik</h1><p class="paint-intro">Kéo để quay khối 3D. Chạm mặt muốn nhập, rồi chạm ô trên khối hoặc trên lưới.</p>'+videoOwnStudyPanel(n,d.colors)+
  '<div class="paint-layout"><div class="paint-model"><canvas id="entryCube" tabindex="0" width="360" height="360" aria-label="Khối Rubik 3D. Dùng phím mũi tên để xoay. Có thể chọn mặt bằng sáu nút bên dưới."></canvas>'+
  '<div class="paint-faces" aria-label="Chọn mặt">'+[...GUIDED_ORDER].map(f=>'<button data-paint-face="'+f+'" aria-pressed="'+(f===d.face)+'">'+chip(f)+LABELS[f]+'</button>').join('')+'</div></div>'+
  '<div class="paint-work"><div class="paint-heading"><h2>Mặt '+label(d.face)+'</h2><span role="status">'+knownCount(cells)+'/'+count+' ô</span></div><p class="paint-pose">Trên: <b>'+label(GUIDED_TOP[d.face])+'</b> · Bên phải: <b>'+label(GUIDED_RIGHT[d.face])+'</b></p>'+
@@ -5323,9 +5350,12 @@ function paintHandle(b){
   if(d.confirm!=='all'){d.confirm='all';renderPaintPanel('[data-paint=reset-all]');return true}
   d.undo=clone();d.colors=paintEmpty(n);d.cell=null;d.confirm=false;d.msg='';d.error=false;paintPersist();renderPaintPanel();return true;
  }
- if(a==='solve'||a==='teach'){
+ if(a==='forget-study'){forgetOwnVideoStudy(d.colors);renderPaintPanel('[data-paint=teach]');return true}
+ if(a==='solve'||a==='teach'||a==='resume-study'){
   try{
-   if(n===3)launchScannedSolve(d.colors,a==='teach'?'teach':'quick');
+   const mark=a==='resume-study'?readOwnVideoStudy(d.colors):null;
+   if(a==='resume-study'&&(!mark||n!==3)){renderPaintPanel('[data-paint=teach]');return true;}
+   if(n===3)launchScannedSolve(d.colors,a==='solve'?'quick':'teach',mark);
    else{nxValidate(n,d.colors);nxState=d.colors;nxDraft=d.colors;nxHistory=[];nxSolution=[];nxCursor=0;nxMessage='';go('solve');setTimeout(()=>{if(current==='solve')nxCalculate()},100)}
   }catch(e){d.msg=e.message+' Kiểm tra màu và hướng trên/phải của từng mặt.';d.error=true;renderPaintPanel()}
   return true;
