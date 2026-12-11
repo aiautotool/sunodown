@@ -1337,6 +1337,16 @@ console.log('Academy: 17 legal training cases, goal predicates, shape recognitio
  const bad=[...full];[bad[5],bad[10]]=[bad[10],bad[5]];
  try{fromFacelets(bad.join(''));throw Error('expected edge flip')}catch(e){assert(e.message.includes('Chiều lật')&&same(e.cubeFacelets,[]),'impossible edge orientation never guesses one tile')}
 }
+{
+ const wrong='UUUUUULLDFBBFRRFRRDFFDFFRRRRRUDDBDDBFFDLLDLLBLLLUBBUBB';
+ const legal='UUUUUULLDFBBFRRFRRFFRFFRDDRRRUDDBDDBFFDLLDLLBLLLUBBUBB';
+ const r=paintOrientationSuggestion(wrong);
+ assert(r?.face==='F'&&r.quarter===3&&r.before==='DFFDFFRRR'&&r.after==='FFRFFRDDR'&&r.candidate===legal&&r.source===wrong,'unique counterclockwise restoration of the green entry grid');
+ assert(isSolved(apply(fromFacelets(r.candidate),["F'","U'","R'"])),'corrected colors match the physical R U F scramble');
+ const flipped='UUUUURUUURURRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB';
+ assert(!paintOrientationSuggestion(flipped)&&!paintOrientationSuggestion(legal)&&!paintOrientationSuggestion(wrong.slice(1)),'no guess for a flipped edge, legal cube, or incomplete input');
+}
+console.log('Manual grid orientation can preview an exact single-face correction; no guess on physically flipped edge.')
 console.log('Scan completion: real screenshot 54/54 invalid -> review; 40 full/partial transitions passed');
 console.log('Live vision: 36 raster images, physical color samples, 30 orientation reconstruction cases passed');
 console.log('Animation geometry: 1800 move comparisons, including all six 180-degree moves, passed');

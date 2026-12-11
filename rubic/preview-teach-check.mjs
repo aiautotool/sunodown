@@ -1220,6 +1220,24 @@ try{
  await clickTrusted('[data-action=validate]');
  await until(()=>evaluate("location.hash==='#solve'"));
  console.log('Balanced invalid cube: exact U/R pair marked with no edit until supplied; corrected cube accepted.');
+ const tilted='UUUUUULLDFBBFRRFRRDFFDFFRRRRRUDDBDDBFFDLLDLLBLLLUBBUBB';
+ const alignedGrid='UUUUUULLDFBBFRRFRRFFRFFRDDRRRUDDBDDBFFDLLDLLBLLLUBBUBB';
+ await evaluate("localStorage.setItem('rubic-manual-colors-v1-3',JSON.stringify({colors:"+JSON.stringify(tilted)+",face:'B'}))");
+ const tiltUrl=new URL(target.href);tiltUrl.searchParams.set('orientGridQA','fresh');tiltUrl.hash='scan';
+ await send('Page.navigate',{url:tiltUrl.href});await until(()=>evaluate("!!document.querySelector('#entryCube')"));
+ await clickTrusted('[data-action=validate]');
+ assert(await evaluate("document.querySelector('.paint-orient-review')?.dataset.paintOrientFace==='F'&&[...document.querySelectorAll('[data-paint-orient-grid]')].map(e=>e.dataset.paintOrientGrid).join(',')==='DFFDFFRRR,FFRFFRDDR'&&document.querySelector('.paint-orient-review').textContent.includes('tâm trên trắng, tâm bên phải đỏ')&&document.querySelector('.paint-orient-review').textContent.includes('không xoay tầng Rubik')"),'shows correct green-face before/after with fixed physical grip and no layer-turn instruction');
+ assert(await evaluate("document.querySelector('#entryCube')?.dataset.face==='B'&&JSON.parse(localStorage.getItem('rubic-manual-colors-v1-3')).colors==="+JSON.stringify(tilted)),'suggestion alone never changes colors or current face');
+ await clickTrusted('[data-paint=skip-orientation]');
+ assert(await evaluate("!document.querySelector('.paint-orient-review')&&JSON.parse(localStorage.getItem('rubic-manual-colors-v1-3')).colors==="+JSON.stringify(tilted)),'dismiss keeps original input');
+ await clickTrusted('[data-action=validate]');
+ await clickTrusted('[data-paint=apply-orientation]');
+ assert(await evaluate("document.querySelector('#entryCube').dataset.face==='F'&&document.querySelector('#entryCube').dataset.tiles==='FFRFFRDDR'&&JSON.parse(localStorage.getItem('rubic-manual-colors-v1-3')).colors==="+JSON.stringify(alignedGrid)),'apply alters only the green grid and shows it in 3D');
+ await clickTrusted('[data-paint=undo]');
+ assert(await evaluate("document.querySelector('#entryCube').dataset.face==='B'&&JSON.parse(localStorage.getItem('rubic-manual-colors-v1-3')).colors==="+JSON.stringify(tilted)),'undo restores the exact original colors and face');
+ await clickTrusted('[data-action=validate]');await clickTrusted('[data-paint=apply-orientation]');await clickTrusted('[data-action=validate]');
+ await until(()=>evaluate("location.hash==='#solve'&&document.querySelector('#solveCount')?.textContent==='0/3'"),30000);
+ console.log('Rotated entry grid: exact green before/after and grip, dismiss, apply only one face, undo, real three-move solve.');
  await evaluate("location.hash='home'");
  for(const n of [2,4,5]){
   await clickTrusted('[data-puzzle-size='+JSON.stringify(String(n))+']');

@@ -134,7 +134,7 @@
 .paint-faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.paint-faces button,.paint-tools button{min-height:38px;padding:4px;font-size:12px}.paint-faces button[aria-pressed=true]{border-color:#70ffe1;color:#b8fff1}.paint-faces i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px}.paint-faces small{display:block;color:#a8c2d1;line-height:1;font-size:10px;margin-top:3px;font-variant-numeric:tabular-nums}.paint-faces button[data-complete=true] small{color:#9befc7}.paint-find{min-height:44px;display:block;width:100%;margin-top:6px}
 .paint-heading{display:flex;align-items:center;justify-content:space-between;gap:5px}.paint-heading h2{margin:0;font-size:16px}.paint-heading span,.paint-pose,.paint-status{font-size:12px}.paint-pose b{color:#b8fff1}
 .paint-grid{display:grid;grid-template-columns:repeat(var(--tiles),minmax(0,1fr));gap:4px;max-width:320px;margin:auto}.paint-grid button{border:1px solid #202b3b;border-radius:6px;aspect-ratio:1;padding:0;min-width:0;background:var(--tile);color:#081321;font-size:12px;font-weight:900}.paint-grid button[data-paint-excess]{outline:2px dashed #f5bc54;outline-offset:-3px}.paint-grid button[aria-pressed=true]{outline:3px solid #70ffe1;outline-offset:1px;z-index:1}
-.paint-status{margin:6px 0}.paint-palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.paint-palette button{background:var(--tile);min-height:44px;min-width:0;padding:2px;font-size:10px;color:#070c14;border:1px solid #0005;border-radius:7px}.paint-palette button:disabled{opacity:.48}.paint-palette b,.paint-palette small{display:block;line-height:1.2}.paint-tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}.paint-warning{color:#ffcd7b;margin:7px 0;padding:10px 12px;border:1px solid #b8813866;border-radius:10px;background:#54341833}.paint-warning p{margin:0 0 5px;font-size:13px}.paint-warning .paint-review-help{color:var(--text,#e8f2ff)}.paint-review-faces{display:flex;flex-wrap:wrap;gap:5px}.paint-review-faces button{min-height:44px;font-size:12px}.paint-review-faces button[aria-current]{border-color:#ffcd7b}.paint-grid [data-paint-piece]{outline:3px solid #ffcd7b;outline-offset:-4px}.paint-piece-kicker{color:#ffcd7b}.paint-done button{min-height:44px}.paint-page #validation{margin:10px 0}
+.paint-status{margin:6px 0}.paint-palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.paint-palette button{background:var(--tile);min-height:44px;min-width:0;padding:2px;font-size:10px;color:#070c14;border:1px solid #0005;border-radius:7px}.paint-palette button:disabled{opacity:.48}.paint-palette b,.paint-palette small{display:block;line-height:1.2}.paint-tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}.paint-warning{color:#ffcd7b;margin:7px 0;padding:10px 12px;border:1px solid #b8813866;border-radius:10px;background:#54341833}.paint-warning p{margin:0 0 5px;font-size:13px}.paint-warning .paint-review-help{color:var(--text,#e8f2ff)}.paint-review-faces{display:flex;flex-wrap:wrap;gap:5px}.paint-review-faces button{min-height:44px;font-size:12px}.paint-review-faces button[aria-current]{border-color:#ffcd7b}.paint-grid [data-paint-piece]{outline:3px solid #ffcd7b;outline-offset:-4px}.paint-piece-kicker{color:#ffcd7b}.paint-orient-review{margin:9px 0;padding:10px 12px;border:1px solid #47dbc966;border-radius:10px;background:#1633336b}.paint-orient-review p{margin:4px 0;font-size:13px}.paint-orient-boards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}.paint-orient-boards figure{margin:0}.paint-orient-boards figcaption{font-size:12px;margin-top:3px}.paint-orient-board{display:grid;grid-template-columns:repeat(3,1fr);width:min(92px,100%);gap:3px}.paint-orient-board i{aspect-ratio:1;border-radius:3px;background:var(--tile)}.paint-orient-board i[data-changed]{outline:2px solid #dbffe8;outline-offset:-3px}.paint-orient-review .paint-tools button{min-height:44px}.paint-done button{min-height:44px}.paint-page #validation{margin:10px 0}
 @media(max-width:490px){.paint-layout{gap:6px}.paint-model,.paint-work{padding:6px}.paint-faces{grid-template-columns:repeat(2,1fr)}.paint-palette button{font-size:9px}.paint-page .paint-pose{font-size:11px}}
 @media(max-width:350px){.paint-layout{grid-template-columns:1fr}.paint-model{display:flex;align-items:center}.paint-model canvas{width:42%}.paint-faces{flex:1;grid-template-columns:repeat(3,1fr)}}
 .cubie>.side{border:0;border-radius:9%;background:linear-gradient(145deg,#263242 0%,#131c27 37%,#0b121c 100%);box-shadow:inset 0 0 0 1px #09121bcc,inset 0 1px 1px #b5d4ff24}
@@ -818,6 +818,25 @@ function paintMissingTarget(n,colors,active){
   }
  }
  return null;
+}
+function paintOrientationSuggestion(colors){
+ if(typeof colors!=='string'||!(/^[URFDLB]{54}$/).test(colors))return null;
+ try{fromFacelets(colors);return null}catch{}
+ let found=null;
+ for(const face of FACES){
+  const at=FACES.indexOf(face)*9,before=colors.slice(at,at+9);
+  let tiles=[...before];const seen=new Set([before]);
+  for(let quarter=1;quarter<4;quarter++){
+   tiles=rotateGrid(tiles);const after=tiles.join('');
+   if(seen.has(after))continue;
+   seen.add(after);
+   const candidate=colors.slice(0,at)+after+colors.slice(at+9);
+   try{fromFacelets(candidate)}catch{continue}
+   if(found)return null;
+   found={face,quarter,before,after,candidate,source:colors};
+  }
+ }
+ return found;
 }
 function paintColorReview(n,colors){
  const size=n*n,{counts}=scanCounts(colors);
@@ -5586,7 +5605,7 @@ function paintLoad(n,colors){
  const valid=typeof value==='string'&&value.length===6*count&&/^[URFDLB?]+$/.test(value)&&[...base].every((c,i)=>c==='?'||c===value[i]);
  const face=typeof old?.face==='string'&&old.face.length===1&&FACES.includes(old.face)?old.face:'F';
  paintDraft={n,colors:valid?value:base,face,cell:null,yaw:34,pitch:-34,
-  msg:legacy?'Màu từ lần quét cũ đã được giữ. Hãy đối chiếu hướng từng mặt trước khi giải.':'',error:false,undo:null,confirm:false,pieceIssue:null};
+  msg:legacy?'Màu từ lần quét cũ đã được giữ. Hãy đối chiếu hướng từng mặt trước khi giải.':'',error:false,undo:null,confirm:false,pieceIssue:null,orientationSuggestion:null};
  if(face!=='F'){const v=paintPose(face);paintDraft.yaw=v[0];paintDraft.pitch=v[1]}
 }
 function paintPose(f){return {F:[34,-28],R:[63,-28],B:[-145,-28],L:[-63,-28],U:[34,-61],D:[34,58]}[f]}
@@ -5621,6 +5640,16 @@ function paintDisplay(){
  if(d.n===3)for(const i of d.pieceIssue?.cubeFacelets||[])if(i>=offset&&i<offset+9)outline(activePanel?.tiles[i-offset],'#ffcd7b');
  outline(activePanel?.tiles[d.cell],'#70ffe1');
 }
+function paintOrientationPanel(d){
+ const r=d.orientationSuggestion;if(!r||r.source!==d.colors)return '';
+ const grid=(value,title)=>'<figure data-paint-orient-grid="'+value+'"><div class="paint-orient-board" role="img" aria-label="'+[...value].map(c=>LABELS[c]).join(', ')+'">'+[...value].map((c,i)=>'<i style="--tile:'+COLORS[c]+'" '+(r.before[i]!==r.after[i]?'data-changed':'')+'></i>').join('')+'</div><figcaption>'+title+'</figcaption></figure>';
+ const direction={1:'90° theo chiều kim đồng hồ',2:'180°',3:'90° ngược chiều kim đồng hồ'}[r.quarter];
+ return '<section class="paint-orient-review" data-paint-orient-face="'+r.face+'" aria-label="Gợi ý căn hướng lưới"><p role="status"><b>Có thể đã nhập lệch hướng mặt '+LABELS[r.face].toLowerCase()+'</b></p>'+
+ '<p>Nhìn thẳng vào mặt này: tâm trên <b>'+LABELS[GUIDED_TOP[r.face]].toLowerCase()+'</b>, tâm bên phải <b>'+LABELS[GUIDED_RIGHT[r.face]].toLowerCase()+'</b>.</p>'+
+ '<p>Gợi ý xoay <b>lưới nhập</b> '+direction+'. Đối chiếu với khối thật, không xoay tầng Rubik.</p>'+
+ '<div class="paint-orient-boards">'+grid(r.before,'Đang nhập')+grid(r.after,'Gợi ý')+'</div>'+
+ '<div class="paint-tools"><button type="button" class="primary" data-paint="apply-orientation">Dùng lưới gợi ý</button><button type="button" data-paint="skip-orientation">Giữ nguyên</button></div></section>';
+}
 function renderPaintPanel(focus=''){
  const d=paintDraft,n=d.n,count=n*n,offset=FACES.indexOf(d.face)*count,cells=d.colors.slice(offset,offset+count);
  const nKnown=knownCount(d.colors),review=paintColorReview(n,d.colors),counts=review.counts,excess=review.excess.map(v=>v.color);
@@ -5642,6 +5671,7 @@ function renderPaintPanel(focus=''){
  '<p><b>'+ (nKnown===6*count?'Thiếu:':'Chưa đủ:')+'</b> '+review.deficit.map(v=>LABELS[v.color]+' '+counts[v.color]+'/'+count+' (−'+v.delta+')').join(' · ')+'</p></div>'+
  '<p class="paint-review-help">Chọn mặt để so các ô viền vàng với khối thật. Không phải ô viền vàng nào cũng sai.</p>'+
  '<div class="paint-review-faces" aria-label="Các mặt có màu thừa">'+review.faces.map(v=>'<button type="button" data-paint-review-face="'+v.face+'" '+(v.face===d.face?'aria-current="true" ':'')+'>Mặt '+label(v.face)+' · '+v.marks+' ô</button>').join('')+'</div></section>':'')+
+ paintOrientationPanel(d)+
  (d.pieceIssue?'<section class="paint-warning paint-piece-review" aria-label="Đối chiếu viên Rubik"><p><b class="paint-piece-kicker">Đủ 54 ô, nhưng khối chưa hợp lệ</b></p><p role="status">'+esc(d.pieceIssue.message)+'</p>'+
  (pieceFaces.length?'<p class="paint-review-help">Chọn các mặt bên dưới và so ô viền vàng với khối thật.</p><div class="paint-review-faces">'+pieceFaces.map(f=>'<button type="button" data-paint-piece-face="'+f+'" '+(f===d.face?'aria-current="true" ':'')+'>Mặt '+label(f)+'</button>').join('')+'</div>':'')+'</section>':'')+
  '<p id="validation" class="status'+(d.error?' error':'')+'" role="status">'+esc(d.msg||(d.pieceIssue?'Đối chiếu với khối thật rồi thử lại.':all?'Đã nhập đủ màu. Chọn cách giải.':nKnown+'/'+6*count+' ô đã có màu. Tiến độ lưu trên thiết bị này.'))+'</p>'+
@@ -5683,7 +5713,18 @@ function paintHandle(b){
  }
  if(a==='reset-all'){
   if(d.confirm!=='all'){d.confirm='all';renderPaintPanel('[data-paint=reset-all]');return true}
-  d.undo=clone();d.colors=paintEmpty(n);d.cell=null;d.confirm=false;d.msg='';d.error=false;d.pieceIssue=null;paintPersist();renderPaintPanel();return true;
+  d.undo=clone();d.colors=paintEmpty(n);d.cell=null;d.confirm=false;d.msg='';d.error=false;d.pieceIssue=null;d.orientationSuggestion=null;paintPersist();renderPaintPanel();return true;
+ }
+ if(a==='skip-orientation'){
+  d.orientationSuggestion=null;renderPaintPanel('[data-paint=teach]');return true;
+ }
+ if(a==='apply-orientation'){
+  const r=d.orientationSuggestion;
+  if(n!==3||!r||r.source!==d.colors)return true;
+  d.undo=clone();d.colors=r.candidate;d.face=r.face;d.cell=null;[d.yaw,d.pitch]=paintPose(r.face);
+  d.pieceIssue=null;d.orientationSuggestion=null;d.error=false;d.confirm=false;
+  d.msg='Đã căn hướng lưới mặt '+LABELS[r.face].toLowerCase()+'. Đối chiếu khối rồi chọn cách giải.';
+  paintPersist();renderPaintPanel('[data-paint=undo]');return true;
  }
  if(a==='forget-study'){forgetOwnVideoStudy(d.colors);renderPaintPanel('[data-paint=teach]');return true}
  if(a==='solve'||a==='teach'||a==='resume-study'){
@@ -5694,8 +5735,8 @@ function paintHandle(b){
    else{nxValidate(n,d.colors);nxState=d.colors;nxDraft=d.colors;nxHistory=[];nxSolution=[];nxCursor=0;nxMessage='';go('solve');setTimeout(()=>{if(current==='solve')nxCalculate()},100)}
   }catch(e){
    if(n===3&&Array.isArray(e.cubeFacelets)){
-    d.pieceIssue=e;d.msg='';d.error=false;renderPaintPanel();
-    $('.paint-piece-review')?.scrollIntoView({block:'nearest'});
+    d.pieceIssue=e;d.orientationSuggestion=paintOrientationSuggestion(d.colors);d.msg='';d.error=false;renderPaintPanel();
+    ($('.paint-orient-review')||$('.paint-piece-review'))?.scrollIntoView({block:'nearest'});
    }else{d.msg=e.message+' Kiểm tra màu và hướng trên/phải của từng mặt.';d.error=true;renderPaintPanel()}
   }
   return true;
@@ -5707,7 +5748,7 @@ function paintHandle(b){
   if(a==='clear'&&d.confirm!=='face'){d.confirm='face';renderPaintPanel('[data-paint=clear]');return true;}
   d.undo=clone();d.colors=d.colors.slice(0,offset)+(a==='solid'?d.face.repeat(q):paintEmpty(n).slice(offset,offset+q))+d.colors.slice(offset+q);d.cell=null;
  }
- d.confirm=false;d.msg='';d.error=false;d.pieceIssue=null;paintPersist();renderPaintPanel();return true;
+ d.confirm=false;d.msg='';d.error=false;d.pieceIssue=null;d.orientationSuggestion=null;paintPersist();renderPaintPanel();return true;
 }
 document.addEventListener('pointerdown',e=>{
  if(e.target.id!=='entryCube'||e.button!==0||!paintDraft)return;
