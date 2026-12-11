@@ -1312,6 +1312,16 @@ console.log('Narration queue: eight slots, a slow clip never blocks queued clips
 console.log('Audio score: 16 bars, event bounds, loop and saved preferences passed');
 console.log('Quest progression: XP, level, next mission and complete worlds passed');
 console.log('Academy: 17 legal training cases, goal predicates, shape recognition and deviation hints passed');
+{
+ const full=toFacelets(solved()),wrong=[...full];
+ [wrong[5],wrong[16]]=[wrong[16],wrong[5]];
+ let ex;try{fromFacelets(wrong.join(''))}catch(e){ex=e}
+ assert(ex&&same(ex.cubeFacelets,[5,10]),'invalid red/red pair points exactly to the U/R edge');
+ const duplicates=[...full];[duplicates[23],duplicates[50]]=[duplicates[50],duplicates[23]];
+ try{fromFacelets(duplicates.join(''));throw Error('expected duplicate')}catch(e){assert(e.message.includes('cùng cặp màu')&&same(e.cubeFacelets,[23,12,48,14]),'both ambiguous copies are shown, not guessed')}
+ const bad=[...full];[bad[5],bad[10]]=[bad[10],bad[5]];
+ try{fromFacelets(bad.join(''));throw Error('expected edge flip')}catch(e){assert(e.message.includes('Chiều lật')&&same(e.cubeFacelets,[]),'impossible edge orientation never guesses one tile')}
+}
 console.log('Scan completion: real screenshot 54/54 invalid -> review; 40 full/partial transitions passed');
 console.log('Live vision: 36 raster images, physical color samples, 30 orientation reconstruction cases passed');
 console.log('Animation geometry: 1800 move comparisons, including all six 180-degree moves, passed');

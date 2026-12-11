@@ -1202,6 +1202,24 @@ try{
  await clickTrusted('[data-action=validate]');
  await until(()=>evaluate("location.hash==='#solve'&&document.querySelector('#solveCount')?.textContent!=='0/0'"),30000);
  console.log('Manual physical input: real touch rear selection, cell then color, autosave/reload, color guard, exact 54 and real solve. No camera.');
+ const invalidPair=[...'UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB'];
+ [invalidPair[5],invalidPair[16]]=[invalidPair[16],invalidPair[5]];
+ const badPair=invalidPair.join('');
+ await evaluate("localStorage.setItem('rubic-manual-colors-v1-3',JSON.stringify({colors:"+JSON.stringify(badPair)+",face:'F'}))");
+ const pieceUrl=new URL(target.href);pieceUrl.searchParams.set('manualPieceQA','fresh');pieceUrl.hash='scan';
+ await send('Page.navigate',{url:pieceUrl.href});await until(()=>evaluate("!!document.querySelector('#entryCube')"));
+ await clickTrusted('[data-action=validate-teach]');
+ assert(await evaluate("location.hash==='#scan'&&document.querySelector('.paint-piece-review')?.textContent.includes('Hai màu của viên cạnh')&&[...document.querySelectorAll('[data-paint-piece-face]')].map(b=>b.dataset.paintPieceFace).sort().join('')==='RU'&&JSON.parse(localStorage.getItem('rubic-manual-colors-v1-3')).colors==="+JSON.stringify(badPair)),'54 balanced but impossible colors: marks only the actual two faces without changing input');
+ await clickTrusted('[data-paint-piece-face=U]');
+ assert(await evaluate("document.querySelector('#entryCube')?.dataset.face==='U'&&document.querySelectorAll('[data-paint-piece]').length===1&&document.querySelector('[data-paint-cell=\"5\"]').hasAttribute('data-paint-piece')"),'U on the cube plus exact white-face grid sticker highlighted');
+ await clickTrusted('[data-paint-piece-face=R]');
+ assert(await evaluate("document.querySelector('#entryCube')?.dataset.face==='R'&&document.querySelectorAll('[data-paint-piece]').length===1&&document.querySelector('[data-paint-cell=\"1\"]').hasAttribute('data-paint-piece')"),'second sticker appears on exact red face');
+ await clickTrusted('[data-paint-cell=\"7\"]');await clickTrusted('[data-paint-color=R]');
+ assert(await evaluate("!document.querySelector('.paint-piece-review')"),'editing invalidates an old piece diagnosis');
+ await clickTrusted('[data-paint-face=U]');await clickTrusted('[data-paint-cell=\"5\"]');await clickTrusted('[data-paint-color=U]');
+ await clickTrusted('[data-action=validate]');
+ await until(()=>evaluate("location.hash==='#solve'"));
+ console.log('Balanced invalid cube: exact U/R pair marked with no edit until supplied; corrected cube accepted.');
  await evaluate("location.hash='home'");
  for(const n of [2,4,5]){
   await clickTrusted('[data-puzzle-size='+JSON.stringify(String(n))+']');
