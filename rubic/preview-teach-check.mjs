@@ -1244,6 +1244,9 @@ try{
  await send('Page.navigate',{url:paintUrl.href});
  await until(()=>evaluate("!!document.querySelector('#entryCube')"));
  assert(await evaluate("!document.querySelector('video')&&document.querySelectorAll('[data-paint-color]:disabled').length===6&&document.querySelector('[data-paint-cell=\"4\"]').disabled"),'blank palette is unavailable before selecting a tile; center stays fixed');
+ await viewport(320,568);
+ assert(await evaluate("(()=>{const g=document.querySelector('.paint-faces'),v=visualViewport.width,r=g.getBoundingClientRect(),l=document.querySelector('#paintFaceCountLabel').getBoundingClientRect();return v===320&&document.documentElement.scrollWidth<=v+1&&l.left>=0&&l.right<=v&&r.right<=v&&[...g.querySelectorAll('button')].length===6&&[...g.querySelectorAll('button')].every(b=>b.getBoundingClientRect().height>=44)})()"),'narrow 320px entry keeps the title and six touchable face controls inside the visual viewport');
+ await viewport(390,600);
  const visiblePaint=()=>evaluate("document.querySelector('#entryCube').dataset.visible");
  for(let i=0;i<4&&!(await visiblePaint()).includes('B');i++){
   const v=await evaluate("(()=>{const r=document.querySelector('#entryCube').getBoundingClientRect();return {x:r.x+r.width*.83,y:r.y+r.height*.5,dx:r.width*.65}})()");
