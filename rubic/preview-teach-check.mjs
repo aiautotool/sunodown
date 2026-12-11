@@ -1192,6 +1192,12 @@ try{
 
  await clickTrusted('[data-paint-cell="0"]');await clickTrusted('[data-paint-color=R]');
  assert(await evaluate("document.querySelector('.paint-warning')?.textContent.includes('10/9')&&document.querySelector('[data-action=validate]').disabled"),'a tenth sticker is flagged before solve');
+ const wrongColors=await evaluate("JSON.parse(localStorage.getItem('rubic-manual-colors-v1-3')).colors");
+ assert(await evaluate("document.querySelector('.paint-warning').textContent.includes('Thiếu: Xanh lá 8/9')&&document.querySelector('.paint-warning').textContent.includes('Không phải ô viền vàng nào cũng sai')"),'filled-but-wrong draft reports the exact missing color without guessing a tile');
+ await clickTrusted('[data-paint-review-face=R]');
+ assert(await evaluate("document.querySelector('#entryCube').dataset.face==='R'&&document.querySelectorAll('[data-paint-cell][data-paint-excess]:not(:disabled)').length>0&&document.activeElement===document.querySelector('.paint-grid')&&JSON.parse(localStorage.getItem('rubic-manual-colors-v1-3')).colors==="+JSON.stringify(wrongColors)),'review jumps to the real candidate face, leaves selection and colors alone');
+ await clickTrusted('[data-paint-review-face=D]');
+ assert(await evaluate("document.querySelector('#entryCube').dataset.face==='D'&&document.querySelector('[data-paint-cell=\"0\"]').hasAttribute('data-paint-excess')"),'return to the real wrongly colored face');
  await clickTrusted('[data-paint=undo]');
  await clickTrusted('[data-action=validate]');
  await until(()=>evaluate("location.hash==='#solve'&&document.querySelector('#solveCount')?.textContent!=='0/0'"),30000);

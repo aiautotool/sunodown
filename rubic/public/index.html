@@ -134,7 +134,7 @@
 .paint-faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.paint-faces button,.paint-tools button{min-height:38px;padding:4px;font-size:12px}.paint-faces button[aria-pressed=true]{border-color:#70ffe1;color:#b8fff1}.paint-faces i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px}.paint-faces small{display:block;color:#a8c2d1;line-height:1;font-size:10px;margin-top:3px;font-variant-numeric:tabular-nums}.paint-faces button[data-complete=true] small{color:#9befc7}.paint-find{min-height:44px;display:block;width:100%;margin-top:6px}
 .paint-heading{display:flex;align-items:center;justify-content:space-between;gap:5px}.paint-heading h2{margin:0;font-size:16px}.paint-heading span,.paint-pose,.paint-status{font-size:12px}.paint-pose b{color:#b8fff1}
 .paint-grid{display:grid;grid-template-columns:repeat(var(--tiles),minmax(0,1fr));gap:4px;max-width:320px;margin:auto}.paint-grid button{border:1px solid #202b3b;border-radius:6px;aspect-ratio:1;padding:0;min-width:0;background:var(--tile);color:#081321;font-size:12px;font-weight:900}.paint-grid button[data-paint-excess]{outline:2px dashed #f5bc54;outline-offset:-3px}.paint-grid button[aria-pressed=true]{outline:3px solid #70ffe1;outline-offset:1px;z-index:1}
-.paint-status{margin:6px 0}.paint-palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.paint-palette button{background:var(--tile);min-height:44px;min-width:0;padding:2px;font-size:10px;color:#070c14;border:1px solid #0005;border-radius:7px}.paint-palette button:disabled{opacity:.48}.paint-palette b,.paint-palette small{display:block;line-height:1.2}.paint-tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}.paint-warning{color:#ffcd7b;margin:7px 0}.paint-done button{min-height:44px}.paint-page #validation{margin:10px 0}
+.paint-status{margin:6px 0}.paint-palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.paint-palette button{background:var(--tile);min-height:44px;min-width:0;padding:2px;font-size:10px;color:#070c14;border:1px solid #0005;border-radius:7px}.paint-palette button:disabled{opacity:.48}.paint-palette b,.paint-palette small{display:block;line-height:1.2}.paint-tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}.paint-warning{color:#ffcd7b;margin:7px 0;padding:10px 12px;border:1px solid #b8813866;border-radius:10px;background:#54341833}.paint-warning p{margin:0 0 5px;font-size:13px}.paint-warning .paint-review-help{color:var(--text,#e8f2ff)}.paint-review-faces{display:flex;flex-wrap:wrap;gap:5px}.paint-review-faces button{min-height:44px;font-size:12px}.paint-review-faces button[aria-current]{border-color:#ffcd7b}.paint-done button{min-height:44px}.paint-page #validation{margin:10px 0}
 @media(max-width:490px){.paint-layout{gap:6px}.paint-model,.paint-work{padding:6px}.paint-faces{grid-template-columns:repeat(2,1fr)}.paint-palette button{font-size:9px}.paint-page .paint-pose{font-size:11px}}
 @media(max-width:350px){.paint-layout{grid-template-columns:1fr}.paint-model{display:flex;align-items:center}.paint-model canvas{width:42%}.paint-faces{flex:1;grid-template-columns:repeat(3,1fr)}}
 .cubie>.side{border:0;border-radius:9%;background:linear-gradient(145deg,#263242 0%,#131c27 37%,#0b121c 100%);box-shadow:inset 0 0 0 1px #09121bcc,inset 0 1px 1px #b5d4ff24}
@@ -786,6 +786,18 @@ function paintMissingTarget(n,colors,active){
   }
  }
  return null;
+}
+function paintColorReview(n,colors){
+ const size=n*n,{counts}=scanCounts(colors);
+ const excess=[...FACES].filter(f=>counts[f]>size).map(f=>({color:f,delta:counts[f]-size}));
+ const deficit=[...FACES].filter(f=>counts[f]<size).map(f=>({color:f,delta:size-counts[f]}));
+ const over=new Set(excess.map(v=>v.color));
+ const faces=[...GUIDED_ORDER].map(face=>{
+  const offset=FACES.indexOf(face)*size;
+  const marks=[...colors.slice(offset,offset+size)].filter((f,i)=>!(n%2&&i===Math.floor(size/2))&&over.has(f)).length;
+  return {face,marks};
+ }).filter(v=>v.marks>0);
+ return {counts,excess,deficit,faces};
 }
 function guidedNextFace(colors,aligned='',from=''){
  const k=from.length===1?GUIDED_ORDER.indexOf(from):-1,order=GUIDED_ORDER.slice(k+1)+GUIDED_ORDER.slice(0,k+1);
@@ -5522,7 +5534,7 @@ function paintDisplay(){
 }
 function renderPaintPanel(focus=''){
  const d=paintDraft,n=d.n,count=n*n,offset=FACES.indexOf(d.face)*count,cells=d.colors.slice(offset,offset+count);
- const nKnown=knownCount(d.colors),counts=scanCounts(d.colors).counts,excess=[...FACES].filter(f=>counts[f]>count);
+ const nKnown=knownCount(d.colors),review=paintColorReview(n,d.colors),counts=review.counts,excess=review.excess.map(v=>v.color);
  const all=nKnown===6*count&&!excess.length,solid=[...cells].every(c=>c==='?'||c===d.face)&&cells.includes('?')&&counts[d.face]===knownCount(cells);
  const chip=f=>'<i aria-hidden="true" style="background:'+COLORS[f]+'"></i>',label=f=>LABELS[f].toLowerCase();
  app.innerHTML='<section class="academy-page paint-page"><span class="eyebrow">RUBIK THẬT · '+n+'×'+n+'</span><h1>Nhập màu Rubik</h1><p class="paint-intro">Kéo để quay khối 3D. Chạm mặt muốn nhập, rồi chạm ô trên khối hoặc trên lưới.</p>'+videoOwnStudyPanel(n,d.colors)+
@@ -5532,10 +5544,13 @@ function renderPaintPanel(focus=''){
   return '<button data-paint-face="'+f+'" data-complete="'+(filled===count)+'" aria-label="'+LABELS[f]+': '+filled+' / '+count+' ô có màu" aria-pressed="'+(f===d.face)+'">'+chip(f)+LABELS[f]+'<small aria-hidden="true">'+filled+'/'+count+'</small></button>';
  }).join('')+'</div></div>'+
  '<div class="paint-work"><div class="paint-heading"><h2>Mặt '+label(d.face)+'</h2><span role="status">'+knownCount(cells)+'/'+count+' ô</span></div><p class="paint-pose">Trên: <b>'+label(GUIDED_TOP[d.face])+'</b> · Bên phải: <b>'+label(GUIDED_RIGHT[d.face])+'</b></p>'+
- '<div class="paint-grid" style="--tiles:'+n+'" aria-label="Các ô của mặt '+label(d.face)+'">'+[...cells].map((c,i)=>'<button data-paint-cell="'+i+'" aria-pressed="'+(d.cell===i)+'" aria-label="Ô '+(i+1)+': '+(c==='?'?'chưa có màu':LABELS[c])+'" '+(n%2&&i===Math.floor(count/2)?'disabled title="Tâm cố định"':'')+' '+(excess.includes(c)?'data-paint-excess ':'')+'style="--tile:'+(COLORS[c]||'#324359')+'">'+(n%2&&i===Math.floor(count/2)?'Tâm':c==='?'?'?':'')+'</button>').join('')+'</div>'+
+ '<div class="paint-grid" style="--tiles:'+n+'" aria-label="Các ô của mặt '+label(d.face)+'">'+[...cells].map((c,i)=>'<button data-paint-cell="'+i+'" aria-pressed="'+(d.cell===i)+'" aria-label="Ô '+(i+1)+': '+(c==='?'?'chưa có màu':LABELS[c])+'" '+(n%2&&i===Math.floor(count/2)?'disabled title="Tâm cố định"':'')+' '+(excess.includes(c)&&!(n%2&&i===Math.floor(count/2))?'data-paint-excess ':'')+'style="--tile:'+(COLORS[c]||'#324359')+'">'+(n%2&&i===Math.floor(count/2)?'Tâm':c==='?'?'?':'')+'</button>').join('')+'</div>'+
  '<div id="paintPaletteLabel" class="paint-status" role="status">'+(d.cell===null?'Chạm một ô rồi chọn màu.':'Chọn màu cho ô '+(d.cell+1)+'.')+'</div><div class="paint-palette" role="group" aria-labelledby="paintPaletteLabel">'+[...FACES].map(f=>'<button data-paint-color="'+f+'" '+(d.cell===null?'disabled ':'')+'title="'+LABELS[f]+'" aria-label="'+LABELS[f]+': '+counts[f]+'/'+count+'" style="--tile:'+COLORS[f]+'"><b>'+LABELS[f]+'</b><small>'+counts[f]+'/'+count+'</small></button>').join('')+'</div>'+
  '<div class="paint-tools">'+(d.cell!==null&&cells[d.cell]!=='?'?'<button data-paint="blank">Bỏ màu ô này</button>':'')+(solid?'<button data-paint="solid">Cả mặt màu '+label(d.face)+'</button>':'')+(d.undo?'<button data-paint="undo">Hoàn tác</button>':'')+(knownCount(cells)>(n%2?1:0)?'<button data-paint="clear">'+(d.confirm==='face'?'Bấm lại để xóa mặt':'Xóa màu mặt')+'</button>':'')+'</div></div></div>'+
- (excess.length?'<p class="paint-warning" role="status">Dư màu: '+excess.map(f=>LABELS[f]+' '+counts[f]+'/'+count).join(' · ')+'. Kiểm tra các ô có viền vàng.</p>':'')+
+ (excess.length?'<section class="paint-warning" aria-label="Đối chiếu màu"><div role="status"><p><b>Thừa:</b> '+review.excess.map(v=>LABELS[v.color]+' '+counts[v.color]+'/'+count+' (+'+v.delta+')').join(' · ')+'</p>'+
+ '<p><b>'+ (nKnown===6*count?'Thiếu:':'Chưa đủ:')+'</b> '+review.deficit.map(v=>LABELS[v.color]+' '+counts[v.color]+'/'+count+' (−'+v.delta+')').join(' · ')+'</p></div>'+
+ '<p class="paint-review-help">Chọn mặt để so các ô viền vàng với khối thật. Không phải ô viền vàng nào cũng sai.</p>'+
+ '<div class="paint-review-faces" aria-label="Các mặt có màu thừa">'+review.faces.map(v=>'<button type="button" data-paint-review-face="'+v.face+'" '+(v.face===d.face?'aria-current="true" ':'')+'>Mặt '+label(v.face)+' · '+v.marks+' ô</button>').join('')+'</div></section>':'')+
  '<p id="validation" class="status'+(d.error?' error':'')+'" role="status">'+esc(d.msg||(all?'Đã nhập đủ màu. Chọn cách giải.':nKnown+'/'+6*count+' ô đã có màu. Tiến độ lưu trên thiết bị này.'))+'</p>'+
  (paintMissingTarget(n,d.colors,d.face)?'<button type="button" class="secondary paint-find" data-paint="find-missing">Tìm ô còn thiếu · '+(6*count-nKnown)+'</button>':'')+
  '<div class="actions paint-done">'+(n===3?'<button class="primary" data-paint="teach" data-action="validate-teach" '+(!all?'disabled':'')+'>▶ Học theo công thức</button>':'')+'<button class="'+(n===3?'secondary':'primary')+'" data-paint="solve" data-action="validate" '+(!all?'disabled':'')+'>Giải nhanh</button><button data-paint="reset-all">'+(d.confirm==='all'?'Bấm lại để nhập khối mới':'Nhập khối mới')+'</button></div></section>';
@@ -5552,6 +5567,14 @@ function paintHandle(b){
  if(!['scan','edit'].includes(current)||!paintDraft||!$('#entryCube'))return false;
  const d=paintDraft,n=d.n,q=n*n,offset=FACES.indexOf(d.face)*q,clone=()=>({colors:d.colors,face:d.face,cell:d.cell,yaw:d.yaw,pitch:d.pitch});
  if(b.dataset.paintFace){paintSelect(b.dataset.paintFace,true);return true}
+ if(b.dataset.paintReviewFace){
+  const face=b.dataset.paintReviewFace;
+  if(!paintColorReview(n,d.colors).faces.some(v=>v.face===face))return true;
+  paintSelect(face,true);
+  const grid=$('.paint-grid');
+  if(grid){grid.tabIndex=-1;grid.focus({preventScroll:true});grid.scrollIntoView({block:'nearest',inline:'nearest'});}
+  return true;
+ }
  if(b.dataset.paintCell!==undefined){paintPickCell(+b.dataset.paintCell);return true}
  const a=b.dataset.paint,color=b.dataset.paintColor;
  if(!a&&!color)return false;

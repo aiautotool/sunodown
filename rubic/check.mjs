@@ -73,6 +73,14 @@ console.log('Offline color worksheet: exact SVG facelets, marked eye and safe cl
 {
  assert(!paintMissingTarget(6,'?','F')&&!paintMissingTarget(3,'?','F'),'not used for invalid drafts');
  for(const n of [2,3,4,5]){
+  const count=n*n,full=[...'URFDLB'].map(f=>f.repeat(count)).join('');
+  const wrong=full.slice(0,2*count)+'R'+full.slice(2*count+1);
+  const r=paintColorReview(n,wrong);
+  assert(same(r.excess,[{color:'R',delta:1}])&&same(r.deficit,[{color:'F',delta:1}]),'exact mismatched count for '+n);
+  assert(r.faces.find(v=>v.face==='F')?.marks===1&&r.faces.find(v=>v.face==='R')?.marks===count-n%2&&r.faces.length===2,'only editable candidates, not fixed center, for '+n);
+  assert(!paintColorReview(n,full).faces.length&&!paintColorReview(n,full).deficit.length,'balanced counts have no mismatch review for '+n);
+ }
+ for(const n of [2,3,4,5]){
   const count=n*n,full=[...FACES].map(f=>f.repeat(count)).join('');
   const fOff=FACES.indexOf('F')*count,bOff=FACES.indexOf('B')*count,points=new Set([fOff+1,bOff+count-1]);
   const draft=[...full].map((f,i)=>points.has(i)?'?':f).join('');
