@@ -126,7 +126,7 @@ try{
  await until(()=>evaluate("document.querySelector('[data-video-search-empty]')&&!document.querySelector('[data-video-search-empty]').hidden"));
  assert((await searchIds()).length===0,'search and short filter intersect without losing query');
  await clickTrusted('[data-vt=library-clear]');
- assert((await searchIds()).length===4&&await evaluate("document.activeElement.id==='videoLessonSearch'"),'clear restores short list and keyboard focus');
+ assert(JSON.stringify(await searchIds())===JSON.stringify(shortLengths.map(row=>row[0]))&&await evaluate("document.activeElement.id==='videoLessonSearch'"),'clear restores short list and keyboard focus');
  await clickTrusted('[data-show-short=false]');
  await searchFor('Anti-Sun');
  assert(String(await searchIds())==='fish-mirror','hyphen and partial formula name navigate to the exact matching lesson');
