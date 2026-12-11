@@ -751,6 +751,12 @@ try{
  assert(sheet.filename==='rubic-the-on-cong-thuc.txt'&&sheet.width>=220&&sheet.height>=44,'offline download is directly tappable at phone width');
  assert(selfTest.includes('đường thẳng')&&selfTest.includes('mắt cá')&&selfTest.includes('phía trên lưới: Xanh lá')&&!selfTest.includes(fishCard.shown),'worksheet gives the two actual cues and orientation without spoiling the sequence');
  assert(answerKey.includes('Cá vàng (Sune)')&&answerKey.includes(fishCard.shown)&&answerKey.includes(crossCard.shown)&&!answerKey.includes('Căn tầng vàng'),'answer key contains only the named formulas and exact fixture moves');
+ const colorSheet=await evaluate("(async()=>{const a=document.querySelector('#vtReviewSaveColor'),r=a.getBoundingClientRect(),html=await fetch(a.href).then(r=>r.text()),d=new DOMParser().parseFromString(html,'text/html');return {file:a.download,w:r.width,h:r.height,marks:[...d.querySelectorAll('article')].map(p=>[...p.querySelectorAll('svg[data-face=D] [data-mark]')].map(x=>x.dataset.slot)),answers:[...d.querySelectorAll('details:not([open]) code')].map(x=>x.textContent),faces:[...d.querySelectorAll('article')].map(p=>[...p.querySelectorAll('svg')].map(x=>x.dataset.face).join('')),layout:[...d.querySelectorAll('article svg[data-face=D]')].map(f=>[...f.querySelectorAll('rect')].map(r=>r.getAttribute('fill')).join(',')),links:d.querySelectorAll('script,link,iframe,img').length}})()");
+ assert(colorSheet.file==='rubic-the-on-mau.html'&&colorSheet.w>=220&&colorSheet.h>=44&&colorSheet.links===0,'color worksheet is tappable and self-contained');
+ assert(colorSheet.marks.map(a=>a.join(',')).join('|')==='3,5|2'&&colorSheet.faces.join('|')==='D|DFRBL','shows the actual line and eye with four fish side views: '+JSON.stringify(colorSheet));
+ assert(colorSheet.answers.includes(fishCard.shown)&&colorSheet.answers.includes(crossCard.shown)&&colorSheet.layout.every(g=>g.split(',').length===9),'original actual move sequences only appear in folded answer sections');
+ console.log('Offline download: actual colored cross and fish, marked true stickers, two folded answers.');
+
  const suneReview="#vtReviewList article[data-review-part='6']";
  await clickTrusted(suneReview+' summary');
  const recap=await evaluate("(()=>{const d=document.querySelector("+JSON.stringify(suneReview)+");return {why:d.querySelector('[data-review-cue]').textContent,moves:d.querySelector('[data-review-seq]').textContent}})()");

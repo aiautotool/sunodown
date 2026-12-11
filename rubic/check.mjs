@@ -63,6 +63,14 @@ console.log('Automatic formula stop follows exact entries once, including repeat
 }
 console.log('Formula clip: correct first scene and stable final state before next chapter');
 {
+ const sample=videoClassicSnapshot('fish');
+ const page=videoStudyColorSheet([{code:'sune',first:0,state:sample.start,name:'<script>không chạy</script>',when:'Nhìn mắt cá',goal:'Kiểm tra bốn góc',moves:sample.moves}]);
+ assert(page.startsWith('<!doctype html>')&&page.includes("default-src &apos;none&apos;")&&!page.includes('<script>')&&page.includes('&lt;script&gt;'),'offline document is static and safely escaped');
+ assert((page.match(/data-face=/g)||[]).length===5&&(page.match(/data-mark="1"/g)||[]).length===1&&page.includes('<details><summary>Mở đáp án</summary>'),'one marked fish corner, all four side boards, hidden sequence by default');
+ assert(!videoStudyColorSheet([{state:'?',code:'sune'}]),'unverified colors not printed');
+}
+console.log('Offline color worksheet: exact SVG facelets, marked eye and safe closed answers');
+{
  assert(!paintMissingTarget(6,'?','F')&&!paintMissingTarget(3,'?','F'),'not used for invalid drafts');
  for(const n of [2,3,4,5]){
   const count=n*n,full=[...FACES].map(f=>f.repeat(count)).join('');
