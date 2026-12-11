@@ -5217,8 +5217,8 @@ function vtSaveExport(project,blob,profile=VIDEO_EXPORT_STANDARD,source='export'
 }
 // Each mix window uses absolute sample coordinates. A short warm-up keeps
 // resampling continuous when a voice clip or loop crosses a window boundary.
-function vtAudioClips(scenes,buffers,rate,detail){
- return scenes.filter(scene=>videoVoiceScene(scene,detail)).map(scene=>{
+function vtAudioClips(scenes,buffers,rate){
+ return scenes.map(scene=>{
   const buffer=buffers.get(scene.key);if(!buffer)throw Error('Thiếu đoạn MC');
   const start=Math.round((scene.start+scene.voiceAt)*rate);
   return {buffer,start,end:start+Math.ceil(buffer.duration*rate)};
@@ -5264,7 +5264,7 @@ async function vtExportOffline(project,profile){
   const [videoCodec,audioCodec,Format,mime]=chosen;
   const fps=24,total=project.timeline.total,rate=48000,frames=Math.ceil(total*fps);
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
-  const audioFrames=Math.ceil(total*rate),clips=vtAudioClips(project.timeline.scenes,vtBuffers,rate,project.voiceDetail);
+  const audioFrames=Math.ceil(total*rate),clips=vtAudioClips(project.timeline.scenes.filter(s=>videoVoiceScene(s,project.voiceDetail)),vtBuffers,rate);
   const music=soundPrefs.music?vtMusicBuffer:null;
   const target=new mod.BufferTarget();
   out=new mod.Output({format:new Format(),target});
