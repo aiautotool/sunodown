@@ -1243,7 +1243,8 @@ function geometryTurn(facelets,m){
 }
 
 
-const TRAIN_COLORS={...COLORS,U:COLORS.D,D:COLORS.U,F:COLORS.B,B:COLORS.F};
+const TRAIN_DISPLAY_FACE={U:'D',D:'U',F:'B',B:'F'};
+const TRAIN_COLORS=Object.fromEntries([...FACES].map(f=>[f,COLORS[TRAIN_DISPLAY_FACE[f]||f]]));
 const TRAIN_VIEW=[-24,-34];
 const TRAIN_NAMES={U:'Trên',R:'Phải',F:'Trước',D:'Dưới',L:'Trái',B:'Sau'};
 const trainSeq=s=>s.trim().split(/\s+/).filter(Boolean);
@@ -3131,38 +3132,62 @@ function installSoundButtons(){
 }
 
 
-const pages=[['home','⌂','Trang chủ'],['learn','⚑','Hành trình'],['practice','◇','Luyện tập'],['scan','▣','Rubik thật'],['profile','★','Thành tích']];const go=p=>{if(location.hash==='#'+p)render();else location.hash=p};const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const notation=m=>m.replace("'",'′');const buttons=(a)=>a.map(([label,action,cls=''])=>`<button class="${cls}" data-action="${action}">${label}</button>`).join('');const scene=(quick=false)=>'<div class="scene" aria-label="Mô hình Rubik 3D, kéo để đổi góc nhìn">'+(quick?'<canvas id="quickCube" class="quick-solve-cube" width="640" height="640" aria-hidden="true"></canvas>':'<div class="cube"></div>')+'<div class="scenehint">Kéo để xoay góc nhìn · màu ô cập nhật theo từng bước</div></div>';
+const pages=[['home','⌂','Trang chủ'],['learn','⚑','Hành trình'],['practice','◇','Luyện tập'],['scan','▣','Rubik thật'],['profile','★','Thành tích']];const go=p=>{if(location.hash==='#'+p)render();else location.hash=p};const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const notation=m=>m.replace("'",'′');const buttons=(a)=>a.map(([label,action,cls=''])=>`<button class="${cls}" data-action="${action}">${label}</button>`).join('');const scene=(kind='')=>'<div class="scene" aria-label="Mô hình Rubik 3D, kéo để đổi góc nhìn">'+(kind?'<canvas id="'+(kind==='training'?'trainingCube3D':'quickCube')+'" class="quick-solve-cube" width="640" height="640" aria-hidden="true"></canvas>':'<div class="cube"></div>')+'<div class="scenehint">Kéo để xoay góc nhìn · màu ô cập nhật theo từng bước</div></div>';
 function faceIndex(f,x,y,z){let rc={U:[z+1,x+1],D:[1-z,x+1],F:[y+1,x+1],B:[y+1,1-x],R:[y+1,1-z],L:[y+1,z+1]}[f];return FACES.indexOf(f)*9+rc[0]*3+rc[1]}
-// Use the same geometry and lit sticker caps as the 3D lesson video. Nested
-// CSS transforms in the manual solver can lose depth in some WebKit compositors.
-function paintQuickSolveCube(can,state,move='',progress=0){
- const ctx=can.getContext('2d'),half=can.width/2;
+// Retain the lit video geometry in both interactive views. Nested CSS
+// transforms can flatten on some WebKit compositors.
+const activeSceneCanvas=()=>$('#quickCube,#trainingCube3D');
+const sceneCubeState=can=>can.id==='trainingCube3D'?trainingCube:cube;
+function paintSceneCube(can,state,move='',progress=0){
+ const ctx=can.getContext('2d'),half=can.width/2,cx=half,cy=half*.90,size=can.width*.83;
  if(!ctx)return;
+ const training=can.id==='trainingCube3D',cam=scanCubeCamera(-view[1],view[0]);
+ const displayed=training?[...state].map(f=>TRAIN_DISPLAY_FACE[f]||f).join(''):state;
  ctx.clearRect(0,0,can.width,can.height);
- vtCube(ctx,3,state,move,progress,half,half*.90,can.width*.83,scanCubeCamera(-view[1],view[0]),false);
+ vtCube(ctx,3,displayed,move,progress,cx,cy,size,cam,false);
  can.dataset.facelets=state;
+ if(training){
+  const labels={};
+  // Face references should not float in front of another layer while turning.
+  if(!move)for(const face of FACES){
+   const quad=videoStickerTrace(face,4,cam,cx,cy,size*1.36);
+   if(!quad)continue;
+   const [x,y]=[0,1].map(i=>quad.reduce((a,p)=>a+p[i],0)/4);
+   const edge=(a,b)=>Math.hypot(quad[a][0]-quad[b][0],quad[a][1]-quad[b][1]);
+   const font=Math.min(43,Math.min(edge(0,1),edge(1,2))*.66);
+   if(font<13)continue;
+   const dark='UDL'.includes(face);
+   ctx.save();ctx.shadowColor=dark?'#ffffff70':'#030914bc';ctx.shadowBlur=3;
+   vtText(ctx,face,x,y,font,dark?'#101d2d':'#fff','900','center');ctx.restore();
+   labels[face]=[Math.round(x),Math.round(y)];
+  }
+  can.dataset.centerLabels=JSON.stringify(labels);
+ }
 }
-function quickCubeDrag(can,c){
+function sceneCubeDrag(can,c){
  const el=can.parentElement;
- paintQuickSolveCube(can,toFacelets(c));
+ paintSceneCube(can,toFacelets(c));
  if(el.dataset.bound)return;
  el.dataset.bound='1';let pointer=null;
- el.onpointerdown=e=>{if(pointer||e.button!==0)return;pointer=[e.pointerId,e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};
+ el.onpointerdown=e=>{
+  if(pointer||e.button!==0||(can.id==='trainingCube3D'&&trainingViewLocked))return;
+  pointer=[e.pointerId,e.clientX,e.clientY];el.setPointerCapture(e.pointerId);
+ };
  el.onpointermove=e=>{
   if(!pointer||pointer[0]!==e.pointerId)return;
   view[1]+=(e.clientX-pointer[1])*.6;
   view[0]=Math.max(-88,Math.min(88,view[0]-(e.clientY-pointer[2])*.6));
   pointer=[e.pointerId,e.clientX,e.clientY];
-  if(!animating)paintQuickSolveCube(can,toFacelets(cube));
+  if(!animating)paintSceneCube(can,toFacelets(sceneCubeState(can)));
  };
  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(pointer?.[0]===e.pointerId)pointer=null};
 }
-function draw(c= cube,training=false){const quick=$('#quickCube');if(quick){quickCubeDrag(quick,c);return}let root=$('.cube');if(!root)return;let fs=toFacelets(c);root.dataset.cubeStyle=RUBIC_3D_STYLE;root.style.transform=`rotateX(${view[0]}deg) rotateY(${view[1]}deg)`;let palette=training?TRAIN_COLORS:COLORS;let showLabels=training;let html='';for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){if(!x&&!y&&!z)continue;html+=`<div class="cubie" data-x="${x}" data-y="${y}" data-z="${z}" style="transform:translate3d(${x*55}px,${y*55}px,${z*55}px)">`;for(let f of FACES){let on={U:y===-1,D:y===1,R:x===1,L:x===-1,F:z===1,B:z===-1}[f];let idx=on?faceIndex(f,x,y,z):-1;html+=`<div class="side ${f}${on?' sticker':''}"${on?` style="--sticker:${palette[fs[idx]]}"`:''}>${showLabels&&on&&idx%9===4?`<span class="face-letter ${f}">${f}</span>`:''}</div>`}html+='</div>'}root.innerHTML=html;const el=$('.scene');if(!el.dataset.bound){el.dataset.bound='1';let p;el.onpointerdown=e=>{if(current==='practice'&&trainingMode==='case'&&trainingViewLocked)return;p=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(!p)return;view[1]+=(e.clientX-p[0])*.6;view[0]-=(e.clientY-p[1])*.6;p=[e.clientX,e.clientY];root.style.transform=`rotateX(${view[0]}deg) rotateY(${view[1]}deg)`};el.onpointerup=el.onpointercancel=()=>p=null}}
-function animateQuickCube(can,m){
- const state=toFacelets(cube),{duration}=turnSpec(m);
+function draw(c= cube,training=false){const can=activeSceneCanvas();if(can){sceneCubeDrag(can,c);return}let root=$('.cube');if(!root)return;let fs=toFacelets(c);root.dataset.cubeStyle=RUBIC_3D_STYLE;root.style.transform=`rotateX(${view[0]}deg) rotateY(${view[1]}deg)`;let palette=training?TRAIN_COLORS:COLORS;let showLabels=training;let html='';for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){if(!x&&!y&&!z)continue;html+=`<div class="cubie" data-x="${x}" data-y="${y}" data-z="${z}" style="transform:translate3d(${x*55}px,${y*55}px,${z*55}px)">`;for(let f of FACES){let on={U:y===-1,D:y===1,R:x===1,L:x===-1,F:z===1,B:z===-1}[f];let idx=on?faceIndex(f,x,y,z):-1;html+=`<div class="side ${f}${on?' sticker':''}"${on?` style="--sticker:${palette[fs[idx]]}"`:''}>${showLabels&&on&&idx%9===4?`<span class="face-letter ${f}">${f}</span>`:''}</div>`}html+='</div>'}root.innerHTML=html;const el=$('.scene');if(!el.dataset.bound){el.dataset.bound='1';let p;el.onpointerdown=e=>{if(current==='practice'&&trainingMode==='case'&&trainingViewLocked)return;p=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(!p)return;view[1]+=(e.clientX-p[0])*.6;view[0]-=(e.clientY-p[1])*.6;p=[e.clientX,e.clientY];root.style.transform=`rotateX(${view[0]}deg) rotateY(${view[1]}deg)`};el.onpointerup=el.onpointercancel=()=>p=null}}
+function animateSceneCube(can,m){
+ const state=toFacelets(sceneCubeState(can)),{duration}=turnSpec(m);
  soundEffect('turn');
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
-  paintQuickSolveCube(can,state,m,1);return Promise.resolve(can.isConnected);
+  paintSceneCube(can,state,m,1);return Promise.resolve(can.isConnected);
  }
  return new Promise(resolve=>{
   let start=null;
@@ -3170,7 +3195,7 @@ function animateQuickCube(can,m){
    if(!can.isConnected){resolve(false);return}
    start??=now;
    const t=Math.min(1,(now-start)/duration);
-   paintQuickSolveCube(can,state,m,t);
+   paintSceneCube(can,state,m,t);
    if(t<1)requestAnimationFrame(frame);
    else requestAnimationFrame(()=>resolve(can.isConnected));
   }
@@ -3178,7 +3203,7 @@ function animateQuickCube(can,m){
  });
 }
 function animate(m){
- const quick=$('#quickCube');if(quick)return animateQuickCube(quick,m);
+ const can=activeSceneCanvas();if(can)return animateSceneCube(can,m);
  const root=$('.cube');if(!root)return Promise.resolve(false);
  const s=turnSpec(m),group=document.createElement('div');group.className='turn-layer';
  const layer=[...root.querySelectorAll(':scope > .cubie')].filter(el=>+el.dataset[s.axis.toLowerCase()]===s.layer);
@@ -3777,7 +3802,7 @@ function solvePage(){
  const info=gameStepInfo(solution,cursor,busy,isSolved(cube)),count=solution.length;
  return '<section class="game-shell" aria-label="Màn hình giải Rubik"><div class="game-top"><button data-action="home" aria-label="Về trang chủ">‹</button><div class="game-top-title"><strong>Giải Rubik</strong><small>RUBIC · Hướng dẫn từng bước</small></div><span class="game-counter" id="solveCount">'+cursor+'/'+count+'</span><button data-action="voice" aria-label="'+(voice?'Tắt':'Bật')+' giọng nói" aria-pressed="'+voice+'">'+(voice?'🔊':'🔇')+'</button><button data-action="game-menu" aria-label="Công cụ" aria-expanded="'+gameMenu+'">•••</button></div>'
  +'<div class="game-menu" '+(gameMenu?'':'hidden')+'><strong>Công cụ</strong>'+buttons([['Nhập khối 3D','scan'],['Nhập / chỉnh màu','edit'],['Xáo trộn','shuffle'],['Đặt lại góc nhìn','reset-view'],['Về bước đầu','restart-solution'],['Tính lại lời giải','calculate'],[verifyStream?'Tắt Camera Tutor':'Bật Camera Tutor','verify'],['Đóng','game-menu']])+'</div>'
- +'<div class="game-stage '+(verifyStream?'with-camera':'')+'">'+scene(true)+(verifyStream?verifyPanel():'')+'</div>'
+ +'<div class="game-stage '+(verifyStream?'with-camera':'')+'">'+scene('quick')+(verifyStream?verifyPanel():'')+'</div>'
  +'<div class="game-instruction"><div class="game-move">'+esc(info.move)+'</div><div><strong>'+esc(info.title)+'</strong><p id="solveStatus">'+esc(info.description)+'</p></div></div>'
  +'<div class="game-progress"><div class="row"><span class="muted">Công thức · '+(count?cursor+' / '+count:'chưa tính')+'</span><small>'+(count?Math.round(cursor/count*100):0)+'%</small></div><div class="bar"><i style="width:'+(count?cursor/count*100:0)+'%"></i></div><div class="game-strip" aria-label="Danh sách công thức">'+solution.map((m,i)=>'<button class="move '+(i===cursor?'current':i<cursor?'past':'')+'" data-jump="'+i+'" '+(i===cursor?'aria-current="step"':'')+'>'+notation(m)+'</button>').join('')+'</div></div>'
  +(!busy&&(count||!isSolved(cube))?'<div class="video-entry'+(count?'':' single')+'"><button class="video-open" data-vt="teach">▶ Học theo công thức</button>'+(count?'<button class="video-open quick-video" data-vt="open">Video giải nhanh</button>':'')+'</div>':'')+'<div class="game-dock">'+(!count?'<button class="primary game-calculate" data-action="'+(busy?'stop':'calculate')+'"><b>'+(busy?'■':'ϟ')+'</b>'+(busy?'Dừng tính':'Tính lời giải')+'</button>':'<button data-action="prev" '+(info.prev?'':'disabled')+' aria-label="Bước trước"><b>←</b>Trước</button><button data-action="play" '+(!info.next?'disabled':'')+' aria-label="'+(playing?'Tạm dừng':'Tự chạy')+'"><b>'+(playing?'Ⅱ':'▶')+'</b>'+(playing?'Dừng':'Tự chạy')+'</button><button class="game-next" data-action="next" '+(info.next?'':'disabled')+' aria-label="Bước tiếp theo"><b>→</b>Tiếp</button>')+'</div></section>';
@@ -3847,7 +3872,7 @@ function fitTrainingFormula(){
 
 function trainingGame(){
  const t=trainingCase,state=trainingFormulaState(t,trainingHistory,trainingDone),completion=trainingCompletion(trainingCube,t,trainingHistory),hint=state.next,candidate=getTraining()[getTraining().indexOf(t)+1],next=trainingReturn==='pll'&&!candidate?.pll?null:candidate;
- return '<section class="game-shell training-game"><div class="game-top"><button data-action="training-back" aria-label="Quay lại">‹</button><div class="game-top-title"><strong>'+esc(t.title)+'</strong><small>'+t.group+' · Luyện theo mục tiêu</small></div><span class="game-counter">'+trainingHistory.length+' bước</span><button data-action="training-reset" aria-label="Làm lại">↺</button></div><div class="game-stage training-stage">'+scene()+(t.pll?'<details class="pll-help"><summary>Dấu hiệu '+t.pll.name+'</summary>'+pllDiagram(t)+'</details>':'')+'<div class="training-viewbar"><button data-action="training-view-reset" aria-label="Về góc nhìn chuẩn">Góc chuẩn</button><button data-action="training-view-lock" aria-pressed="'+trainingViewLocked+'">'+(trainingViewLocked?'🔒 Cố định':'🔓 Xem tự do')+'</button></div></div><div class="training-target">'+(t.goal==='pattern'?miniTrainingFace(t.target,'F'):'')+'<div><strong>'+(trainingDone?'✓ Hoàn thành!':completion.goal?'Đã đạt mục tiêu · tiếp tục công thức':'Mục tiêu')+'</strong><p>'+esc(trainingDone?'Đã thực hiện đủ công thức và đạt mục tiêu.':completion.goal?'Hãy thực hiện nốt các bước còn lại để kết thúc màn.':trainingGoalText(t))+'</p>'+(trainingShowHint&&!trainingDone&&hint?'<p class="cyan">Gợi ý: '+notation(hint)+' · '+esc(desc(hint))+'</p>':'')+trainingFormulaPanel(t,state)+'</div></div><div class="training-turns" aria-label="Phép xoay">'+[...FACES].map(f=>'<div>'+[f,f+"'",f+'2'].map(m=>'<button class="'+(trainingFormulaVisible&&m===state.next?'formula-next':'')+'" data-training-move="'+m.replace("'",'′')+'" style="--face-color:'+TRAIN_COLORS[f]+'" aria-label="'+esc(desc(m))+'" '+(trainingDone?'disabled':'')+'>'+notation(m)+'</button>').join('')+'</div>').join('')+'</div><div class="game-dock training-dock">'+(trainingDone?'<button data-action="training-reset">Làm lại</button><button data-action="training-list">Danh sách</button><button class="game-next" data-action="'+(next?'training-next':'training-list')+'">'+(next?'Tiếp →':'Về danh sách')+'</button>':'<button data-action="training-undo" '+(!trainingHistory.length?'disabled':'')+'>↶ Hoàn tác</button><button data-action="training-hint">? Gợi ý</button><button class="game-next" data-action="training-check">Kiểm tra ✓</button>')+'</div></section>';
+ return '<section class="game-shell training-game"><div class="game-top"><button data-action="training-back" aria-label="Quay lại">‹</button><div class="game-top-title"><strong>'+esc(t.title)+'</strong><small>'+t.group+' · Luyện theo mục tiêu</small></div><span class="game-counter">'+trainingHistory.length+' bước</span><button data-action="training-reset" aria-label="Làm lại">↺</button></div><div class="game-stage training-stage">'+scene('training')+(t.pll?'<details class="pll-help"><summary>Dấu hiệu '+t.pll.name+'</summary>'+pllDiagram(t)+'</details>':'')+'<div class="training-viewbar"><button data-action="training-view-reset" aria-label="Về góc nhìn chuẩn">Góc chuẩn</button><button data-action="training-view-lock" aria-pressed="'+trainingViewLocked+'">'+(trainingViewLocked?'🔒 Cố định':'🔓 Xem tự do')+'</button></div></div><div class="training-target">'+(t.goal==='pattern'?miniTrainingFace(t.target,'F'):'')+'<div><strong>'+(trainingDone?'✓ Hoàn thành!':completion.goal?'Đã đạt mục tiêu · tiếp tục công thức':'Mục tiêu')+'</strong><p>'+esc(trainingDone?'Đã thực hiện đủ công thức và đạt mục tiêu.':completion.goal?'Hãy thực hiện nốt các bước còn lại để kết thúc màn.':trainingGoalText(t))+'</p>'+(trainingShowHint&&!trainingDone&&hint?'<p class="cyan">Gợi ý: '+notation(hint)+' · '+esc(desc(hint))+'</p>':'')+trainingFormulaPanel(t,state)+'</div></div><div class="training-turns" aria-label="Phép xoay">'+[...FACES].map(f=>'<div>'+[f,f+"'",f+'2'].map(m=>'<button class="'+(trainingFormulaVisible&&m===state.next?'formula-next':'')+'" data-training-move="'+m.replace("'",'′')+'" style="--face-color:'+TRAIN_COLORS[f]+'" aria-label="'+esc(desc(m))+'" '+(trainingDone?'disabled':'')+'>'+notation(m)+'</button>').join('')+'</div>').join('')+'</div><div class="game-dock training-dock">'+(trainingDone?'<button data-action="training-reset">Làm lại</button><button data-action="training-list">Danh sách</button><button class="game-next" data-action="'+(next?'training-next':'training-list')+'">'+(next?'Tiếp →':'Về danh sách')+'</button>':'<button data-action="training-undo" '+(!trainingHistory.length?'disabled':'')+'>↶ Hoàn tác</button><button data-action="training-hint">? Gợi ý</button><button class="game-next" data-action="training-check">Kiểm tra ✓</button>')+'</div></section>';
 }
 async function trainingTurn(m,undo=false){
  if(animating||trainingMode!=='case'||!trainingCase||trainingDone||undo&&!trainingHistory.length)return;

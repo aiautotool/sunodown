@@ -1382,9 +1382,9 @@ try{
  // Verify the same finish reaches DOM 3D, the input canvas, and the video mesh.
  const styleName='rubic-soft-gloss-v1';
  await clickTrusted('nav [data-action=practice]');
- await clickTrusted('[data-training-case]');
- await until(()=>evaluate("document.querySelector('.scene .cube')?.dataset.cubeStyle==='rubic-soft-gloss-v1'"));
- assert(await evaluate("getComputedStyle(document.querySelector('.scene .sticker'),'::after').backgroundImage.includes('linear-gradient')"),'practice keeps its original geometry and applies the new finish to actual sticker caps');
+ await clickTrusted('[data-training-case=cross-one]');
+ await until(()=>evaluate("document.querySelector('#trainingCube3D')?.dataset.cubeStyle==='rubic-soft-gloss-v1'"));
+ assert(await evaluate(`(()=>{const can=document.querySelector('#trainingCube3D'),ctx=can.getContext('2d'),labels=JSON.parse(can.dataset.centerLabels),painted=(face,filter)=>{const [x,y]=labels[face],d=ctx.getImageData(x-12,y-12,25,25).data;let hits=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>210&&filter(d[i],d[i+1],d[i+2]))hits++;return hits>225};return Object.keys(labels).sort().join('')==='FRU'&&painted('U',(r,g,b)=>r>b+40&&g>b+40)&&painted('F',(r,g,b)=>b>r+40)&&painted('R',(r,g,b)=>r>g+40)})()`),'visible center labels and yellow U / blue F / red R hold the training orientation');
  await evaluate("location.hash='solve'");
  await until(()=>evaluate("document.querySelector('#quickCube')?.dataset.cubeStyle==='rubic-soft-gloss-v1'"));
  assert(await evaluate(`(()=>{const can=document.querySelector('#quickCube'),d=can.getContext('2d').getImageData(0,0,can.width,can.height).data;let count=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>210&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>75)count++;return count>12000&&can.dataset.facelets.length===54})()`),'quick solve shows colored 3D caps rather than only the black body');
