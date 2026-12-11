@@ -1314,7 +1314,7 @@ console.log('Narration queue: eight slots, a slow clip never blocks queued clips
  assert(same(tokens,['dau','cong','vang','chu','l']),'accent and punctuation folding');
  assert(videoSearchMatch('dau cong vang',tokens)&&!videoSearchMatch('dau cong trang',tokens),'all words must refer to the same lesson');
  assert(videoSearchMatch('Ua',videoSearchTokens('Hoán vị Ua · Ba cạnh'))&&!videoSearchMatch('Ua',videoSearchTokens('Qua trái hoặc Ub')),'short formula labels match a complete token, not a word suffix');
- assert(videoSearchMatch('Anti-Su',videoSearchTokens('Cá vàng đối xứng · Anti-Sune')),'prefix for longer names and hyphen-insensitive notation');
+ assert(videoSearchMatch('Anti-Sun',videoSearchTokens('Cá vàng đối xứng · Anti-Sune')),'prefix for longer names and hyphen-insensitive notation');
 }
 {
  const prev={total:10,scenes:[

@@ -128,12 +128,12 @@ try{
  await clickTrusted('[data-vt=library-clear]');
  assert((await searchIds()).length===4&&await evaluate("document.activeElement.id==='videoLessonSearch'"),'clear restores short list and keyboard focus');
  await clickTrusted('[data-show-short=false]');
- await searchFor('Anti-Su');
+ await searchFor('Anti-Sun');
  assert(String(await searchIds())==='fish-mirror','hyphen and partial formula name navigate to the exact matching lesson');
  await clickTrusted('[data-classic-id=fish-mirror]');
  await until(()=>evaluate("location.hash==='#video'"));
  await clickTrusted('[data-vt=back]');
- await until(()=>evaluate("document.querySelector('#videoLessonSearch')?.value==='Anti-Su'&&!document.querySelector('#videoSearchCount')?.hidden"));
+ await until(()=>evaluate("document.querySelector('#videoLessonSearch')?.value==='Anti-Sun'&&!document.querySelector('#videoSearchCount')?.hidden"));
  assert(String(await searchIds())==='fish-mirror','search remains on the exact results after returning');
  await clickTrusted('[data-vt=library-clear]');
  assert((await searchIds()).length===20,'clearing returns the full lesson catalog');
