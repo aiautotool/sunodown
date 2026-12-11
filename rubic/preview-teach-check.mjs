@@ -575,6 +575,17 @@ try{
  assert(jumps.length===2&&jumps[0][1].includes('nước 1')&&jumps[1][1].includes('Sune')&&jumps[1][1].includes('nước 7'),'picker exposes true formulas in order, even without finishing: '+JSON.stringify(jumps));
  await setChapter(jumps[1][0]);
  const direct=await formulaCard();
+ const voiceState=()=>evaluate("(()=>{const b=document.querySelector('#vtVoiceDetail'),c=document.querySelector('#videoCanvas');return {pressed:b.getAttribute('aria-pressed'),label:b.textContent,mode:c.dataset.videoVoiceDetail,scene:c.dataset.videoVoiceScene,width:b.getBoundingClientRect().height,step:document.querySelector('#vtStep').textContent}})()");
+ assert((await voiceState()).mode==='full','full narration stays the default');
+ await clickTrusted('#vtVoiceDetail');
+ assert((await voiceState()).pressed==='true'&&(await voiceState()).scene==='narration'&&(await voiceState()).width>=44,'keeps the formula introduction spoken in the quiet mode');
+ await clickTrusted('[data-vt=next]');
+ const quietMove=await voiceState();
+ assert(quietMove.mode==='milestones'&&quietMove.scene==='notation'&&quietMove.step==='Bước 6/13','first Sune turn uses visual notation without move speech: '+JSON.stringify(quietMove));
+ await clickTrusted('#vtVoiceDetail');
+ assert((await voiceState()).mode==='full'&&(await voiceState()).scene==='narration','can immediately restore the original voice without changing position');
+ await setChapter(jumps[1][0]);
+
  const milestoneFooter=()=>evaluate("(()=>{const c=document.querySelector('#videoCanvas'),g=c.getContext('2d');return {name:c.dataset.videoMilestone,label:c.dataset.videoMilestoneLabel,pixels:[55,380].map(x=>Array.from(g.getImageData(x,1210,1,1).data).slice(0,3).join(','))}})()");
  const secondMilestone=await milestoneFooter();
  assert(secondMilestone.name==='fish'&&secondMilestone.label==='Mốc 2/2 · Cá vàng'&&secondMilestone.pixels[0]==='114,184,173'&&secondMilestone.pixels[1]!=='48,75,92','real footer at fish reads second stage and fills previous segment: '+JSON.stringify(secondMilestone));

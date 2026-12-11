@@ -83,6 +83,14 @@ console.log('Related practice: seven real matching classic cases; no setup or un
 }
 console.log('Video milestones: exact chapter boundaries, local progress and hidden quiz title');
 {
+ const snap=videoClassicSnapshot('fish');
+ assert(videoChapterVoiceAvailable(snap)&&!videoChapterVoiceAvailable({})&&!videoChapterVoiceAvailable(videoClassicSnapshot(VIDEO_RHYTHM_ID)),'only guided lessons offer sparse narration, not quick or spoken rhythm');
+ const scenes=videoTimeline(snap).scenes,clear=scenes.filter(s=>videoVoiceScene(s,'milestones')),moves=scenes.filter(s=>s.kind==='move');
+ assert(moves.length===7&&scenes.every(s=>videoVoiceScene(s,'full'))&&clear.length===scenes.length-7&&clear.some(s=>s.chapter==='fish')&&clear.some(s=>s.kind==='outro'),'just turn voice skipped, opening guides and wrap unchanged');
+ assert(videoCaptionFor({scene:moves[5],local:1,aligning:false},false,'milestones')==='D2','half-turn notation remains exact without narration');
+}
+console.log('Milestone-only voice: all guides and final narration, seven move clips suppressed without removing any turns');
+{
  const start='UUUUUUUUURRRRRRRLFFFFFFFLDDDBBDDDLFDLLLLLLDRBBBBBBBRDF',now=1700000000000;
  const r={v:1,start,at:now,step:6,story:2,clip:'move-L-beat',layout:start};
  assert(videoOwnStudyValue(r,start,now)===r,'same original cube and valid marker');
