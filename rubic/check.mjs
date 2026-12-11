@@ -57,6 +57,21 @@ console.log('Formula jump: exact start with narration, repeated chunks and no un
 }
 console.log('Face-on practice diagram: 18 exact directions, real facelets and adjacent centers');
 {
+ const samples=[
+  ['yellow-cross-dot','yellow-cross',true],['yellow-cross-el','yellow-cross',true],
+  ['yellow-cross-line','yellow-cross',true],['fish','sune',true],['fish-mirror','antisune',true],
+  ['middle','middle-left',false],['middle-right','middle-right',false]
+ ];
+ for(const [id,code,begins] of samples){
+  const s=videoClassicSnapshot(id),p=teachStudyParts(s).find(p=>p.code===code&&videoRelatedPractice({...p,state:s.states[p.first]})===id);
+  assert(p&&(!begins||p.first===0)&&isSolved(fromFacelets(s.states.at(-1))),'related practice matches a real teach chunk with a verified solved outcome: '+id);
+ }
+ const fish=videoClassicSnapshot('fish');
+ assert(!videoRelatedPractice({code:'sune',stage:'fish-setup',state:fish.start})&&!videoRelatedPractice({code:'sune',stage:'fish',state:fish.states.at(-1)}),'cannot substitute a fish-making turn or a finished face for a fish case');
+ assert(!videoRelatedPractice({code:'pll-u',state:fish.start})&&!videoRelatedPractice({code:'yellow-cross',state:'?'.repeat(54)}),'never guesses a permutation variant or takes unknown colors');
+}
+console.log('Related practice: seven real matching classic cases; no setup or unidentified variants');
+{
  const start='UUUUUUUUURRRRRRRLFFFFFFFLDDDBBDDDLFDLLLLLLDRBBBBBBBRDF',now=1700000000000;
  const r={v:1,start,at:now,step:6,story:2,clip:'move-L-beat',layout:start};
  assert(videoOwnStudyValue(r,start,now)===r,'same original cube and valid marker');

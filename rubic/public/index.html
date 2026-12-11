@@ -148,6 +148,7 @@
 .vt-study-review summary{padding:10px 2px;cursor:pointer;color:#d9f5f6;font-size:13px}
 .vt-study-review .vt-review-seq{margin:0 0 7px;color:#f2dc83;line-height:1.5;overflow-wrap:anywhere}
 .vt-study-review button{min-height:44px;margin-top:6px}
+.vt-study-review .vt-review-related{display:flex;align-items:center;min-height:44px;border:1px solid #3b596a;border-radius:10px;color:#baeced;text-decoration:none;padding:6px 10px;margin-top:5px;font-size:13px;line-height:1.35}
 .vt-study-review .vt-review-save{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #3b6a76;border-radius:10px;color:#aff3ee;font-size:13px;font-weight:800;text-decoration:none;background:#173844;padding:6px 10px}
 .vt-formula-lesson{margin:6px 0 10px;border:1px solid #345267;border-radius:12px;background:#152b3a;padding:8px 10px}
 .vt-formula-lesson header{padding:0;margin:0;display:flex;justify-content:space-between;align-items:center;gap:6px}
@@ -2160,6 +2161,25 @@ function videoFormulaJumps(snapshot,timeline){
   rows.push({value:'formula:'+part.first,start:guides.get(part.first)??s.start,title});
  }
  return rows;
+}
+
+// A related practice example must match a real recognized shape, not just its chapter.
+function videoRelatedPractice(part){
+ if(!part||typeof part.state!=='string'||!(/^[URFDLB]{54}$/.test(part.state)))return null;
+ const off=FACES.indexOf('D')*9;
+ if(part.code==='yellow-cross'){
+  const arms=videoYellowArms(part.state);
+  if(!arms.length)return 'yellow-cross-dot';
+  if(arms.length!==2)return null;
+  return arms[0]+arms[1]===8?'yellow-cross-line':'yellow-cross-el';
+ }
+ if(part.code==='sune'||part.code==='antisune'){
+  if(part.stage==='fish-setup'||VIDEO_QUIZ_CORNERS.filter(k=>part.state[off+k]==='D').length!==1||videoYellowArms(part.state).length!==4)return null;
+  return part.code==='sune'?'fish':'fish-mirror';
+ }
+ if(part.code==='middle-left')return 'middle';
+ if(part.code==='middle-right')return 'middle-right';
+ return null;
 }
 
 // A small offline worksheet. Face rows come from each formula's exact starting state.
@@ -4532,7 +4552,11 @@ function vtStudyReviewUI(){
   save.href='data:text/plain;charset=utf-8,'+encodeURIComponent('\ufeff'+videoStudyWorksheet(rows));
   save.download=VIDEO_REVIEW_FILE;
   $('#vtReviewCount').textContent=rows.length+' cụm đã gặp. Đọc dấu hiệu, nhẩm rồi mới mở xem.';
-  list.innerHTML=rows.map(p=>'<article data-review-part="'+p.first+'"><strong>'+esc(p.name)+(p.count>1?' · gặp '+p.count+' lần':'')+'</strong><p data-review-cue>'+esc(p.when)+'</p><details><summary>Hiện các nước</summary><p class="vt-review-seq" data-review-seq>'+esc(p.moves.map(notation).join(' '))+'</p><p>'+esc(p.goal)+'</p></details><button type="button" class="secondary wide" data-vt="review-jump" data-review-first="'+p.first+'">↺ Tự nhẩm trên khối</button></article>').join('');
+  list.innerHTML=rows.map(p=>{
+   const id=videoRelatedPractice(p),card=id&&videoSharedCard(id)?.card;
+   const related=card?'<a class="vt-review-related" data-review-related="'+esc(id)+'" href="./#'+esc(videoSharedRoute(id))+'" target="_blank" rel="noopener" aria-label="Luyện trên khối mẫu: '+esc(card[1])+', mở thẻ mới">↗ Khối mẫu: '+esc(card[1])+'</a>':'';
+   return '<article data-review-part="'+p.first+'"><strong>'+esc(p.name)+(p.count>1?' · gặp '+p.count+' lần':'')+'</strong><p data-review-cue>'+esc(p.when)+'</p><details><summary>Hiện các nước</summary><p class="vt-review-seq" data-review-seq>'+esc(p.moves.map(notation).join(' '))+'</p><p>'+esc(p.goal)+'</p></details><button type="button" class="secondary wide" data-vt="review-jump" data-review-first="'+p.first+'">↺ Tự nhẩm trên khối</button>'+related+'</article>';
+  }).join('');
  }
 }
 function vtStudyReviewJump(first){

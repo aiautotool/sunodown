@@ -682,6 +682,17 @@ try{
  await clickTrusted('#vtToggle');
  await until(()=>evaluate("!document.querySelector('#vtStudyReview').hidden"),8000);
  assert(await evaluate("document.querySelector('#vtReviewCount').textContent.startsWith('2 cụm')&&document.querySelectorAll('#vtReviewList details:not([open])').length===2"),'only encountered formulas appear; answers start folded');
+ const relatedLinks=await evaluate("Array.from(document.querySelectorAll('[data-review-related]'),a=>[a.dataset.reviewRelated,new URL(a.href).hash,a.target,a.getBoundingClientRect().height])");
+ assert(relatedLinks.length===2&&relatedLinks[0][0]==='yellow-cross-line'&&relatedLinks[1][0]==='fish'&&relatedLinks.every(r=>r[1]==='#video-lessons/'+r[0]&&r[2]==='_blank'&&r[3]>=44),'related examples match actual line and Sune, clear of answer and large enough to tap: '+JSON.stringify(relatedLinks));
+ const oldTargets=new Set((await send('Target.getTargets')).targetInfos.map(t=>t.targetId));
+ await clickTrusted('[data-review-related=fish]');
+ const opened=await until(async()=>(await send('Target.getTargets')).targetInfos.find(t=>!oldTargets.has(t.targetId)&&t.url.endsWith('/#video-lessons/fish')),10000);
+ assert(opened.type==='page','practice opens a separate public lesson page');
+ await send('Target.closeTarget',{targetId:opened.targetId});
+ await send('Page.bringToFront');
+ assert(await evaluate("location.hash==='#video'&&document.querySelector('#vtStep').textContent==='Bước 13/13'&&!document.querySelector('#vtStudyReview').hidden"),'opening the model leaves the completed personal lesson unchanged');
+ console.log('Related practice opened the matching sample in a separate tab, original video untouched.');
+
  const sheet=await evaluate("(async()=>{const a=document.querySelector('#vtReviewSave'),r=a.getBoundingClientRect();return {filename:a.download,width:r.width,height:r.height,text:await fetch(a.href).then(r=>r.text())}})()");
  const [selfTest,answerKey]=sheet.text.split('PHẦN 2 · ĐÁP ÁN');
  assert(sheet.filename==='rubic-the-on-cong-thuc.txt'&&sheet.width>=220&&sheet.height>=44,'offline download is directly tappable at phone width');
