@@ -1290,6 +1290,7 @@ try{
 
  await clickTrusted('[data-paint-cell="0"]');await clickTrusted('[data-paint-color=R]');
  assert(await evaluate("document.querySelector('.paint-warning')?.textContent.includes('10/9')&&document.querySelector('[data-action=validate]').disabled"),'a tenth sticker is flagged before solve');
+ assert(await evaluate(`(()=>{const status=document.querySelector('#validation'),grid=document.querySelector('#paintFaceCountLabel'),palette=document.querySelector('#paintTotalCountLabel');return grid.textContent.includes('từng mặt')&&palette.textContent.includes('mỗi màu cần 9 ô')&&status.textContent.startsWith('Chưa thể giải: thừa 1 ô')&&status.textContent.includes('thiếu 1 ô')&&document.querySelector('[data-action=validate]').getAttribute('aria-describedby')==='validation'})()`),'full faces and global color counts are different; the adjacent status gives the precise blocking reason');
  const wrongColors=await evaluate("JSON.parse(localStorage.getItem('rubic-manual-colors-v1-3')).colors");
  assert(await evaluate("document.querySelector('.paint-warning').textContent.includes('Thiếu: Xanh lá 8/9')&&document.querySelector('.paint-warning').textContent.includes('Không phải ô viền vàng nào cũng sai')"),'filled-but-wrong draft reports the exact missing color without guessing a tile');
  await clickTrusted('[data-paint-review-face=R]');
