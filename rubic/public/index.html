@@ -6,7 +6,7 @@
 
 .game-shell{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(240px,1fr) auto auto auto;gap:10px;position:relative;max-width:820px;margin:0 auto;min-height:660px;padding:12px;background:linear-gradient(155deg,#122337,#0a1320);border:1px solid var(--line);border-radius:24px}
 .game-top{display:flex;align-items:center;gap:8px}.game-top button{flex-shrink:0;padding:8px 12px;min-width:44px}.game-top-title{flex:1;min-width:0}.game-top-title strong{display:block;font-size:17px}.game-top-title small{font-size:11px}.game-counter{white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
-.game-stage{display:grid;min-height:0;min-width:0;position:relative;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse,#12374766,transparent 74%)}.game-stage .scene{height:100%;min-height:0;width:100%;perspective:700px}.game-stage .cube{scale:var(--game-scale,1)}.game-stage .scenehint{font-size:10px;bottom:3px}.game-stage .scene:before,.game-stage .scene:after{inset:10% 12%}
+.game-stage{display:grid;min-height:0;min-width:0;position:relative;overflow:hidden;border-radius:16px;background:radial-gradient(ellipse,#12374766,transparent 74%)}.game-stage .scene{height:100%;min-height:0;width:100%;perspective:700px}.game-stage .cube{scale:var(--game-scale,1)}.quick-solve-cube{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:2}.game-stage .scenehint{font-size:10px;bottom:3px}.game-stage .scene:before,.game-stage .scene:after{inset:10% 12%}
 .game-instruction{min-width:0;display:flex;align-items:center;gap:12px;padding:10px 12px;background:#132536;border:1px solid #2a4a58;border-radius:14px}.game-move{display:grid;place-items:center;min-width:62px;height:58px;padding:4px 8px;font:800 30px ui-monospace,monospace;color:var(--cyan);background:#153c48;border:1px solid #3d8990;border-radius:12px}.game-instruction>div:last-child{min-width:0;flex:1}.game-instruction strong{display:block;font-size:14px}.game-instruction p{font-size:12px;line-height:1.35;color:#c2d4df;margin-top:3px}.game-progress{min-width:0;max-width:100%;overflow:hidden}.game-progress .row{font-size:11px}.game-progress .bar{height:4px;margin:5px 0 7px}.game-strip{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;gap:5px;padding:2px 0;min-width:0;touch-action:pan-x}.game-strip::-webkit-scrollbar{display:none}.game-strip .move{flex:0 0 auto;min-width:39px;min-height:34px;padding:6px;font-size:14px;border-radius:9px}
 .game-dock{display:grid;min-width:0;grid-template-columns:minmax(0,1fr) minmax(0,.72fr) minmax(0,1.35fr);gap:8px;align-items:stretch}.game-dock button{display:grid;place-items:center;gap:1px;min-height:58px;padding:7px 5px;border-radius:15px;font-size:13px;line-height:1.1}.game-dock button b{font-size:23px;line-height:1.1}.game-dock .game-next{background:var(--cyan);color:#07272e;border-color:var(--cyan)}.game-dock .game-next:disabled{background:#1a3642;color:var(--muted);border-color:var(--line);opacity:.6}.game-dock .game-calculate{grid-column:1/-1;font-size:17px}.game-dock .game-calculate b{font-size:20px}
 .game-menu{position:absolute;top:65px;right:12px;width:min(290px,calc(100% - 24px));padding:12px;background:#122236;border:1px solid #3c6273;border-radius:15px;box-shadow:0 12px 35px #0009;z-index:12;display:grid;gap:6px;max-height:70%;overflow:auto}.game-menu button{text-align:left;min-height:44px;font-size:13px}.game-menu[hidden]{display:none}.game-stage.with-camera{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}.game-stage .panel{min-height:0;min-width:0;margin:0;padding:6px;display:flex;flex-direction:column;border-radius:12px;overflow:hidden}.game-stage .panel .row{font-size:11px}.game-stage .panel .row button{font-size:10px;padding:3px 6px;min-height:30px}.game-stage .panel p{display:none}.game-stage .panel .camera{flex:1;min-height:0;aspect-ratio:auto!important;margin:5px 0}.game-stage .panel .status{font-size:10px;line-height:1.2;padding:5px;margin:0;max-height:62px;overflow:auto}
@@ -3131,10 +3131,54 @@ function installSoundButtons(){
 }
 
 
-const pages=[['home','⌂','Trang chủ'],['learn','⚑','Hành trình'],['practice','◇','Luyện tập'],['scan','▣','Rubik thật'],['profile','★','Thành tích']];const go=p=>{if(location.hash==='#'+p)render();else location.hash=p};const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const notation=m=>m.replace("'",'′');const buttons=(a)=>a.map(([label,action,cls=''])=>`<button class="${cls}" data-action="${action}">${label}</button>`).join('');const scene=()=>'<div class="scene" aria-label="Mô hình Rubik 3D, kéo để đổi góc nhìn"><div class="cube"></div><div class="scenehint">Kéo để xoay góc nhìn · màu ô cập nhật theo từng bước</div></div>';
+const pages=[['home','⌂','Trang chủ'],['learn','⚑','Hành trình'],['practice','◇','Luyện tập'],['scan','▣','Rubik thật'],['profile','★','Thành tích']];const go=p=>{if(location.hash==='#'+p)render();else location.hash=p};const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const notation=m=>m.replace("'",'′');const buttons=(a)=>a.map(([label,action,cls=''])=>`<button class="${cls}" data-action="${action}">${label}</button>`).join('');const scene=(quick=false)=>'<div class="scene" aria-label="Mô hình Rubik 3D, kéo để đổi góc nhìn">'+(quick?'<canvas id="quickCube" class="quick-solve-cube" width="640" height="640" aria-hidden="true"></canvas>':'<div class="cube"></div>')+'<div class="scenehint">Kéo để xoay góc nhìn · màu ô cập nhật theo từng bước</div></div>';
 function faceIndex(f,x,y,z){let rc={U:[z+1,x+1],D:[1-z,x+1],F:[y+1,x+1],B:[y+1,1-x],R:[y+1,1-z],L:[y+1,z+1]}[f];return FACES.indexOf(f)*9+rc[0]*3+rc[1]}
-function draw(c= cube,training=false){let root=$('.cube');if(!root)return;let fs=toFacelets(c);root.dataset.cubeStyle=RUBIC_3D_STYLE;root.style.transform=`rotateX(${view[0]}deg) rotateY(${view[1]}deg)`;let palette=training?TRAIN_COLORS:COLORS;let showLabels=training;let html='';for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){if(!x&&!y&&!z)continue;html+=`<div class="cubie" data-x="${x}" data-y="${y}" data-z="${z}" style="transform:translate3d(${x*55}px,${y*55}px,${z*55}px)">`;for(let f of FACES){let on={U:y===-1,D:y===1,R:x===1,L:x===-1,F:z===1,B:z===-1}[f];let idx=on?faceIndex(f,x,y,z):-1;html+=`<div class="side ${f}${on?' sticker':''}"${on?` style="--sticker:${palette[fs[idx]]}"`:''}>${showLabels&&on&&idx%9===4?`<span class="face-letter ${f}">${f}</span>`:''}</div>`}html+='</div>'}root.innerHTML=html;const el=$('.scene');if(!el.dataset.bound){el.dataset.bound='1';let p;el.onpointerdown=e=>{if(current==='practice'&&trainingMode==='case'&&trainingViewLocked)return;p=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(!p)return;view[1]+=(e.clientX-p[0])*.6;view[0]-=(e.clientY-p[1])*.6;p=[e.clientX,e.clientY];root.style.transform=`rotateX(${view[0]}deg) rotateY(${view[1]}deg)`};el.onpointerup=el.onpointercancel=()=>p=null}}
+// Use the same geometry and lit sticker caps as the 3D lesson video. Nested
+// CSS transforms in the manual solver can lose depth in some WebKit compositors.
+function paintQuickSolveCube(can,state,move='',progress=0){
+ const ctx=can.getContext('2d'),half=can.width/2;
+ if(!ctx)return;
+ ctx.clearRect(0,0,can.width,can.height);
+ vtCube(ctx,3,state,move,progress,half,half*.90,can.width*.83,scanCubeCamera(-view[1],view[0]),false);
+ can.dataset.facelets=state;
+}
+function quickCubeDrag(can,c){
+ const el=can.parentElement;
+ paintQuickSolveCube(can,toFacelets(c));
+ if(el.dataset.bound)return;
+ el.dataset.bound='1';let pointer=null;
+ el.onpointerdown=e=>{if(pointer||e.button!==0)return;pointer=[e.pointerId,e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};
+ el.onpointermove=e=>{
+  if(!pointer||pointer[0]!==e.pointerId)return;
+  view[1]+=(e.clientX-pointer[1])*.6;
+  view[0]=Math.max(-88,Math.min(88,view[0]-(e.clientY-pointer[2])*.6));
+  pointer=[e.pointerId,e.clientX,e.clientY];
+  if(!animating)paintQuickSolveCube(can,toFacelets(cube));
+ };
+ el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(pointer?.[0]===e.pointerId)pointer=null};
+}
+function draw(c= cube,training=false){const quick=$('#quickCube');if(quick){quickCubeDrag(quick,c);return}let root=$('.cube');if(!root)return;let fs=toFacelets(c);root.dataset.cubeStyle=RUBIC_3D_STYLE;root.style.transform=`rotateX(${view[0]}deg) rotateY(${view[1]}deg)`;let palette=training?TRAIN_COLORS:COLORS;let showLabels=training;let html='';for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){if(!x&&!y&&!z)continue;html+=`<div class="cubie" data-x="${x}" data-y="${y}" data-z="${z}" style="transform:translate3d(${x*55}px,${y*55}px,${z*55}px)">`;for(let f of FACES){let on={U:y===-1,D:y===1,R:x===1,L:x===-1,F:z===1,B:z===-1}[f];let idx=on?faceIndex(f,x,y,z):-1;html+=`<div class="side ${f}${on?' sticker':''}"${on?` style="--sticker:${palette[fs[idx]]}"`:''}>${showLabels&&on&&idx%9===4?`<span class="face-letter ${f}">${f}</span>`:''}</div>`}html+='</div>'}root.innerHTML=html;const el=$('.scene');if(!el.dataset.bound){el.dataset.bound='1';let p;el.onpointerdown=e=>{if(current==='practice'&&trainingMode==='case'&&trainingViewLocked)return;p=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(!p)return;view[1]+=(e.clientX-p[0])*.6;view[0]-=(e.clientY-p[1])*.6;p=[e.clientX,e.clientY];root.style.transform=`rotateX(${view[0]}deg) rotateY(${view[1]}deg)`};el.onpointerup=el.onpointercancel=()=>p=null}}
+function animateQuickCube(can,m){
+ const state=toFacelets(cube),{duration}=turnSpec(m);
+ soundEffect('turn');
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+  paintQuickSolveCube(can,state,m,1);return Promise.resolve(can.isConnected);
+ }
+ return new Promise(resolve=>{
+  let start=null;
+  function frame(now){
+   if(!can.isConnected){resolve(false);return}
+   start??=now;
+   const t=Math.min(1,(now-start)/duration);
+   paintQuickSolveCube(can,state,m,t);
+   if(t<1)requestAnimationFrame(frame);
+   else requestAnimationFrame(()=>resolve(can.isConnected));
+  }
+  requestAnimationFrame(frame);
+ });
+}
 function animate(m){
+ const quick=$('#quickCube');if(quick)return animateQuickCube(quick,m);
  const root=$('.cube');if(!root)return Promise.resolve(false);
  const s=turnSpec(m),group=document.createElement('div');group.className='turn-layer';
  const layer=[...root.querySelectorAll(':scope > .cubie')].filter(el=>+el.dataset[s.axis.toLowerCase()]===s.layer);
@@ -3733,7 +3777,7 @@ function solvePage(){
  const info=gameStepInfo(solution,cursor,busy,isSolved(cube)),count=solution.length;
  return '<section class="game-shell" aria-label="Màn hình giải Rubik"><div class="game-top"><button data-action="home" aria-label="Về trang chủ">‹</button><div class="game-top-title"><strong>Giải Rubik</strong><small>RUBIC · Hướng dẫn từng bước</small></div><span class="game-counter" id="solveCount">'+cursor+'/'+count+'</span><button data-action="voice" aria-label="'+(voice?'Tắt':'Bật')+' giọng nói" aria-pressed="'+voice+'">'+(voice?'🔊':'🔇')+'</button><button data-action="game-menu" aria-label="Công cụ" aria-expanded="'+gameMenu+'">•••</button></div>'
  +'<div class="game-menu" '+(gameMenu?'':'hidden')+'><strong>Công cụ</strong>'+buttons([['Nhập khối 3D','scan'],['Nhập / chỉnh màu','edit'],['Xáo trộn','shuffle'],['Đặt lại góc nhìn','reset-view'],['Về bước đầu','restart-solution'],['Tính lại lời giải','calculate'],[verifyStream?'Tắt Camera Tutor':'Bật Camera Tutor','verify'],['Đóng','game-menu']])+'</div>'
- +'<div class="game-stage '+(verifyStream?'with-camera':'')+'">'+scene()+(verifyStream?verifyPanel():'')+'</div>'
+ +'<div class="game-stage '+(verifyStream?'with-camera':'')+'">'+scene(true)+(verifyStream?verifyPanel():'')+'</div>'
  +'<div class="game-instruction"><div class="game-move">'+esc(info.move)+'</div><div><strong>'+esc(info.title)+'</strong><p id="solveStatus">'+esc(info.description)+'</p></div></div>'
  +'<div class="game-progress"><div class="row"><span class="muted">Công thức · '+(count?cursor+' / '+count:'chưa tính')+'</span><small>'+(count?Math.round(cursor/count*100):0)+'%</small></div><div class="bar"><i style="width:'+(count?cursor/count*100:0)+'%"></i></div><div class="game-strip" aria-label="Danh sách công thức">'+solution.map((m,i)=>'<button class="move '+(i===cursor?'current':i<cursor?'past':'')+'" data-jump="'+i+'" '+(i===cursor?'aria-current="step"':'')+'>'+notation(m)+'</button>').join('')+'</div></div>'
  +(!busy&&(count||!isSolved(cube))?'<div class="video-entry'+(count?'':' single')+'"><button class="video-open" data-vt="teach">▶ Học theo công thức</button>'+(count?'<button class="video-open quick-video" data-vt="open">Video giải nhanh</button>':'')+'</div>':'')+'<div class="game-dock">'+(!count?'<button class="primary game-calculate" data-action="'+(busy?'stop':'calculate')+'"><b>'+(busy?'■':'ϟ')+'</b>'+(busy?'Dừng tính':'Tính lời giải')+'</button>':'<button data-action="prev" '+(info.prev?'':'disabled')+' aria-label="Bước trước"><b>←</b>Trước</button><button data-action="play" '+(!info.next?'disabled':'')+' aria-label="'+(playing?'Tạm dừng':'Tự chạy')+'"><b>'+(playing?'Ⅱ':'▶')+'</b>'+(playing?'Dừng':'Tự chạy')+'</button><button class="game-next" data-action="next" '+(info.next?'':'disabled')+' aria-label="Bước tiếp theo"><b>→</b>Tiếp</button>')+'</div></section>';

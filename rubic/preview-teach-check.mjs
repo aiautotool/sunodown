@@ -1333,6 +1333,14 @@ try{
  assert(await evaluate("document.querySelector('#entryCube').dataset.face==='B'&&JSON.parse(localStorage.getItem('rubic-manual-colors-v1-3')).colors==="+JSON.stringify(tilted)),'undo restores the exact original colors and face');
  await clickTrusted('[data-action=validate]');await clickTrusted('[data-paint=apply-orientation]');await clickTrusted('[data-action=validate]');
  await until(()=>evaluate("location.hash==='#solve'&&document.querySelector('#solveCount')?.textContent==='0/3'"),30000);
+ assert(await evaluate("document.querySelector('#quickCube')?.dataset.facelets==="+JSON.stringify(alignedGrid)),'colored model uses the validated physical cube without changing the solver');
+ const quickState=()=>evaluate("document.querySelector('#quickCube')?.dataset.facelets");
+ await clickTrusted('.game-dock [data-action=next]');
+ await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='1/3'"));
+ assert(await quickState()!==alignedGrid,'actual colors advance after one rendered turn');
+ await clickTrusted('.game-dock [data-action=prev]');
+ await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='0/3'"));
+ assert(await quickState()===alignedGrid,'previous returns to the exact original cube');
  console.log('Rotated entry grid: exact green before/after and grip, dismiss, apply only one face, undo, real three-move solve.');
  await evaluate("location.hash='home'");
  for(const n of [2,4,5]){
@@ -1378,7 +1386,8 @@ try{
  await until(()=>evaluate("document.querySelector('.scene .cube')?.dataset.cubeStyle==='rubic-soft-gloss-v1'"));
  assert(await evaluate("getComputedStyle(document.querySelector('.scene .sticker'),'::after').backgroundImage.includes('linear-gradient')"),'practice keeps its original geometry and applies the new finish to actual sticker caps');
  await evaluate("location.hash='solve'");
- await until(()=>evaluate("document.querySelector('.scene .cube')?.dataset.cubeStyle==='rubic-soft-gloss-v1'"));
+ await until(()=>evaluate("document.querySelector('#quickCube')?.dataset.cubeStyle==='rubic-soft-gloss-v1'"));
+ assert(await evaluate(`(()=>{const can=document.querySelector('#quickCube'),d=can.getContext('2d').getImageData(0,0,can.width,can.height).data;let count=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>210&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>75)count++;return count>12000&&can.dataset.facelets.length===54})()`),'quick solve shows colored 3D caps rather than only the black body');
  const styleCheck=()=>evaluate(`(()=>{
   const can=document.querySelector('#entryCube'),ctx=can.getContext('2d'),p=JSON.parse(can.dataset.tileCenters)[4],a=ctx.getImageData(Math.round(p[0]-4),Math.round(p[1]-3),1,1).data,b=ctx.getImageData(Math.round(p[0]+4),Math.round(p[1]+3),1,1).data;
   return [can.dataset.cubeStyle,a[1],b[1],a[0],b[0]];
