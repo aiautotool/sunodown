@@ -113,6 +113,27 @@ try{
  await clickTrusted('.home-more summary');
  await clickTrusted('[data-puzzle-size="2"]');
  await until(()=>evaluate("!!document.querySelector('[data-nx-action=free]')"));
+ const twoKey='rubic-manual-colors-v1-2';
+ const oldTwoDraft=await evaluate("localStorage.getItem('"+twoKey+"')");
+ const sampleTwo='UFUFRRRRFDFDDBDBLLLLUBUB';
+ await evaluate("localStorage.setItem('"+twoKey+"',JSON.stringify({colors:"+JSON.stringify(sampleTwo)+",face:'F'}));location.hash='scan';");
+ await until(()=>evaluate("!!document.querySelector('[data-paint=solve]')"));
+ // This browser already opened other paint screens; explicitly select the fixture from a fresh route.
+ await send('Page.reload');
+ await until(()=>evaluate("!!document.querySelector('[data-paint=solve]:enabled')"));
+ await clickTrusted('[data-paint=solve]');
+ await until(()=>evaluate("document.querySelector('.nx-solver .game-counter')?.textContent==='0/1'"));
+ await clickTrusted('[data-nx-action=step]');
+ await until(()=>evaluate("document.querySelector('.nx-solver .game-counter')?.textContent==='1/1'"));
+ await clickTrusted('.nx-solver [data-action=edit]');
+ await until(()=>evaluate("!!document.querySelector('[data-paint-face=F]')"));
+ await clickTrusted('[data-paint-face=F]');
+ assert(await evaluate("JSON.parse(localStorage.getItem('"+twoKey+"')).colors==="+JSON.stringify(sampleTwo)),'viewing a different face of the solved 2×2 must not replace the draft');
+ await evaluate("location.hash='scan'");
+ await until(()=>evaluate("location.hash==='#scan'&&!!document.querySelector('[data-paint=solve]')"));
+ assert(await evaluate("Array.from(document.querySelectorAll('[data-paint-cell]')).filter(x=>/vàng$/i.test(x.getAttribute('aria-label'))).length===2"),'returning to scan shows the original unsolved face');
+ await evaluate(oldTwoDraft===null?"localStorage.removeItem('"+twoKey+"');location.hash='practice'":"localStorage.setItem('"+twoKey+"',"+JSON.stringify(oldTwoDraft)+");location.hash='practice'");
+ await until(()=>evaluate("!!document.querySelector('[data-nx-action=free]')"));
  await evaluate("document.querySelector('[data-nx-action=free]').click()");
  await until(()=>evaluate("!!document.querySelector('.nx-game [data-nx-move=B]')"));
  await evaluate("window.vtOld=document.querySelector('.nx-stage .cube');document.querySelector('[data-nx-move=B]').click()");

@@ -6005,13 +6005,14 @@ function paintLoad(n,colors){
  const value=colors??old?.colors,base=paintEmpty(n),count=n*n;
  const valid=typeof value==='string'&&value.length===6*count&&/^[URFDLB?]+$/.test(value)&&[...base].every((c,i)=>c==='?'||c===value[i]);
  const face=typeof old?.face==='string'&&old.face.length===1&&FACES.includes(old.face)?old.face:'F';
- paintDraft={n,colors:valid?value:base,face,cell:null,yaw:34,pitch:-34,
+ paintDraft={n,colors:valid?value:base,face,cell:null,yaw:34,pitch:-34,inspection:colors!==undefined,
   msg:legacy?'Màu từ lần quét cũ đã được giữ. Hãy đối chiếu hướng từng mặt trước khi giải.':'',error:false,undo:null,confirm:false,pieceIssue:null,orientationSuggestion:null};
  if(face!=='F'){const v=paintPose(face);paintDraft.yaw=v[0];paintDraft.pitch=v[1]}
 }
 function paintPose(f){return {F:[34,-28],R:[63,-28],B:[-145,-28],L:[-63,-28],U:[34,-61],D:[34,58]}[f]}
-function paintPersist(){
- const d=paintDraft;try{localStorage.setItem(paintKey(d.n),JSON.stringify({colors:d.colors,face:d.face}));}catch{}
+function paintPersist(colorsChanged=false){
+ const d=paintDraft;if(d.inspection&&!colorsChanged)return;
+ d.inspection=false;try{localStorage.setItem(paintKey(d.n),JSON.stringify({colors:d.colors,face:d.face}));}catch{}
 }
 function paintSelect(face,turn=false,focus=''){
  const d=paintDraft;
@@ -6086,7 +6087,7 @@ function renderPaintPanel(focus='',revealFocus=false){
  if(focus){const target=$(focus);target?.focus({preventScroll:true});if(revealFocus)target?.scrollIntoView({block:'nearest',inline:'nearest'});}
 }
 function openPaintPage(p){
- if(!paintDraft||paintDraft.n!==puzzleSize)paintLoad(puzzleSize);
+ if(!paintDraft||paintDraft.n!==puzzleSize||p==='scan'&&paintDraft.inspection)paintLoad(puzzleSize);
  if(current!==p){if(current==='video'&&vt)vtDispose();if(current==='solve'){stopVerify();cancelSolve();nxPlaying=false}stopCamera();stopGuidedCamera();nxStopCamera();window.scrollTo(0,0)}
  current=p;document.body.classList.remove('game-scan','game-guided','game-solve','game-train','game-video');
  nav.innerHTML=pages.map(([id,i,t])=>'<button class="'+(id==='scan'?'active':'')+'" data-action="'+id+'"><span>'+i+'</span>'+t+'</button>').join('');
@@ -6094,7 +6095,7 @@ function openPaintPage(p){
 }
 function paintHandle(b,keyboard=false){
  if(!['scan','edit'].includes(current)||!paintDraft||!$('#entryCube'))return false;
- const d=paintDraft,n=d.n,q=n*n,offset=FACES.indexOf(d.face)*q,clone=()=>({colors:d.colors,face:d.face,cell:d.cell,yaw:d.yaw,pitch:d.pitch});
+ const d=paintDraft,n=d.n,q=n*n,offset=FACES.indexOf(d.face)*q,previousColors=d.colors,clone=()=>({colors:d.colors,face:d.face,cell:d.cell,yaw:d.yaw,pitch:d.pitch});
  if(b.dataset.paintFace){const face=b.dataset.paintFace;paintSelect(face,true,keyboard?'[data-paint-face="'+face+'"]':'');return true}
  if(b.dataset.paintReviewFace||b.dataset.paintPieceFace){
   const face=b.dataset.paintReviewFace||b.dataset.paintPieceFace;
@@ -6119,7 +6120,7 @@ function paintHandle(b,keyboard=false){
  }
  if(a==='reset-all'){
   if(d.confirm!=='all'){d.confirm='all';renderPaintPanel('[data-paint=reset-all]');return true}
-  d.undo=clone();d.colors=paintEmpty(n);d.cell=null;d.confirm=false;d.msg='';d.error=false;d.pieceIssue=null;d.orientationSuggestion=null;paintPersist();renderPaintPanel();return true;
+  d.undo=clone();d.colors=paintEmpty(n);d.cell=null;d.confirm=false;d.msg='';d.error=false;d.pieceIssue=null;d.orientationSuggestion=null;paintPersist(d.colors!==previousColors);renderPaintPanel();return true;
  }
  if(a==='skip-orientation'){
   d.orientationSuggestion=null;renderPaintPanel('[data-paint=teach]');return true;
@@ -6130,7 +6131,7 @@ function paintHandle(b,keyboard=false){
   d.undo=clone();d.colors=r.candidate;d.face=r.face;d.cell=null;[d.yaw,d.pitch]=paintPose(r.face);
   d.pieceIssue=null;d.orientationSuggestion=null;d.error=false;d.confirm=false;
   d.msg='Đã căn hướng lưới mặt '+LABELS[r.face].toLowerCase()+'. Đối chiếu khối rồi chọn cách giải.';
-  paintPersist();renderPaintPanel('[data-paint=undo]');return true;
+  paintPersist(d.colors!==previousColors);renderPaintPanel('[data-paint=undo]');return true;
  }
  if(a==='forget-study'){forgetOwnVideoStudy(d.colors);renderPaintPanel('[data-paint=teach]');return true}
  if(a==='solve'||a==='teach'||a==='resume-study'){
@@ -6156,7 +6157,7 @@ function paintHandle(b,keyboard=false){
   if(a==='clear'&&d.confirm!=='face'){d.confirm='face';renderPaintPanel('[data-paint=clear]');return true;}
   d.undo=clone();d.colors=d.colors.slice(0,offset)+(a==='solid'?d.face.repeat(q):paintEmpty(n).slice(offset,offset+q))+d.colors.slice(offset+q);d.cell=null;
  }
- d.confirm=false;d.msg='';d.error=false;d.pieceIssue=null;d.orientationSuggestion=null;paintPersist();
+ d.confirm=false;d.msg='';d.error=false;d.pieceIssue=null;d.orientationSuggestion=null;paintPersist(d.colors!==previousColors);
  renderPaintPanel(keyboard&&restore!==null?'[data-paint-cell="'+restore+'"]':'',keyboard);return true;
 }
 document.addEventListener('pointerdown',e=>{
