@@ -44,6 +44,17 @@ try{
  await send('Page.navigate',{url:target.href});
  if(process.env.RUBIC_EXPECTED_RELEASE)await until(()=>evaluate("document.querySelector('meta[name=rubic-release]')?.content==="+JSON.stringify(process.env.RUBIC_EXPECTED_RELEASE)),25000);
  async function clickTrusted(selector){const p=await evaluate("(()=>{let r=document.querySelector("+JSON.stringify(selector)+");r.scrollIntoView({block:'center'});r=r.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");await send('Input.dispatchMouseEvent',{type:'mousePressed',...p,button:'left',clickCount:1});await send('Input.dispatchMouseEvent',{type:'mouseReleased',...p,button:'left',clickCount:1})}
+ await until(()=>evaluate("!!document.querySelector('[data-vt=beginner]')"));
+ await viewport(320,568);
+ await clickTrusted('[data-vt=beginner]');
+ await until(()=>evaluate("document.querySelector('.video-player')?.dataset.closeUp==='on'"));
+ await viewport(568,320);
+ await until(()=>evaluate("document.querySelector('.video-player')?.dataset.closeUp==='on'&&document.querySelector('#videoCanvas').getBoundingClientRect().width>=190"));
+ assert(await evaluate(`(()=>{const p=document.querySelector('#vtToggle').getBoundingClientRect(),s=document.querySelector('.vt-screen').getBoundingClientRect();return p.left>=s.right&&p.top>=0&&p.bottom<=innerHeight&&p.height>=54&&!document.querySelector('#vtCaptionPanel').hidden&&!document.querySelector('#vtSeek').getClientRects().length&&document.documentElement.scrollWidth<=innerWidth})()`),'beginner landscape makes the Rubik and captions readable with large controls alongside');
+ await viewport(320,568);
+ assert(await evaluate("document.querySelector('.video-player').dataset.simpleView==='on'&&document.querySelector('.video-player').dataset.closeUp==='on'"),'returning to portrait keeps beginner mode');
+ await clickTrusted('[data-vt=back]');
+ await viewport(390,600);
  await until(()=>evaluate("!!document.querySelector('nav [data-action=practice]')"));
  await clickTrusted('nav [data-action=practice]');
  await until(()=>evaluate("!!document.querySelector('.pll-link')"));
