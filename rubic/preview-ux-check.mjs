@@ -47,6 +47,10 @@ try{
  await until(()=>evaluate("!!document.querySelector('[data-vt=beginner]')"));
  await viewport(320,568);
  await clickTrusted('[data-vt=beginner]');
+ await until(()=>evaluate("location.hash==='#video/beginner'&&document.querySelector('.video-player')?.dataset.closeUp==='on'"));
+ await send('Page.reload');
+ await until(()=>evaluate("location.hash==='#home'&&!!document.querySelector('[data-vt=beginner]')&&!document.querySelector('.video-player')"),25000);
+ await clickTrusted('[data-vt=beginner]');
  await until(()=>evaluate("document.querySelector('.video-player')?.dataset.closeUp==='on'"));
  await viewport(568,320);
  await until(()=>evaluate("document.querySelector('.video-player')?.dataset.closeUp==='on'&&document.querySelector('#videoCanvas').getBoundingClientRect().width>=190"));
