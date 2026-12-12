@@ -5648,8 +5648,9 @@ function vtRotateStory(){
 function vtNextLessonCard(){
  const card=vt.classic&&videoNextLesson(vt.lessonId);if(!card)return '';
  const [id,title,detail]=card,sample=toFacelets(videoClassicCube(card));
- const same=!!vt.snapshot.homeCross&&id==='white-layer'&&sample===vt.snapshot.states.at(-1);
- return '<section id="vtNextLesson" class="vt-next-lesson" aria-label="Bài luyện kế tiếp" hidden><small>'+(same?'GIỮ NGUYÊN KHỐI':'BÀI LUYỆN KẾ TIẾP<span class="vt-next-new-sample"> · KHỐI MẪU MỚI</span>')+'</small><button type="button" class="video-lesson-tile" data-vt="next-lesson" data-next-lesson="'+esc(id)+'">'+nxMini(sample,3,videoNextFace(id))+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small></span><span class="video-lesson-play" aria-hidden="true">→</span></button></section>';
+ const same=!!vt.beginner&&sample===vt.snapshot.states.at(-1);
+ const cue=vt.beginner?(same?'GIỮ NGUYÊN KHỐI':'BÀI SAU DÙNG MẪU KHÁC'):'BÀI LUYỆN KẾ TIẾP<span class="vt-next-new-sample"> · KHỐI MẪU MỚI</span>';
+ return '<section id="vtNextLesson" class="vt-next-lesson" aria-label="Bài luyện kế tiếp" hidden><small>'+cue+'</small><button type="button" class="video-lesson-tile" data-vt="next-lesson" data-next-lesson="'+esc(id)+'">'+nxMini(sample,3,videoNextFace(id))+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small></span><span class="video-lesson-play" aria-hidden="true">→</span></button></section>';
 }
 function vtRender(){
  if(!vt){go(readVideoStudy()?'video-lessons':'solve');return}current='video';document.body.classList.remove('game-solve','game-scan','game-train');document.body.classList.add('game-video');
