@@ -239,7 +239,9 @@
  .video-player[data-simple-view=on] .vt-top{grid-column:1/-1}
  .video-player[data-simple-view=on] .vt-stage{grid-column:1;grid-row:2}
  .video-player[data-simple-view=on] .vt-controls{grid-column:2;grid-row:2;align-self:start;max-height:100%;min-width:0}
- .video-player[data-simple-view=on] #vtNextLesson .video-lesson-tile{min-height:48px}
+ .video-player[data-simple-view=on] #vtNextLesson{padding:6px;gap:3px}
+ .video-player[data-simple-view=on] #vtNextLesson .video-lesson-tile{min-height:48px;padding:6px 8px;grid-template-columns:minmax(0,1fr) auto;gap:5px}
+ .video-player[data-simple-view=on] #vtNextLesson .video-lesson-tile :is(.nx-mini,small){display:none}
  @supports (width:1cqw){
   .video-player[data-simple-view=on][data-close-up=on] .vt-screen{position:relative;container-type:size;overflow:hidden}
   .video-player[data-simple-view=on][data-close-up=on] #videoCanvas{position:absolute;left:50%;top:50%;width:min(100cqw,115cqh);height:auto;max-width:none;max-height:none;transform:translate(-50%,-34%);object-fit:contain}
@@ -5636,7 +5638,7 @@ function vtRotateStory(){
 function vtNextLessonCard(){
  const card=vt.classic&&videoNextLesson(vt.lessonId);if(!card)return '';
  const [id,title,detail]=card,sample=toFacelets(videoClassicCube(card));
- return '<section id="vtNextLesson" class="vt-next-lesson" aria-label="Bài luyện kế tiếp" hidden><small>BÀI LUYỆN KẾ TIẾP · KHỐI MẪU MỚI</small><button type="button" class="video-lesson-tile" data-vt="next-lesson" data-next-lesson="'+esc(id)+'">'+nxMini(sample,3,videoNextFace(id))+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small></span><span class="video-lesson-play" aria-hidden="true">→</span></button></section>';
+ return '<section id="vtNextLesson" class="vt-next-lesson" aria-label="Bài luyện kế tiếp" hidden><small>BÀI LUYỆN KẾ TIẾP</small><button type="button" class="video-lesson-tile" data-vt="next-lesson" data-next-lesson="'+esc(id)+'">'+nxMini(sample,3,videoNextFace(id))+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small></span><span class="video-lesson-play" aria-hidden="true">→</span></button></section>';
 }
 function vtRender(){
  if(!vt){go(readVideoStudy()?'video-lessons':'solve');return}current='video';document.body.classList.remove('game-solve','game-scan','game-train');document.body.classList.add('game-video');
