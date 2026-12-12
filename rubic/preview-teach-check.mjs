@@ -589,6 +589,7 @@ try{
  await until(()=>evaluate("!!document.querySelector('.home-video')"));
  // Only the direct lesson below is used for story counts.
  mp3Responses.length=0;
+ await clickTrusted('.home-more summary');
  await clickTrusted('[data-action="training-free"]');
  await until(()=>evaluate("document.querySelector('#freeCube3D')?.dataset.cubeStyle==='rubic-soft-gloss-v1'"));
  assert(await evaluate(`(()=>{const can=document.querySelector('#freeCube3D'),d=can.getContext('2d').getImageData(0,0,can.width,can.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>210&&Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2])>70)n++;return n>12000&&can.dataset.facelets.length===54})()`),'free play paints the shaded 3D cube before accepting moves');
@@ -1360,6 +1361,7 @@ try{
  console.log('Rotated entry grid: exact green before/after and grip, dismiss, apply only one face, undo, real three-move solve.');
  await evaluate("location.hash='home'");
  for(const n of [2,4,5]){
+  if(await evaluate("!!document.querySelector('.home-more:not([open])')"))await clickTrusted('.home-more summary');
   await clickTrusted('[data-puzzle-size='+JSON.stringify(String(n))+']');
   await clickTrusted('nav [data-action=scan]');
   await until(()=>evaluate("document.querySelectorAll('[data-paint-cell]').length==="+n*n));

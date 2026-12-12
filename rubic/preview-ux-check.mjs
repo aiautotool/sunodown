@@ -95,7 +95,8 @@ try{
  await evaluate("location.hash='home'");
 
  await until(()=>evaluate("!!document.querySelector('[data-puzzle-size=\"2\"]')"));
- await evaluate("document.querySelector('[data-puzzle-size=\"2\"]').click()");
+ await clickTrusted('.home-more summary');
+ await clickTrusted('[data-puzzle-size="2"]');
  await until(()=>evaluate("!!document.querySelector('[data-nx-action=free]')"));
  await evaluate("document.querySelector('[data-nx-action=free]').click()");
  await until(()=>evaluate("!!document.querySelector('.nx-game [data-nx-move=B]')"));
