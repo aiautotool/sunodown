@@ -2019,6 +2019,15 @@ function videoClassicSnapshot(id){
  if(route.chapters[0]?.id!==(mirrored?'middle':id))throw Error('Trạng thái không khớp bài video.');
  return {...videoSnapshot(3,toFacelets(cube),route.moves),chapters:route.chapters,story:mirrored?1:0};
 }
+// Home lessons share one cube; the individual library fixtures stay independent.
+function videoHomeCrossSnapshot(){
+ const cube=apply(solved(),["D","L","D'","L'","R","L","B"]);
+ const lesson=teachBeginner(cube),cross=lesson.chapters[0],next=videoClassicSnapshot('white-layer');
+ if(cross?.id!=='white-cross'||cross.index!==0||!Number.isInteger(cross.end)||cross.end<1||cross.end>=lesson.moves.length)throw Error('Mẫu dấu cộng chưa hợp lệ.');
+ const full=videoSnapshot(3,toFacelets(cube),lesson.moves),mid=full.states[cross.end];
+ if(!videoWhiteCrossConfirmed(mid)||mid!==next.start||full.moves.slice(cross.end).join(' ')!==next.moves.join(' '))throw Error('Hai bài học không khớp cùng một khối.');
+ return {...full,moves:full.moves.slice(0,cross.end),states:full.states.slice(0,cross.end+1),chapters:[cross],story:0,homeCross:true};
+}
 const VIDEO_FISH_RECALL=['fish','fish-mirror'];
 function videoFishRecallCard(index){
  const id=VIDEO_FISH_RECALL[index];if(!id)return null;
@@ -5351,7 +5360,7 @@ function vtPlaySound(){
 
 }
 function vtTrackStudy(){
- if((!vt.ownStudy&&(!vt.classic||!vt.lessonId))||vt.practice||vt.formulaQuiz||vt.errorTrial||vt.chapterReplay||vt.formulaClip||!vtAudioReady)return;
+ if(vt.snapshot.homeCross||(!vt.ownStudy&&(!vt.classic||!vt.lessonId))||vt.practice||vt.formulaQuiz||vt.errorTrial||vt.chapterReplay||vt.formulaClip||!vtAudioReady)return;
  const step=videoAt(vt.timeline,vtTime).step;
  if(step<1||step>=vt.snapshot.moves.length||vt.savedStudyStep===step)return;
  const next=vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===step);
@@ -5409,7 +5418,7 @@ function vtTick(now){
  if(vtTime>=vt.timeline.total){
   if(vt.reviewReturn){vt.formulaHidden=vt.reviewReturn.formulaHidden;vt.reviewReturn=null}
   vt.lessonEnded=true;
-  if(vt.classic&&!vt.practice&&readVideoStudy()?.id===vt.lessonId){forgetVideoStudy();vt.savedStudyStep=null}
+  if(vt.classic&&!vt.snapshot.homeCross&&!vt.practice&&readVideoStudy()?.id===vt.lessonId){forgetVideoStudy();vt.savedStudyStep=null}
   if(vt.ownStudy&&!vt.practice){forgetOwnVideoStudy(vt.snapshot.start);vt.savedStudyStep=null}
   vtPause(true);return;
  }
@@ -5564,7 +5573,7 @@ function vtStart(snapshot,context){
 function vtOpenBeginner(){
  if(current!=='home'||puzzleSize!==3||animating||nxMoving||busy||nxBusy)return;
  try{
-  const snapshot=videoClassicSnapshot('white-cross');snapshot.story=0;
+  const snapshot=videoHomeCrossSnapshot();
   vtStart(snapshot,{classic:true,lessonId:'white-cross',backRoute:'home',beginner:true,simple:true});
  }catch(e){toast(e.message)}
 }
@@ -5598,7 +5607,7 @@ function vtPlayNextLesson(id){
  }catch(e){toast(e.message)}
 }
 async function vtCopyLesson(){
- if(!vt?.lessonId||!videoSharedCard(vt.lessonId))return;
+ if(!vt?.lessonId||vt.snapshot.homeCross||!videoSharedCard(vt.lessonId))return;
  const player=vt,url=new URL(location.pathname,location.origin);
  url.hash=videoSharedRoute(player.lessonId);
  try{
@@ -5639,7 +5648,8 @@ function vtRotateStory(){
 function vtNextLessonCard(){
  const card=vt.classic&&videoNextLesson(vt.lessonId);if(!card)return '';
  const [id,title,detail]=card,sample=toFacelets(videoClassicCube(card));
- return '<section id="vtNextLesson" class="vt-next-lesson" aria-label="Bài luyện kế tiếp" hidden><small>BÀI LUYỆN KẾ TIẾP<span class="vt-next-new-sample"> · KHỐI MẪU MỚI</span></small><button type="button" class="video-lesson-tile" data-vt="next-lesson" data-next-lesson="'+esc(id)+'">'+nxMini(sample,3,videoNextFace(id))+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small></span><span class="video-lesson-play" aria-hidden="true">→</span></button></section>';
+ const same=!!vt.snapshot.homeCross&&id==='white-layer'&&sample===vt.snapshot.states.at(-1);
+ return '<section id="vtNextLesson" class="vt-next-lesson" aria-label="Bài luyện kế tiếp" hidden><small>'+(same?'GIỮ NGUYÊN KHỐI':'BÀI LUYỆN KẾ TIẾP<span class="vt-next-new-sample"> · KHỐI MẪU MỚI</span>')+'</small><button type="button" class="video-lesson-tile" data-vt="next-lesson" data-next-lesson="'+esc(id)+'">'+nxMini(sample,3,videoNextFace(id))+'<span><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small></span><span class="video-lesson-play" aria-hidden="true">→</span></button></section>';
 }
 function vtRender(){
  if(!vt){go(readVideoStudy()?'video-lessons':'solve');return}current='video';document.body.classList.remove('game-solve','game-scan','game-train');document.body.classList.add('game-video');
@@ -5651,7 +5661,7 @@ function vtRender(){
  const practiceTool=vt.snapshot.n===3?'<button type="button" id="vtPracticeToggle" class="secondary vt-practice-toggle" data-vt="practice-toggle" aria-pressed="false">Tập theo từng nước</button><section id="vtPractice" class="vt-practice" aria-label="Tập theo từng nước" hidden><strong id="vtPracticeLabel"></strong><p id="vtPracticeHint" aria-live="polite"></p><div id="vtPracticeCompare" class="vt-practice-compare" role="group" aria-label="So khối trước và sau nước xoay" hidden><button type="button" data-vt="practice-compare" data-compare-side="before" aria-pressed="false">Trước xoay</button><button type="button" data-vt="practice-compare" data-compare-side="after" aria-pressed="true">Sau xoay</button></div><div class="vt-practice-actions"><button type="button" id="vtPracticeAction" class="primary" data-vt="practice-action" hidden>Xem nước này</button><button type="button" id="vtPracticeAgain" class="secondary" data-vt="practice-replay" hidden>Xem lại nước này</button><button type="button" id="vtPracticeLoop" class="secondary" data-vt="practice-loop" aria-describedby="vtPracticeHint" hidden>Lặp chậm 3 lần</button></div><details class="vt-face-tip" id="vtFaceTip" hidden><summary>Nhìn thẳng mặt đang xoay</summary><div class="vt-face-tip-body"></div></details></section><button type="button" id="vtPracticeMore" class="secondary wide" data-vt="practice-more" aria-expanded="false" hidden>Tùy chọn video</button>':'';
  const chapterPause=chapters.length>1?'<button type="button" class="secondary wide vt-chapter-hold" id="vtChapterPause" data-vt="chapter-pause" aria-pressed="false">Tự dừng ở mỗi mốc</button><div role="status" id="vtChapterNotice" hidden></div>':'';
  const chapterReplay=chapters.length?'<button type="button" class="secondary wide" id="vtChapterReplay" data-vt="chapter-replay" hidden>↺ Xem lại mốc</button><p id="vtChapterReplayStatus" class="vt-replay-status" role="status" hidden></p>':'';
- const lessonShare=vt.lessonId?'<button type="button" class="secondary wide" data-vt="copy-lesson">Sao chép link bài học</button><label class="vt-share-link" id="vtShareField" hidden>Chạm giữ để sao chép link<input id="vtShareUrl" readonly inputmode="none" aria-label="Link bài học"></label>':'';
+ const lessonShare=vt.lessonId&&!vt.snapshot.homeCross?'<button type="button" class="secondary wide" data-vt="copy-lesson">Sao chép link bài học</button><label class="vt-share-link" id="vtShareField" hidden>Chạm giữ để sao chép link<input id="vtShareUrl" readonly inputmode="none" aria-label="Link bài học"></label>':'';
  const formulas=videoFormulaJumps(vt.snapshot,vt.timeline);
  const formulaPause=formulas.length?'<button type="button" class="secondary wide vt-chapter-hold" id="vtFormulaPause" data-vt="formula-pause" aria-pressed="false" title="Dừng trước mỗi công thức được nhận diện; bỏ qua những nước căn hướng">Tự dừng trước công thức</button>':'';
  const jumpOptions=formulas.length?'<optgroup label="Công thức trong bài">'+formulas.map(p=>'<option value="'+esc(p.value)+'">'+esc(p.title)+'</option>').join('')+'</optgroup>':'';

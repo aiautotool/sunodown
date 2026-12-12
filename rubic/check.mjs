@@ -21,6 +21,18 @@ const voiceBankHelper=source.slice(source.indexOf('async function videoVoiceSha2
 const suite=`
 const assert=(x,m)=>{if(!x)throw Error(m)};
 {
+ const cross=videoHomeCrossSnapshot(),corner=videoClassicSnapshot('white-layer'),library=videoClassicSnapshot('white-cross');
+ const bridge=cross.states.at(-1),whiteStory={...corner,story:0};
+ assert(cross.homeCross&&cross.moves.join(' ')==="B' L' R'"&&cross.chapters.map(c=>c.id).join()==='white-cross','home cross has three matching moves and just one lesson goal');
+ assert(cross.states.length===4&&videoWhiteCrossConfirmed(bridge)&&bridge!==nxSolved(3)&&bridge===corner.start,'all 54 stickers and the matching cross are preserved into white corners');
+ assert(corner.moves.join(' ')==="L D L' D'"&&corner.states.at(-1)===nxSolved(3),'the four white-corner moves complete the same cube');
+ assert(library.states.at(-1)===nxSolved(3)&&library.start!==cross.start&&!library.homeCross,'classic and shared library sample is untouched');
+ const tl=videoTimeline(cross,{},true),next=videoTimeline(whiteStory,{},true);
+ assert(tl.scenes.at(-1).key===VIDEO_WHITE_DONE&&tl.scenes.at(-1).after===next.scenes[0].before&&tl.scenes.at(-1).toView===next.scenes[0].toView,'voice confirms cross only, same grip at handoff');
+ assert([...tl.scenes,...next.scenes].every(s=>videoVoiceBank()[s.key]?.text===s.speech),'same-cube lessons use approved voice');
+}
+
+{
  const snap=videoClassicSnapshot('white-layer'),base=videoTeachPlan({...snap,story:0}),coach=videoTeachPlan({...snap,story:1}),challenge=videoTeachPlan({...snap,story:2});
  const ask=challenge.find(s=>s.quizCard?.kind==='white-corners-count'),reveal=challenge.find(s=>s.quizAnswer?.kind==='white-corners-count');
  assert(ask&&reveal&&challenge.indexOf(ask)<challenge.indexOf(reveal),'classic white corner challenge asks before revealing');
