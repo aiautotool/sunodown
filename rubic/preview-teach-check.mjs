@@ -89,12 +89,19 @@ try{
  assert(await evaluate("rubicWakeTrace.join(',')==='screen,release,screen,release,screen,release,screen'"),'page restored reacquires once');
  await clickTrusted('[data-action=home]');
  await until(()=>evaluate("!!document.querySelector('.home-video')"));
- const hero='[data-vt=library]';
- assert(await evaluate("(()=>{const a=document.querySelector('.home-video'),q=document.querySelector('.quest-hero');return !!a&&!!q&&a.getBoundingClientRect().top<q.getBoundingClientRect().top&&a.querySelector('button').getBoundingClientRect().bottom<=600})()"),'video library is the first playable option on phone');
+ const hero='[data-vt=library]',start='[data-vt=beginner]';
+ assert(await evaluate("(()=>{const s=document.querySelector('[data-vt=beginner]'),q=document.querySelector('.home-more'),r=s?.getBoundingClientRect();return !!r&&r.height>=54&&r.bottom<=600&&!q?.open})()"),'beginner lesson is the primary home action and tools start closed');
  if(process.env.RUNNER_TEMP){
   const screenshot=await send('Page.captureScreenshot',{format:'png'});
   writeFileSync(resolve(process.env.RUNNER_TEMP,'rubic-v41-mesh-video-home.png'),Buffer.from(screenshot.data,'base64'));
  }
+ await clickTrusted(start);
+ await until(()=>evaluate("document.querySelector('.video-player')?.dataset.simpleView==='on'"));
+ assert(await evaluate("document.querySelector('.vt-top strong').textContent==='Dấu cộng trắng'&&document.querySelector('#vtToggle').getBoundingClientRect().height>=54&&!document.querySelector('#vtExport').getClientRects().length"),'big play control, export hidden initially');
+ await clickTrusted('#vtSimpleToggle');
+ assert(await evaluate("document.querySelector('.video-player')?.dataset.simpleView==='off'&&document.querySelector('#vtExport').getClientRects().length>0"),'advanced video controls remain reachable');
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("!!document.querySelector('[data-vt=beginner]')"));
  await clickTrusted(hero);
  await until(()=>evaluate("location.hash==='#video-lessons'&&document.querySelectorAll('[data-classic-id]').length===16"));
  if(process.env.RUNNER_TEMP){
