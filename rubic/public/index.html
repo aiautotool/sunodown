@@ -2525,6 +2525,11 @@ function videoTeachPlan(snapshot){
    const answer=middleEdge.direction==='left'?'Khe trái':'Khe phải';
    quizCard={kind:'middle-slot',choices:['Khe trái','Khe phải'],answer,label:answer,anchor:middleEdge.anchor};
    put('story-open-middle',ch.index,'guide','Viên cạnh này vào khe nào?',{quiz:story.quiz,viewFace:'D',quizCard,middleGuess:middleEdge.stickers});
+  }else if(story?.quiz&&ch.id==='white-layer'&&videoWhiteCornerCheck(states[ch.index])){
+   const {matching}=videoWhiteCornerCheck(states[ch.index]),answer=matching+'/4';
+   const first=Math.max(0,Math.min(2,matching-1));
+   quizCard={kind:'white-corners-count',choices:[first,first+1,first+2].map(n=>n+'/4'),answer,label:answer+' góc khớp ba màu'};
+   put('story-open-white-layer',ch.index,'guide','Đếm góc khớp cả ba màu',{quiz:story.quiz,viewFace:'U',shapeFace:'U',quizCard});
   }else if(story?.quiz&&(cross||fish)){
    const name=cross?'cross':'fish',variant=['a','b'][(seed+ch.index)%2];
    quizCard=videoQuizCard(states[ch.index],face,name,variant);

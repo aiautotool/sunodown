@@ -21,6 +21,21 @@ const voiceBankHelper=source.slice(source.indexOf('async function videoVoiceSha2
 const suite=`
 const assert=(x,m)=>{if(!x)throw Error(m)};
 {
+ const snap=videoClassicSnapshot('white-layer'),base=videoTeachPlan({...snap,story:0}),coach=videoTeachPlan({...snap,story:1}),challenge=videoTeachPlan({...snap,story:2});
+ const ask=challenge.find(s=>s.quizCard?.kind==='white-corners-count'),reveal=challenge.find(s=>s.quizAnswer?.kind==='white-corners-count');
+ assert(ask&&reveal&&challenge.indexOf(ask)<challenge.indexOf(reveal),'classic white corner challenge asks before revealing');
+ assert(ask.quiz===3&&ask.quizCard.choices.length===3&&new Set(ask.quizCard.choices).size===3&&ask.quizCard.choices.includes(ask.quizCard.answer),'three distinct choices and three-second countdown');
+ const expected=videoWhiteCornerCheck(snap.start).matching+'/4';
+ assert(ask.quizCard.answer===expected&&reveal.quizAnswer.answer===expected&&ask.before===reveal.before,'white corner question and reveal match the same cube');
+ assert(videoQuizPresentation({...ask,length:7},5).countdown===2&&!videoQuizPresentation({...ask,length:7},5).shownAnswer&&videoQuizPresentation(reveal,0).shownAnswer===expected,'countdown hides answer until reveal');
+ assert(![...base,...coach].some(s=>s.quizCard?.kind==='white-corners-count'),'other stories do not gain a quiz');
+ const states=plan=>JSON.stringify(plan.filter(s=>s.kind==='move').map(s=>[s.before,s.after]));
+ assert(states(base)===states(challenge)&&challenge.filter(s=>s.kind==='move').length===snap.moves.length,'challenge does not change any move states');
+ assert(challenge.every(s=>videoVoiceBank()[s.key]?.text===s.speech),'every challenge scene uses an approved voice clip');
+}
+console.log('White corner challenge: same physical cube, hidden answer, fixed timing and approved voice.');
+
+{
  const bytes=new TextEncoder().encode('voice');
  const a=await videoVoiceSha256(bytes),b='b'.repeat(64);
  const roster={z:{audio_sha256:b},a:{audio_sha256:a}};
