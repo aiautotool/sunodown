@@ -3314,7 +3314,10 @@ function academyStats(){return academyProgress(getTraining(),trainingRecords)}
 function academyArt(){return '<svg class="academy-art" viewBox="0 0 160 150" aria-hidden="true"><g stroke="#101b30" stroke-width="3" stroke-linejoin="round">'+range(9).map(i=>{let x=i%3,y=Math.floor(i/3),a=80+(x-y)*20,b=9+(x+y)*11;return '<path fill="'+['#f9d34f','#25c77e','#f9d34f','#f9d34f','#f9d34f','#f4f5fa','#427df5','#f9d34f','#f34b58'][i]+'" d="M'+a+' '+b+' l20 11 -20 11 -20 -11Z"/><path fill="'+['#427df5','#427df5','#f34b58','#f4f5fa','#427df5','#427df5','#427df5','#ff963c','#427df5'][i]+'" d="M'+(20+x*20)+' '+(42+x*11+y*22)+' l20 11 0 22 -20 -11Z"/><path fill="'+['#f34b58','#f34b58','#25c77e','#f34b58','#f34b58','#f9d34f','#ff963c','#f34b58','#f34b58'][i]+'" d="M'+(80+x*20)+' '+(75-x*11+y*22)+' l20 -11 0 22 -20 11Z"/>'}).join('')+'</g></svg>'}
 function academyLevel(a){return '<div class="academy-level"><span class="level-emblem">Lv.'+a.level+'</span><div><strong>Nhà giải Rubik</strong><small>'+a.xp+' XP · '+a.done+'/'+a.total+' màn</small><div class="bar"><i style="width:'+a.levelXp/300*100+'%"></i></div></div><button data-action="profile" aria-label="Xem thành tích">›</button></div>'}
 function homeVideoHero(beginner=false){
- if(beginner)return '<section class="home-video home-video-beginner" aria-labelledby="homeVideoTitle"><div class="home-video-copy"><h2 id="homeVideoTitle">Dấu cộng trắng</h2><p>Nhìn khối mẫu, nghe Rubi rồi xoay theo mũi tên.</p></div><div class="home-video-art" aria-hidden="true">'+academyArt()+'</div><button class="home-video-play" data-vt="beginner">▶ Bắt đầu học <span aria-hidden="true">→</span></button><button class="home-video-library" data-vt="library">Xem tất cả bài video</button></section>';
+ if(beginner){
+  const saved=readHomeVideoStudy(),title=saved?videoSharedCard(saved.id)?.card[1]:'Dấu cộng trắng';
+  return '<section class="home-video home-video-beginner" aria-labelledby="homeVideoTitle"><div class="home-video-copy"><h2 id="homeVideoTitle">'+esc(title||'Dấu cộng trắng')+'</h2><p>'+(saved?(saved.done?'Bài này đã xong. Mở lại để sang bài kế tiếp.':'Mở lại đúng nước đang học.'):'Nhìn khối mẫu, nghe Rubi rồi xoay theo mũi tên.')+'</p></div><div class="home-video-art" aria-hidden="true">'+academyArt()+'</div><button class="home-video-play" data-vt="beginner">▶ '+(saved?'Học tiếp':'Bắt đầu học')+' <span aria-hidden="true">→</span></button><button class="home-video-library" data-vt="library">Xem tất cả bài video</button></section>';
+ }
  return '<section class="home-video" aria-labelledby="homeVideoTitle"><div class="home-video-copy"><span class="academy-kicker">VIDEO 3×3 · BÀI CỔ ĐIỂN</span><h2 id="homeVideoTitle">Học giải theo video</h2><p>Chọn một mẫu quen thuộc: dấu cộng, chữ L, vạch vàng hay cá vàng. Rubi đọc tên công thức và chỉ đúng tầng cần xoay.</p></div><div class="home-video-art" aria-hidden="true">'+academyArt()+'</div><button class="home-video-play" data-vt="library">▶ Chọn bài video <span aria-hidden="true">→</span></button></section>';
 }
 function fishRecallContrastUI(compare){
@@ -3401,6 +3404,19 @@ function forgetVideoStudy(){try{localStorage.removeItem(VIDEO_STUDY_KEY)}catch{}
 function videoStudyScene(timeline,mark){
  return timeline.scenes.find(s=>s.kind==='move'&&s.index===mark.step&&s.key===mark.clip&&s.before===mark.layout)||null;
 }
+const VIDEO_HOME_STUDY_KEY='rubic-home-video-study-v1';
+function readHomeVideoStudy(now=Date.now()){
+ try{
+  const mark=JSON.parse(localStorage.getItem(VIDEO_HOME_STUDY_KEY));
+  if(!mark||mark.v!==1||typeof mark.id!=='string'||!videoClassicCards().some(c=>c[0]===mark.id)||
+    !Number.isFinite(mark.at)||mark.at>now+60000||now-mark.at>=VIDEO_STUDY_TTL||
+    !Number.isInteger(mark.step)||mark.step<1||mark.step>300||
+    typeof mark.layout!=='string'||!/^[URFDLB]{54}$/.test(mark.layout))return null;
+  return mark.done===true?(videoNextLesson(mark.id)?mark:null):videoStudyValue(mark,now);
+ }catch{return null}
+}
+function forgetHomeVideoStudy(){try{localStorage.removeItem(VIDEO_HOME_STUDY_KEY)}catch{}}
+function setHomeVideoStudy(mark){try{localStorage.setItem(VIDEO_HOME_STUDY_KEY,JSON.stringify(mark));return true}catch{return false}}
 const VIDEO_OWN_STUDY_KEY='rubic-own-video-study-v1';
 function videoOwnStudyValue(r,start,now=Date.now()){
  if(!r||r.v!==1||r.start!==start||typeof start!=='string'||!/^[URFDLB]{54}$/.test(start)||
@@ -5381,13 +5397,15 @@ function vtPlaySound(){
 
 }
 function vtTrackStudy(){
- if(vt.beginner||vt.snapshot.homeCross||(!vt.ownStudy&&(!vt.classic||!vt.lessonId))||vt.practice||vt.formulaQuiz||vt.errorTrial||vt.chapterReplay||vt.formulaClip||!vtAudioReady)return;
+ const home=vt.beginner&&vt.classic;
+ if((vt.beginner&&!home)||(vt.snapshot.homeCross&&!home)||(!vt.ownStudy&&(!vt.classic||!vt.lessonId))||vt.practice||vt.formulaQuiz||vt.errorTrial||vt.chapterReplay||vt.formulaClip||!vtAudioReady)return;
  const step=videoAt(vt.timeline,vtTime).step;
  if(step<1||step>=vt.snapshot.moves.length||vt.savedStudyStep===step)return;
  const next=vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===step);
  if(!next)return;
  const source=vt.ownStudy?{start:vt.snapshot.start}:{id:vt.lessonId};
  const mark={v:1,...source,story:vt.snapshot.story??0,at:Date.now(),step,clip:next.key,layout:next.before};
+ if(home){if(setHomeVideoStudy(mark))vt.savedStudyStep=step;return;}
  try{localStorage.setItem(vt.ownStudy?VIDEO_OWN_STUDY_KEY:VIDEO_STUDY_KEY,JSON.stringify(mark));vt.savedStudyStep=step}catch{}
 }
 function vtReplayTarget(){
@@ -5439,6 +5457,10 @@ function vtTick(now){
  if(vtTime>=vt.timeline.total){
   if(vt.reviewReturn){vt.formulaHidden=vt.reviewReturn.formulaHidden;vt.reviewReturn=null}
   vt.lessonEnded=true;
+  if(vt.beginner&&vt.classic&&!vt.practice){
+   if(videoNextLesson(vt.lessonId))setHomeVideoStudy({v:1,id:vt.lessonId,at:Date.now(),step:vt.snapshot.moves.length,layout:vt.snapshot.states.at(-1),done:true});
+   else forgetHomeVideoStudy();
+  }
   if(vt.classic&&!vt.beginner&&!vt.snapshot.homeCross&&!vt.practice&&readVideoStudy()?.id===vt.lessonId){forgetVideoStudy();vt.savedStudyStep=null}
   if(vt.ownStudy&&!vt.practice){forgetOwnVideoStudy(vt.snapshot.start);vt.savedStudyStep=null}
   vtPause(true);return;
@@ -5553,6 +5575,15 @@ async function vtLoadAudio(epoch,retry=null){
   vtMessage+=retry?' · Đã tải lại. Bấm phát để nghe tiếp.':voicePreview?' · bản thử · tự động phát':' · tự động phát';
  }catch(e){if(epoch!==vtEpoch||!vt)return;vtAudioReady=false;vt.voiceFailed=true;vtMessage=e?.voiceVersionChanged?'Bản giọng đã đổi. Tải lại trang Rubic rồi mở lại video để nghe.':'Chưa tải được giọng đọc. Bạn vẫn có thể xem hình và phụ đề.'}
  finally{if(epoch===vtEpoch&&vt){
+  const homeMark=vt.resumeHome;
+  if(homeMark){
+   const complete=homeMark.done===true&&homeMark.step===vt.snapshot.moves.length&&homeMark.layout===vt.snapshot.states.at(-1);
+   const safe=complete?null:videoStudyScene(vt.timeline,homeMark);
+   if(complete){vtTime=vt.timeline.total;vt.lessonEnded=true;vtMessage='Bài đã xong. Chọn bài tiếp theo.';}
+   else if(safe){vtTime=safe.start;vt.savedStudyStep=homeMark.step;vtMessage+=' · Bấm phát để tiếp tục.';}
+   else {if(readHomeVideoStudy()?.at===homeMark.at)forgetHomeVideoStudy();vtMessage+=' · Bài đã đổi. Bấm phát để xem từ đầu.';}
+   vt.resumeHome=null;
+  }
   const mark=vt.resumeStudy;
   if(mark){
    const safe=videoStudyScene(vt.timeline,mark);
@@ -5563,7 +5594,7 @@ async function vtLoadAudio(epoch,retry=null){
    }else if(readVideoStudy()?.at===mark.at){forgetVideoStudy();vtMessage+=' · Bài đã cập nhật, phát lại từ đầu.'}
    vt.resumeStudy=null;
   }
-  vtLoading=false;if(retry||mark&&vt.ownStudy)vtUI();else vtPlay()
+  vtLoading=false;if(retry||homeMark||mark&&vt.ownStudy)vtUI();else vtPlay()
  }}
 }
 function vtOpen(teach=false,validatedEditor=false,resume=null){
@@ -5594,8 +5625,10 @@ function vtStart(snapshot,context){
 function vtOpenBeginner(){
  if(current!=='home'||puzzleSize!==3||animating||nxMoving||busy||nxBusy)return;
  try{
-  const snapshot=videoHomeCrossSnapshot();
-  vtStart(snapshot,{classic:true,lessonId:'white-cross',backRoute:'home',beginner:true,simple:true});
+  const resumeHome=readHomeVideoStudy(),lessonId=resumeHome?.id||'white-cross';
+  const snapshot=lessonId==='white-cross'?videoHomeCrossSnapshot():videoClassicSnapshot(lessonId);
+  snapshot.story=0;
+  vtStart(snapshot,{classic:true,lessonId,backRoute:'home',beginner:true,simple:true,resumeHome});
  }catch(e){toast(e.message)}
 }
 function vtOpenClassic(id){
