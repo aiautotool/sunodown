@@ -6124,7 +6124,15 @@ function paintScanShot(s){
   c.width=Math.round(w*k);c.height=Math.round(h*k);
   const ctx=c.getContext('2d',{willReadFrequently:true});
   ctx.drawImage(video,0,0,c.width,c.height);
-  colors=nxGridColors(ctx.getImageData(0,0,c.width,c.height).data,c.width,c.height,d.n);
+  const frame=ctx.getImageData(0,0,c.width,c.height).data,box=Math.min(c.width,c.height)*.58;
+  // A plain wall or an unready grey frame is not a white Rubik face.
+  const lo=[255,255,255],hi=[0,0,0];
+  for(let y=1;y<40;y++)for(let x=1;x<40;x++){
+   const p=(Math.round((c.height-box)/2+y*box/40)*c.width+Math.round((c.width-box)/2+x*box/40))*4;
+   for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],frame[p+j]);hi[j]=Math.max(hi[j],frame[p+j]);}
+  }
+  if(hi.every((v,i)=>v-lo[i]<18)){s.status.textContent='Chưa thấy các ô Rubik. Đưa mặt khối vào lưới rồi thử lại.';return}
+  colors=nxGridColors(frame,c.width,c.height,d.n);
  }catch{s.status.textContent='Chưa đọc được hình. Giữ khối yên rồi thử lại.';return}
  const center=d.n%2?Math.floor(d.n*d.n/2):-1;
  if(center>=0&&colors[center]!=='?'&&colors[center]!==s.face){
