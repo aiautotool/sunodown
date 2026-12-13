@@ -157,7 +157,7 @@
 .paint-model,.paint-work{min-width:0;border-radius:14px;background:#142236;padding:9px}
 #entryCube{display:block;width:min(100%,250px);aspect-ratio:1;margin:auto;touch-action:none;outline-offset:-2px}
 .paint-faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.paint-faces button,.paint-tools button{min-height:38px;padding:4px;font-size:12px}.paint-faces button[aria-pressed=true]{border-color:#70ffe1;color:#b8fff1}.paint-faces i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px}.paint-faces small{display:block;color:#a8c2d1;line-height:1;font-size:10px;margin-top:3px;font-variant-numeric:tabular-nums}.paint-faces button[data-complete=true] small{color:#9befc7}.paint-find{min-height:44px;display:block;width:100%;margin-top:6px}
-.paint-heading{display:flex;align-items:center;justify-content:space-between;gap:5px}.paint-heading h2{margin:0;font-size:16px}.paint-heading span,.paint-pose,.paint-status{font-size:12px}.paint-pose b{color:#b8fff1}
+.paint-heading{display:flex;align-items:center;justify-content:space-between;gap:5px}.paint-heading h2{margin:0;font-size:16px}.paint-heading .paint-rotate{min-height:44px;padding:5px 8px;white-space:nowrap;font-size:12px}.paint-heading>span{white-space:nowrap;margin-left:auto}.paint-heading span,.paint-pose,.paint-status{font-size:12px}.paint-pose b{color:#b8fff1}
 .paint-grid{display:grid;grid-template-columns:repeat(var(--tiles),minmax(0,1fr));gap:4px;max-width:320px;margin:auto}.paint-grid button{border:1px solid #202b3b;border-radius:6px;aspect-ratio:1;padding:0;min-width:0;background:var(--tile);color:#081321;font-size:12px;font-weight:900}.paint-grid button[data-paint-excess]{outline:2px dashed #f5bc54;outline-offset:-3px}.paint-grid button[aria-pressed=true]{outline:3px solid #70ffe1;outline-offset:1px;z-index:1}
 .paint-status{margin:6px 0}.paint-count-label{display:block;margin:0 0 5px;font-size:11px;line-height:1.3;color:#bfd2e4;font-weight:750}.paint-palette-label{margin:5px 0}.paint-page .paint-blocked{color:#ffdb94;border-color:#ffd38766;background:#211c19}.paint-palette{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.paint-palette button{background:var(--tile);min-height:44px;min-width:0;padding:2px;font-size:10px;color:#070c14;border:1px solid #0005;border-radius:7px}.paint-palette button:disabled{opacity:.48}.paint-palette b,.paint-palette small{display:block;line-height:1.2}.paint-tools{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}.paint-warning{color:#ffcd7b;margin:7px 0;padding:10px 12px;border:1px solid #b8813866;border-radius:10px;background:#54341833}.paint-warning p{margin:0 0 5px;font-size:13px}.paint-warning .paint-review-help{color:var(--text,#e8f2ff)}.paint-review-faces{display:flex;flex-wrap:wrap;gap:5px}.paint-review-faces button{min-height:44px;font-size:12px}.paint-review-faces button[aria-current]{border-color:#ffcd7b}.paint-grid [data-paint-piece]{outline:3px solid #ffcd7b;outline-offset:-4px}.paint-piece-kicker{color:#ffcd7b}.paint-orient-review{margin:9px 0;padding:10px 12px;border:1px solid #47dbc966;border-radius:10px;background:#1633336b}.paint-orient-review p{margin:4px 0;font-size:13px}.paint-orient-boards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0}.paint-orient-boards figure{margin:0}.paint-orient-boards figcaption{font-size:12px;margin-top:3px}.paint-orient-board{display:grid;grid-template-columns:repeat(3,1fr);width:min(92px,100%);gap:3px}.paint-orient-board i{aspect-ratio:1;border-radius:3px;background:var(--tile)}.paint-orient-board i[data-changed]{outline:2px solid #dbffe8;outline-offset:-3px}.paint-orient-review .paint-tools button{min-height:44px}.paint-done button{min-height:44px}.paint-page #validation{margin:10px 0}
 @media(max-width:490px){.paint-layout{gap:6px}.paint-model,.paint-work{padding:6px}.paint-faces{grid-template-columns:repeat(2,1fr)}.paint-palette button{font-size:9px}.paint-page .paint-pose{font-size:11px}}
@@ -728,7 +728,8 @@ function sparseWhiteFaceGrid(data,w,h,components){
  return best;
 }
 
-const rotateGrid=a=>[6,3,0,7,4,1,8,5,2].map(i=>a[i]);
+const rotateSquareGrid=(a,n)=>Array.from({length:n*n},(_,i)=>a[(n-1-i%n)*n+Math.floor(i/n)]);
+const rotateGrid=a=>rotateSquareGrid(a,3);
 function faceVariants(s){let a=[...s],out=[];for(let i=0;i<4;i++){let x=a.join('');if(!out.includes(x))out.push(x);a=rotateGrid(a)}return out}
 function knownCount(s){return [...(s||'')].filter(f=>FACES.includes(f)&&f!=='').length}
 function mergeFace(old,s){
@@ -6123,7 +6124,7 @@ function renderPaintPanel(focus='',revealFocus=false){
   const at=FACES.indexOf(f)*count,filled=knownCount(d.colors.slice(at,at+count));
   return '<button data-paint-face="'+f+'" data-complete="'+(filled===count)+'" aria-label="'+LABELS[f]+': '+filled+' / '+count+' ô có màu" aria-pressed="'+(f===d.face)+'">'+chip(f)+LABELS[f]+'<small aria-hidden="true">'+filled+'/'+count+' ô</small></button>';
  }).join('')+'</div></div>'+
- '<div class="paint-work"><div class="paint-heading"><h2>Mặt '+label(d.face)+'</h2><span role="status">'+knownCount(cells)+'/'+count+' ô</span></div><p class="paint-pose">Trên: <b>'+label(GUIDED_TOP[d.face])+'</b> · Bên phải: <b>'+label(GUIDED_RIGHT[d.face])+'</b></p>'+
+ '<div class="paint-work"><div class="paint-heading"><h2>Mặt '+label(d.face)+'</h2><span role="status">'+knownCount(cells)+'/'+count+' ô</span><button type="button" class="paint-rotate" data-paint="rotate-face" aria-label="Xoay lưới mặt '+label(d.face)+' 90 độ theo chiều kim đồng hồ" title="Chỉ xoay lưới, không xoay khối thật" '+(rotateSquareGrid(cells,n).join('')===cells?'disabled':'')+'>↻ Xoay lưới</button></div><p class="paint-pose">Trên: <b>'+label(GUIDED_TOP[d.face])+'</b> · Bên phải: <b>'+label(GUIDED_RIGHT[d.face])+'</b></p>'+
  '<div class="paint-grid" style="--tiles:'+n+'" aria-label="Các ô của mặt '+label(d.face)+'">'+[...cells].map((c,i)=>'<button data-paint-cell="'+i+'" aria-pressed="'+(d.cell===i)+'" aria-label="Ô '+(i+1)+': '+(c==='?'?'chưa có màu':LABELS[c])+'" '+(n%2&&i===Math.floor(count/2)?'disabled title="Tâm cố định"':'')+' '+(excess.includes(c)&&!(n%2&&i===Math.floor(count/2))?'data-paint-excess ':'')+(marked.includes(offset+i)?'data-paint-piece ':'')+'style="--tile:'+(COLORS[c]||'#324359')+'">'+(n%2&&i===Math.floor(count/2)?'Tâm':c==='?'?'?':'')+'</button>').join('')+'</div>'+
  '<div id="paintPaletteLabel" class="paint-status" role="status">'+(d.cell===null?'Chạm một ô rồi chọn màu.':'Chọn màu cho ô '+(d.cell+1)+'.')+'</div><span id="paintTotalCountLabel" class="paint-count-label paint-palette-label">Tổng trên cả khối · mỗi màu cần '+count+' ô</span><div class="paint-palette" role="group" aria-labelledby="paintPaletteLabel" aria-describedby="paintTotalCountLabel">'+[...FACES].map(f=>'<button data-paint-color="'+f+'" '+(d.cell===null?'disabled ':'')+'title="'+LABELS[f]+'" aria-label="'+LABELS[f]+': '+counts[f]+'/'+count+'" style="--tile:'+COLORS[f]+'"><b>'+LABELS[f]+'</b><small>'+counts[f]+'/'+count+'</small></button>').join('')+'</div>'+
  '<div class="paint-tools">'+(d.cell!==null&&cells[d.cell]!=='?'?'<button data-paint="blank">Bỏ màu ô này</button>':'')+(solid?'<button data-paint="solid">Cả mặt màu '+label(d.face)+'</button>':'')+(d.undo?'<button data-paint="undo">Hoàn tác</button>':'')+(knownCount(cells)>(n%2?1:0)?'<button data-paint="clear">'+(d.confirm==='face'?'Bấm lại để xóa mặt':'Xóa màu mặt')+'</button>':'')+'</div></div></div>'+
@@ -6203,7 +6204,11 @@ function paintHandle(b,keyboard=false){
   return true;
  }
  let restore=null;
- if((color||a==='blank')&&d.cell!==null){
+ if(a==='rotate-face'){
+  const cells=d.colors.slice(offset,offset+q),rotated=rotateSquareGrid(cells,n).join('');
+  if(rotated===cells)return true;
+  d.undo=clone();d.colors=d.colors.slice(0,offset)+rotated+d.colors.slice(offset+q);d.cell=null;
+ }else if((color||a==='blank')&&d.cell!==null){
   restore=d.cell;
   const at=offset+d.cell;d.undo=clone();d.colors=d.colors.slice(0,at)+(color||'?')+d.colors.slice(at+1);d.cell=null;
  }else if(a==='undo'&&d.undo){Object.assign(d,d.undo);restore=d.cell;d.undo=null;}
@@ -6212,7 +6217,7 @@ function paintHandle(b,keyboard=false){
   d.undo=clone();d.colors=d.colors.slice(0,offset)+(a==='solid'?d.face.repeat(q):paintEmpty(n).slice(offset,offset+q))+d.colors.slice(offset+q);d.cell=null;
  }
  d.confirm=false;d.msg='';d.error=false;d.pieceIssue=null;d.orientationSuggestion=null;paintPersist(d.colors!==previousColors);
- renderPaintPanel(keyboard&&restore!==null?'[data-paint-cell="'+restore+'"]':'',keyboard);return true;
+ renderPaintPanel(a==='rotate-face'?'[data-paint=rotate-face]':keyboard&&restore!==null?'[data-paint-cell="'+restore+'"]':'',keyboard);return true;
 }
 document.addEventListener('pointerdown',e=>{
  if(e.target.id!=='entryCube'||e.button!==0||!paintDraft)return;
