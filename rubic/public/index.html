@@ -5381,7 +5381,7 @@ function vtPlaySound(){
 
 }
 function vtTrackStudy(){
- if(vt.snapshot.homeCross||(!vt.ownStudy&&(!vt.classic||!vt.lessonId))||vt.practice||vt.formulaQuiz||vt.errorTrial||vt.chapterReplay||vt.formulaClip||!vtAudioReady)return;
+ if(vt.beginner||vt.snapshot.homeCross||(!vt.ownStudy&&(!vt.classic||!vt.lessonId))||vt.practice||vt.formulaQuiz||vt.errorTrial||vt.chapterReplay||vt.formulaClip||!vtAudioReady)return;
  const step=videoAt(vt.timeline,vtTime).step;
  if(step<1||step>=vt.snapshot.moves.length||vt.savedStudyStep===step)return;
  const next=vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===step);
@@ -5439,7 +5439,7 @@ function vtTick(now){
  if(vtTime>=vt.timeline.total){
   if(vt.reviewReturn){vt.formulaHidden=vt.reviewReturn.formulaHidden;vt.reviewReturn=null}
   vt.lessonEnded=true;
-  if(vt.classic&&!vt.snapshot.homeCross&&!vt.practice&&readVideoStudy()?.id===vt.lessonId){forgetVideoStudy();vt.savedStudyStep=null}
+  if(vt.classic&&!vt.beginner&&!vt.snapshot.homeCross&&!vt.practice&&readVideoStudy()?.id===vt.lessonId){forgetVideoStudy();vt.savedStudyStep=null}
   if(vt.ownStudy&&!vt.practice){forgetOwnVideoStudy(vt.snapshot.start);vt.savedStudyStep=null}
   vtPause(true);return;
  }
