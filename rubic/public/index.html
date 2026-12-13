@@ -272,6 +272,14 @@
 .paint-camera-dialog .paint-tools button,.paint-tools [data-paint=scan-face]{min-height:44px}
 .paint-grid button[data-paint-guess]{color:#111925;font-weight:900}
 .paint-guess-note{font-size:13px;color:#ffdfaa;margin:6px 0 0}
+@media (orientation: landscape) and (max-height:500px){
+ .paint-camera-dialog[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto auto minmax(0,auto) auto;align-items:center;gap:7px 12px;width:min(92vw,520px);padding:12px;}
+ .paint-camera-dialog h2,.paint-camera-dialog h2+p{grid-column:1/-1;margin:0}
+ .paint-camera-dialog .paint-camera-stage,.paint-camera-dialog .paint-camera-result{grid-column:1;grid-row:3/5;margin:0 auto;width:min(100%,48dvh,290px)}
+ .paint-camera-dialog [role=status]{grid-column:2;grid-row:3;margin:0;align-self:end}
+ .paint-camera-dialog .paint-tools{grid-column:2;grid-row:4;align-self:start}
+}
+
 </style><title>RUBIC — Học giải Rubik 3×3</title></head><body><header><a class="brand" href="#home"><span class="logo">◈</span> RUBIC<span class="dot">.</span></a><div class="header-tools"><span class="pill academy-brand-pill">VOICE · V4.1</span><button class="music-control" data-action="music-toggle" aria-label="Nhạc nền">♫</button></div></header><main id="app"></main><nav id="nav" aria-label="Menu chính"></nav><div id="toast" role="status" aria-live="polite"></div><script type="module">const FACES='URFDLB';
 const COLORS={U:'#f4f5fa',R:'#f34b58',F:'#25c77e',D:'#f9d34f',L:'#ff963c',B:'#427df5'};
 const LABELS={U:'Trắng',R:'Đỏ',F:'Xanh lá',D:'Vàng',L:'Cam',B:'Xanh dương'};
@@ -6126,12 +6134,19 @@ function paintScanShot(s){
   ctx.drawImage(video,0,0,c.width,c.height);
   const frame=ctx.getImageData(0,0,c.width,c.height).data,box=Math.min(c.width,c.height)*.58;
   // A plain wall or an unready grey frame is not a white Rubik face.
-  const lo=[255,255,255],hi=[0,0,0];
-  for(let y=1;y<40;y++)for(let x=1;x<40;x++){
-   const p=(Math.round((c.height-box)/2+y*box/40)*c.width+Math.round((c.width-box)/2+x*box/40))*4;
-   for(let j=0;j<3;j++){lo[j]=Math.min(lo[j],frame[p+j]);hi[j]=Math.max(hi[j],frame[p+j]);}
+  // Read thin seams even when they fall between the old coarse sample points.
+  // Trim isolated noise so a blank field with a few hot pixels is still rejected.
+  const hist=range(3).map(()=>new Uint32Array(256)),x0=Math.ceil((c.width-box)/2),y0=Math.ceil((c.height-box)/2);
+  let count=0;
+  for(let y=y0;y<y0+box;y+=2)for(let x=x0;x<x0+box;x+=2){
+   const p=(y*c.width+x)*4;
+   for(let j=0;j<3;j++)hist[j][frame[p+j]]++;
+   count++;
   }
-  if(hi.every((v,i)=>v-lo[i]<18)){s.status.textContent='Chưa thấy các ô Rubik. Đưa mặt khối vào lưới rồi thử lại.';return}
+  const tail=Math.max(1,Math.floor(count*.005));
+  const spread=h=>{let lo=0,hi=255,cum=0;while(lo<255&&(cum+=h[lo])<tail)lo++;
+   cum=0;while(hi>0&&(cum+=h[hi])<tail)hi--;return hi-lo};
+  if(hist.every(h=>spread(h)<18)){s.status.textContent='Chưa thấy các ô Rubik. Đưa mặt khối vào lưới rồi thử lại.';return}
   colors=nxGridColors(frame,c.width,c.height,d.n);
  }catch{s.status.textContent='Chưa đọc được hình. Giữ khối yên rồi thử lại.';return}
  const center=d.n%2?Math.floor(d.n*d.n/2):-1;
