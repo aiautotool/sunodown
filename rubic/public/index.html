@@ -5635,7 +5635,7 @@ function vtOpen(teach=false,validatedEditor=false,resume=null){
   if(lesson)Object.assign(snapshot,{
    chapters:lesson.chapters,formulaStudy:true,story:resumeStudy?.story??([...start].reduce((k,x)=>(k*31+x.charCodeAt(0))>>>0,0)+videoStoryCount++)%VIDEO_STORIES.length
   });
-  vtStart(snapshot,{originalCursor:n===3?cursor:nxCursor,originalHistory:n===3?null:[...nxHistory],ownStudy,resumeStudy});
+  vtStart(snapshot,{originalCursor:n===3?cursor:nxCursor,originalHistory:n===3?null:[...nxHistory],ownStudy,backRoute:ownStudy?current:null,resumeStudy});
   return true;
  }catch(e){toast(e.message);return false}
 }
@@ -5767,7 +5767,7 @@ function vtRender(){
 }
 function vtBack(sync){
  if(vtExport){toast('Hãy hủy xuất video trước.');return}if(!vt)return;const step=videoAt(vt.timeline,vtTime).step,n=vt.snapshot.n;
- if(vt.classic){const back=vt.backRoute||'video-lessons';vtDispose();go(back);return;}
+ if(vt.classic||vt.ownStudy&&!sync){const back=vt.backRoute||(vt.ownStudy?'scan':'video-lessons');vtDispose();go(back);return;}
  if(sync){if(n===3){if(vt.snapshot.chapters){initial=fromFacelets(vt.snapshot.start);solution=[...vt.snapshot.moves]}cursor=step;cube=apply(initial,solution.slice(0,step))}else{nxCursor=step;nxState=vt.snapshot.states[step];nxHistory=[...vt.originalHistory,...nxInverse(vt.snapshot.moves.slice(0,vt.originalCursor)),...vt.snapshot.moves.slice(0,step)]}}
  vtDispose();go('solve');
 }
