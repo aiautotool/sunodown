@@ -6274,7 +6274,7 @@ function renderPaintPanel(focus='',revealFocus=false){
  '<div class="paint-tools"><button type="button" data-paint="scan-face">Quét màu</button>'+(rotateSquareGrid(cells,n).join('')!==cells||faceGuesses&&paintRotateGuesses(d,d.face).some(i=>!guesses.has(i))?'<button type="button" class="paint-rotate" data-paint="rotate-face" aria-label="Xoay lưới mặt '+label(d.face)+' 90 độ theo chiều kim đồng hồ" title="Chỉ xoay lưới, không xoay khối thật" >↻ Xoay lưới</button>':'')+(d.cell!==null&&cells[d.cell]!=='?'?'<button data-paint="blank">Bỏ màu ô này</button>':'')+(solid?'<button data-paint="solid">Cả mặt màu '+label(d.face)+'</button>':'')+(d.undo?'<button data-paint="undo">Hoàn tác</button>':'')+(knownCount(cells)>(n%2?1:0)?'<button data-paint="clear">'+(d.confirm==='face'?'Bấm lại để xóa mặt':'Xóa màu mặt')+'</button>':'')+'</div>'+(faceGuesses?'<p class="paint-guess-note">Ô trắng có dấu ? là ô chưa rõ. Nếu không sửa, Rubik tính là màu trắng.</p>':'')+'</div></div>'+
  (excess.length?'<section class="paint-warning" aria-label="Đối chiếu màu"><div role="status"><p><b>Thừa:</b> '+review.excess.map(v=>LABELS[v.color]+' '+counts[v.color]+'/'+count+' (+'+v.delta+')').join(' · ')+'</p>'+
  '<p><b>'+ (nKnown===6*count?'Thiếu:':'Chưa đủ:')+'</b> '+review.deficit.map(v=>LABELS[v.color]+' '+counts[v.color]+'/'+count+' (−'+v.delta+')').join(' · ')+'</p></div>'+
- '<p class="paint-review-help">Chọn mặt để so các ô viền vàng với khối thật. Không phải ô viền vàng nào cũng sai.</p>'+
+ (excess.includes('U')&&guesses.size?'<p class="paint-review-help">Kiểm tra ô trắng có dấu ? trước. Ứng dụng đang tính các ô này là trắng.</p><button type="button" class="secondary paint-find" data-paint="find-guess">Tìm ô trắng có dấu ? · '+guesses.size+'</button>':'<p class="paint-review-help">Chọn mặt để so các ô viền vàng với khối thật. Không phải ô viền vàng nào cũng sai.</p>')+
  '<div class="paint-review-faces" aria-label="Các mặt có màu thừa">'+review.faces.map(v=>'<button type="button" data-paint-review-face="'+v.face+'" '+(v.face===d.face?'aria-current="true" ':'')+'>Mặt '+label(v.face)+' · '+v.marks+' ô</button>').join('')+'</div></section>':'')+
  paintOrientationPanel(d)+
  (d.pieceIssue?'<section class="paint-warning paint-piece-review" aria-label="Đối chiếu viên Rubik"><p><b class="paint-piece-kicker">Đủ 54 ô, nhưng khối chưa hợp lệ</b></p><p role="status">'+esc(d.pieceIssue.message)+'</p>'+
@@ -6309,13 +6309,20 @@ function paintHandle(b,keyboard=false){
  const a=b.dataset.paint,color=b.dataset.paintColor;
  if(!a&&!color)return false;
  if(a==='scan-face'){paintOpenScan(d);return true}
- if(a==='find-missing'){
-  const target=paintMissingTarget(n,d.colors,d.face);
+ if(a==='find-missing'||a==='find-guess'){
+  let target;
+  if(a==='find-missing')target=paintMissingTarget(n,d.colors,d.face);
+  else{
+   const first=offset+(d.cell===null?0:d.cell+1),total=6*q;
+   const sorted=[...d.guesses].sort((x,y)=>(x-first+total)%total-(y-first+total)%total);
+   const i=sorted[0];
+   if(i!==undefined)target={face:FACES[Math.floor(i/q)],cell:i%q};
+  }
   if(!target)return true;
   d.face=target.face;d.cell=target.cell;[d.yaw,d.pitch]=paintPose(target.face);d.msg='';d.error=false;d.confirm=false;
   const wanted='[data-paint-cell="'+target.cell+'"]';
   paintPersist();renderPaintPanel(wanted);
-  $(wanted)?.scrollIntoView({block:'nearest',inline:'nearest'});
+  $(wanted)?.scrollIntoView({block:a==='find-guess'?'center':'nearest',inline:'nearest',behavior:'instant'});
   return true;
  }
  if(a==='reset-all'){
