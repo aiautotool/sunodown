@@ -5991,6 +5991,7 @@ function vtHandle(b){
  if(a==='simple-view'&&vt.beginner){
   vt.simple=!vt.simple;$('.video-player').dataset.simpleView=vt.simple?'on':'off';b.setAttribute('aria-expanded',String(!vt.simple));b.textContent=vt.simple?'Tùy chọn':'Thu gọn';
   if(vt.simple)$('.vt-controls').scrollTop=0;
+  vtUI();
  }
  else if(a==='back'||a==='sync')vtBack(a==='sync');
  else if(a==='next-lesson')vtPlayNextLesson(b.dataset.nextLesson);
