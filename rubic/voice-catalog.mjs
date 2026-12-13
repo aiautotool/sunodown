@@ -1,15 +1,12 @@
 import { readFileSync } from 'node:fs';
-const html=readFileSync(new URL('./public/index.html',import.meta.url),'utf8');
-function part(start,end){
- const a=html.indexOf(start),b=html.indexOf(end,a);
- if(a<0||b<0)throw Error('Voice catalog source not found: '+start);
- return html.slice(a,b);
-}
-const source=[
- part('const VIDEO_VOICE_BANK_VERSION=','\n'),
- part('const VIDEO_TEACH_TEXT=','const VIDEO_STORIES='),
- part('const VIDEO_STORY_AUDIO=','const videoStory='),
- part('function videoVoiceBank(){','function videoVoicePlan('),
-].join('\n');
-const data=new Function(source+';return {version:VIDEO_VOICE_BANK_VERSION,clips:videoVoiceBank()}')();
-process.stdout.write(JSON.stringify(data,null,2)+'\n');
+
+const html = readFileSync(new URL('./public/index.html', import.meta.url), 'utf8');
+const script = html.match(/<script type="module">([\s\S]*?)<\/script>/);
+if (!script) throw new Error('Voice catalog: missing app module');
+
+// Keep the narration helpers and their dependencies, but do not run the DOM code.
+const boundary = script[1].indexOf('const $=s=>document.querySelector(s)');
+if (boundary < 0) throw new Error('Voice catalog: missing DOM boundary');
+const core = script[1].slice(0, boundary);
+const data = new Function(core + '\n;return {version: VIDEO_VOICE_BANK_VERSION, clips: videoVoiceBank()};')();
+process.stdout.write(JSON.stringify(data, null, 2) + '\n');
