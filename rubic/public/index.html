@@ -5554,7 +5554,7 @@ async function videoVoiceFetch(url,timeout,live,request=globalThis.fetch){
  return send(left,'reload');
 }
 async function vtLoadAudio(epoch,retry=null){
- vtLoading=true;vtMessage=retry?'Đang tải lại giọng đọc…':'Đang chuẩn bị giọng MC…';vtUI();
+ vtLoading=true;vtMessage=retry?.story?'Đang chuẩn bị cách kể mới…':retry?'Đang tải lại giọng đọc…':'Đang chuẩn bị giọng MC…';vtUI();
  try{
   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('Thiết bị không hỗ trợ Web Audio');
   if(!vtCtx)vtCtx=new Audio();vtEnsureMonitor();await vtCtx.resume();
@@ -5601,7 +5601,8 @@ async function vtLoadAudio(epoch,retry=null){
   vtTime=retry?videoVoiceRestoreTime(retry.timeline,vt.timeline,retry.time):0;
   if(retry){vt.chapterHold=null;vt.formulaHold=null;vt.chapterReplayed=null;}
   vtMessage=voicePreview||releasedVoice?'Giọng AI Hải Đăng':'Giọng MC tiếng Việt';
-  vtMessage+=retry?' · Đã tải lại. Bấm phát để nghe tiếp.':voicePreview?' · bản thử · tự động phát':' · tự động phát';
+  vtMessage+=retry?.story?' · Đã đổi cách kể, giữ nguyên vị trí.':retry?' · Đã tải lại. Bấm phát để nghe tiếp.':voicePreview?' · bản thử · tự động phát':' · tự động phát';
+  if(retry?.story)vtTrackStudy();
  }catch(e){if(epoch!==vtEpoch||!vt)return;vtAudioReady=false;vt.voiceFailed=true;vtMessage=e?.voiceVersionChanged?'Bản giọng đã đổi. Tải lại trang Rubic rồi mở lại video để nghe.':'Chưa tải được giọng đọc. Bạn vẫn có thể xem hình và phụ đề.'}
  finally{if(epoch===vtEpoch&&vt){
   const homeMark=vt.resumeHome;
@@ -5722,11 +5723,17 @@ function vtToggleFixedView(){
 }
 function vtRotateStory(){
  if(!vt?.snapshot.chapters||vt.snapshot.errorLesson||vt.snapshot.yellowOrientation||vt.snapshot.whiteCornerError||vt.snapshot.whiteTwist||vt.snapshot.pllH||vt.snapshot.pllU||vt.snapshot.pllT||vt.snapshot.daisy||vt.snapshot.rhythm||vtExport||vtLoading)return;
+ const frame=videoAt(vt.timeline,vtTime),step=frame.step,finished=vt.lessonEnded||vtTime>=vt.timeline.total;
  vtStopPlaybackCapture();vtPause();vtAudioStop();
  if(vtDownload){URL.revokeObjectURL(vtDownload.url);vtDownload=null}
  vt.snapshot={...vt.snapshot,story:(vt.snapshot.story+1)%VIDEO_STORIES.length};
- vt.timeline=videoTimeline(vt.snapshot,{},vt.fixed);vt.practice=null;vt.lessonEnded=false;vt.reviewReturn=null;vt.chapterHold=null;vt.formulaHold=null;vt.formulaClip=null;vt.chapterReplay=null;vt.chapterReplayed=null;vt.themeReplay=false;vtTime=0;vtEpoch++;vtLoading=true;vtAudioReady=false;vtMessage='Đang chuẩn bị cách kể mới…';
- vtRender();vtLoadAudio(vtEpoch);
+ vt.timeline=videoTimeline(vt.snapshot,{},vt.fixed);
+ // Narration durations and quiz scenes may differ. Re-anchor by completed
+ // turns so the learner keeps the same cube instead of a timestamp from the old story.
+ const next=vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===step);
+ vtTime=finished?vt.timeline.total:step===vt.snapshot.moves.length?(vt.timeline.scenes.find(s=>s.kind==='outro')?.start??vt.timeline.total):step||frame.scene.kind==='move'?(next?.start??0):0;
+ vt.practice=null;vt.lessonEnded=finished;vt.savedStudyStep=null;vt.reviewReturn=null;vt.chapterHold=null;vt.formulaHold=null;vt.formulaClip=null;vt.chapterReplay=null;vt.chapterReplayed=null;vt.themeReplay=false;vtEpoch++;vtLoading=true;vtAudioReady=false;vtMessage='Đang chuẩn bị cách kể mới…';
+ vtRender();vtLoadAudio(vtEpoch,{story:true,timeline:vt.timeline,time:vtTime});
 }
 function vtNextLessonCard(){
  const card=vt.classic&&videoNextLesson(vt.lessonId);if(!card)return '';
