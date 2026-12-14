@@ -384,6 +384,8 @@ try{
  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
  await clickTrusted('#vtStory');
  await until(()=>evaluate("document.querySelector('.vt-top small')?.textContent.includes('Luyện cùng Rubi')&&document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"));
+ assert(await evaluate("document.querySelector('#vtToggle').textContent==='▶ Phát'&&document.querySelector('#vtStep').textContent==='Bước 0/4'"),'changing narration at the beginning preserves the initial cube and waits for Play');
+ await clickTrusted('#vtToggle');
  const stored="JSON.parse(localStorage.getItem('rubic-video-study-v1'))";
  await until(()=>evaluate(stored+"?.id==='white-layer'&&"+stored+".step===1"),42000);
  const originalMark=await evaluate(stored);
