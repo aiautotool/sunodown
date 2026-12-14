@@ -1178,8 +1178,11 @@ function reviewOrientationPanel(){
  const diagram='<div class="orient-picture" aria-hidden="true">'+chip(q.above,'Tâm phía trên')+'<div class="orient-preview">'+range(9).map(i=>'<i '+(i===q.slot?'class="ask"':i===4?'style="background:'+COLORS[q.face]+'"':'')+'>'+(i===q.slot?'?':'')+'</i>').join('')+'</div>'+chip(q.face,'Tâm nhìn thẳng')+'</div>';
  return '<div class="review-orient" id="scanOrientation" data-count="'+choices.length+'" data-edge="'+q.at+'"><h3>Đối chiếu với khối thật</h3><p>Cầm <strong>tâm '+tone(q.face)+'</strong> nhìn thẳng và <strong>tâm '+tone(q.above)+'</strong> ở trên. Xoay cả khối, đừng xoay từng tầng.</p>'+diagram+'<p><strong>'+where+' hàng trên của mặt đang nhìn có màu gì?</strong></p><div class="orient-answers">'+q.colors.map(color=>'<button data-orient-color="'+color+'">'+chip(color,LABELS[color])+'</button>').join('')+'</div>'+undo+'<button data-orient-action="hide">Không chắc / Màu khác</button></div>';
 }
+// A physical cube takes longer to match than a practice cube on screen.
+let realCubeSolve=false,solvePlayback=0,nxPlayback=0;
+const realTurnMs=m=>m.endsWith('2')?1450:1050,REAL_TURN_REST_MS=1400;
 function launchScannedSolve(s,route='choose',resume=null){
- const validated=fromFacelets(s);cube=validated;draft=s;low=[];scanReview=false;reviewMessage='';scanOrientation=null;
+ const validated=fromFacelets(s);realCubeSolve=true;cube=validated;draft=s;low=[];scanReview=false;reviewMessage='';scanOrientation=null;
  stopCamera();resetSolution();
  if(route==='teach'&&!isSolved(cube)&&vtOpen(true,true,resume))return;
  go('solve');
@@ -2830,8 +2833,10 @@ function videoTimeline(snapshot,durations={},fixed=false){
   if(part&&!phrasePlans.has(part))phrasePlans.set(part,videoPhrasePlan(part));
   const phrasePlan=phrasePlans.get(part)??null;
   const phrasePause=move&&phrasePlan?.slice(0,-1).some(g=>part.first+g.end===item.index+1)?VIDEO_PHRASE_PAUSE:0;
-  const length=Math.max(viewDuration,voiceAt+audio)+(item.quiz??(move?(story?.gap??1.10):.65))+resultHold+phrasePause,start=scenes.length?scenes.at(-1).end:0;
-  scenes.push({...item,audio,start,end:start+length,length,turnStart:voiceAt+audio+.06,turnDuration:.76,fromView,toView,viewDuration,voiceAt,viewFace:face,fixed,formulaResult,phrasePlan,phrasePause});
+  const turnDuration=move&&snapshot.realCube?realTurnMs(item.m)/1000:.76;
+  const moveGap=move&&snapshot.realCube?Math.max(story?.gap??1.10,.06+turnDuration+REAL_TURN_REST_MS/1000):(story?.gap??1.10);
+  const length=Math.max(viewDuration,voiceAt+audio)+(item.quiz??(move?moveGap:.65))+resultHold+phrasePause,start=scenes.length?scenes.at(-1).end:0;
+  scenes.push({...item,audio,start,end:start+length,length,turnStart:voiceAt+audio+.06,turnDuration,fromView,toView,viewDuration,voiceAt,viewFace:face,fixed,formulaResult,phrasePlan,phrasePause});
   currentView=toView;
  }return {scenes,milestones:scenes.filter(s=>s.chapter),total:scenes.at(-1).end};
 }
@@ -3286,10 +3291,10 @@ function sceneCubeDrag(can,c){
  el.onpointerup=el.onpointercancel=el.onlostpointercapture=e=>{if(pointer?.[0]===e.pointerId)pointer=null};
 }
 function draw(c= cube,training=false){const can=activeSceneCanvas();if(can){sceneCubeDrag(can,c);return}let root=$('.cube');if(!root)return;let fs=toFacelets(c);root.dataset.cubeStyle=RUBIC_3D_STYLE;root.style.transform=`rotateX(${view[0]}deg) rotateY(${view[1]}deg)`;let palette=training?TRAIN_COLORS:COLORS;let showLabels=training;let html='';for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){if(!x&&!y&&!z)continue;html+=`<div class="cubie" data-x="${x}" data-y="${y}" data-z="${z}" style="transform:translate3d(${x*55}px,${y*55}px,${z*55}px)">`;for(let f of FACES){let on={U:y===-1,D:y===1,R:x===1,L:x===-1,F:z===1,B:z===-1}[f];let idx=on?faceIndex(f,x,y,z):-1;html+=`<div class="side ${f}${on?' sticker':''}"${on?` style="--sticker:${palette[fs[idx]]}"`:''}>${showLabels&&on&&idx%9===4?`<span class="face-letter ${f}">${f}</span>`:''}</div>`}html+='</div>'}root.innerHTML=html;const el=$('.scene');if(!el.dataset.bound){el.dataset.bound='1';let p;el.onpointerdown=e=>{if(current==='practice'&&trainingMode==='case'&&trainingViewLocked)return;p=[e.clientX,e.clientY];el.setPointerCapture(e.pointerId)};el.onpointermove=e=>{if(!p)return;view[1]+=(e.clientX-p[0])*.6;view[0]-=(e.clientY-p[1])*.6;p=[e.clientX,e.clientY];root.style.transform=`rotateX(${view[0]}deg) rotateY(${view[1]}deg)`};el.onpointerup=el.onpointercancel=()=>p=null}}
-function animateSceneCube(can,m){
+function animateSceneCube(can,m,turnMs){
  const state=sceneCanvasStates.get(can);
  if(!state)return Promise.resolve(false);
- const {duration}=turnSpec(m);
+ const duration=turnMs??turnSpec(m).duration;
  soundEffect('turn');
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
   paintSceneCube(can,state,m,1);return Promise.resolve(can.isConnected);
@@ -3307,8 +3312,8 @@ function animateSceneCube(can,m){
   requestAnimationFrame(frame);
  });
 }
-function animate(m){
- const can=activeSceneCanvas();if(can)return animateSceneCube(can,m);
+function animate(m,turnMs){
+ const can=activeSceneCanvas();if(can)return animateSceneCube(can,m,turnMs);
  const root=$('.cube');if(!root)return Promise.resolve(false);
  const s=turnSpec(m),group=document.createElement('div');group.className='turn-layer';
  const layer=[...root.querySelectorAll(':scope > .cubie')].filter(el=>+el.dataset[s.axis.toLowerCase()]===s.layer);
@@ -3322,7 +3327,7 @@ function animate(m){
   function tick(now){
    if(!root.isConnected||!group.isConnected){resolve(false);return}
    if(start===null)start=now;
-   let t=Math.min(1,(now-start)/s.duration),e=t*t*(3-2*t);
+   let t=Math.min(1,(now-start)/(turnMs??s.duration)),e=t*t*(3-2*t);
    set(s.angle*e);
    if(t<1)requestAnimationFrame(tick);
    else{set(s.angle);requestAnimationFrame(()=>resolve(root.isConnected&&group.isConnected))}
@@ -4057,7 +4062,7 @@ function nxPicker(){return '<div class="nx-picker" aria-label="Chọn loại Rub
 function nxSwitch(n,destination='home'){
  if(!PUZZLE_SIZES.includes(n)||n===puzzleSize||nxBusy||nxMoving||animating)return;
  nxStopCamera();stopCamera();stopVerify();cancelSolve();puzzleSize=n;try{localStorage.setItem('rubic-puzzle-size',String(n))}catch{}
- nxState=nxSolved(n);nxHistory=[];nxCase=null;nxPlaying=false;nxSolution=[];nxCursor=0;nxDone=false;nxDraft='';nxFaces={};nxFace=0;nxPage='';nxMessage='';trainingMode='catalog';
+ nxState=nxSolved(n);realCubeSolve=false;nxHistory=[];nxCase=null;nxPlaying=false;nxSolution=[];nxCursor=0;nxDone=false;nxDraft='';nxFaces={};nxFace=0;nxPage='';nxMessage='';trainingMode='catalog';
  go(destination);
 }
 function nxRecordKey(id){return puzzleSize+':'+id}
@@ -4135,23 +4140,28 @@ function nxRender(p){
  if(p==='scan'&&nxStream){const v=$('.nx-scan video');v.srcObject=nxStream;v.onloadedmetadata=nxFitCamera;v.play().then(nxFitCamera).catch(()=>{})}if(p==='solve')refreshGame();
 }
 
-function nxAnimate(m){
+function nxAnimate(m,turnMs){
  const root=$('.nx-stage .cube');if(!root)return Promise.resolve(false);const spec=nxSpec(puzzleSize,m),layer=[...root.querySelectorAll(':scope > .nx-cubie')].filter(el=>spec.includes([+el.dataset.x,+el.dataset.y,+el.dataset.z]));if(!layer.length)return Promise.resolve(false);
  const group=document.createElement('div');group.className='turn-layer';root.append(group);layer.forEach(el=>group.append(el));soundEffect('turn');
  const set=a=>{group.style.transform='rotate'+spec.axis+'('+a+'deg)'};
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){set(spec.angle);return Promise.resolve(true)}
- return new Promise(resolve=>{let start=null;function tick(now){if(!root.isConnected){resolve(false);return}if(start===null)start=now;let p=Math.min(1,(now-start)/spec.duration);set(spec.angle*p*p*(3-2*p));if(p<1)requestAnimationFrame(tick);else resolve(true)}requestAnimationFrame(tick)});
+ return new Promise(resolve=>{let start=null;function tick(now){if(!root.isConnected){resolve(false);return}if(start===null)start=now;let p=Math.min(1,(now-start)/(turnMs??spec.duration));set(spec.angle*p*p*(3-2*p));if(p<1)requestAnimationFrame(tick);else resolve(true)}requestAnimationFrame(tick)});
 }
 async function nxSolveStep(back=false){
  if(nxMoving||current!=='solve'||(back?nxCursor<=0:nxCursor>=nxSolution.length))return false;
  const m=back?nxInverse([nxSolution[nxCursor-1]])[0]:nxSolution[nxCursor];
- nxMoving=true;const ok=await nxAnimate(m);nxMoving=false;
+ nxMoving=true;const ok=await nxAnimate(m,realCubeSolve?realTurnMs(m):undefined);nxMoving=false;
  if(!ok||current!=='solve')return false;
  nxState=nxTurn(puzzleSize,nxState,m);nxHistory.push(m);nxCursor+=back?-1:1;if(nxCursor===nxSolution.length){nxPlaying=false;soundEffect('win')}nxRender('solve');return true;
 }
 async function nxPlay(){
  if(nxPlaying){nxPlaying=false;if(!nxMoving)nxRender('solve');return}
- if(nxMoving||nxCursor>=nxSolution.length)return;nxPlaying=true;nxRender('solve');while(nxPlaying&&current==='solve'&&nxCursor<nxSolution.length){if(!await nxSolveStep())break;await new Promise(r=>setTimeout(r,160))}nxPlaying=false;if(current==='solve'&&!nxMoving)nxRender('solve');
+ if(nxMoving||nxCursor>=nxSolution.length)return;const playback=++nxPlayback;nxPlaying=true;nxRender('solve');
+ while(playback===nxPlayback&&nxPlaying&&current==='solve'&&nxCursor<nxSolution.length){
+  if(!await nxSolveStep()||!nxPlaying)break;
+  await new Promise(r=>setTimeout(r,realCubeSolve?REAL_TURN_REST_MS:160));
+ }
+ if(playback===nxPlayback){nxPlaying=false;if(current==='solve'&&!nxMoving)nxRender('solve');}
 }
 
 async function nxMove(m,record=true){if(nxMoving)return;const p=current,n=puzzleSize;nxMoving=true;let ok=await nxAnimate(m);nxMoving=false;if(!ok||current!==p||puzzleSize!==n)return;nxState=nxTurn(puzzleSize,nxState,m);if(record)nxHistory.push(m);if(nxPage==='case'&&current==='practice'&&!nxDone&&nxCompletion(puzzleSize,nxCase,nxState,nxHistory)){nxDone=true;const key=nxRecordKey(nxCase.id),rec={moves:nxHistory.length,seconds:Math.max(1,Math.round((Date.now()-nxStarted)/1000)),hints:nxHints};if(!nxRecords[key]||rec.moves<nxRecords[key].moves)nxRecords[key]=rec;try{localStorage.setItem('rubic-multi-records',JSON.stringify(nxRecords))}catch{}soundEffect('win');toast('Hoàn thành!')}if(nxCase&&nxPage==='case'&&current==='practice'&&nxVisible&&!nxDone)nxWide=!!nxFormula().route[0]?.includes('w');nxRender(current)}
@@ -4185,7 +4195,7 @@ function nxHandle(b){
  else if(a==='camera')nxCamera();
  else if(a==='capture')nxCapture();
  else if(a==='review')nxReview();
- else if(a==='validate'){try{nxValidate(puzzleSize,nxDraft);nxState=nxDraft;nxHistory=[];nxSolution=[];nxCursor=0;nxMessage='';go('solve');setTimeout(()=>{if(current==='solve')nxCalculate()},100)}catch(e){nxMessage=e.message;nxRender('edit')}}
+ else if(a==='validate'){try{nxValidate(puzzleSize,nxDraft);realCubeSolve=true;nxState=nxDraft;nxHistory=[];nxSolution=[];nxCursor=0;nxMessage='';go('solve');setTimeout(()=>{if(current==='solve')nxCalculate()},100)}catch(e){nxMessage=e.message;nxRender('edit')}}
  else if(b.dataset.action){const p=b.dataset.action;if(p==='practice')nxPage='';if(p==='edit'){nxDraft=nxState;nxMessage=''}if(p==='scan'&&current!=='scan'){nxFaces={};nxFace=0;nxMessage=''}if(p==='solve'){nxSolution=[];nxCursor=0;nxMessage=''}go(p)}
  return true;
 }
@@ -5636,6 +5646,7 @@ function vtOpen(teach=false,validatedEditor=false,resume=null){
   const lesson=beginner?teachBeginner(startingCube):null;
   const ownStudy=!!lesson&&validatedEditor,resumeStudy=ownStudy?videoOwnStudyValue(resume,start):null;
   const snapshot=videoSnapshot(n,start,lesson?.moves??(n===3?solution:nxSolution));
+  if(realCubeSolve)snapshot.realCube=true;
   if(lesson)Object.assign(snapshot,{
    chapters:lesson.chapters,formulaStudy:true,story:resumeStudy?.story??([...start].reduce((k,x)=>(k*31+x.charCodeAt(0))>>>0,0)+videoStoryCount++)%VIDEO_STORIES.length
   });
@@ -6395,7 +6406,7 @@ function paintHandle(b,keyboard=false){
    const mark=a==='resume-study'?readOwnVideoStudy(d.colors):null;
    if(a==='resume-study'&&(!mark||n!==3)){renderPaintPanel('[data-paint=teach]');return true;}
    if(n===3)launchScannedSolve(d.colors,a==='solve'?'quick':'teach',mark);
-   else{nxValidate(n,d.colors);nxState=d.colors;nxDraft=d.colors;nxHistory=[];nxSolution=[];nxCursor=0;nxMessage='';go('solve');setTimeout(()=>{if(current==='solve')nxCalculate()},100)}
+   else{nxValidate(n,d.colors);realCubeSolve=true;nxState=d.colors;nxDraft=d.colors;nxHistory=[];nxSolution=[];nxCursor=0;nxMessage='';go('solve');setTimeout(()=>{if(current==='solve')nxCalculate()},100)}
   }catch(e){
    if(n===3&&Array.isArray(e.cubeFacelets)){
     d.pieceIssue=e;d.orientationSuggestion=paintOrientationSuggestion(d.colors);d.msg='';d.error=false;renderPaintPanel();
@@ -6455,14 +6466,14 @@ function camera(){go('scan')}
 function capture(a){if(scanMode==='live'&&Object.values(live.faces).reduce((n,s)=>n+knownCount(s),0)===54){finishLiveScan(true);return}if(!stream)return;if(scanMode==='live'){if(live.target){saveTarget();return}if(!live.frame?.grids.length){toast('Chưa thấy mặt 3×3 rõ.');return}acceptLive(live.frame,true);return}if(scanMode==='smart'){a=a||sampleCorner($('video'),$('canvas'));if(a)smartCapture(a);return}let quick=scanMode==='corner';if(quick?corners.length>=2:scans.length>=6)return;if(!a)a=quick?sampleCorner($('video'),$('canvas')):sample($('video'),$('canvas'));if(!a)return;if(quick){let issue=cornerQuality(a,corners.length);if(issue){$('#scanstatus').textContent=issue;toast(issue);return}corners.push(a);stable=0;last=null;if(corners.length===2){scans=cornerToScans(corners);finishScan();return}scanProgress();toast('Đã lưu 27 ô. Lật sang góc đối diện.');return}scans.push(a);stable=0;last=null;if(scans.length===6){finishScan();return}scanProgress();toast('Đã lưu mặt '+scans.length)}
 function resetSolution(){cancelSolve();solution=[];cursor=0;initial=cube}
 function calculate(){if(busy)return;resetSolution();if(isSolved(cube)){toast('Rubik đã hoàn chỉnh.');return}busy=true;initial=cube;render();let id=++run;setTimeout(()=>{if(id!==run)return;try{const start=performance.now();solution=solve(cube);cursor=0;busy=false;render();toast(solution.length+' bước · '+Math.round(performance.now()-start)+' ms · đã kiểm chứng')}catch(e){busy=false;$('#solveStatus').textContent=e.message;toast(e.message)}},50)}
-let animating=false,pendingBack=false;async function nextStep(lessonMode=false){if(animating)return false;let seq=lessonMode?practice:solution;if(cursor>=seq.length)return false;animating=true;let p=current,m=seq[cursor],at=cursor,ok=await animate(m);if(!ok||current!==p||cursor!==at){pendingBack=false;animating=false;return false}if(!lessonMode)cube=apply(cube,[m]);cursor++;animating=false;render();if(pendingBack){pendingBack=false;await previousStep(lessonMode)}return true}
+let animating=false,pendingBack=false;async function nextStep(lessonMode=false){if(animating)return false;let seq=lessonMode?practice:solution;if(cursor>=seq.length)return false;animating=true;let p=current,m=seq[cursor],at=cursor,ok=await animate(m,!lessonMode&&p==='solve'&&realCubeSolve?realTurnMs(m):undefined);if(!ok||current!==p||cursor!==at){pendingBack=false;animating=false;return false}if(!lessonMode)cube=apply(cube,[m]);cursor++;animating=false;render();if(pendingBack){pendingBack=false;await previousStep(lessonMode)}return true}
 async function previousStep(lessonMode=false){
  if(animating||busy||quiz)return false;
  const seq=lessonMode?practice:solution,step=backStep(lessonMode?lessonStart:initial,seq,cursor);
  if(!step){toast('Đang ở bước đầu tiên.');return false}
  playing=false;stopVerify();animating=true;
  const p=current,at=cursor;
- const ok=await animate(step.move);
+ const ok=await animate(step.move,!lessonMode&&p==='solve'&&realCubeSolve?realTurnMs(step.move):undefined);
  animating=false;
  if(!ok||current!==p||cursor!==at)return false;
  if(!lessonMode)cube=step.state;
@@ -6493,6 +6504,12 @@ async function handle(a){if(a==='music-toggle'){setMusic(!soundPrefs.music);retu
   throw Error('Màu hoặc hướng mặt không tạo thành Rubik hợp lệ. Sửa ô sai hoặc quét lại riêng mặt cần thiết.');
  }
  launchScannedSolve(draft,route);
- }catch(e){$('#validation').textContent=e.message;$('#validation').classList.add('error')}break;case 'shuffle':stopVerify();cube=apply(solved(),scramble());resetSolution();render();break;case 'reset-cube':cube=solved();resetSolution();render();break;case 'calculate':stopVerify();calculate();break;case 'stop':pendingBack=false;stopVerify();cancelSolve();render();break;case 'prev':playing=false;await previousStep();break;case 'lesson-prev':await previousStep(true);break;case 'next':stopVerify();playing=false;await nextStep();break;case 'play':stopVerify();if(playing){playing=false;render();return}if(!solution.length||cursor>=solution.length)return;playing=true;render();while(playing&&current==='solve'&&cursor<solution.length){if(!await nextStep())break;await new Promise(r=>setTimeout(r,200))}playing=false;if(current==='solve'&&!animating)render();break;case 'lesson-reset':cursor=0;quiz=false;render();break;case 'lesson-next':if(cursor===practice.length){toast('Đã xem hết. Hãy kiểm tra trí nhớ.');return}await nextStep(true);break;case 'quiz':quiz=true;cursor=0;quizPos=0;render();break}}
+ }catch(e){$('#validation').textContent=e.message;$('#validation').classList.add('error')}break;case 'shuffle':stopVerify();realCubeSolve=false;cube=apply(solved(),scramble());resetSolution();render();break;case 'reset-cube':realCubeSolve=false;cube=solved();resetSolution();render();break;case 'calculate':stopVerify();calculate();break;case 'stop':pendingBack=false;stopVerify();cancelSolve();render();break;case 'prev':playing=false;await previousStep();break;case 'lesson-prev':await previousStep(true);break;case 'next':stopVerify();playing=false;await nextStep();break;case 'play':stopVerify();if(playing){playing=false;render();return}if(!solution.length||cursor>=solution.length)return;{const playback=++solvePlayback;playing=true;render();
+ while(playback===solvePlayback&&playing&&current==='solve'&&cursor<solution.length){
+  if(!await nextStep()||!playing||cursor>=solution.length)break;
+  await new Promise(r=>setTimeout(r,realCubeSolve?REAL_TURN_REST_MS:200));
+ }
+ if(playback===solvePlayback){playing=false;if(current==='solve'&&!animating)render();}
+ }break;case 'lesson-reset':cursor=0;quiz=false;render();break;case 'lesson-next':if(cursor===practice.length){toast('Đã xem hết. Hãy kiểm tra trí nhớ.');return}await nextStep(true);break;case 'quiz':quiz=true;cursor=0;quizPos=0;render();break}}
 document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.action==='wake-toggle'){toggleRubicWake();return}if(turnDrillHandle(b)||rhythmRecallHandle(b)||vtHandle(b)||paintHandle(b,e.detail===0))return;if(b.dataset.action==='scan'){if(current==='edit')paintLoad(puzzleSize);go('scan');return}if(b.dataset.action==='edit'){paintLoad(puzzleSize,current==='solve'||current==='practice'?(puzzleSize===3?toFacelets(cube):nxState):undefined);go('edit');return;}if(b.dataset.action!=='music-toggle')unlockSound();if(nxHandle(b))return;if(handleManual(b))return;if(b.dataset.reviewManual){openManual(b.dataset.reviewManual);return}if(b.dataset.action){await handle(b.dataset.action);return}if(animating)return;if(b.dataset.world!==undefined){pendingWorld=+b.dataset.world;go('learn');return}if(b.dataset.orientColor){reviewOrientationPick(b.dataset.orientColor);return}if(b.dataset.orientAction){reviewOrientationAction(b.dataset.orientAction);return}if(b.dataset.trainingCase){beginTraining(b.dataset.trainingCase);return}if(b.dataset.trainingFilter){trainingFilter=b.dataset.trainingFilter;render();return}if(b.dataset.trainingMove){await trainingTurn(b.dataset.trainingMove.replace('′',"'"));return}if(b.dataset.reviewRetake){resumeScan(b.dataset.reviewRetake);return}if(b.dataset.retake){const face=b.dataset.retake;delete live.faces[face];delete live.pending[face];liveProgress();if(!stream)camera();return}if(b.dataset.color){selected=b.dataset.color;render()}else if(b.dataset.cell!==undefined){let i=+b.dataset.cell;draft=draft.slice(0,i)+selected+draft.slice(i+1);low=low.filter(x=>x!==i);saveReviewCheckpoint();render()}else if(b.dataset.rotate!==undefined){manualAligned=manualAligned.replace(FACES[+b.dataset.rotate],'');let i=+b.dataset.rotate*9,s=draft.slice(i,i+9);draft=draft.slice(0,i)+[6,3,0,7,4,1,8,5,2].map(x=>s[x]).join('')+draft.slice(i+9);saveReviewCheckpoint();render()}else if(b.dataset.lesson!==undefined){setupLesson(+b.dataset.lesson)}else if(b.dataset.jump!==undefined&&!busy){stopVerify();playing=false;cursor=+b.dataset.jump;cube=apply(initial,solution.slice(0,cursor));render()}else if(b.dataset.move){let m=b.dataset.move.replace('′',"'");animating=true;let p=current,ok=await animate(m);if(!ok||p!==current){animating=false;return}cube=apply(cube,[m]);resetSolution();animating=false;render()}else if(b.dataset.quiz){let m=b.dataset.quiz.replace('′',"'");if(m!==practice[quizPos]){soundEffect('wrong');toast('Chưa đúng. Thử lại!');return}quizPos++;await nextStep(true);if(quizPos===practice.length){progress[lessonIndex]=true;try{localStorage.setItem('rubic-progress',JSON.stringify(progress))}catch{}quiz=false;render();soundEffect('win');toast('Hoàn thành bài kiểm tra!')}}});document.addEventListener('change',e=>{if(e.target.id==='autocap')auto=e.target.checked;if(e.target.id==='guidedConfirm'){manualConfirmed=e.target.checked;const b=$('[data-manual-command=save]');if(b)b.disabled=!manualConfirmed||knownCount(manualCells)!==9;const cameraButton=$('[data-manual-command=guided-open]');if(cameraButton)cameraButton.disabled=!manualConfirmed}});window.addEventListener('hashchange',render);window.addEventListener('resize',()=>{fitGame();fitScan();nxFitCamera();guidedFit()});window.visualViewport?.addEventListener('resize',()=>{fitGame();fitScan()});document.addEventListener('input',e=>{if(e.target.id==='soundVolume'){soundPrefs.volume=Math.max(0,Math.min(1,+e.target.value/100));saveSound();if(!soundPrefs.volume)clearMusic();updateSoundGains();if(soundPrefs.volume)unlockSound()}});document.addEventListener('visibilitychange',()=>{if(document.hidden){paintCloseScan();if(vt){vtPause();if(vtExport)vtCancelExport()}pauseSound()}else if(!vt)resumeSound()});window.addEventListener('pageshow',()=>{if(!document.hidden)resumeSound()});window.addEventListener('pagehide',()=>{paintCloseScan();stopGuidedCamera();if(vt)vtDispose();pauseSound();nxStopCamera();stopCamera();stopVerify()});render();
 </script></body></html>
