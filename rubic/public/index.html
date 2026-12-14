@@ -6118,24 +6118,39 @@ function paintCloseScan(focus=false){
  paintCamera=null;paintStopScan(s);s.dialog.remove();
  if(focus)$('[data-paint=scan-face]')?.focus({preventScroll:true});
 }
+function paintScanInterrupted(s,incoming){
+ if(paintCamera!==s||s.stream!==incoming)return;
+ paintStopScan(s);
+ s.shot.disabled=true;s.shot.hidden=true;s.reopen.hidden=false;
+ s.status.textContent='Camera đã ngắt. Mở lại để quét, hoặc đóng để tô tay.';
+ s.reopen.focus({preventScroll:true});
+}
 async function paintScanStart(s){
+ s.reopen.hidden=true;s.shot.hidden=false;
  s.status.textContent='Đang mở camera…';s.shot.disabled=true;
  let incoming;
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw Error('unavailable');
   incoming=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:480}},audio:false});
   if(paintCamera!==s||document.hidden){incoming.getTracks().forEach(t=>t.stop());return}
-  s.stream=incoming;s.video.srcObject=incoming;await s.video.play();
-  if(paintCamera!==s)return;
+  s.stream=incoming;
+  const track=incoming.getVideoTracks()[0];
+  if(!track||track.readyState!=='live'){paintScanInterrupted(s,incoming);return}
+  track.addEventListener('ended',()=>paintScanInterrupted(s,incoming),{once:true});
+  s.video.srcObject=incoming;await s.video.play();
+  if(paintCamera!==s||s.stream!==incoming)return;
+  if(track.readyState!=='live'){paintScanInterrupted(s,incoming);return}
   s.status.textContent='Căn mặt vào lưới, giữ thẳng rồi chạm Quét mặt này.';s.shot.disabled=false;
  }catch(e){
-  if(paintCamera!==s){incoming?.getTracks().forEach(t=>t.stop());return}
+  if(paintCamera!==s||incoming&&s.stream!==incoming){incoming?.getTracks().forEach(t=>t.stop());return}
   paintStopScan(s);
   s.status.textContent=e.name==='NotAllowedError'?'Camera chưa được cấp quyền. Đóng để tô tay.':'Không mở được camera. Đóng để tô tay.';
  }
 }
 function paintScanShot(s){
- const {video,d}=s;
+ const {video,d}=s,track=s.stream?.getVideoTracks()[0];
+ // Some browsers retain the last frame after the source has disconnected.
+ if(!track||track.readyState!=='live'){paintScanInterrupted(s,s.stream);return}
  if(!video.videoWidth||video.readyState<2){s.status.textContent='Camera chưa sẵn sàng. Đợi hình rõ rồi thử lại.';return}
  let colors;
  try{
@@ -6191,11 +6206,11 @@ function paintOpenScan(d){
  '<p>Giữ <b>'+LABELS[GUIDED_TOP[face]].toLowerCase()+'</b> ở trên, <b>'+LABELS[GUIDED_RIGHT[face]].toLowerCase()+'</b> bên phải.</p>'+
  '<div class="paint-camera-stage"><video autoplay muted playsinline></video><div class="paint-camera-guide" aria-hidden="true">'+'<i></i>'.repeat(d.n*d.n)+'</div></div>'+
  '<div class="paint-camera-result" aria-label="Lưới màu vừa đọc" hidden></div><p role="status"></p>'+
- '<div class="paint-tools"><button type="button" class="primary" data-camera="shot" disabled>Quét mặt này</button><button type="button" class="primary" data-camera="apply" hidden>Dùng màu này</button><button type="button" data-camera="again" hidden>Quét lại</button><button type="button" data-camera="cancel">Đóng</button></div>';
+ '<div class="paint-tools"><button type="button" class="primary" data-camera="shot" disabled>Quét mặt này</button><button type="button" class="primary" data-camera="apply" hidden>Dùng màu này</button><button type="button" data-camera="again" hidden>Quét lại</button><button type="button" class="primary" data-camera="reopen" hidden>Mở lại camera</button><button type="button" data-camera="cancel">Đóng</button></div>';
  document.body.append(dialog);
  const s=paintCamera={d,face,dialog,video:dialog.querySelector('video'),stream:null,colors:null,
   stage:dialog.querySelector('.paint-camera-stage'),result:dialog.querySelector('.paint-camera-result'),status:dialog.querySelector('[role=status]')};
- for(const a of ['shot','apply','again'])s[a]=dialog.querySelector('[data-camera='+a+']');
+ for(const a of ['shot','apply','again','reopen'])s[a]=dialog.querySelector('[data-camera='+a+']');
  dialog.addEventListener('cancel',e=>{e.preventDefault();paintCloseScan(true)});
  dialog.addEventListener('close',()=>{if(paintCamera===s)paintCloseScan(true)});
  dialog.addEventListener('click',e=>{
@@ -6203,6 +6218,7 @@ function paintOpenScan(d){
   if(a==='cancel')paintCloseScan(true);
   else if(a==='shot'&&!b.disabled)paintScanShot(s);
   else if(a==='apply')paintApplyScan(s);
+  else if(a==='reopen'&&!s.reopen.hidden)paintScanStart(s);
   else if(a==='again'){
    s.colors=null;s.result.hidden=true;s.stage.hidden=false;s.apply.hidden=true;s.again.hidden=true;s.shot.hidden=false;
    paintScanStart(s);
