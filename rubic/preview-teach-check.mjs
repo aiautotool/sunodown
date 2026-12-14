@@ -736,13 +736,25 @@ try{
  await resultSeek(crossCard.time);
  for(let i=0;i<9&&(await readResult()).step!=='Bước 5/13';i++)await clickTrusted('[data-vt=next]');
  assert((await readResult()).step==='Bước 5/13','seek the verified sixth cross turn');
+ const sixthSceneStart=+(await evaluate("document.querySelector('#vtSeek').value"));
  await clickTrusted('[data-vt=next]');
  const nextSceneStart=+(await evaluate("document.querySelector('#vtSeek').value"));
  await resultSeek(nextSceneStart-.55);
  const crossAfter=await readResult();
  assert(crossAfter.marker==='rubic-formula-result-v1'&&crossAfter.tiles==='DBBDDDLFD:RDDDDDFDL'&&crossAfter.note.includes('Chưa cần xét góc')&&crossAfter.step==='Bước 6/13'&&crossAfter.marks.join('|')==='66,125,245|249,211,79','two real boards in the same orientation with the actual edge change: '+JSON.stringify(crossAfter));
- await resultSeek(nextSceneStart-2.15);
- assert(!(await readResult()).marker,'no completed result while the sixth rotation is still moving');
+ // Find where the visible move counter advances instead of assuming a fixed post-turn hold.
+ let beforeTurnEnd=sixthSceneStart,afterTurnEnd=nextSceneStart-.55;
+ for(let i=0;i<12;i++){
+  const mid=(beforeTurnEnd+afterTurnEnd)/2;
+  await resultSeek(mid);
+  if((await readResult()).step==='Bước 5/13')beforeTurnEnd=mid;
+  else afterTurnEnd=mid;
+ }
+ const followAlongHold=nextSceneStart-afterTurnEnd;
+ assert(followAlongHold>=2.68&&followAlongHold<=2.83,'1.4s follow-along rest plus formula result hold: '+followAlongHold);
+ await resultSeek(beforeTurnEnd-.2);
+ const crossMoving=await readResult();
+ assert(!crossMoving.marker&&crossMoving.step==='Bước 5/13','no completed result while the sixth rotation is still moving');
  await resultSeek(fishCard.time);
  assert(mp3Responses.filter(r=>r.status===200&&/study-(yellow-cross|sune)\.mp3/.test(r.url)).length===2,'dedicated spoken formula names and usage supplied by real MP3s');
 
