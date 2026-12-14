@@ -6086,9 +6086,14 @@ function paintEmpty(n){
  const count=n*n,center=Math.floor(count/2);
  return [...FACES].map(f=>range(count).map(i=>n%2&&i===center?f:'?').join('')).join('');
 }
+function paintReadStored(n){
+ const raw=localStorage.getItem(paintKey(n));
+ try{return JSON.parse(raw||'null')}catch{return null}
+}
+const paintStoredMark=d=>JSON.stringify([d?.colors??null,d?.guesses??[]]);
 function paintLoad(n,colors){
- let old=null,legacy=false;
- if(colors===undefined)try{old=JSON.parse(localStorage.getItem(paintKey(n))||'null')}catch{}
+ let old=null,savedMark,legacy=false;
+ try{const stored=paintReadStored(n);savedMark=paintStoredMark(stored);if(colors===undefined)old=stored}catch{}
  if(!old&&n===3&&colors===undefined){
   const prev=readReviewCheckpoint();
   if(prev){old={colors:prev.colors,face:'F'};legacy=true;}
@@ -6097,9 +6102,18 @@ function paintLoad(n,colors){
  const valid=typeof value==='string'&&value.length===6*count&&/^[URFDLB?]+$/.test(value)&&[...base].every((c,i)=>c==='?'||c===value[i]);
  const face=typeof old?.face==='string'&&old.face.length===1&&FACES.includes(old.face)?old.face:'F';
  const guesses=valid&&Array.isArray(old?.guesses)?[...new Set(old.guesses.filter(i=>Number.isInteger(i)&&i>=0&&i<6*count&&value[i]==='U'&&base[i]==='?'))]:[];
- paintDraft={n,colors:valid?value:base,guesses,face,cell:null,yaw:34,pitch:-34,inspection:colors!==undefined,
+ paintDraft={n,colors:valid?value:base,guesses,face,savedMark,cell:null,yaw:34,pitch:-34,inspection:colors!==undefined,
   msg:legacy?'Màu từ lần quét cũ đã được giữ. Hãy đối chiếu hướng từng mặt trước khi giải.':'',error:false,undo:null,confirm:false,pieceIssue:null,orientationSuggestion:null};
  if(face!=='F'){const v=paintPose(face);paintDraft.yaw=v[0];paintDraft.pitch=v[1]}
+}
+
+function paintRefreshOtherTab(){
+ const d=paintDraft;if(!d||d.savedMark===undefined)return false;
+ try{if(paintStoredMark(paintReadStored(d.n))===d.savedMark)return false}catch{return false}
+ paintCloseScan();paintLoad(d.n);
+ paintDraft.msg='Đã mở màu mới nhất từ tab khác. Hãy chọn lại ô hoặc mặt để tiếp tục.';
+ renderPaintPanel();
+ return true;
 }
 
 function paintSnapshot(d){return {colors:d.colors,guesses:[...d.guesses],face:d.face,cell:d.cell,yaw:d.yaw,pitch:d.pitch}}
@@ -6192,6 +6206,7 @@ function paintScanShot(s){
 function paintApplyScan(s){
  const {d,face,colors}=s;
  if(!colors||d!==paintDraft||d.face!==face||d.n!==puzzleSize||!['#scan','#edit'].includes(location.hash)){paintCloseScan();return}
+ if(paintRefreshOtherTab())return;
  const q=d.n*d.n,o=FACES.indexOf(face)*q;
  d.undo=paintSnapshot(d);
  d.guesses=[...paintOtherGuesses(d,o),...range(q).filter(i=>colors[i]==='?').map(i=>o+i)];
@@ -6232,9 +6247,12 @@ function paintOpenScan(d){
 function paintPose(f){return {F:[34,-28],R:[63,-28],B:[-145,-28],L:[-63,-28],U:[34,-61],D:[34,58]}[f]}
 function paintPersist(colorsChanged=false){
  const d=paintDraft;if(d.inspection&&!colorsChanged)return;
- d.inspection=false;try{localStorage.setItem(paintKey(d.n),JSON.stringify({colors:d.colors,face:d.face,...(d.guesses.length?{guesses:d.guesses}:{})}));}catch{}
+ d.inspection=false;
+ const data={colors:d.colors,face:d.face,...(d.guesses.length?{guesses:d.guesses}:{})};
+ try{localStorage.setItem(paintKey(d.n),JSON.stringify(data));d.savedMark=paintStoredMark(data)}catch{}
 }
 function paintSelect(face,turn=false,focus=''){
+ if(paintRefreshOtherTab())return;
  const d=paintDraft;
  if(face===d.face&&!turn)return;
  d.face=face;d.cell=null;d.msg='';d.error=false;d.confirm=false;
@@ -6242,6 +6260,7 @@ function paintSelect(face,turn=false,focus=''){
  paintPersist();renderPaintPanel(focus);
 }
 function paintPickCell(i,focus=true,keyboard=false){
+ if(paintRefreshOtherTab())return;
  const d=paintDraft,n=d.n;
  if(!Number.isInteger(i)||i<0||i>=n*n||n%2&&i===Math.floor(n*n/2))return;
  d.cell=i;d.msg='';d.error=false;d.confirm=false;renderPaintPanel(keyboard?'[data-paint-color]':focus?'[data-paint-cell="'+i+'"]':'',keyboard);
@@ -6337,6 +6356,7 @@ function paintHandle(b,keyboard=false){
  if(b.dataset.paintCell!==undefined){paintPickCell(+b.dataset.paintCell,true,keyboard);return true}
  const a=b.dataset.paint,color=b.dataset.paintColor;
  if(!a&&!color)return false;
+ if(paintRefreshOtherTab())return true;
  if(a==='scan-face'){paintOpenScan(d);return true}
  if(a==='find-missing'||a==='find-guess'){
   let target;
