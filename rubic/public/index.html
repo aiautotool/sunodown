@@ -6132,14 +6132,16 @@ async function paintScanStart(s){
  try{
   if(!navigator.mediaDevices?.getUserMedia)throw Error('unavailable');
   incoming=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:480}},audio:false});
-  if(paintCamera!==s||document.hidden){incoming.getTracks().forEach(t=>t.stop());return}
+  if(paintCamera!==s){incoming.getTracks().forEach(t=>t.stop());return}
   s.stream=incoming;
   const track=incoming.getVideoTracks()[0];
-  if(!track||track.readyState!=='live'){paintScanInterrupted(s,incoming);return}
-  track.addEventListener('ended',()=>paintScanInterrupted(s,incoming),{once:true});
+  if(document.hidden||!track||track.readyState!=='live'||track.muted){paintScanInterrupted(s,incoming);return}
+  const interrupted=()=>paintScanInterrupted(s,incoming);
+  track.addEventListener('ended',interrupted,{once:true});
+  track.addEventListener('mute',interrupted,{once:true});
   s.video.srcObject=incoming;await s.video.play();
   if(paintCamera!==s||s.stream!==incoming)return;
-  if(track.readyState!=='live'){paintScanInterrupted(s,incoming);return}
+  if(document.hidden||track.readyState!=='live'||track.muted){paintScanInterrupted(s,incoming);return}
   s.status.textContent='Căn mặt vào lưới, giữ thẳng rồi chạm Quét mặt này.';s.shot.disabled=false;
  }catch(e){
   if(paintCamera!==s||incoming&&s.stream!==incoming){incoming?.getTracks().forEach(t=>t.stop());return}
@@ -6149,8 +6151,8 @@ async function paintScanStart(s){
 }
 function paintScanShot(s){
  const {video,d}=s,track=s.stream?.getVideoTracks()[0];
- // Some browsers retain the last frame after the source has disconnected.
- if(!track||track.readyState!=='live'){paintScanInterrupted(s,s.stream);return}
+ // The last frame can remain visible while a track has ended or is temporarily muted.
+ if(document.hidden||!track||track.readyState!=='live'||track.muted){paintScanInterrupted(s,s.stream);return}
  if(!video.videoWidth||video.readyState<2){s.status.textContent='Camera chưa sẵn sàng. Đợi hình rõ rồi thử lại.';return}
  let colors;
  try{
