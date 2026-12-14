@@ -5582,7 +5582,10 @@ async function vtLoadAudio(epoch,retry=null){
   if(manifest.version!==VIDEO_VOICE_BANK_VERSION||!accepted){
    const error=Error('Voice bank not reviewed');error.voiceVersionChanged=crossRelease;throw error;
   }
-  await videoVoiceQueue(keys.filter(key=>!vtBuffers.has(key)),8,live,async key=>{
+  const pendingKeys=keys.filter(key=>!vtBuffers.has(key));
+  // Long lessons reuse many short clips. Reduce round trips during startup
+  // without changing small lessons or starting the timeline with incomplete audio.
+  await videoVoiceQueue(pendingKeys,pendingKeys.length>=24?16:8,live,async key=>{
    const r=await videoVoiceFetch(bank+key+'.mp3'+suffix,15000,live);
    if(!r.ok)throw Error('Thiếu audio MC');
    const bytes=await r.arrayBuffer();
