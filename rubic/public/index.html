@@ -5760,16 +5760,24 @@ async function vtCopyLesson(){
 }
 function vtToggleFixedView(){
  if(!vt||vt.snapshot.n!==3||vtLoading||vtExport||vtCapture?.finishing)return;
- const frame=videoAt(vt.timeline,vtTime),finished=vtTime>=vt.timeline.total,wasPractice=!!vt.practice;
+ const prior=vt.timeline,at=vtTime,frame=videoAt(prior,at),finished=at>=prior.total,wasPractice=!!vt.practice;
+ const formulaStop=vt.formulaHold?.value,chapterStop=vt.chapterHold;
  vtStopPlaybackCapture();vtPause();
  if(vtDownload){URL.revokeObjectURL(vtDownload.url);vtDownload=null}
  vt.fixed=!vt.fixed;
  try{localStorage.setItem('rubic-guide-camera',vt.fixed?'fixed':'follow')}catch{}
  vt.timeline=videoTimeline(vt.snapshot,Object.fromEntries([...vtBuffers].map(([k,b])=>[k,b.duration])),vt.fixed);
- const target=vt.timeline.scenes.find(s=>s.index===frame.scene.index&&s.key===frame.scene.key)||
-  vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===frame.step);
- vtSeek(finished?vt.timeline.total:target?.start??0);
+ const same=vt.timeline.scenes.find(s=>s.index===frame.scene.index&&s.key===frame.scene.key&&s.kind===frame.scene.kind);
+ const next=vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===frame.step);
+ const formula=formulaStop&&videoFormulaJumps(vt.snapshot,vt.timeline).find(s=>s.value===formulaStop);
+ const chapter=videoChapterHoldScene(vt.timeline,chapterStop);
+ // A turn may already be done while its rest frame is visible. Map the
+ // phase within that scene, not merely its start, or it will play twice.
+ const time=same&&!wasPractice?videoVoiceRestoreTime(prior,vt.timeline,at):same?.start??next?.start??0;
+ vtSeek(finished?vt.timeline.total:formula?.start??chapter?.start??time);
  if(finished)vt.lessonEnded=true;
+ else if(formula)vt.formulaHold=formula;
+ else if(chapter)vt.chapterHold=chapter;
  if(wasPractice&&!finished)vtPracticeApproach();
  vtMessage=vt.fixed?'Góc cố định · chỉ xoay tầng.':'Theo mặt · khối đổi góc khi cần.';
  vtUI();
