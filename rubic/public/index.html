@@ -4080,7 +4080,7 @@ function nxCatalog(){
 function nxProfile(){const list=nxRecordsFor();return '<section class="academy-page"><h2>Thành tích '+nxSizeLabel()+'</h2>'+nxPicker()+'<div class="academy-score"><div><strong>'+list.length*100+'</strong><small>XP</small></div><div><strong>'+list.length+'</strong><small>Màn hoàn thành</small></div><div><strong>'+nxCases(puzzleSize).length+'</strong><small>Tổng số màn</small></div></div><div class="academy-records">'+list.map(t=>'<button data-nx-case="'+t.id+'"><span><strong>'+esc(t.title)+'</strong><small>'+nxRecords[nxRecordKey(t.id)].seconds+' giây</small></span><b>'+nxRecords[nxRecordKey(t.id)].moves+' bước</b></button>').join('')+'</div>'+wakeSettings()+soundSettings()+'</section>'}
 function nxBegin(id){
  const t=nxCases(puzzleSize).find(t=>t.id===id);if(!t)return;
- nxWide=t.seq[0].includes('w');nxCase=t;nxState=t.start;nxHistory=[];nxSolution=[];nxCursor=0;nxDone=false;nxVisible=true;nxView=[-24,-34];nxPage='case';nxStarted=Date.now();nxHints=0;nxMessage='';go('practice');
+ realCubeSolve=false;nxWide=t.seq[0].includes('w');nxCase=t;nxState=t.start;nxHistory=[];nxSolution=[];nxCursor=0;nxDone=false;nxVisible=true;nxView=[-24,-34];nxPage='case';nxStarted=Date.now();nxHints=0;nxMessage='';go('practice');
 }
 function nxFormula(){
  const seq=nxCase?.seq||[],checkpoints=new Map([[nxCase.start,0]]);let s=nxCase.start;for(let i=0;i<seq.length;i++){s=nxTurn(puzzleSize,s,seq[i]);checkpoints.set(s,i+1)}
@@ -4196,7 +4196,7 @@ function nxHandle(b){
  if(b.dataset.nxFace!==undefined){nxFace=+b.dataset.nxFace;nxRender('scan');return true}
  const a=b.dataset.nxAction;
  if(a==='catalog'){nxPage='';go('practice')}
- else if(a==='free'){nxPage='free';nxCase=null;nxDone=false;nxWide=false;nxState=nxSolved(puzzleSize);nxHistory=[];go('practice')}
+ else if(a==='free'){realCubeSolve=false;nxPage='free';nxCase=null;nxDone=false;nxWide=false;nxState=nxSolved(puzzleSize);nxHistory=[];go('practice')}
  else if(a==='retry')nxBegin(nxCase.id);
  else if(a==='next-case'){const list=nxCases(puzzleSize),t=list[list.findIndex(t=>t.id===nxCase.id)+1];if(t)nxBegin(t.id);else{nxPage='';nxRender('practice')}}
  else if(a==='hide'){nxVisible=!nxVisible;nxRender(current)}
