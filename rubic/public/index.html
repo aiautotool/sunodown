@@ -5556,7 +5556,7 @@ async function vtBuildMusic(){
 
 function vtRetryVoice(){
  if(!vt?.voiceFailed||vtLoading||vtExport||vt.practice||vt.errorTrial||vt.formulaQuiz||vt.formulaClip||vt.chapterReplay)return;
- const at={timeline:vt.timeline,time:vtTime};vtPause();vtLoadAudio(++vtEpoch,at);
+ const at={timeline:vt.timeline,time:vtTime,formulaStop:vt.formulaHold?.value};vtPause();vtLoadAudio(++vtEpoch,at);
 }
 async function videoVoiceSha256(bytes,subtle=globalThis.crypto?.subtle){
  if(!subtle)return '';
@@ -5659,6 +5659,10 @@ async function vtLoadAudio(epoch,retry=null){
    vtMessage+=vt.lessonEnded?' · Khối đã giải. Bấm phát để xem lại.':' · Bấm phát để xem bước tiếp theo.';
   }
   vt.quickHandoff=null;
+  if(retry?.formulaStop){
+   const stop=videoFormulaJumps(vt.snapshot,vt.timeline).find(s=>s.value===retry.formulaStop);
+   if(stop){vtTime=stop.start;vt.formulaHold=stop;}
+  }
   vtLoading=false;if(retry||homeMark||mark&&vt.ownStudy||handoffTime!==null)vtUI();else vtPlay()
  }}
 }
@@ -5767,7 +5771,7 @@ function vtToggleFixedView(){
 }
 function vtRotateStory(){
  if(!vt?.snapshot.chapters||vt.snapshot.errorLesson||vt.snapshot.yellowOrientation||vt.snapshot.whiteCornerError||vt.snapshot.whiteTwist||vt.snapshot.pllH||vt.snapshot.pllU||vt.snapshot.pllT||vt.snapshot.daisy||vt.snapshot.rhythm||vtExport||vtLoading)return;
- const frame=videoAt(vt.timeline,vtTime),step=frame.step,finished=vt.lessonEnded||vtTime>=vt.timeline.total;
+ const frame=videoAt(vt.timeline,vtTime),step=frame.step,finished=vt.lessonEnded||vtTime>=vt.timeline.total,formulaStop=vt.formulaHold?.value;
  vtStopPlaybackCapture();vtPause();vtAudioStop();
  if(vtDownload){URL.revokeObjectURL(vtDownload.url);vtDownload=null}
  vt.snapshot={...vt.snapshot,story:(vt.snapshot.story+1)%VIDEO_STORIES.length};
@@ -5775,9 +5779,10 @@ function vtRotateStory(){
  // Narration durations and quiz scenes may differ. Re-anchor by completed
  // turns so the learner keeps the same cube instead of a timestamp from the old story.
  const next=vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===step);
- vtTime=finished?vt.timeline.total:step===vt.snapshot.moves.length?(vt.timeline.scenes.find(s=>s.kind==='outro')?.start??vt.timeline.total):step||frame.scene.kind==='move'?(next?.start??0):0;
+ const stop=formulaStop&&videoFormulaJumps(vt.snapshot,vt.timeline).find(s=>s.value===formulaStop);
+ vtTime=finished?vt.timeline.total:stop?stop.start:step===vt.snapshot.moves.length?(vt.timeline.scenes.find(s=>s.kind==='outro')?.start??vt.timeline.total):step||frame.scene.kind==='move'?(next?.start??0):0;
  vt.practice=null;vt.lessonEnded=finished;vt.savedStudyStep=null;vt.reviewReturn=null;vt.chapterHold=null;vt.formulaHold=null;vt.formulaClip=null;vt.chapterReplay=null;vt.chapterReplayed=null;vt.themeReplay=false;vtEpoch++;vtLoading=true;vtAudioReady=false;vtMessage='Đang chuẩn bị cách kể mới…';
- vtRender();vtLoadAudio(vtEpoch,{story:true,timeline:vt.timeline,time:vtTime});
+ vtRender();vtLoadAudio(vtEpoch,{story:true,timeline:vt.timeline,time:vtTime,formulaStop});
 }
 function vtNextLessonCard(){
  const card=vt.classic&&videoNextLesson(vt.lessonId);if(!card)return '';
