@@ -5629,7 +5629,7 @@ async function vtLoadAudio(epoch,retry=null){
   vtTime=retry?videoVoiceRestoreTime(retry.timeline,vt.timeline,retry.time):0;
   if(retry){vt.chapterHold=null;vt.formulaHold=null;vt.chapterReplayed=null;}
   vtMessage=voicePreview||releasedVoice?'Giọng AI Hải Đăng':'Giọng MC tiếng Việt';
-  vtMessage+=retry?.story?' · Đã đổi cách kể, giữ nguyên vị trí.':retry?' · Đã tải lại. Bấm phát để nghe tiếp.':voicePreview?' · bản thử · tự động phát':' · tự động phát';
+  vtMessage+=retry?.story?' · Đã đổi cách kể, giữ nguyên vị trí.':retry?' · Đã tải lại. Bấm phát để nghe tiếp.':vt.quickHandoff?'':voicePreview?' · bản thử · tự động phát':' · tự động phát';
   if(retry?.story)vtTrackStudy();
  }catch(e){if(epoch!==vtEpoch||!vt)return;vtAudioReady=false;vt.voiceFailed=true;vtMessage=e?.voiceVersionChanged?'Bản giọng đã đổi. Tải lại trang Rubic rồi mở lại video để nghe.':'Chưa tải được giọng đọc. Bạn vẫn có thể xem hình và phụ đề.'}
  finally{if(epoch===vtEpoch&&vt){
@@ -5652,8 +5652,20 @@ async function vtLoadAudio(epoch,retry=null){
    }else if(readVideoStudy()?.at===mark.at){forgetVideoStudy();vtMessage+=' · Bài đã cập nhật, phát lại từ đầu.'}
    vt.resumeStudy=null;
   }
-  vtLoading=false;if(retry||homeMark||mark&&vt.ownStudy)vtUI();else vtPlay()
+  const handoff=vt.quickHandoff;
+  const handoffTime=videoQuickHandoffTime(vt.timeline,vt.snapshot,handoff);
+  if(handoffTime!==null){
+   vtTime=handoffTime;vt.lessonEnded=handoff.step===vt.snapshot.moves.length;
+   vtMessage+=vt.lessonEnded?' · Khối đã giải. Bấm phát để xem lại.':' · Bấm phát để xem bước tiếp theo.';
+  }
+  vt.quickHandoff=null;
+  vtLoading=false;if(retry||homeMark||mark&&vt.ownStudy||handoffTime!==null)vtUI();else vtPlay()
  }}
+}
+function videoQuickHandoffTime(timeline,snapshot,mark){
+ if(!mark||snapshot.states[mark.step]!==mark.layout)return null;
+ if(mark.step===snapshot.moves.length)return timeline.total;
+ return timeline.scenes.find(s=>s.kind==='move'&&s.index===mark.step&&s.before===mark.layout)?.start??null;
 }
 function vtOpen(teach=false,validatedEditor=false,resume=null){
  if((current!=='solve'&&!(teach&&validatedEditor&&(current==='edit'||current==='scan')))||animating||nxMoving||busy||nxBusy)return false;
@@ -5668,7 +5680,10 @@ function vtOpen(teach=false,validatedEditor=false,resume=null){
   if(lesson)Object.assign(snapshot,{
    chapters:lesson.chapters,formulaStudy:true,story:resumeStudy?.story??([...start].reduce((k,x)=>(k*31+x.charCodeAt(0))>>>0,0)+videoStoryCount++)%VIDEO_STORIES.length
   });
-  vtStart(snapshot,{originalCursor:n===3?cursor:nxCursor,originalHistory:n===3?null:[...nxHistory],ownStudy,backRoute:ownStudy?current:null,resumeStudy});
+  const originalCursor=n===3?cursor:nxCursor;
+  // Keep the full solution for replay/export, but match the cube already in the learner’s hands.
+  const quickHandoff=snapshot.realCube&&!teach&&originalCursor>0?{step:originalCursor,layout:n===3?toFacelets(cube):nxState}:null;
+  vtStart(snapshot,{originalCursor,originalHistory:n===3?null:[...nxHistory],ownStudy,backRoute:ownStudy?current:null,resumeStudy,quickHandoff});
   return true;
  }catch(e){toast(e.message);return false}
 }
@@ -5679,7 +5694,7 @@ function vtStart(snapshot,context){
  playing=false;nxPlaying=false;stopVerify();if('speechSynthesis'in window)speechSynthesis.cancel();pauseSound();
  let voiceDetail='full';
  try{if(videoChapterVoiceAvailable(snapshot)&&localStorage.getItem(VIDEO_VOICE_DETAIL_KEY)==='milestones')voiceDetail='milestones'}catch{}
- vt={snapshot,timeline,fixed,voiceDetail,theme:vtSelectedTheme,themeReplay:false,closeUp:!!context.beginner,...context};vtTime=0;vtRate=1;vtMuted=false;vtAudioReady=false;vtMessage='Đang chuẩn bị…';vtLoading=true;vtEpoch++;go(context.beginner?'video/beginner':'video');vtLoadAudio(vtEpoch);
+ vt={snapshot,timeline,fixed,voiceDetail,theme:vtSelectedTheme,themeReplay:false,closeUp:!!context.beginner,...context};vtTime=videoQuickHandoffTime(timeline,snapshot,context.quickHandoff)??0;vtRate=1;vtMuted=false;vtAudioReady=false;vtMessage='Đang chuẩn bị…';vtLoading=true;vtEpoch++;go(context.beginner?'video/beginner':'video');vtLoadAudio(vtEpoch);
 }
 function vtOpenBeginner(){
  if(current!=='home'||puzzleSize!==3||animating||nxMoving||busy||nxBusy)return;
