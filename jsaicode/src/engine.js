@@ -537,6 +537,44 @@ QA.logicDiagrams=function(model,advanced){
  return diagrams;
 };
 
+
+/* Notebook source retrieval — local and extractive, with stable source/line citations. */
+QA.notebookRetrieve=function(sources,question,limit=6){
+ const norm=QA.normalize,stop=new Set('cho toi minh hay ve cua la co cac nhung va hoac trong nay do gi nao the nhu mot duoc khong voi tu tren duoi de can bao nhieu how what which the a an of is are to for in'.split(' '));
+ const tokens=s=>[...new Set((norm(s).match(/[\p{L}\p{N}_]+/gu)??[]).filter(t=>t.length>1&&!stop.has(t)))];
+ const query=tokens(question),chunks=[];
+ for(const source of sources.filter(s=>s.enabled!==false&&typeof s.text==='string')){
+  const lines=source.text.split(/\r?\n/);
+  for(let i=0;i<lines.length;){
+   if(!lines[i].trim()){i++;continue;}
+   const start=i;let text=lines[i++];while(i<lines.length&&i-start<5&&lines[i].trim()&&text.length+lines[i].length<1600&&!/^#{1,6}\s/.test(lines[i]))text+='\n'+lines[i++];
+   const terms=tokens(text),title=tokens(source.title);
+   chunks.push({sourceId:source.id,title:source.title,start:start+1,end:i,text:text.slice(0,2400),terms,titleTerms:title});
+  }
+ }
+ const df=new Map();for(const t of query)df.set(t,chunks.filter(c=>c.terms.includes(t)).length);
+ return chunks.map(c=>{const hits=query.filter(t=>c.terms.includes(t));const score=hits.reduce((sum,t)=>sum+Math.log(1+(chunks.length+1)/(1+(df.get(t)??0))),0)+query.filter(t=>c.titleTerms.includes(t)).length*.25;return {...c,score,hits:hits.length};}).filter(c=>c.hits>0).sort((a,b)=>b.score-a.score||a.start-b.start).slice(0,limit).map(({terms,titleTerms,...c})=>c);
+};
+QA.notebookAnswer=function(sources,question){
+ const selected=sources.filter(s=>s.enabled!==false),q=QA.normalize(question),summary=/^(?:tom tat|summarize|overview|tong quan)(?:\s|$)/.test(q);
+ if(!selected.length)return {answer:'Chưa chọn nguồn tài liệu. Hãy thêm hoặc chọn ít nhất một nguồn.',citations:[]};
+ if(summary){
+  const citations=[],parts=[];
+  for(const s of selected.slice(0,20)){
+   const lines=s.text.split(/\r?\n/),nonempty=lines.map((text,i)=>({text:text.trim(),i})).filter(x=>x.text);
+   const snippets=nonempty.filter(x=>/^#{1,6}\s|method\s*:|endpoint\s*:|business rules|request body|response body/i.test(x.text)).slice(0,5);
+   const chosen=snippets.length?snippets:nonempty.slice(0,4);
+   if(!chosen.length)continue;
+   const refs=chosen.map(x=>{citations.push({sourceId:s.id,title:s.title,start:x.i+1,end:x.i+1,text:x.text.slice(0,1000)});return '• '+x.text.slice(0,240)+' ['+citations.length+']';});
+   parts.push(s.title+'\n'+refs.join('\n'));
+  }
+  return {answer:'Tổng quan trích xuất từ nguồn đã chọn (không thêm thông tin ngoài tài liệu):\n\n'+parts.join('\n\n'),citations};
+ }
+ const citations=QA.notebookRetrieve(selected,question);
+ if(!citations.length)return {answer:'Không tìm thấy đoạn tài liệu đủ liên quan trong các nguồn đã chọn. Hãy nêu tên field, API hoặc quy tắc cụ thể hơn.',citations:[]};
+ return {answer:'Các đoạn liên quan trong nguồn đã chọn:\n\n'+citations.map((c,i)=>'['+(i+1)+'] '+c.title+' · dòng '+c.start+'–'+c.end+'\n'+c.text).join('\n\n')+'\n\nĐây là trích dẫn nguồn, chưa khẳng định kết luận ngoài các đoạn trên.',citations};
+};
+
 class TestcaseAI {
  constructor(data=root.QA5_DEFAULT??[]){
   this.knowledge=new QA.KnowledgeStore(Array.isArray(data)?data:data.entries??data.examples??[]);

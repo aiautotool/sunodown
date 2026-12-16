@@ -138,3 +138,7 @@ Browser default: automatic pairwise covering arrays per operation. API option `{
 ### Advanced planning
 
 Browser default, programmatic `{advanced:true}`. Generates bounded JSON payload candidates, validates common schema constraints and composition, follows explicit OpenAPI links and reports same-name hypotheses separately, evaluates parsed rules against sample bodies, audits selected coverage and critic warnings, and reuses revision-scoped approved QA examples as review candidates. Not a full JSON Schema validator or an API execution engine; unsupported constraints are reported. Export advanced report in coverage panel.
+
+### Notebook AI
+
+Local notebooks with selected sources, extractive lexical retrieval, source/line citations, notes, JSON export and Studio actions for summaries, requirements, testcase generation and diagrams. Text/Markdown/JSON/TSV/CSV import and pasted text. No remote LLM, PDF parsing or audio overview. Testcase/diagram generation uses exactly one selected source to avoid mixing contracts.

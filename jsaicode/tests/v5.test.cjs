@@ -606,3 +606,15 @@ test('diagram UI retains four-column testcase render',()=>{
  const ui=fs.readFileSync(path.join(__dirname,'../src/ui.js'),'utf8');
  assert(html.includes('id="logicCanvas"'));assert(ui.includes('createElementNS'));assert(ui.includes('tr.append(num,desc,expected,cell)'));
 });
+
+test('Notebook retrieves only selected sources and returns exact line citations',()=>{
+ const sources=[{id:'a',title:'Payment',text:'Request Body\namount must be greater than 10\ncurrency VND',enabled:true},{id:'b',title:'Other',text:'amount must be 999',enabled:false}];
+ const r=QA.notebookAnswer(sources,'amount');
+ assert(r.citations.length);assert(r.citations.every(c=>c.sourceId==='a'));assert(r.answer.includes('amount must be greater than 10'));assert(!r.answer.includes('999'));
+ assert.equal(QA.notebookAnswer(sources,'unmatchedzz').citations.length,0);
+ assert(QA.notebookAnswer(sources,'Tóm tắt tài liệu').citations.length);
+});
+test('Notebook UI preserves workspace and four-column testcase contract',()=>{
+ const fs=require('node:fs'),path=require('node:path'),html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),ui=fs.readFileSync(path.join(__dirname,'../src/ui.js'),'utf8');
+ assert(html.includes('id="notebook"'));assert(html.includes('id="nbMessages"'));assert(ui.includes('nbSingleSource'));assert(ui.includes('tr.append(num,desc,expected,cell)'));
+});
