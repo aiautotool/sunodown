@@ -521,3 +521,23 @@ test('automatic pairwise respects explicit exclusions and optional omission',()=
  assert(rows.every(row=>!(row.find(a=>a.field==='mode').value==='A'&&row.find(a=>a.field==='flag').value===true)));
  assert.equal(r.pairwise[0].coverage,1);
 });
+
+test('advanced planner generates schema variants, explicit links and scoped quality audit',()=>{
+ const ai=new AI();
+ const spec={openapi:'3.0.3',paths:{'/items':{post:{operationId:'create',requestBody:{required:true,content:{'application/json':{schema:{oneOf:[{type:'object',required:['kind'],properties:{kind:{type:'string',enum:['A']}}},{type:'object',required:['kind'],properties:{kind:{type:'string',enum:['B']}}}]}}}},responses:{201:{description:'created',links:{read:{operationId:'read',parameters:{id:'$response.body#/id'}}}}}}},'/items/{id}':{get:{operationId:'read',parameters:[{in:'path',name:'id',required:true,schema:{type:'integer',minimum:1}}],responses:{200:{description:'ok'}}}}}};
+ const r=ai.generate(spec,{advanced:true});
+ assert(r.advanced.payloads.some(p=>p.variant==='oneOf branch 2'&&p.request.body.kind==='B'));
+ assert(r.advanced.links.some(l=>l.evidence==='explicit'&&l.to==='GET /items/{id}'));
+ assert(r.advanced.chains.length);
+ assert(r.testcases.some(c=>c.advancedKind==='dependency'));
+ assert(r.qualityAudit&&Array.isArray(r.qualityAudit.missing));
+ assert(r.testcases.filter(c=>c.advancedKind).every(c=>c.needsReview));
+});
+test('advanced allOf merges properties and anyOf enumerates alternatives without guessing HTTP',()=>{
+ const ai=new AI();
+ const schema={allOf:[{type:'object',required:['a'],properties:{a:{type:'integer',minimum:2}}},{type:'object',required:['b'],properties:{b:{type:'boolean'}}}]};
+ const spec={openapi:'3.0.3',paths:{'/x':{post:{requestBody:{required:true,content:{'application/json':{schema}}},responses:{202:{description:'accepted'}}}}}};
+ const r=ai.generate(spec,{advanced:true});
+ assert(r.advanced.payloads.some(p=>p.request.body.a===2&&p.request.body.b===true&&p.schemaStatus==='checked'));
+ assert(!r.testcases.filter(c=>c.advancedKind).some(c=>/HTTP 400/.test(c.expected)));
+});

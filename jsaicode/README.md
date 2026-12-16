@@ -134,3 +134,7 @@ Enabled by default in the browser; programmatic API: generate(spec, {universal:t
 ### Automatic pairwise
 
 Browser default: automatic pairwise covering arrays per operation. API option `{autoPairwise:true}`. Up to 12 eligible scalar fields, 8 levels each, 120 rows per operation; explicit exclusions and parsed conditional-required guards are supported. Actual selected coverage is measured after testcase limits; missing pairs are reported. Matrix JSON contains assignments, including omitted optional fields. Expected outcomes remain QA-review proposals, not guessed HTTP statuses.
+
+### Advanced planning
+
+Browser default, programmatic `{advanced:true}`. Generates bounded JSON payload candidates, validates common schema constraints and composition, follows explicit OpenAPI links and reports same-name hypotheses separately, evaluates parsed rules against sample bodies, audits selected coverage and critic warnings, and reuses revision-scoped approved QA examples as review candidates. Not a full JSON Schema validator or an API execution engine; unsupported constraints are reported. Export advanced report in coverage panel.

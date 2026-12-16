@@ -24,6 +24,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px max(20px,calc((100vw - 1280
 <label class="field">Đặc tả<textarea id="spec" spellcheck="false" placeholder="Dán Markdown, TSV, JSON hoặc OpenAPI…"></textarea></label>
 <div class="row"><button id="sample">Spec mẫu</button><button id="chooseSpec">Import spec</button><input id="specFile" type="file" hidden accept=".md,.txt,.json,.tsv"></div>
 <div class="row"><label>Giới hạn <input id="limit" type="number" min="1" max="500" value="500" style="width:83px"></label><label><input id="suggestions" type="checkbox" checked> Đề xuất cần QA</label></div>
+<label><input id="advancedMode" type="checkbox" checked> AI nâng cao — payload, chuỗi API và kiểm chứng</label>
 <label><input id="autoPairwise" type="checkbox" checked> Tự sinh ma trận tổ hợp Pairwise</label>
 <label><input id="universalMode" type="checkbox" checked> AI mở rộng — kiểm thử API đa kịch bản</label>
 <label><input id="onlyExplicitExpected" type="checkbox"> Chỉ sinh ca có kết quả nêu rõ trong spec</label>
@@ -43,7 +44,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px max(20px,calc((100vw - 1280
 <div class="panel" id="feedbackPanel" hidden><h2>Phản hồi chất lượng testcase</h2><p class="muted" id="feedbackTarget"></p>
 <label class="field">Đánh giá<select id="quality"><option value="approved">Đúng về chất lượng</option><option value="correction">Bản đã sửa</option><option value="rejected">Sai kỳ vọng hoặc bước</option><option value="duplicate">Trùng testcase</option><option value="missing">Bổ sung testcase còn thiếu</option></select></label>
 <label class="field">Lý do<textarea class="feedback" id="feedbackReason"></textarea></label><button id="saveFeedback">Lưu phản hồi</button></div>
-<div class="panel"><h2>Truy vết và câu hỏi làm rõ</h2><div id="questions"></div><details><summary>Ma trận coverage</summary><div id="matrix"></div><h3>Ma trận tổ hợp field</h3><div id="pairwiseMatrix"></div><button id="exportPairwise">Tải ma trận JSON</button></details></div>
+<div class="panel"><h2>Truy vết và câu hỏi làm rõ</h2><div id="questions"></div><details><summary>Ma trận coverage</summary><div id="matrix"></div><h3>Phân tích nâng cao</h3><pre id="advancedSummary"></pre><button id="exportAdvanced">Tải báo cáo nâng cao JSON</button><h3>Ma trận tổ hợp field</h3><div id="pairwiseMatrix"></div><button id="exportPairwise">Tải ma trận JSON</button></details></div>
 </section>
 </main>
 <section id="knowledge" class="secondary" role="tabpanel" hidden><div class="panel">
