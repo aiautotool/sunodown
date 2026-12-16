@@ -1,6 +1,6 @@
 globalThis.QA5_TRAINING_DEFAULT={
   "schemaVersion": 1,
-  "version": "3.2",
+  "version": "3.3",
   "modules": [
     {
       "id": "generation",

@@ -1,0 +1,34 @@
+[
+  [
+    "Sinh testcasse",
+    "generate"
+  ],
+  [
+    "Vẽ sơ đò logic",
+    "diagram"
+  ],
+  [
+    "Đánh giá coverag",
+    "review"
+  ],
+  [
+    "Tạo request paylod",
+    "payload"
+  ],
+  [
+    "Phân tích đặc tã",
+    "analyze"
+  ],
+  [
+    "Bổ sung testcas",
+    "append"
+  ],
+  [
+    "Trace API dependencis",
+    "dependency"
+  ],
+  [
+    "Inspect the requirments",
+    "analyze"
+  ]
+]

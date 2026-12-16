@@ -687,3 +687,15 @@ test('training language routing executes through real agent dispatcher and prese
  assert.equal(r.action,'generate');assert.equal(r.cancelled,true);
  assert.equal(ai.resolveChatAction('Không tạo testcase',{spec:transfer}),'answer');
 });
+
+test('hybrid classifier ranks unseen typos and never auto-executes fuzzy suggestions',()=>{
+ require('../knowledge/training-default.js');require('../src/training-dataset.js');require('../src/training-language.js');require('../src/hybrid-nlp.js');
+ const d=new QA.TrainingDataset(globalThis.QA5_TRAINING_DEFAULT);
+ const cases=require('../benchmark/hybrid-holdout.json');
+ const before=cases.filter(([q,a])=>d.match(q)?.action===a).length;
+ const after=cases.filter(([q,a])=>QA.hybridIntent(d,q)?.action===a).length;
+ console.log('HYBRID_TYPO_BENCHMARK '+JSON.stringify({before,after,total:cases.length}));
+ assert(after>=before);assert(after>=6);
+ for(const [q] of cases){assert.equal(QA.hybridIntent(d,q).autoExecute,false);const r=QA.trainingRoute(d,q);if(r?.reason==='hybrid-suggestion')assert.equal(r.action,'answer');}
+ for(const q of ['Không sinh testcasse','Why generate testcasse?','Sinh testcase và vẽ sơ đồ'])assert.equal(QA.hybridIntent(d,q),null);
+});

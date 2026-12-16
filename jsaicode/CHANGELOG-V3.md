@@ -5,3 +5,6 @@ Initial modular training dataset foundation: 8 reference scenarios; existing QA 
 ## V3.2
 
 Dataset-backed routing with exact and canonical matches, negative guard and small routing smoke benchmark. No fuzzy write actions.
+
+# V3.3
+Hybrid ranking and conservative routing; eight diagnostic typo cases. No new training records. CI pending.
