@@ -1,0 +1,27 @@
+{
+  "id": "reasoning",
+  "records": [
+    {
+      "id": "QA-DEP-001",
+      "schemaVersion": 1,
+      "domain": "software-testing",
+      "category": "reasoning",
+      "intent": "api_dependency",
+      "action": "dependency",
+      "agent": "payload-planner",
+      "utterances": [
+        "Phân tích chuỗi API",
+        "API phụ thuộc",
+        "API dependencies"
+      ],
+      "negativeUtterances": [
+        "Không phân tích chuỗi API"
+      ],
+      "reviewStatus": "reference",
+      "version": 1,
+      "preconditions": [
+        "active_spec_exists"
+      ]
+    }
+  ]
+}

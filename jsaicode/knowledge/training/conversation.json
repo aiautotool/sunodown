@@ -1,0 +1,47 @@
+{
+  "id": "conversation",
+  "records": [
+    {
+      "id": "QA-APP-001",
+      "schemaVersion": 1,
+      "domain": "software-testing",
+      "category": "conversation",
+      "intent": "append_testcases",
+      "action": "append",
+      "agent": "qa-designer",
+      "utterances": [
+        "Sinh tiếp",
+        "Bổ sung testcase",
+        "Tạo thêm ca kiểm thử",
+        "Continue generating"
+      ],
+      "negativeUtterances": [
+        "Sinh lại từ đầu"
+      ],
+      "reviewStatus": "reference",
+      "version": 1,
+      "preconditions": [
+        "active_spec_exists"
+      ]
+    },
+    {
+      "id": "QA-ASK-001",
+      "schemaVersion": 1,
+      "domain": "software-testing",
+      "category": "conversation",
+      "intent": "answer_question",
+      "action": "answer",
+      "agent": "assistant",
+      "utterances": [
+        "Field nào bắt buộc",
+        "Testcase là gì",
+        "Có bao nhiêu testcase",
+        "What is the endpoint"
+      ],
+      "negativeUtterances": [],
+      "reviewStatus": "reference",
+      "version": 1,
+      "preconditions": []
+    }
+  ]
+}

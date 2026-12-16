@@ -862,6 +862,23 @@ $('nbNoteAdd').onclick=()=>nbNote('');
 $('nbExport').onclick=()=>download('jsai-notebook.json',JSON.stringify(activeNotebook(),null,2));
 nbRender();
 
+
+const datasetKey='jsai.training.dataset.v1';
+let trainingDataset=new QA5.TrainingDataset(root.QA5_TRAINING_DEFAULT);
+try{const saved=localStorage.getItem(datasetKey);if(saved)trainingDataset.replace(JSON.parse(saved));}catch{}
+function renderDataset(){
+ const stats=trainingDataset.stats;$('datasetStats').textContent=stats.modules+' module · '+stats.records+' scenario · '+stats.utterances+' câu mẫu · '+stats.active+' câu active';
+ $('datasetRecords').replaceChildren(...trainingDataset.pack.modules.flatMap(m=>m.records).map(r=>{
+  const line=el('div',null,'row');line.append(el('span',r.id+' · '+r.intent+' · '+r.reviewStatus));if(r.reviewStatus==='pending'){const approve=el('button','Duyệt'),reject=el('button','Từ chối');approve.onclick=work('datasetStatus',()=>{trainingDataset.review(r.id,'approved');saveDataset();});reject.onclick=work('datasetStatus',()=>{trainingDataset.review(r.id,'rejected');saveDataset();});line.append(approve,reject);}return line;
+ }));
+}
+function saveDataset(){localStorage.setItem(datasetKey,JSON.stringify(trainingDataset.export()));renderDataset();}
+$('datasetImport').onclick=()=>$('datasetFile').click();
+$('datasetFile').onchange=work('datasetStatus',async e=>{const file=e.target.files[0];if(!file)return;if(file.size>2000000)throw Error('File quá lớn.');trainingDataset.import(JSON.parse(await file.text()));saveDataset();e.target.value='';notify('datasetStatus','Đã nhập ở trạng thái pending.');});
+$('datasetExport').onclick=()=>download('jsai-training-dataset.json',JSON.stringify(trainingDataset.export(),null,2));
+$('datasetReset').onclick=()=>{if(confirm('Khôi phục dataset mặc định?')){trainingDataset.replace(root.QA5_TRAINING_DEFAULT);saveDataset();}};
+renderDataset();
+
 async function initialize(){
  setSpecValue(sample);
  try{

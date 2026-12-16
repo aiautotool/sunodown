@@ -664,3 +664,13 @@ test('Notebook graph separates source evidence and research agent decomposes com
  const r=QA.notebookResearchAgent(n,'Tóm tắt tài liệu; liệt kê field',ai);assert(r.plan[0].includes('2'));assert(r.citations.length);
  assert(QA.notebookResearchAgent(n,'Vẽ mind map',ai).graph.nodes.length);
 });
+
+test('modular dataset validates, stages imports and supports review without replacing baseline',()=>{
+ require('../knowledge/training-default.js');require('../src/training-dataset.js');
+ const d=new QA.TrainingDataset(globalThis.QA5_TRAINING_DEFAULT);
+ assert.equal(d.stats.records,8);assert.equal(d.match('Tạo testcast').action,'generate');
+ const p=d.export(),r={...p.modules[0].records[0],id:'NEW-001',utterances:['Tạo bộ kiểm thử mới'],negativeUtterances:[]};
+ d.import({schemaVersion:1,version:'3.1',modules:[{id:'custom',records:[r]}]});
+ assert.equal(d.match('Tạo bộ kiểm thử mới'),null);d.review(r.id,'approved');assert.equal(d.match('Tạo bộ kiểm thử mới').action,'generate');
+ const before=d.stats.records;assert.throws(()=>d.import({schemaVersion:1,version:'3.1',modules:[{id:'custom',records:[r]}]}));assert.equal(d.stats.records,before);
+});

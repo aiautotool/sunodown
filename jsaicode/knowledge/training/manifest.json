@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "version": "3.1",
+  "modules": [
+    {
+      "id": "generation",
+      "path": "generation.json",
+      "records": 3
+    },
+    {
+      "id": "conversation",
+      "path": "conversation.json",
+      "records": 2
+    },
+    {
+      "id": "analysis",
+      "path": "analysis.json",
+      "records": 2
+    },
+    {
+      "id": "reasoning",
+      "path": "reasoning.json",
+      "records": 1
+    }
+  ]
+}
