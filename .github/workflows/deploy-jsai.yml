@@ -30,6 +30,11 @@ jobs:
             echo '::error::Missing CLOUDFLARE_API_TOKEN or CF_API_TOKEN in Actions secrets'
             exit 1
           fi
+      - name: Package complete offline source
+        run: |
+          cd jsaicode
+          zip -qr /tmp/testcase-ai-v4.zip . -x 'testcase-ai-v4.zip' 'node_modules/*' '.wrangler/*'
+          mv /tmp/testcase-ai-v4.zip testcase-ai-v4.zip
       - name: Deploy isolated Worker
         uses: cloudflare/wrangler-action@v3
         with:
@@ -45,3 +50,6 @@ jobs:
           grep -qi 'testcase' /tmp/jsai.html
           curl --fail https://jsai.aiautotool.com/src/engine.js -o /tmp/jsai-engine.js
           test -s /tmp/jsai-engine.js
+          curl --fail https://jsai.aiautotool.com/testcase-ai-v4.zip -o /tmp/live-jsai.zip
+          unzip -tq /tmp/live-jsai.zip
+          grep -q 'testcase-ai-v4.zip' /tmp/jsai.html
