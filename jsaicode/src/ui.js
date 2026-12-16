@@ -290,15 +290,22 @@ $('graph').onclick=work('status',()=>{
  download('knowledge-graph.json',JSON.stringify(QA5.graphFrom(analyzed),null,2));
 });
 
-let chatRevision=null,chatBusy=false;
+let chatRevision=null,chatBusy=false,chatRecords=[],chatSessions=[];
+const chatHistoryKey='jsai.chat.sessions.v1';
+try{chatSessions=JSON.parse(localStorage.getItem(chatHistoryKey)||'[]');if(!Array.isArray(chatSessions))chatSessions=[];}catch{chatSessions=[];}
+function archiveChat(){if(!chatRecords.length)return;chatSessions.unshift({revision:chatRevision,records:chatRecords.slice(),time:Date.now()});chatSessions=chatSessions.slice(0,20);try{localStorage.setItem(chatHistoryKey,JSON.stringify(chatSessions));}catch{}chatRecords=[];}
+function dockChat(open){$('chatDock').hidden=!open;document.body.classList.toggle('chat-open',open);$('chatLauncher').setAttribute('aria-expanded',String(open));if(open){chatScope();$('question').focus();}else $('chatLauncher').focus();}
+$('chatLauncher').onclick=()=>dockChat(true);$('chatClose').onclick=()=>dockChat(false);
+$('chatSource').onclick=()=>{$('specChat').classList.remove('expanded');$('chatExpand').setAttribute('aria-expanded','false');$('chatExpand').textContent='⤢';dockChat(false);$('spec').focus();$('spec').scrollIntoView({block:'center'});};
 function chatScope(){
  const spec=$('spec').value.trim(),revision=spec?QA5.specRevision(spec):null;
  $('chatContext').textContent=spec?'Đang dùng spec hiện tại · '+spec.length.toLocaleString('vi-VN')+' ký tự':'Chưa có spec · Kiến thức chung';
  $('chatDot').classList.toggle('active',!!spec);
- if(chatRevision!==revision){chatRevision=revision;clearChat(false);}
+ if(chatRevision!==revision){archiveChat();chatRevision=revision;clearChat(false);}
  return spec;
 }
 function clearChat(reset=true){
+ if(reset)archiveChat();
  $('chatLog').querySelectorAll('.chat-message').forEach(n=>n.remove());
  $('chatWelcome').hidden=false;$('answer').textContent='';
  ai.chat=[];ai.chatFocus=null;ai.lastQuestion=null;ai.lastQuery=null;
@@ -328,6 +335,7 @@ async function sendChat(){
   pending.remove();
   if(chatScope()!==spec)return;
   appendChat('assistant',response.answer,response.sources??[]);
+  chatRecords.push({question:q,answer:response.answer,sources:response.sources??[]});
   $('answer').textContent=response.answer;refreshViews();
  }catch(error){pending.remove();appendChat('assistant','Không thể xử lý câu hỏi: '+error.message,[],true);}
  finally{chatBusy=false;$('chatStatus').textContent='';resizeChat();$('question').focus();}
@@ -341,6 +349,13 @@ $('chatExpand').onclick=()=>{const open=$('specChat').classList.toggle('expanded
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('specChat').classList.contains('expanded'))$('chatExpand').click();});
 $('chatWelcome').querySelectorAll('[data-chat-prompt]').forEach(button=>button.onclick=()=>{$('question').value=button.dataset.chatPrompt;sendChat();});
 chatScope();resizeChat();
+const agentPrompts={general:'Nhập câu hỏi về spec…',analyst:'Hỏi về field, rule hoặc endpoint…',qa:'Hỏi về testcase, giá trị biên…',critic:'Hỏi về coverage hoặc rủi ro…'};
+$('chatAgent').onchange=()=>{$('question').placeholder=agentPrompts[$('chatAgent').value];const prompts={general:['Tóm tắt spec này','Field nào bắt buộc?','Spec này còn rủi ro gì?','Cần kiểm thử gì?'],analyst:['Endpoint là gì?','Field nào bắt buộc?','Quy tắc nghiệp vụ là gì?','Luồng xử lý'],qa:['Cần kiểm thử gì?','Giá trị biên','Cần làm rõ gì?','Mã lỗi nào?'],critic:['Spec này còn rủi ro gì?','Coverage','Còn thiếu testcase nào?','Căn cứ đâu?']};$('chatWelcome').querySelectorAll('[data-chat-prompt]').forEach((b,i)=>{b.dataset.chatPrompt=prompts[$('chatAgent').value][i];b.textContent=b.dataset.chatPrompt;});};
+$('chatActions').onclick=()=>{const open=$('chatActionList').hidden;$('chatActionList').hidden=!open;$('chatActions').setAttribute('aria-expanded',String(open));};
+$('chatActionList').querySelectorAll('[data-action]').forEach(b=>b.onclick=()=>{if(chatBusy)return;$('chatActionList').hidden=true;$('chatActions').setAttribute('aria-expanded','false');const a=b.dataset.action;if(a==='summary'||a==='review'){$('question').value=a==='summary'?'Tóm tắt spec này':'Coverage';sendChat();return;}try{const spec=chatScope();if(!spec)throw Error('Nhập spec trước.');if(a==='generate'){if(rows.some(r=>r.yesNo)&&!confirm('Thay bảng testcase hiện tại?'))return;run();appendChat('assistant','Đã sinh '+result.testcases.length+' testcase trong Workspace.');}else{if(!result?.advanced||result.model.revision!==QA5.specRevision(spec))throw Error('Hãy sinh testcase với AI nâng cao cho spec hiện tại.');appendChat('assistant',JSON.stringify(result.advanced.payloads.slice(0,3),null,2));}}catch(e){appendChat('assistant',e.message,[],true);}});
+$('chatHistory').onclick=()=>{const panel=$('chatHistoryList');panel.hidden=!panel.hidden;if(panel.hidden)return;panel.replaceChildren(el('small','Hội thoại đã lưu trên thiết bị'));for(const session of chatSessions.filter(s=>s.revision===chatRevision)){const b=el('button',session.records[0]?.question?.slice(0,70)||'Hội thoại');b.onclick=()=>{archiveChat();clearChat(false);chatRecords=session.records.slice();for(const r of chatRecords){appendChat('user',r.question);appendChat('assistant',r.answer,r.sources);}panel.hidden=true;};panel.append(b);}};
+window.addEventListener('pagehide',archiveChat);
+
 
 $('exportAdvanced').onclick=()=>{if(result?.advanced)download('advanced-api-report.json',JSON.stringify({analysis:result.advanced,quality:result.qualityAudit},null,2));};
 $('exportPairwise').onclick=()=>{if(result)download('pairwise-matrix.json',JSON.stringify({coverage:result.pairwise,rows:result.testcases.filter(c=>c.pairwise).map(c=>({id:c.id,assignments:c.testData.assignments,expected:c.expected}))},null,2));};
