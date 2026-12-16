@@ -1,0 +1,34 @@
+[
+  [
+    "Soạn testcase",
+    "generate"
+  ],
+  [
+    "Lập ca kiểm thử",
+    "generate"
+  ],
+  [
+    "Gen test cast",
+    "generate"
+  ],
+  [
+    "Tạo request body",
+    "payload"
+  ],
+  [
+    "Không tạo testcase",
+    "answer"
+  ],
+  [
+    "Tại sao sinh testcase",
+    "answer"
+  ],
+  [
+    "What is a test suite",
+    "answer"
+  ],
+  [
+    "Đừng sinh testcase",
+    "answer"
+  ]
+]
