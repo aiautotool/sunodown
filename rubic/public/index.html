@@ -6348,7 +6348,9 @@ function paintPersist(colorsChanged=false){
  const d=paintDraft;if(d.inspection&&!colorsChanged)return;
  d.inspection=false;
  const data={colors:d.colors,face:d.face,...(d.guesses.length?{guesses:d.guesses}:{})};
- try{localStorage.setItem(paintKey(d.n),JSON.stringify(data));d.savedMark=paintStoredMark(data)}catch{}
+ const mark=paintStoredMark(data);
+ try{localStorage.setItem(paintKey(d.n),JSON.stringify(data));d.savedMark=mark;d.savePending=false}
+ catch{d.savePending=!!(colorsChanged||d.savePending)&&d.savedMark!==mark}
 }
 function paintSelect(face,turn=false,focus=''){
  if(paintRefreshOtherTab())return;
@@ -6426,6 +6428,7 @@ function renderPaintPanel(focus='',revealFocus=false){
  paintOrientationPanel(d)+
  (d.pieceIssue?'<section class="paint-warning paint-piece-review" aria-label="Đối chiếu viên Rubik"><p><b class="paint-piece-kicker">Đủ 54 ô, nhưng khối chưa hợp lệ</b></p><p role="status">'+esc(d.pieceIssue.message)+'</p>'+
  (pieceFaces.length?'<p class="paint-review-help">Chọn các mặt bên dưới và so ô viền vàng với khối thật.</p><div class="paint-review-faces">'+pieceFaces.map(f=>'<button type="button" data-paint-piece-face="'+f+'" '+(f===d.face?'aria-current="true" ':'')+'>Mặt '+label(f)+'</button>').join('')+'</div>':'')+'</section>':'')+
+ (d.savePending?'<section class="paint-warning" aria-label="Màu Rubik chưa lưu"><p id="paintSaveWarning" role="status">Chưa lưu được màu mới. Đừng tải lại trang hoặc đổi kích thước khối.</p><button type="button" class="secondary paint-find" data-paint="retry-save" aria-describedby="paintSaveWarning">Thử lưu lại</button></section>':'')+
  '<p id="validation" class="status'+(d.error?' error':excess.length?' paint-blocked':'')+'" role="status">'+esc(readyText)+'</p>'+
  (paintMissingTarget(n,d.colors,d.face)?'<button type="button" class="secondary paint-find" data-paint="find-missing">Tìm ô còn thiếu · '+(6*count-nKnown)+'</button>':'')+
  '<div class="actions paint-done">'+(n===3?'<button class="primary" data-paint="teach" data-action="validate-teach" aria-describedby="validation" '+(!all?'disabled':'')+'>▶ Học theo công thức</button>':'')+'<button class="'+(n===3?'secondary':'primary')+'" data-paint="solve" data-action="validate" aria-describedby="validation" '+(!all?'disabled':'')+'>Giải nhanh</button><button data-paint="reset-all">'+(d.confirm==='all'?'Bấm lại để nhập khối mới':'Nhập khối mới')+'</button></div></section>';
@@ -6456,6 +6459,13 @@ function paintHandle(b,keyboard=false){
  const a=b.dataset.paint,color=b.dataset.paintColor;
  if(!a&&!color)return false;
  if(paintRefreshOtherTab())return true;
+ if(a==='retry-save'){
+  if(!d.savePending)return true;
+  paintPersist();
+  renderPaintPanel(d.savePending?'[data-paint=retry-save]':d.cell!==null?'[data-paint-cell="'+d.cell+'"]':'[data-paint-face="'+d.face+'"]');
+  if(!d.savePending)toast('Đã lưu màu Rubik.');
+  return true;
+ }
  if(a==='scan-face'){paintOpenScan(d);return true}
  if(a==='find-missing'||a==='find-guess'){
   let target;
