@@ -590,3 +590,19 @@ test('workspace redesign preserves exact four-column testcase render and CSV con
  const csv=ai.exportTestcases('csv',result);assert(csv.startsWith('\ufeff"STT","Mô tả cách làm","Mong muốn","Yes/No"'));
  assert.deepEqual(Object.keys(JSON.parse(ai.exportTestcases('json',result))[0]),['stt','description','expected','yesNo']);
 });
+
+test('logic diagrams contain contract and explicit true false business branches',()=>{
+ const ai=new AI();
+ const spec={input:[{name:'mode',type:'string',required:true,enum:['A','B']},{name:'code',type:'string',required:false}],businessRules:['Nếu mode = A thì code bắt buộc.']};
+ const r=ai.dispatchChat('Vẽ sơ đồ logic',{spec});
+ assert.equal(r.action,'diagram');assert(r.diagrams.some(d=>d.kind==='api'));
+ const rule=r.diagrams.find(d=>d.kind==='rule');
+ assert(rule);assert(rule.nodes.some(n=>n.type==='decision'));assert(rule.edges.some(e=>e.label==='Đúng'));assert(rule.edges.some(e=>e.label==='Sai'));
+ assert(rule.nodes.some(n=>n.type==='unknown'));
+});
+test('diagram UI retains four-column testcase render',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+ const ui=fs.readFileSync(path.join(__dirname,'../src/ui.js'),'utf8');
+ assert(html.includes('id="logicCanvas"'));assert(ui.includes('createElementNS'));assert(ui.includes('tr.append(num,desc,expected,cell)'));
+});

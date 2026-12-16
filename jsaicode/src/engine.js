@@ -460,6 +460,7 @@ QA.advancedAudit=function(requirements,candidates,verified,selected){
 QA.routeChatAction=function(question,agent='general'){
  const q=QA.normalize(question).replace(/\btest\s*cas(?:e|t)s?\b/g,'testcase').replace(/\btest\s*case\b/g,'testcase');
  const has=re=>re.test(q);
+ if(has(/\b(?:ve|tao|sinh|hien thi|show|draw)\b/)&&has(/\b(?:so do|luong|flowchart|diagram|flow)\b/))return 'diagram';
  if(has(/\b(?:khong|dung|chua)\s+(?:can\s+)?(?:sinh|tao|generate|viet)\b/))return 'answer';
  if(has(/\b(?:sinh|tao|viet|generate|create|build|gen|lap|thiet ke|cho toi|cho minh|lam)\s+(?:\S+\s+){0,5}(?:testcase|ca kiem thu|kich ban kiem thu|bo test)\b/)&&!has(/\b(?:bao nhieu|tai sao|vi sao|cach|how many|da sinh|la gi)\b/))return 'generate';
  if(has(/\b(?:sinh lai|tao lai|regenerate)\b/))return 'generate';
@@ -470,6 +471,70 @@ QA.routeChatAction=function(question,agent='general'){
  if(agent==='qa'&&has(/^(?:bat dau|thuc hien|lam di|tiep tuc|ok|start)$/))return 'generate';
  if(agent==='critic'&&has(/^(?:bat dau|thuc hien|lam di|review|kiem tra)$/))return 'review';
  return 'answer';
+};
+
+
+/* Evidence-based visual diagrams. Each business rule is independent unless sequence is explicit. */
+QA.logicDiagrams=function(model,advanced){
+ const diagrams=[];
+ const source=s=>s?.line?'Dòng '+s.line:s?.pointer??'';
+ const fmt=(n,depth=0)=>{
+  if(!n||depth>12)return '?';
+  if(Object.hasOwn(n,'field'))return n.field;
+  if(Object.hasOwn(n,'value'))return JSON.stringify(n.value);
+  const args=n.args??[],op={and:'AND',or:'OR',eq:'=',neq:'≠',gt:'>',gte:'≥',lt:'<',lte:'≤'}[n.op]??n.op;
+  return n.op==='not'?'NOT ('+fmt(args[0],depth+1)+')':'('+args.map(a=>fmt(a,depth+1)).join(' '+op+' ')+')';
+ };
+ const make=(id,title,kind,ref)=>({id,title,kind,source:source(ref),nodes:[],edges:[]});
+ const node=(d,id,label,type='process',col=1,row=0,ref)=>{d.nodes.push({id,label:String(label),type,col,row,source:source(ref)});return id;};
+ const edge=(d,from,to,label='',style='solid')=>d.edges.push({from,to,label,style});
+ const ops=model.operations?.length?model.operations:[{id:[model.api?.method,model.api?.endpoint].filter(Boolean).join(' ')||'API trong đặc tả',source:null,statuses:model.api?.successStatus?[model.api.successStatus]:[]}];
+ for(const op of ops){
+  const d=make('op-'+diagrams.length,op.id,'api',op.source);
+  const fields=model.fields.filter(f=>!f.operation||f.operation===op.id),req=fields.filter(f=>f.location.startsWith('request')),res=fields.filter(f=>f.location.startsWith('response'));
+  const errors=model.errorMappings.filter(e=>!e.operation||e.operation===op.id);
+  node(d,'start','Bắt đầu','terminal',1,0);node(d,'request',op.id+'\n'+(req.length?req.slice(0,8).map(f=>f.name+(f.required?' *':'')).join(', '):'Request theo spec'),'process',1,1,op.source);
+  edge(d,'start','request');
+  node(d,'check','Kiểm tra contract / điều kiện nghiệp vụ','decision',1,2);
+  edge(d,'request','check');
+  node(d,'success',(op.statuses??[]).filter(s=>s>=200&&s<300).map(s=>'HTTP '+s).join(', ')||'Phản hồi theo contract','process',0,3);
+  edge(d,'check','success','Đạt điều kiện');
+  node(d,'response',res.length?'Response: '+res.slice(0,8).map(f=>f.name).join(', '):'Đối chiếu kết quả với spec','process',0,4);edge(d,'success','response');
+  node(d,'error',errors.length?errors.slice(0,6).map(e=>'HTTP '+e.status+(e.code?' · '+e.code:'')+(e.condition?'\n'+e.condition:'')).join('\n'):'Chưa khai báo kết quả lỗi','unknown',2,3);
+  edge(d,'check','error','Vi phạm / lỗi','dashed');
+  node(d,'end','Kết thúc kiểm thử','terminal',1,5);edge(d,'response','end');edge(d,'error','end');
+  diagrams.push(d);
+ }
+ for(const r of model.businessRules??[]){
+  if(!r.logic&&!r.decision&&!r.from&&!r.to)continue;
+  const d=make('rule-'+r.id,r.id+' · '+r.text,'rule',r.source);
+  if(r.conflict){node(d,'conflict','Điều kiện mâu thuẫn — cần QA xác nhận','unknown',1,0,r.source);diagrams.push(d);continue;}
+  if(r.logic||r.decision){
+   const l=r.logic,x=r.decision;
+   const condition=l?fmt(l.condition):[x.variable??x.field,x.operator,x.threshold].join(' ');
+   node(d,'start','Dữ liệu đầu vào','terminal',1,0);
+   node(d,'if',condition,'decision',1,1,r.source);edge(d,'start','if');
+   const then=l?.cross?'Đạt quy tắc: '+r.text:l?.then?.text??(x?.output?x.output+' = '+JSON.stringify(x.thenValue):r.expected??'Chưa xác định kết quả');
+   const otherwise=l?.cross?'Vi phạm quy tắc'+(l.error?' · HTTP '+l.error.status:''):l?.else?.text??(x?.elseValue!==undefined?x.output+' = '+JSON.stringify(x.elseValue):'Chưa khai báo nhánh ELSE');
+   let trueFrom='if',row=2;
+   if(l?.unless){node(d,'exception',fmt(l.unless),'decision',0,2,r.source);edge(d,'if','exception','Đúng');node(d,'excluded','Ngoại lệ — xác nhận kết quả','unknown',2,3,r.source);edge(d,'exception','excluded','Đúng');trueFrom='exception';row=4;}
+   node(d,'then',then,'process',0,row,r.source);edge(d,trueFrom,'then',l?.unless?'Sai':'Đúng');
+   node(d,'else',otherwise,otherwise.startsWith('Chưa')?'unknown':'process',2,row,r.source);edge(d,'if','else','Sai');
+   node(d,'end','Đối chiếu kỳ vọng','terminal',1,row+1);edge(d,'then','end');edge(d,'else','end');if(l?.unless)edge(d,'excluded','end');
+  }else{node(d,'from',r.from??'Trạng thái chưa rõ','terminal',0,0,r.source);node(d,'to',r.to??'Trạng thái chưa rõ','terminal',2,0,r.source);edge(d,'from','to','Chuyển trạng thái');}
+  diagrams.push(d);
+ }
+ for(const [i,rel] of (model.relationships??[]).entries()){
+  if(!rel.operands?.length)continue;
+  const d=make('rel-'+i,'Quan hệ · '+rel.output,'relationship',rel.source);
+  const input=rel.operands.join('\n');
+  node(d,'in',input,'process',1,0,rel.source);node(d,'rule',rel.concept+(rel.operator?' · '+rel.operator:''),'process',1,1,rel.source);node(d,'out',rel.output,'process',1,2,rel.source);edge(d,'in','rule');edge(d,'rule','out');diagrams.push(d);
+ }
+ for(const [i,flow] of (advanced?.chains??[]).entries()){
+  const d=make('chain-'+i,'Chuỗi API · '+flow.chain.join(' → '),'dependency',flow.edges[0]?.source);
+  flow.chain.forEach((name,j)=>{node(d,'api'+j,name,'process',1,j,flow.edges[j-1]?.source);if(j)edge(d,'api'+(j-1),'api'+j,flow.edges[j-1]?.name??'Link');});diagrams.push(d);
+ }
+ return diagrams;
 };
 
 class TestcaseAI {
@@ -692,6 +757,10 @@ class TestcaseAI {
   const action=resolvedAction??QA.routeChatAction(question,agent);
   if(action==='answer')return {action,agent:'assistant',...this.ask(question,{spec})};
   if(!spec||!String(spec).trim())return {action,agent:'assistant',answer:'Hãy nhập hoặc import spec trước. Sau đó tôi có thể thực hiện yêu cầu này.',sources:[]};
+  if(action==='diagram'){
+   const model=this.analyzeSpec(spec),plan=QA.advancedPlan(spec,model,this.knowledge).advanced,diagrams=QA.logicDiagrams(model,plan);
+   return {action,agent:'chat-spec-analyst',model,diagrams,answer:'Đã tạo '+diagrams.length+' sơ đồ từ spec. Sơ đồ nghiệp vụ thể hiện các nhánh đã trích xuất; nhánh chưa rõ được đánh dấu riêng.',sources:[]};
+  }
   if(action==='generate'){
    if(!allowReplace)return {action,agent:'chat-qa-designer',answer:'Đã giữ nguyên bảng testcase hiện tại.',sources:[],cancelled:true};
    const r=this.callAgent('chat-qa-designer','generate',{spec,options:{universal:true,autoPairwise:true,advanced:true,...options}}).result;
