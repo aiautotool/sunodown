@@ -1,0 +1,73 @@
+{
+  "id": "generation",
+  "records": [
+    {
+      "id": "QA-GEN-001",
+      "schemaVersion": 1,
+      "domain": "software-testing",
+      "category": "generation",
+      "intent": "generate_testcases",
+      "action": "generate",
+      "agent": "qa-designer",
+      "utterances": [
+        "Sinh testcase",
+        "Tạo testcast",
+        "Viết ca kiểm thử",
+        "Generate test cases"
+      ],
+      "negativeUtterances": [
+        "Không sinh testcase",
+        "Testcase là gì"
+      ],
+      "reviewStatus": "reference",
+      "version": 1,
+      "preconditions": [
+        "active_spec_exists"
+      ]
+    },
+    {
+      "id": "QA-PAY-001",
+      "schemaVersion": 1,
+      "domain": "software-testing",
+      "category": "generation",
+      "intent": "generate_payload",
+      "action": "payload",
+      "agent": "payload-planner",
+      "utterances": [
+        "Tạo request payload",
+        "Sinh payload",
+        "Generate request body"
+      ],
+      "negativeUtterances": [
+        "Payload là gì"
+      ],
+      "reviewStatus": "reference",
+      "version": 1,
+      "preconditions": [
+        "active_spec_exists"
+      ]
+    },
+    {
+      "id": "QA-DIA-001",
+      "schemaVersion": 1,
+      "domain": "software-testing",
+      "category": "generation",
+      "intent": "draw_diagram",
+      "action": "diagram",
+      "agent": "spec-analyst",
+      "utterances": [
+        "Vẽ sơ đồ logic",
+        "Vẽ luồng API",
+        "Draw flowchart"
+      ],
+      "negativeUtterances": [
+        "Sơ đồ là gì"
+      ],
+      "reviewStatus": "reference",
+      "version": 1,
+      "preconditions": [
+        "active_spec_exists"
+      ]
+    }
+  ]
+}

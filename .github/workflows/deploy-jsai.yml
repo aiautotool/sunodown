@@ -1,17 +1,16 @@
 name: Deploy JSAI
 on:
   push:
-    branches: [jsai]
+    branches: [jsai, 'jsai-v3.*']
     paths: ['jsaicode/**', '.github/workflows/deploy-jsai.yml']
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: jsai-deploy
+  group: jsai-deploy-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/jsai'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -23,6 +22,7 @@ jobs:
         working-directory: jsaicode
         run: node --test tests/v5.test.cjs
       - name: Check Cloudflare credentials
+        if: github.ref == 'refs/heads/jsai'
         env:
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
         run: |
@@ -33,9 +33,21 @@ jobs:
       - name: Package complete offline source
         run: |
           cd jsaicode
-          zip -qr /tmp/testcase-ai-v4.zip . -x 'testcase-ai-v4.zip' 'node_modules/*' '.wrangler/*'
-          mv /tmp/testcase-ai-v4.zip testcase-ai-v4.zip
+          ver=$(cat VERSION)
+          [[ "$ver" =~ ^3\.[0-9]+$ ]]
+          zip -qr /tmp/jsai-v$ver.zip . -x '*.zip' 'node_modules/*' '.wrangler/*'
+          unzip -tq /tmp/jsai-v$ver.zip
+          cp /tmp/jsai-v$ver.zip jsai-v$ver.zip
+          cp /tmp/jsai-v$ver.zip testcase-ai-v4.zip
+          sha256sum jsai-v$ver.zip > jsai-v$ver.zip.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jsai-source-${{ github.sha }}
+          path: |
+            jsaicode/jsai-v*.zip
+            jsaicode/jsai-v*.zip.sha256
       - name: Deploy isolated Worker
+        if: github.ref == 'refs/heads/jsai'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
@@ -44,6 +56,7 @@ jobs:
           workingDirectory: jsaicode
           command: deploy --config wrangler.jsonc
       - name: Verify HTTPS
+        if: github.ref == 'refs/heads/jsai'
         run: |
           curl --fail --retry 6 --retry-all-errors --retry-delay 5 https://jsai.aiautotool.com/ -o /tmp/jsai.html
           test -s /tmp/jsai.html

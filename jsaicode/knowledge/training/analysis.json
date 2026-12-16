@@ -1,0 +1,49 @@
+{
+  "id": "analysis",
+  "records": [
+    {
+      "id": "QA-REV-001",
+      "schemaVersion": 1,
+      "domain": "software-testing",
+      "category": "analysis",
+      "intent": "review_testcases",
+      "action": "review",
+      "agent": "quality-reviewer",
+      "utterances": [
+        "Đánh giá coverage",
+        "Kiểm tra testcase trùng",
+        "Review test cases"
+      ],
+      "negativeUtterances": [
+        "Không đánh giá"
+      ],
+      "reviewStatus": "reference",
+      "version": 1,
+      "preconditions": [
+        "active_spec_exists"
+      ]
+    },
+    {
+      "id": "QA-ANA-001",
+      "schemaVersion": 1,
+      "domain": "software-testing",
+      "category": "analysis",
+      "intent": "analyze_spec",
+      "action": "analyze",
+      "agent": "spec-analyst",
+      "utterances": [
+        "Phân tích đặc tả",
+        "Đọc spec",
+        "Analyze specification"
+      ],
+      "negativeUtterances": [
+        "Không phân tích"
+      ],
+      "reviewStatus": "reference",
+      "version": 1,
+      "preconditions": [
+        "active_spec_exists"
+      ]
+    }
+  ]
+}
