@@ -618,3 +618,12 @@ test('Notebook UI preserves workspace and four-column testcase contract',()=>{
  const fs=require('node:fs'),path=require('node:path'),html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),ui=fs.readFileSync(path.join(__dirname,'../src/ui.js'),'utf8');
  assert(html.includes('id="notebook"'));assert(html.includes('id="nbMessages"'));assert(ui.includes('nbSingleSource'));assert(ui.includes('tr.append(num,desc,expected,cell)'));
 });
+
+test('Notebook rich source keeps safe HTML and normalized text through Workspace transfer',()=>{
+ const fs=require('node:fs'),path=require('node:path'),html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),ui=fs.readFileSync(path.join(__dirname,'../src/ui.js'),'utf8');
+ assert(html.includes('id="nbSourceRich"'));assert(html.includes('id="nbPreviewRich"'));
+ assert(ui.includes('richSpecText(nbRich)'));assert(ui.includes('cleanSpecHTML(s.richHTML)'));
+ assert(ui.includes('setSpecValue(source.text,source.richHTML)'));
+ assert(ui.includes('text,richHTML,enabled:true'));
+ assert(ui.includes('tr.append(num,desc,expected,cell)'));
+});
