@@ -5793,6 +5793,7 @@ function vtToggleFixedView(){
 function vtRotateStory(){
  if(!vt?.snapshot.chapters||vt.snapshot.errorLesson||vt.snapshot.yellowOrientation||vt.snapshot.whiteCornerError||vt.snapshot.whiteTwist||vt.snapshot.pllH||vt.snapshot.pllU||vt.snapshot.pllT||vt.snapshot.daisy||vt.snapshot.rhythm||vtExport||vtLoading)return;
  const frame=videoAt(vt.timeline,vtTime),step=frame.step,finished=vt.lessonEnded||vtTime>=vt.timeline.total,formulaStop=vt.formulaHold?.value,chapterStop=vt.chapterHold;
+ const keepRest=videoRealTurnRest(frame,vt.snapshot.realCube&&!vt.practice&&!vt.chapterReplay&&!vt.formulaClip);
  vtStopPlaybackCapture();vtPause();vtAudioStop();
  if(vtDownload){URL.revokeObjectURL(vtDownload.url);vtDownload=null}
  vt.snapshot={...vt.snapshot,story:(vt.snapshot.story+1)%VIDEO_STORIES.length};
@@ -5801,7 +5802,11 @@ function vtRotateStory(){
  // turns so the learner keeps the same cube instead of a timestamp from the old story.
  const next=vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===step);
  const stop=(formulaStop&&videoFormulaJumps(vt.snapshot,vt.timeline).find(s=>s.value===formulaStop))||videoChapterHoldScene(vt.timeline,chapterStop);
- vtTime=finished?vt.timeline.total:stop?stop.start:step===vt.snapshot.moves.length?(vt.timeline.scenes.find(s=>s.kind==='outro')?.start??vt.timeline.total):step||frame.scene.kind==='move'?(next?.start??0):0;
+ // A real-cube learner can still be following the last turn when the story changes.
+ // Keep its rest even if the new story uses a different line or clip key for the same turn.
+ const done=keepRest&&vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===frame.scene.index&&s.m===frame.scene.m&&s.before===frame.scene.before&&s.after===frame.scene.after);
+ const rest=done?Math.min(done.end-.001,done.start+done.turnStart+done.turnDuration+(frame.local-frame.scene.turnStart-frame.scene.turnDuration)):null;
+ vtTime=finished?vt.timeline.total:stop?stop.start:rest??(step===vt.snapshot.moves.length?(vt.timeline.scenes.find(s=>s.kind==='outro')?.start??vt.timeline.total):step||frame.scene.kind==='move'?(next?.start??0):0);
  vt.practice=null;vt.lessonEnded=finished;vt.savedStudyStep=null;vt.reviewReturn=null;vt.chapterHold=null;vt.formulaHold=null;vt.formulaClip=null;vt.chapterReplay=null;vt.chapterReplayed=null;vt.themeReplay=false;vtEpoch++;vtLoading=true;vtAudioReady=false;vtMessage='Đang chuẩn bị cách kể mới…';
  vtRender();vtLoadAudio(vtEpoch,{story:true,timeline:vt.timeline,time:vtTime,formulaStop,chapterStop});
 }
