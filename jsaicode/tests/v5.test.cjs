@@ -627,3 +627,21 @@ test('Notebook rich source keeps safe HTML and normalized text through Workspace
  assert(ui.includes('text,richHTML,enabled:true'));
  assert(ui.includes('tr.append(num,desc,expected,cell)'));
 });
+
+test('Notebook research remembers topic across turns and isolates selected source revisions',()=>{
+ const ai=new AI(),n={sources:[{id:'a',title:'A',text:JSON.stringify({input:[{name:'amount',type:'integer',required:true,minimum:10}]})}]};
+ const first=QA.notebookResearch(n,'Field amount có kiểu gì?',ai);
+ assert(first.answer.includes('amount'));assert(first.citations.length);
+ const second=QA.notebookResearch(n,'Có bắt buộc không?',ai);
+ assert(second.followUp);assert(second.answer.includes('Required'));
+ const restored=JSON.parse(JSON.stringify(n));
+ assert(QA.notebookResearch(restored,'Nói rõ hơn',ai).followUp);
+ restored.sources[0].text=JSON.stringify({input:[{name:'other',type:'string',required:false}]});
+ assert(!QA.notebookResearch(restored,'Nói rõ hơn',ai).followUp);
+ assert(!QA.notebookResearch({sources:restored.sources},'Nói rõ hơn',ai).followUp);
+});
+test('Notebook research identifies declared differences without mixing distinct endpoints',()=>{
+ const ai=new AI(),n={sources:[{id:'a',title:'Old',text:JSON.stringify({input:[{name:'amount',type:'integer',required:true}]})},{id:'b',title:'New',text:JSON.stringify({input:[{name:'amount',type:'string',required:false}]})}]};
+ const r=QA.notebookResearch(n,'So sánh amount',ai);assert(r.answer.includes('Khác biệt khai báo'));assert(r.answer.includes('type'));assert(r.citations.length>=2);
+ n.sources[1].enabled=false;const s=QA.notebookResearch(n,'So sánh amount',ai);assert(!s.answer.includes('Khác biệt khai báo'));
+});

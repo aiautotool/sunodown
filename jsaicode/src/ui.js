@@ -755,19 +755,21 @@ const nbKey='jsai.notebooks.v1';
 const nbId=()=>root.crypto?.randomUUID?.()??'nb-'+Date.now()+'-'+Math.random().toString(36).slice(2);
 let notebooks=[],nbActive=null,nbPreviewId=null;
 try{const saved=JSON.parse(localStorage.getItem(nbKey)||'null');if(Array.isArray(saved?.notebooks)){notebooks=saved.notebooks.filter(n=>Array.isArray(n.sources)&&Array.isArray(n.notes)&&Array.isArray(n.messages));nbActive=saved.active;}}catch{}
-const newNotebook=title=>({id:nbId(),title,sources:[],notes:[],messages:[]});
+const newNotebook=title=>({id:nbId(),title,sources:[],notes:[],messages:[],memory:{version:1,contexts:{},turnCount:0}});
 if(!notebooks.length){const n=newNotebook('Notebook kiểm thử');notebooks.push(n);nbActive=n.id;}
 const activeNotebook=()=>notebooks.find(n=>n.id===nbActive)??notebooks[0];
 function nbSave(){try{localStorage.setItem(nbKey,JSON.stringify({active:nbActive,notebooks}));$('nbStatus').textContent='Đã lưu local';}catch{$('nbStatus').textContent='Bộ nhớ trình duyệt đầy hoặc bị chặn. Hãy Export notebook.';}}
 function nbShowSource(id,range){
- const s=activeNotebook().sources.find(x=>x.id===id);if(!s)return;
- nbPreviewId=id;$('nbPreview').hidden=false;$('nbPreview').open=true;$('nbPreviewTitle').textContent=s.title+(range?' · dòng '+range.start+'–'+range.end:'');
+ const s=activeNotebook().sources.find(x=>x.id===id);if(!s){$('nbStatus').textContent='Nguồn đã bị xóa.';return;}
+ if(range?.revision&&range.revision!==QA5.specRevision(s.text)){$('nbStatus').textContent='Nguồn đã đổi phiên bản; hãy hỏi lại để cập nhật trích dẫn.';return;}
+ nbPreviewId=id;$('nbPreview').hidden=false;$('nbPreview').open=true;$('nbPreviewTitle').textContent=s.title+(range?(range.pointer?' · '+range.pointer:' · dòng '+range.start+'–'+range.end):'');
  const rich=$('nbPreviewRich'),raw=$('nbPreviewText');rich.replaceChildren();rich.hidden=!!range||!s.richHTML;raw.hidden=!rich.hidden;if(!rich.hidden)rich.append(cleanSpecHTML(s.richHTML));
- $('nbPreviewText').textContent=range?s.text.split(/\r?\n/).slice(range.start-1,range.end).map((line,i)=>(range.start+i)+'  '+line).join('\n'):s.text;
+ $('nbPreviewText').textContent=range?.pointer?s.text:range?s.text.split(/\r?\n/).slice(range.start-1,range.end).map((line,i)=>(range.start+i)+'  '+line).join('\n'):s.text;
 }
 function nbNote(text){activeNotebook().notes.unshift({id:nbId(),text:String(text).slice(0,40000)});nbSave();nbRender();}
 function nbRender(){
  const n=activeNotebook();nbActive=n.id;
+ const ctx=n.memory?.contexts?.[QA5.notebookScope(n.sources)];$('nbMemoryStatus').textContent=(ctx?.turns.length??0)+' lượt trong ngữ cảnh hiện tại · '+(n.memory?.turnCount??0)+' lượt đã xử lý';$('nbMemoryFocus').textContent=ctx?.focus?'Chủ đề: '+ctx.focus:'Chưa có chủ đề ghi nhớ';
  $('nbSelect').replaceChildren(...notebooks.map(x=>new Option(x.title,x.id)));$('nbSelect').value=n.id;
  $('nbSourceCount').textContent=n.sources.filter(s=>s.enabled!==false).length+'/'+n.sources.length;
  $('nbSources').replaceChildren(...n.sources.map(s=>{
@@ -781,8 +783,8 @@ function nbRender(){
  for(const m of n.messages){
   const user=el('div',m.question,'nb-msg user'),answer=el('div',null,'nb-msg assistant');
   answer.append(el('div','✦ Notebook AI','nb-msg-label'),el('div',m.answer));
-  if(m.citations?.length){const refs=el('div',null,'nb-citations');m.citations.forEach((c,i)=>{const b=el('button','['+(i+1)+'] '+c.title+' · '+c.start);b.onclick=()=>nbShowSource(c.sourceId,c);refs.append(b);});answer.append(refs);}
-  const save=el('button','Lưu ghi chú');save.onclick=()=>nbNote(m.answer);answer.append(save);log.append(user,answer);
+  if(m.citations?.length){const refs=el('div',null,'nb-citations');m.citations.forEach((c,i)=>{const b=el('button','['+(i+1)+'] '+c.title+' · '+(c.pointer??c.start));b.onclick=()=>nbShowSource(c.sourceId,c);refs.append(b);});answer.append(refs);}
+  const save=el('button','Lưu ghi chú');save.onclick=()=>nbNote(m.answer+'\n\nNguồn: '+(m.citations??[]).map(c=>c.title+' '+(c.pointer??('dòng '+c.start))).join('; '));answer.append(save);log.append(user,answer);
  }log.scrollTop=log.scrollHeight;
  $('nbNotes').replaceChildren(...n.notes.map(note=>{
   const row=el('div',null,'nb-note'),area=el('textarea');area.value=note.text;area.setAttribute('aria-label','Ghi chú');area.onchange=()=>{note.text=area.value;nbSave();};
@@ -798,7 +800,7 @@ function nbAddSource(title,text,richHTML=null){
 }
 function nbAsk(question){
  const n=activeNotebook(),q=question.trim();if(!q)return;
- const reply=QA5.notebookAnswer(n.sources,q);n.messages.push({question:q,...reply});n.messages=n.messages.slice(-40);$('nbQuestion').value='';nbSave();nbRender();
+ const reply=QA5.notebookResearch(n,q,ai);n.messages.push({question:q,...reply});n.messages=n.messages.slice(-40);$('nbQuestion').value='';nbSave();nbRender();
 }
 function nbSingleSource(){const list=activeNotebook().sources.filter(s=>s.enabled!==false);if(list.length!==1)throw Error('Chọn đúng một nguồn để sinh testcase hoặc sơ đồ; không trộn các API khác nhau.');return list[0];}
 function nbWorkspace(source,action){
@@ -828,6 +830,8 @@ document.querySelectorAll('[data-nb-output]').forEach(b=>b.onclick=work('nbStatu
  }
  nbWorkspace(nbSingleSource(),action);
 }));
+$('nbMemoryClear').onclick=()=>{if(!confirm('Xóa bộ nhớ và hội thoại của notebook này? Nguồn và ghi chú vẫn giữ nguyên.'))return;const n=activeNotebook();n.memory={version:1,contexts:{},turnCount:0};n.messages=[];nbSave();nbRender();};
+$('nbMemoryExport').onclick=()=>download('notebook-memory.json',JSON.stringify(activeNotebook().memory??{},null,2));
 $('nbNoteAdd').onclick=()=>nbNote('');
 $('nbExport').onclick=()=>download('jsai-notebook.json',JSON.stringify(activeNotebook(),null,2));
 nbRender();

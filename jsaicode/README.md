@@ -142,3 +142,7 @@ Browser default, programmatic `{advanced:true}`. Generates bounded JSON payload 
 ### Notebook AI
 
 Local notebooks with selected sources, extractive lexical retrieval, source/line citations, notes, JSON export and Studio actions for summaries, requirements, testcase generation and diagrams. Text/Markdown/JSON/TSV/CSV import and pasted text. No remote LLM, PDF parsing or audio overview. Testcase/diagram generation uses exactly one selected source to avoid mixing contracts.
+
+### Notebook research memory
+
+Notebook-scoped persistent topic memory, selected-source revision isolation, structured API summaries, field/rule analysis, source comparison, risk checks and testcase planning. Source references are line numbers or JSON pointers. Stores up to 12 source-selection contexts, 50 turns per context. No remote LLM; the research engine is deterministic and source-grounded.

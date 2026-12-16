@@ -575,6 +575,97 @@ QA.notebookAnswer=function(sources,question){
  return {answer:'Các đoạn liên quan trong nguồn đã chọn:\n\n'+citations.map((c,i)=>'['+(i+1)+'] '+c.title+' · dòng '+c.start+'–'+c.end+'\n'+c.text).join('\n\n')+'\n\nĐây là trích dẫn nguồn, chưa khẳng định kết luận ngoài các đoạn trên.',citations};
 };
 
+
+/* Notebook research memory: scope by selected source content, never by title alone. */
+QA.notebookScope=sources=>JSON.stringify(sources.filter(s=>s.enabled!==false).map(s=>[s.id,QA.specRevision(s.text)]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))));
+QA.notebookResearch=function(notebook,question,ai){
+ const sources=notebook.sources.filter(s=>s.enabled!==false),scope=QA.notebookScope(sources),q=QA.normalize(question);
+ const memory=notebook.memory??={version:1,contexts:{},turnCount:0};
+ const ctx=memory.contexts[scope]??{turns:[],focus:null,artifacts:[]};
+ const follow=/^(?:tai sao|vi sao|con |vay |the |noi ro|giai thich|cho vi du|tiep tuc|so sanh chung|chi tiet|nhu the nao|co bat buoc khong|co duoc null khong)/.test(q);
+ const prior=ctx.turns.at(-1);
+ const query=follow&&prior?question+' '+(ctx.focus??prior.question):question;
+ const citations=[],parts=[];
+ const cite=(s,ref)=>{
+  if(!ref)return '';
+  const lines=s.text.split(/\r?\n/);
+  const start=Number.isInteger(ref.line)&&ref.line>=1&&ref.line<=lines.length?ref.line:null;
+  const pointer=typeof ref.pointer==='string'?ref.pointer:null;
+  if(!start&&!pointer)return '';
+  const key=JSON.stringify([s.id,start,pointer]);
+  let i=citations.findIndex(c=>c.key===key);
+  if(i<0){i=citations.length;citations.push({key,sourceId:s.id,title:s.title,revision:QA.specRevision(s.text),start,end:start,pointer,text:start?lines[start-1]:pointer});}
+  return ' ['+(i+1)+']';
+ };
+ const models=[];
+ for(const s of sources){try{models.push({s,m:ai.analyzeSpec(s.text)});}catch(error){models.push({s,error:error.message});}}
+ const norm=QA.normalize;
+ const mentioned=[];
+ for(const {m} of models.filter(x=>x.m))for(const f of m.fields){
+  const name=norm(f.name);if(name&&norm(query).split(/[^\p{L}\p{N}_.]+/u).includes(name))mentioned.push(name);
+ }
+ const names=new Set(mentioned);
+ const intent=/so sanh|doi chieu|mau thuan|khac nhau|conflict|compare/.test(q)?'compare':/rui ro|thieu|lam ro|risk|gap/.test(q)?'risk':/testcase|ca kiem thu|test case|kiem thu gi/.test(q)?'testcases':/tom tat|tong quan|overview|summarize/.test(q)?'summary':/field|truong|request|response|bat buoc|nullable|tham so|gia tri bien/.test(q)?'fields':/nghiep vu|business rule|dieu kien|quy tac|logic/.test(q)?'rules':names.size?'fields':null;
+ const fieldFact=f=>[f.type??'chưa rõ kiểu',f.required===true?'Required':f.required===false?'Optional':'Required chưa rõ',f.nullable===true?'nullable':f.nullable===false?'không nullable':null,f.minimum!=null?'min '+f.minimum:null,f.maximum!=null?'max '+f.maximum:null,f.enum?.length?'enum '+JSON.stringify(f.enum):null,f.description||null].filter(Boolean).join(' · ');
+ const entry=(s,m,f)=>f.location+' · '+f.name+': '+fieldFact(f)+cite(s,f.source);
+ if(intent==='compare'){
+  const groups=new Map();
+  for(const {s,m} of models.filter(x=>x.m))for(const f of m.fields){
+   if(names.size&&!names.has(norm(f.name)))continue;
+   const key=[f.operation||m.api?.endpoint||'endpoint chưa rõ',f.location,norm(f.name)].join('|');
+   if(!groups.has(key))groups.set(key,[]);groups.get(key).push({s,f,m});
+  }
+  for(const list of groups.values()){
+   if(new Set(list.map(x=>x.s.id)).size<2)continue;
+   const differing=['type','required','nullable','minimum','maximum','enum'].filter(k=>new Set(list.filter(x=>x.f[k]!=null).map(x=>JSON.stringify(x.f[k]))).size>1);
+   parts.push(list[0].f.name+' — '+(differing.length?'Khác biệt khai báo: '+differing.join(', '):'Chưa phát hiện khác biệt ở thuộc tính đã khai báo')+'\n'+list.map(({s,m,f})=>'• '+s.title+': '+entry(s,m,f)).join('\n'));
+   if(parts.length>=20)break;
+  }
+  if(!parts.length)parts.push('Chưa tìm thấy field có cùng endpoint, vị trí và tên ở ít nhất hai nguồn. Không tự coi các API khác nhau là cùng một contract.');
+ }else if(intent==='summary'||intent==='fields'||intent==='rules'||intent==='risk'||intent==='testcases'){
+  for(const {s,m,error} of models){
+   if(!m){parts.push(s.title+': không phân tích được cấu trúc ('+error+').');continue;}
+   const lines=[];
+   let fields=m.fields.filter(f=>!names.size||names.has(norm(f.name)));
+   if(/\brequest\b|dau vao/.test(q)&&!/\bresponse\b/.test(q))fields=fields.filter(f=>f.location.startsWith('request'));
+   if(/\bresponse\b|dau ra/.test(q)&&!/\brequest\b/.test(q))fields=fields.filter(f=>f.location.startsWith('response'));
+   if(/field nao bat buoc|truong nao bat buoc|cac truong bat buoc/.test(q))fields=fields.filter(f=>f.required===true);
+   if(intent==='summary'){
+    lines.push('Endpoint: '+(m.operations.map(o=>o.id).join(', ')||[m.api.method,m.api.endpoint].filter(Boolean).join(' ')||'chưa xác định'));
+    lines.push(m.fields.length+' field; '+m.businessRules.length+' quy tắc; '+m.errorMappings.length+' ánh xạ lỗi.');
+    for(const r of m.businessRules.slice(0,5))lines.push('• '+r.text+cite(s,r.source));
+    for(const f of fields.slice(0,6))lines.push('• '+entry(s,m,f));
+   }else if(intent==='fields'){
+    for(const f of fields.slice(0,35))lines.push('• '+entry(s,m,f));
+    if(fields.length>35)lines.push('Còn '+(fields.length-35)+' field; thu hẹp câu hỏi để xem tiếp.');
+   }else if(intent==='rules'){
+    for(const r of m.businessRules.filter(r=>!names.size||[...names].some(n=>norm(r.text).includes(n))).slice(0,25))lines.push('• '+r.text+cite(s,r.source));
+   }else if(intent==='risk'){
+    for(const r of m.unresolvedRequirements.slice(0,20))lines.push('• '+r.message+cite(s,r.source));
+    for(const f of fields.filter(f=>f.required==null).slice(0,15))lines.push('• Cần làm rõ Required: '+f.name+cite(s,f.source));
+    if(!m.errorMappings.length)lines.push('• Chưa trích xuất được error mapping; cần xác nhận với BA.');
+   }else{
+    for(const f of fields.filter(f=>f.location.startsWith('request')).slice(0,15)){
+     lines.push('• '+f.name+': kiểm tra kiểu dữ liệu'+(f.required===true?', thiếu field':f.required===false?', có/không gửi':'')+(f.minimum!=null||f.maximum!=null?', giá trị biên':'')+(f.enum?.length?', tập enum':'')+cite(s,f.source));
+    }
+    for(const r of m.businessRules.slice(0,12))lines.push('• Kiểm tra quy tắc: '+r.text+cite(s,r.source));
+    if(lines.length)lines.push('Đây là kế hoạch kiểm thử; dùng Studio để sinh bảng testcase đầy đủ.');
+   }
+   if(lines.length)parts.push(s.title+'\n'+lines.join('\n'));
+  }
+ }
+ let reply;
+ if(parts.length&&(!['summary','fields','rules'].includes(intent)||citations.length))reply={answer:parts.join('\n\n'),citations,intent};
+ else{reply=QA.notebookAnswer(sources,query);reply.intent='retrieval';reply.citations=reply.citations.map(c=>({...c,revision:QA.specRevision(sources.find(s=>s.id===c.sourceId)?.text)}));}
+ if(follow&&prior)reply.answer='Tiếp nối chủ đề: '+(ctx.focus??prior.question).slice(0,160)+'\n\n'+reply.answer;
+ const focus=names.size?[...names].join(' '):follow&&prior?ctx.focus??prior.question:question;
+ ctx.focus=focus.slice(0,500);ctx.turns.push({question:question.slice(0,2000),intent:reply.intent,focus:ctx.focus,sourceIds:[...new Set(reply.citations.map(c=>c.sourceId))],time:Date.now()});ctx.turns=ctx.turns.slice(-50);
+ ctx.updatedAt=Date.now();memory.contexts[scope]=ctx;memory.turnCount++;
+ const keys=Object.keys(memory.contexts).sort((a,b)=>memory.contexts[b].updatedAt-memory.contexts[a].updatedAt);
+ for(const key of keys.slice(12))delete memory.contexts[key];
+ reply.scope=scope;reply.followUp=!!(follow&&prior);return reply;
+};
+
 class TestcaseAI {
  constructor(data=root.QA5_DEFAULT??[]){
   this.knowledge=new QA.KnowledgeStore(Array.isArray(data)?data:data.entries??data.examples??[]);
