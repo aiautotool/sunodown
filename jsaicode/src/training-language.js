@@ -20,6 +20,8 @@ QA.trainingRoute=function(dataset,question){
   if(r.utterances.some(x=>canonical(x)===key))hits.set(r.action,r.id);
  }
  if(hits.size===1){const [action,recordId]=[...hits][0];return {action,recordId,confidence:.95,reason:'canonical'};}
+ const candidate=QA.hybridIntent?.(dataset,question);
+ if(candidate&&candidate.score>=.42&&candidate.margin>=.06)return {action:'answer',confidence:candidate.score,reason:'hybrid-suggestion',suggestedAction:candidate.action};
  return null;
 };
 })(globalThis);
