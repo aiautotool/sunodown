@@ -5395,7 +5395,8 @@ function vtPracticeUI(){
  toggle.setAttribute('aria-pressed',String(!!practice));
  const panel=$('#vtPractice'),compareSide=practice?.compareSide||'after',repeat=practice?.repeat;
  const loop=$('#vtPracticeLoop'),round=repeat?.round||0;
- const key=phase+':'+(scene?.index??'')+':'+!!vtExport+':'+!!vt.practiceOptions+':'+compareSide+':'+round+':'+(repeat?.stage||'')+':'+!!vt.formulaHidden+':'+!!vt.formulaQuiz;
+ const skipIntro=!!(vt.snapshot.realCube&&phase==='approach'&&scene?.index===0&&scene.start-vtTime>4);
+ const key=phase+':'+(scene?.index??'')+':'+!!vtExport+':'+!!vt.practiceOptions+':'+compareSide+':'+round+':'+(repeat?.stage||'')+':'+skipIntro+':'+!!vt.formulaHidden+':'+!!vt.formulaQuiz;
  if(panel.dataset.state===key)return;
  panel.dataset.state=key;panel.dataset.phase=phase;panel.hidden=!practice;
  panel.dataset.loopRound=round?String(round):'';panel.dataset.loopStage=repeat?.stage||'';
@@ -5408,14 +5409,14 @@ function vtPracticeUI(){
  $('.video-player').dataset.practiceCompare=String(phase==='compare'||repeat?.stage==='settled');
  more.hidden=!practice;more.setAttribute('aria-expanded',String(!!vt.practiceOptions));more.textContent=vt.practiceOptions?'Ẩn tùy chọn video':'Tùy chọn video';
  const label=$('#vtPracticeLabel'),instruction=$('#vtPracticeHint'),action=$('#vtPracticeAction'),again=$('#vtPracticeAgain');
- action.hidden=!!vtExport||!['wait','compare'].includes(phase);again.hidden=!!vtExport||phase!=='compare';
+ action.hidden=!!vtExport||!(['wait','compare'].includes(phase)||skipIntro);again.hidden=!!vtExport||phase!=='compare';
  vtPracticeFaceGuideUI(scene,phase==='wait'&&!vtExport&&!vt.formulaHidden&&!vt.formulaQuiz);
  const compare=$('#vtPracticeCompare');compare.hidden=!!vtExport||phase!=='compare';
  if(!compare.hidden)compare.querySelectorAll('[data-compare-side]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.compareSide===compareSide)));
  if(!practice)return;
  label.textContent=scene?'Nước '+(scene.index+1)+'/'+vt.snapshot.moves.length+' · '+notation(scene.m):'Kết bài';
  instruction.textContent=repeat?'Lần '+round+'/3 · '+(repeat.stage==='ready'?'Nhìn tầng chuẩn bị xoay.':repeat.stage==='settled'?'Quan sát vị trí mới.':'Theo dõi nước xoay chậm.') :phase==='wait'?desc(scene.m).trim()+' Hãy xoay khối thật, rồi xem mẫu.':phase==='compare'?'Cùng góc nhìn. Viền vàng chỉ ô đổi màu.':phase==='reveal'?'Quan sát tầng đổi chỗ trên cùng một khối Rubik.':phase==='done'?'Không còn nước xoay nào.':'Giữ khối thật theo góc nhìn của video. Video sẽ dừng trước nước xoay.';
- if(!action.hidden)action.textContent=phase==='wait'?'Xem nước này':scene.index+1<vt.snapshot.moves.length?'Nước tiếp theo':'Xem kết bài';
+ if(!action.hidden)action.textContent=skipIntro?'Đến nước này':phase==='wait'?'Xem nước này':scene.index+1<vt.snapshot.moves.length?'Nước tiếp theo':'Xem kết bài';
 }
 function vtPracticeApproach(){
  const scene=videoPracticeTarget(vt.timeline,vtTime);
@@ -5430,7 +5431,11 @@ function vtPracticeToggle(){
  if(!vtPlaying)vtPlay();else vtUI();
 }
 function vtPracticeAction(replay=false){
- const p=vt.practice;if(!p?.scene||vtPlaying)return;
+ const p=vt.practice;if(!p?.scene)return;
+ if(p.phase==='approach'&&vt.snapshot.realCube&&p.scene.index===0&&p.scene.start-vtTime>4){
+  vtSeek(p.scene.start);if(!vtPlaying)vtPlay();return;
+ }
+ if(vtPlaying)return;
  if(p.phase==='wait'||p.phase==='compare'&&replay){
   vtTime=videoPracticeWindow(p.scene).before;p.phase='reveal';p.compareSide='after';vtPlay();
  }else if(p.phase==='compare'){
