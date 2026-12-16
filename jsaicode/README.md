@@ -130,3 +130,7 @@ Chat supports evidence-scoped compare, boundaries, constraints, examples, nullab
 ### Universal API testing mode
 
 Enabled by default in the browser; programmatic API: generate(spec, {universal:true}). Adds optional-field checks, type and array constraints, operation-level status checks and review-only risk scenarios. These are not executed HTTP requests. Unknown expected results stay TBD. Legacy benchmark mode is preserved.
+
+### Automatic pairwise
+
+Browser default: automatic pairwise covering arrays per operation. API option `{autoPairwise:true}`. Up to 12 eligible scalar fields, 8 levels each, 120 rows per operation; explicit exclusions and parsed conditional-required guards are supported. Actual selected coverage is measured after testcase limits; missing pairs are reported. Matrix JSON contains assignments, including omitted optional fields. Expected outcomes remain QA-review proposals, not guessed HTTP statuses.

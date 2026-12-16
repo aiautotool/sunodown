@@ -235,12 +235,14 @@ function showResult(){
   ...result.coverage.gaps.slice(0,30).map(g=>el('p',g.requirementId+' · '+g.message,'question')));
  if(!result.questions.length)$('questions').append(el('p','Chưa phát hiện điểm cần làm rõ trong các kiểm tra hiện có.','muted'));
  $('matrix').replaceChildren(...result.coverage.matrix.map(r=>el('p',r.requirementId+' · '+r.testcaseIds.length+' testcase · '+r.text+(r.source?' · '+shownSource(r.source):''))));
+ result.pairwise=QA5.pairwiseReport(result.pairwisePlans,result.testcases);
+ $('pairwiseMatrix').replaceChildren(...result.pairwise.map(p=>el('p',p.operation+' · '+p.fields.length+' field · '+p.selectedRows+' tổ hợp · '+p.coveredPairs+'/'+p.totalPairs+' cặp ('+Math.round(p.coverage*100)+'%) · '+p.unresolvedPairs+' cặp chưa xác định · '+p.truncatedFields+' field vượt giới hạn')));
  $('structured').textContent=JSON.stringify(result.model,null,2);
  renderCases();refreshViews();
 }
 function run(){
  const spec=$('spec').value.trim();if(!spec)throw Error('Nhập spec trước.');
- result=ai.generateTestcases(spec,{maxCases:$('limit').value,includeSuggestions:$('suggestions').checked,onlyExplicitExpected:$('onlyExplicitExpected').checked,universal:$('universalMode').checked});analyzed=result.model;
+ result=ai.generateTestcases(spec,{maxCases:$('limit').value,includeSuggestions:$('suggestions').checked,onlyExplicitExpected:$('onlyExplicitExpected').checked,universal:$('universalMode').checked,autoPairwise:$('autoPairwise').checked});analyzed=result.model;
  $('selected').value='';$('feedbackPanel').hidden=true;
  showResult();schedulePersistence();notify('status',result.testcases.length+' testcase · '+result.stats.inferenceMs.toFixed(1)+' ms.');
 }

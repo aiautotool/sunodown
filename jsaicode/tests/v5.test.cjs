@@ -498,3 +498,26 @@ test('universal planner handles operation-only endpoints and distinct HTTP contr
  assert(!r.testcases.some(c=>c.requirementId==='U-OP-GET /health'&&c.expected.includes('HTTP 204')));
  assert(!r.testcases.some(c=>c.requirementId==='U-OP-GET /health'&&c.title.includes('đồng thời')));
 });
+
+test('automatic pairwise covers all pairs without exhaustive Cartesian expansion',()=>{
+ const ai=new AI();
+ const spec={input:Array.from({length:6},(_,i)=>({name:'flag'+i,type:'boolean',required:true}))};
+ const r=ai.generate(spec,{autoPairwise:true});
+ assert.equal(r.pairwise.length,1);
+ assert.equal(r.pairwise[0].totalPairs,60);
+ assert.equal(r.pairwise[0].coveredPairs,60);
+ assert(r.pairwise[0].selectedRows<64);
+ assert(r.testcases.filter(c=>c.pairwise).every(c=>c.needsReview&&c.expected.startsWith('TBD')));
+ const restricted=ai.generate(spec,{autoPairwise:true,maxCases:1});
+ assert(restricted.pairwise[0].coverage<1);
+});
+test('automatic pairwise respects explicit exclusions and optional omission',()=>{
+ const ai=new AI();
+ const spec={input:[{name:'mode',type:'string',required:true,enum:['A','B']},{name:'flag',type:'boolean',required:false},{name:'channel',type:'string',required:true,enum:['WEB','APP']}],testDesign:{pairwise:{exclude:[{mode:'A',flag:true}]}}};
+ const r=ai.generate(spec,{autoPairwise:true});
+ const rows=r.testcases.filter(c=>c.pairwise).map(c=>c.testData.assignments);
+ assert(rows.length);
+ assert(rows.some(row=>row.some(a=>a.field==='flag'&&a.omit)));
+ assert(rows.every(row=>!(row.find(a=>a.field==='mode').value==='A'&&row.find(a=>a.field==='flag').value===true)));
+ assert.equal(r.pairwise[0].coverage,1);
+});

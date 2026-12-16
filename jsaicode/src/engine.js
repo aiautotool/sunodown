@@ -182,6 +182,101 @@ QA.universalCases=function(model){
  return {requirements,cases,warnings};
 };
 
+
+/* Deterministic bounded pairwise covering array, with explicit exclusions. */
+QA.autoPairwise=function(model,limit=120){
+ const requirements=[],cases=[],warnings=[],plans=[];
+ const missing={omit:true};
+ const valueKey=v=>JSON.stringify(v);
+ const primitive=v=>v===null||['string','number','boolean'].includes(typeof v);
+ const domains=f=>{
+  let values=[];
+  if(f.enum?.length)values=f.enum.filter(primitive);
+  else if(f.type==='boolean')values=[false,true];
+  else if(['integer','number'].includes(f.type)){
+   values=QA.boundaryValues(f).values.filter(v=>Number.isFinite(v)&&QA.meetsNumeric(f,v)&&(f.type!=='integer'||Number.isInteger(v)));
+   for(const v of [f.defaultValue,0,1])if(Number.isFinite(v)&&QA.meetsNumeric(f,v)&&(f.type!=='integer'||Number.isInteger(v)))values.push(v);
+  }else if(f.type==='string'&&!f.pattern&&!f.format&&!f.digits){
+   const min=f.minLength??0,max=f.maxLength??Math.max(8,min);
+   for(const n of [Math.max(1,min),Math.max(2,min),max])if(n>=min&&n<=max&&n<=64)values.push('x'.repeat(n));
+  }
+  if(f.nullable===true)values.push(null);
+  if(f.required===false)values.push(missing);
+  return [...new Map(values.map(v=>[valueKey(v),v])).values()].slice(0,8);
+ };
+ const groups=new Map();
+ for(const f of model.fields.filter(f=>f.location.startsWith('request')&&f.required!=null&&!f.name.includes('.')&&!f.name.includes('[]'))){
+  const operation=f.operation||[model.api.method,model.api.endpoint].filter(Boolean).join(' ')||'API trong spec';
+  if(!groups.has(operation))groups.set(operation,[]);
+  const values=domains(f);if(values.length>=2)groups.get(operation).push({f,values});
+ }
+ for(const [operation,all] of groups){
+  if(all.length<2)continue;
+  const params=all.slice(0,12),source=params[0].f.source;
+  const names=new Map();for(const {f} of params)names.set(f.name,(names.get(f.name)??0)+1);
+  const index=name=>names.get(name)===1?params.findIndex(p=>p.f.name===name):-1;
+  const excluded=(model.testDesign?.pairwise?.exclude??[]).filter(x=>x&&typeof x==='object'&&Object.keys(x).length&&Object.keys(x).every(k=>index(k)>=0));
+  const omitted=v=>v===missing;
+  function valid(row){
+   for(const ex of excluded)if(Object.entries(ex).every(([k,v])=>{const i=index(k);return row[i]!==undefined&&!omitted(row[i])&&valueKey(row[i])===valueKey(v)}))return false;
+   for(const rule of model.businessRules??[]){
+    if(rule.concept!=='conditional-required'||!rule.guard)continue;
+    const a=index(rule.guard.field),b=index(rule.entity);
+    if(a>=0&&b>=0&&row[a]!==undefined&&row[b]!==undefined&&String(row[a])===String(rule.guard.value)&&omitted(row[b]))return false;
+   }
+   return true;
+  }
+  const key=(i,a,j,b)=>[i,a,j,b].join(':');
+  const pairs=new Map();
+  for(let i=0;i<params.length;i++)for(let j=i+1;j<params.length;j++)
+   for(let a=0;a<params[i].values.length;a++)for(let b=0;b<params[j].values.length;b++){
+    const row=Array(params.length);row[i]=params[i].values[a];row[j]=params[j].values[b];
+    if(valid(row))pairs.set(key(i,a,j,b),[i,a,j,b]);
+   }
+  const remaining=new Set(pairs.keys()), rows=[], blocked=new Set();
+  const keys=row=>params.flatMap((p,i)=>params.slice(i+1).map((q,k)=>key(i,p.values.indexOf(row[i]),i+k+1,q.values.indexOf(row[i+k+1]))));
+  function complete(seed){
+   const row=Array(params.length);const [i,a,j,b]=seed;row[i]=params[i].values[a];row[j]=params[j].values[b];
+   let budget=2000;
+   function fill(){
+    if(--budget<0)return false;
+    const pos=params.findIndex((_,k)=>row[k]===undefined);if(pos<0)return valid(row);
+    const ranked=params[pos].values.map((v,vi)=>({v,vi,score:params.reduce((sum,p,k)=>{
+     if(row[k]===undefined||k===pos)return sum;
+     const other=p.values.indexOf(row[k]);return sum+Number(remaining.has(k<pos?key(k,other,pos,vi):key(pos,vi,k,other)));
+    },0)})).sort((a,b)=>b.score-a.score||a.vi-b.vi);
+    for(const {v} of ranked){row[pos]=v;if(valid(row)&&fill())return true;row[pos]=undefined;}
+    return false;
+   }
+   return fill()?row:null;
+  }
+  while(remaining.size&&rows.length<limit){
+   const first=remaining.values().next().value;const row=complete(pairs.get(first));
+   if(!row){blocked.add(first);remaining.delete(first);continue;}
+   const covered=keys(row).filter(k=>pairs.has(k));covered.forEach(k=>remaining.delete(k));
+   rows.push({row,covered});
+  }
+  const id='U-MATRIX-'+operation;
+  const req={id,text:'Ma trận tổ hợp Pairwise · '+operation,source,features:['pairwise','universal']};
+  requirements.push(req);
+  for(const {row,covered} of rows){
+   const assignments=params.map(({f},i)=>({field:f.name,location:f.location,...(omitted(row[i])?{omit:true}:{value:row[i]})}));
+   const description=assignments.map(a=>a.location+' '+a.field+' = '+(a.omit?'[không gửi]':JSON.stringify(a.value))).join('; ');
+   cases.push({requirementId:id,title:'Tổ hợp '+(cases.filter(c=>c.requirementId===id).length+1),steps:['Chuẩn bị fixture cho '+operation+'; bổ sung các field bắt buộc ngoài ma trận.','Thiết lập '+description+'.','Gửi request và kiểm tra phản hồi theo nghiệp vụ.'],expected:'TBD — tổ hợp không vi phạm các điều kiện loại trừ đã xử lý; cần xác nhận kết quả nghiệp vụ và mã HTTP.',type:'conditional',needsReview:true,source:'universal-pairwise',techniqueId:'pairwise',testData:{assignments},pairwise:{planId:id,keys:covered},requirementRefs:[id]});
+  }
+  plans.push({id,operation,fields:params.map(({f,values})=>({name:f.name,location:f.location,levels:values.length})),totalPairs:pairs.size,generatedPairs:new Set(rows.flatMap(r=>r.covered)).size,unresolvedPairs:blocked.size,rows:rows.length,truncatedFields:Math.max(0,all.length-params.length)});
+  if(remaining.size||blocked.size||all.length>params.length)warnings.push({source,message:'Pairwise '+operation+': còn '+(remaining.size+blocked.size)+' cặp chưa phủ/xác định; '+Math.max(0,all.length-params.length)+' field vượt giới hạn.'});
+ }
+ return {requirements,cases,warnings,plans};
+};
+QA.pairwiseReport=function(plans,cases){
+ return (plans??[]).map(plan=>{
+  const selected=cases.filter(c=>c.pairwise?.planId===plan.id);
+  const covered=new Set(selected.flatMap(c=>c.pairwise.keys)).size;
+  return {...plan,selectedRows:selected.length,coveredPairs:covered,coverage:plan.totalPairs?covered/plan.totalPairs:0};
+ });
+};
+
 class TestcaseAI {
  constructor(data=root.QA5_DEFAULT??[]){
   this.knowledge=new QA.KnowledgeStore(Array.isArray(data)?data:data.entries??data.examples??[]);
@@ -324,6 +419,7 @@ class TestcaseAI {
   else if(model.fields.some(f=>f.required===true)&&this.orchestrator.agents.get('api-contract')?.enabled)stages.push(this.callAgent('api-contract','generate',{model}).result);
   if(!this.catalog?.pack&&model.businessRules.length&&this.orchestrator.agents.get('business-reasoning')?.enabled)stages.push(this.callAgent('business-reasoning','generate',{model}).result);
   if(options.universal===true)stages.push(QA.universalCases(model));
+  if(options.autoPairwise===true)stages.push(QA.autoPairwise(model));
   const generatedRequirements=new Map(stages.flatMap(stage=>stage.requirements).map(r=>[r.id,r]));
   const baseRequirements=this.requirements(model);
   const baseIds=new Set(baseRequirements.map(r=>r.id));
@@ -338,7 +434,7 @@ class TestcaseAI {
    this.callAgent('coverage','measure',{requirements,cases:testcases}).result;
   if(this.catalog?.pack)this.callAgent('knowledge_curator','propose',{report});
   const diagnostics=[...model.unresolvedRequirements,...stages.flatMap(stage=>stage.warnings),...verified.warnings];
-  const result={requirements,testcases,model,graph:QA.graphFrom(model),diagnostics,coverage:report,
+  const result={requirements,testcases,model,pairwisePlans:stages.flatMap(s=>s.plans??[]),pairwise:QA.pairwiseReport(stages.flatMap(s=>s.plans??[]),testcases),graph:QA.graphFrom(model),diagnostics,coverage:report,
    questions:[...new Set(diagnostics.map(w=>w.message))],stats:{generated:testcases.length,covered:report.covered,
     totalCandidates:candidates.length,truncated:verified.cases.filter(c=>includeCase(c,options)).length>testcases.length,
     trainingExamples:this.knowledge.documents.size,inferenceMs:performance.now()-start}};
