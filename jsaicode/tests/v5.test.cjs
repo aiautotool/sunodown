@@ -541,3 +541,24 @@ test('advanced allOf merges properties and anyOf enumerates alternatives without
  assert(r.advanced.payloads.some(p=>p.request.body.a===2&&p.request.body.b===true&&p.schemaStatus==='checked'));
  assert(!r.testcases.filter(c=>c.advancedKind).some(c=>/HTTP 400/.test(c.expected)));
 });
+
+test('chat action router actually generates workspace testcases including typo testcast',()=>{
+ const ai=new AI();
+ for(const prompt of ['sinh testcast','Tạo testcase cho API này','Viết bộ testcase','generate test cases','Sinh lại']){
+  const r=ai.dispatchChat(prompt,{spec:transfer,options:{maxCases:30}});
+  assert.equal(r.action,'generate');assert(r.result.testcases.length);assert.equal(ai.lastResult,r.result);
+ }
+ assert.equal(QA.routeChatAction('Sinh bao nhiêu testcase?'),'answer');
+ assert.equal(QA.routeChatAction('không sinh testcase'),'answer');
+ assert.equal(ai.dispatchChat('sinh testcase').result,undefined);
+ assert.equal(ai.dispatchChat('sinh testcase',{spec:transfer,allowReplace:false}).cancelled,true);
+});
+test('chat agents execute analysis and review tools rather than only changing prompts',()=>{
+ const ai=new AI(),r=ai.dispatchChat('sinh testcase',{spec:transfer,options:{maxCases:20}});
+ const a=ai.dispatchChat('Phân tích spec',{spec:transfer});
+ assert.equal(a.agent,'chat-spec-analyst');assert(a.model.fields.length);
+ const review=ai.dispatchChat('Đánh giá coverage',{spec:transfer,currentResult:r.result});
+ assert.equal(review.agent,'chat-quality-reviewer');assert(review.audit);
+ assert(ai.orchestrator.history.some(x=>x.agent==='chat-quality-reviewer'));
+ assert(ai.orchestrator.history.some(x=>x.agent==='chat-qa-designer'));
+});

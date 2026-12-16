@@ -456,6 +456,22 @@ QA.advancedAudit=function(requirements,candidates,verified,selected){
  return {duplicates,criticWarnings:verified.warnings,missing:requirements.filter(r=>!covered.has(r.id)).map(r=>({id:r.id,text:r.text})),reviewRequired:selected.filter(c=>c.needsReview).length};
 };
 
+
+QA.routeChatAction=function(question,agent='general'){
+ const q=QA.normalize(question).replace(/\btest\s*cas(?:e|t)s?\b/g,'testcase').replace(/\btest\s*case\b/g,'testcase');
+ const has=re=>re.test(q);
+ if(has(/\b(?:khong|dung|chua)\s+(?:can\s+)?(?:sinh|tao|generate|viet)\b/))return 'answer';
+ if(has(/\b(?:sinh|tao|viet|generate|create|build|gen|lap|thiet ke|cho toi|cho minh|lam)\s+(?:\S+\s+){0,5}(?:testcase|ca kiem thu|kich ban kiem thu|bo test)\b/)&&!has(/\b(?:bao nhieu|tai sao|vi sao|cach|how many|da sinh|la gi)\b/))return 'generate';
+ if(has(/\b(?:sinh lai|tao lai|regenerate)\b/))return 'generate';
+ if(has(/\b(?:payload|request mau|request body mau)\b/)&&has(/\b(?:tao|sinh|xem|cho|generate|show)\b/))return 'payload';
+ if(has(/\b(?:chuoi api|api phu thuoc|dependency|dependencies)\b/))return 'dependency';
+ if(has(/\b(?:review|danh gia|kiem tra|phan tich)\b/)&&has(/\b(?:coverage|testcase|do bao phu|chat luong|trung lap)\b/))return 'review';
+ if(has(/\b(?:phan tich|doc|tom tat|analyze|summarize)\s+(?:\S+\s+){0,2}(?:spec|dac ta|tai lieu)\b/))return 'analyze';
+ if(agent==='qa'&&has(/^(?:bat dau|thuc hien|lam di|tiep tuc|ok|start)$/))return 'generate';
+ if(agent==='critic'&&has(/^(?:bat dau|thuc hien|lam di|review|kiem tra)$/))return 'review';
+ return 'answer';
+};
+
 class TestcaseAI {
  constructor(data=root.QA5_DEFAULT??[]){
   this.knowledge=new QA.KnowledgeStore(Array.isArray(data)?data:data.entries??data.examples??[]);
@@ -473,6 +489,11 @@ class TestcaseAI {
   register('verification','Đối chiếu nguồn, mã lỗi và đề xuất',(_,c)=>verify(c.model,c.requirements,c.cases));
   register('coverage','Lập ma trận truy vết',(_,c)=>coverage(c.requirements,c.cases));
   register('learning','Lưu phản hồi testcase chờ QA duyệt',(_,c)=>this.captureFeedback(c.feedback));
+
+  register('chat-spec-analyst','Phân tích đặc tả theo lệnh chat',(_,c)=>this.analyzeSpec(c.spec));
+  register('chat-qa-designer','Sinh bảng testcase đầy đủ theo lệnh chat',(_,c)=>this.generateTestcases(c.spec,c.options));
+  register('chat-quality-reviewer','Đánh giá bảng testcase hiện tại',(_,c)=>({coverage:this.coverageReport(c.result.requirements,c.result.testcases),audit:QA.advancedAudit(c.result.requirements,c.result.testcases,verify(c.result.model,c.result.requirements,c.result.testcases),c.result.testcases)}));
+  register('chat-payload-planner','Sinh payload và chuỗi API theo lệnh chat',(_,c)=>QA.advancedPlan(c.spec,this.analyzeSpec(c.spec),this.knowledge).advanced);
   if(this.catalog?.pack)this.installPipeline(register);
 
  }
@@ -622,6 +643,33 @@ class TestcaseAI {
   this.lastSpec=spec;
   return result;
  }
+
+ dispatchChat(question,{spec,agent='general',options={},currentResult=null,allowReplace=true}={}){
+  const action=QA.routeChatAction(question,agent);
+  if(action==='answer')return {action,agent:'assistant',...this.ask(question,{spec})};
+  if(!spec||!String(spec).trim())return {action,agent:'assistant',answer:'Hãy nhập hoặc import spec trước. Sau đó tôi có thể thực hiện yêu cầu này.',sources:[]};
+  if(action==='generate'){
+   if(!allowReplace)return {action,agent:'chat-qa-designer',answer:'Đã giữ nguyên bảng testcase hiện tại.',sources:[],cancelled:true};
+   const r=this.callAgent('chat-qa-designer','generate',{spec,options:{universal:true,autoPairwise:true,advanced:true,...options}}).result;
+   const types={};for(const c of r.testcases)types[c.type]=(types[c.type]??0)+1;
+   const answer=['Đã sinh '+r.testcases.length+' testcase vào Workspace.','Độ bao phủ có căn cứ: '+r.coverage.covered+'/'+r.coverage.total+' yêu cầu.','Cần QA xác nhận: '+r.testcases.filter(c=>c.needsReview).length+'.',...Object.entries(types).map(([type,n])=>'• '+type+': '+n),...(r.testcases.length?['Bạn có thể mở bảng testcase, chỉnh sửa hoặc tải CSV/JSON.']:['Không tìm thấy đủ yêu cầu có thể sinh testcase. Kiểm tra định dạng và nội dung spec.'])].join('\n');
+   return {action,agent:'chat-qa-designer',answer,sources:[],result:r};
+  }
+  if(action==='analyze'){
+   const model=this.callAgent('chat-spec-analyst','analyze',{spec}).result;
+   return {action,agent:'chat-spec-analyst',model,answer:['Đã phân tích đặc tả.',...model.operations.map(o=>'• '+o.id),'Field: '+model.fields.length,'Quy tắc nghiệp vụ: '+model.businessRules.length,'Ánh xạ lỗi: '+model.errorMappings.length,'Điểm cần làm rõ: '+model.unresolvedRequirements.length].join('\n'),sources:model.fields.slice(0,8).map(f=>this.sourceName(f.source))};
+  }
+  if(action==='review'){
+   const revision=this.analyzeSpec(spec).revision;
+   if(!currentResult||currentResult.model.revision!==revision)return {action,agent:'chat-quality-reviewer',answer:'Chưa có bảng testcase cho spec hiện tại. Hãy yêu cầu “Sinh testcase” trước.',sources:[]};
+   const {coverage,audit}=this.callAgent('chat-quality-reviewer','review',{result:currentResult}).result;
+   return {action,agent:'chat-quality-reviewer',answer:['Đã đánh giá bảng testcase hiện tại.','Bao phủ có căn cứ: '+coverage.covered+'/'+coverage.total,'Trùng lặp: '+audit.duplicates.length,'Cảnh báo kiểm chứng: '+audit.criticWarnings.length,'Cần QA xác nhận: '+audit.reviewRequired,...coverage.gaps.slice(0,10).map(g=>'• '+g.message)].join('\n'),sources:[],audit};
+  }
+  const plan=this.callAgent('chat-payload-planner',action,{spec}).result;
+  const list=action==='payload'?plan.payloads:plan.links;
+  return {action,agent:'chat-payload-planner',answer:list.length?JSON.stringify(list.slice(0,8),null,2):'Chưa có dữ liệu đủ căn cứ cho '+(action==='payload'?'payload':'chuỗi API')+'. Cần OpenAPI JSON hoặc contract chi tiết.',sources:[]};
+ }
+
  generate(spec,options){return this.generateTestcases(spec,options);}
  validateTestcases(testcases,spec){
   const model=this.analyzeSpec(spec),requirements=this.requirements(model);
