@@ -13,13 +13,16 @@
         "Sinh tiếp",
         "Bổ sung testcase",
         "Tạo thêm ca kiểm thử",
-        "Continue generating"
+        "Continue generating",
+        "Thêm ca test vào bảng",
+        "Bổ sung bộ test hiện tại",
+        "Extend the test suite"
       ],
       "negativeUtterances": [
         "Sinh lại từ đầu"
       ],
       "reviewStatus": "reference",
-      "version": 1,
+      "version": 2,
       "preconditions": [
         "active_spec_exists"
       ]
@@ -36,11 +39,14 @@
         "Field nào bắt buộc",
         "Testcase là gì",
         "Có bao nhiêu testcase",
-        "What is the endpoint"
+        "What is the endpoint",
+        "Required khác nullable thế nào",
+        "Null khác empty không",
+        "What does authorization mean"
       ],
       "negativeUtterances": [],
       "reviewStatus": "reference",
-      "version": 1,
+      "version": 2,
       "preconditions": []
     }
   ]

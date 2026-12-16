@@ -1,6 +1,6 @@
 globalThis.QA5_TRAINING_DEFAULT={
   "schemaVersion": 1,
-  "version": "3.1",
+  "version": "3.2",
   "modules": [
     {
       "id": "generation",
@@ -17,14 +17,18 @@ globalThis.QA5_TRAINING_DEFAULT={
             "Sinh testcase",
             "Tạo testcast",
             "Viết ca kiểm thử",
-            "Generate test cases"
+            "Generate test cases",
+            "Lập bộ test",
+            "Thiết kế ca test",
+            "Soạn bộ kiểm thử",
+            "Create a QA test suite"
           ],
           "negativeUtterances": [
             "Không sinh testcase",
             "Testcase là gì"
           ],
           "reviewStatus": "reference",
-          "version": 1,
+          "version": 2,
           "preconditions": [
             "active_spec_exists"
           ]
@@ -40,13 +44,16 @@ globalThis.QA5_TRAINING_DEFAULT={
           "utterances": [
             "Tạo request payload",
             "Sinh payload",
-            "Generate request body"
+            "Generate request body",
+            "Dựng dữ liệu đầu vào API",
+            "Prepare a request body",
+            "Lập mẫu JSON request"
           ],
           "negativeUtterances": [
             "Payload là gì"
           ],
           "reviewStatus": "reference",
-          "version": 1,
+          "version": 2,
           "preconditions": [
             "active_spec_exists"
           ]
@@ -62,13 +69,16 @@ globalThis.QA5_TRAINING_DEFAULT={
           "utterances": [
             "Vẽ sơ đồ logic",
             "Vẽ luồng API",
-            "Draw flowchart"
+            "Draw flowchart",
+            "Dựng lưu đồ nghiệp vụ",
+            "Create a process diagram",
+            "Minh họa luồng xử lý"
           ],
           "negativeUtterances": [
             "Sơ đồ là gì"
           ],
           "reviewStatus": "reference",
-          "version": 1,
+          "version": 2,
           "preconditions": [
             "active_spec_exists"
           ]
@@ -90,13 +100,16 @@ globalThis.QA5_TRAINING_DEFAULT={
             "Sinh tiếp",
             "Bổ sung testcase",
             "Tạo thêm ca kiểm thử",
-            "Continue generating"
+            "Continue generating",
+            "Thêm ca test vào bảng",
+            "Bổ sung bộ test hiện tại",
+            "Extend the test suite"
           ],
           "negativeUtterances": [
             "Sinh lại từ đầu"
           ],
           "reviewStatus": "reference",
-          "version": 1,
+          "version": 2,
           "preconditions": [
             "active_spec_exists"
           ]
@@ -113,11 +126,14 @@ globalThis.QA5_TRAINING_DEFAULT={
             "Field nào bắt buộc",
             "Testcase là gì",
             "Có bao nhiêu testcase",
-            "What is the endpoint"
+            "What is the endpoint",
+            "Required khác nullable thế nào",
+            "Null khác empty không",
+            "What does authorization mean"
           ],
           "negativeUtterances": [],
           "reviewStatus": "reference",
-          "version": 1,
+          "version": 2,
           "preconditions": []
         }
       ]
@@ -136,13 +152,16 @@ globalThis.QA5_TRAINING_DEFAULT={
           "utterances": [
             "Đánh giá coverage",
             "Kiểm tra testcase trùng",
-            "Review test cases"
+            "Review test cases",
+            "Rà soát bộ kiểm thử",
+            "Audit the QA suite",
+            "Tìm ca kiểm thử bị lặp"
           ],
           "negativeUtterances": [
             "Không đánh giá"
           ],
           "reviewStatus": "reference",
-          "version": 1,
+          "version": 2,
           "preconditions": [
             "active_spec_exists"
           ]
@@ -158,13 +177,16 @@ globalThis.QA5_TRAINING_DEFAULT={
           "utterances": [
             "Phân tích đặc tả",
             "Đọc spec",
-            "Analyze specification"
+            "Analyze specification",
+            "Bóc tách yêu cầu",
+            "Đọc tài liệu nghiệp vụ",
+            "Inspect the requirements"
           ],
           "negativeUtterances": [
             "Không phân tích"
           ],
           "reviewStatus": "reference",
-          "version": 1,
+          "version": 2,
           "preconditions": [
             "active_spec_exists"
           ]
@@ -185,13 +207,16 @@ globalThis.QA5_TRAINING_DEFAULT={
           "utterances": [
             "Phân tích chuỗi API",
             "API phụ thuộc",
-            "API dependencies"
+            "API dependencies",
+            "Đối chiếu phụ thuộc API",
+            "Trace API dependencies",
+            "Tìm liên kết đầu vào đầu ra"
           ],
           "negativeUtterances": [
             "Không phân tích chuỗi API"
           ],
           "reviewStatus": "reference",
-          "version": 1,
+          "version": 2,
           "preconditions": [
             "active_spec_exists"
           ]

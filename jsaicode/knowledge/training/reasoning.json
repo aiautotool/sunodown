@@ -12,13 +12,16 @@
       "utterances": [
         "Phân tích chuỗi API",
         "API phụ thuộc",
-        "API dependencies"
+        "API dependencies",
+        "Đối chiếu phụ thuộc API",
+        "Trace API dependencies",
+        "Tìm liên kết đầu vào đầu ra"
       ],
       "negativeUtterances": [
         "Không phân tích chuỗi API"
       ],
       "reviewStatus": "reference",
-      "version": 1,
+      "version": 2,
       "preconditions": [
         "active_spec_exists"
       ]

@@ -12,13 +12,16 @@
       "utterances": [
         "Đánh giá coverage",
         "Kiểm tra testcase trùng",
-        "Review test cases"
+        "Review test cases",
+        "Rà soát bộ kiểm thử",
+        "Audit the QA suite",
+        "Tìm ca kiểm thử bị lặp"
       ],
       "negativeUtterances": [
         "Không đánh giá"
       ],
       "reviewStatus": "reference",
-      "version": 1,
+      "version": 2,
       "preconditions": [
         "active_spec_exists"
       ]
@@ -34,13 +37,16 @@
       "utterances": [
         "Phân tích đặc tả",
         "Đọc spec",
-        "Analyze specification"
+        "Analyze specification",
+        "Bóc tách yêu cầu",
+        "Đọc tài liệu nghiệp vụ",
+        "Inspect the requirements"
       ],
       "negativeUtterances": [
         "Không phân tích"
       ],
       "reviewStatus": "reference",
-      "version": 1,
+      "version": 2,
       "preconditions": [
         "active_spec_exists"
       ]

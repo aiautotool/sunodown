@@ -674,3 +674,16 @@ test('modular dataset validates, stages imports and supports review without repl
  assert.equal(d.match('Tạo bộ kiểm thử mới'),null);d.review(r.id,'approved');assert.equal(d.match('Tạo bộ kiểm thử mới').action,'generate');
  const before=d.stats.records;assert.throws(()=>d.import({schemaVersion:1,version:'3.1',modules:[{id:'custom',records:[r]}]}));assert.equal(d.stats.records,before);
 });
+
+test('training language routing executes through real agent dispatcher and preserves negation',()=>{
+ require('../knowledge/training-default.js');require('../src/training-dataset.js');require('../src/training-language.js');
+ const ai=new AI();ai.trainingDataset=new QA.TrainingDataset(globalThis.QA5_TRAINING_DEFAULT);
+ const cases=require('../benchmark/training-routing-holdout.json');
+ const before=cases.filter(([q,a])=>QA.routeChatAction(q,'general')===a).length;
+ const after=cases.filter(([q,a])=>ai.resolveChatAction(q,{spec:transfer})===a).length;
+ console.log('TRAINING_ROUTING_BENCHMARK '+JSON.stringify({before,after,total:cases.length}));
+ assert.equal(after,cases.length);assert(after>=before);
+ const r=ai.dispatchChat('Soạn testcase',{spec:transfer,allowReplace:false});
+ assert.equal(r.action,'generate');assert.equal(r.cancelled,true);
+ assert.equal(ai.resolveChatAction('Không tạo testcase',{spec:transfer}),'answer');
+});

@@ -941,6 +941,8 @@ class TestcaseAI {
   if(/^(?:danh gia|review|kiem tra)(?:\s+(?:bang|ket qua|testcase))?(?:\s+(?:vua sinh|do|vua roi|nay))?$/.test(q)&&m.lastAction==='generate')return 'review';
   if(/^(?:tiep tuc|lam tiep|continue)$/.test(q)&&['generate','append'].includes(m.lastAction))return 'append';
   if(/^(?:tiep tuc|lam tiep|continue)$/.test(q)&&['review','payload','dependency','analyze'].includes(m.lastAction))return m.lastAction;
+  const trained=QA.trainingRoute?.(this.trainingDataset,question);
+  if(trained)return trained.action;
   return QA.routeChatAction(question,agent);
  }
  dispatchChat(question,context={}){

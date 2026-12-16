@@ -866,6 +866,7 @@ nbRender();
 const datasetKey='jsai.training.dataset.v1';
 let trainingDataset=new QA5.TrainingDataset(root.QA5_TRAINING_DEFAULT);
 try{const saved=localStorage.getItem(datasetKey);if(saved)trainingDataset.replace(JSON.parse(saved));}catch{}
+ai.trainingDataset=trainingDataset;
 function renderDataset(){
  const stats=trainingDataset.stats;$('datasetStats').textContent=stats.modules+' module · '+stats.records+' scenario · '+stats.utterances+' câu mẫu · '+stats.active+' câu active';
  $('datasetRecords').replaceChildren(...trainingDataset.pack.modules.flatMap(m=>m.records).map(r=>{

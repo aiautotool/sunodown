@@ -13,14 +13,18 @@
         "Sinh testcase",
         "Tạo testcast",
         "Viết ca kiểm thử",
-        "Generate test cases"
+        "Generate test cases",
+        "Lập bộ test",
+        "Thiết kế ca test",
+        "Soạn bộ kiểm thử",
+        "Create a QA test suite"
       ],
       "negativeUtterances": [
         "Không sinh testcase",
         "Testcase là gì"
       ],
       "reviewStatus": "reference",
-      "version": 1,
+      "version": 2,
       "preconditions": [
         "active_spec_exists"
       ]
@@ -36,13 +40,16 @@
       "utterances": [
         "Tạo request payload",
         "Sinh payload",
-        "Generate request body"
+        "Generate request body",
+        "Dựng dữ liệu đầu vào API",
+        "Prepare a request body",
+        "Lập mẫu JSON request"
       ],
       "negativeUtterances": [
         "Payload là gì"
       ],
       "reviewStatus": "reference",
-      "version": 1,
+      "version": 2,
       "preconditions": [
         "active_spec_exists"
       ]
@@ -58,13 +65,16 @@
       "utterances": [
         "Vẽ sơ đồ logic",
         "Vẽ luồng API",
-        "Draw flowchart"
+        "Draw flowchart",
+        "Dựng lưu đồ nghiệp vụ",
+        "Create a process diagram",
+        "Minh họa luồng xử lý"
       ],
       "negativeUtterances": [
         "Sơ đồ là gì"
       ],
       "reviewStatus": "reference",
-      "version": 1,
+      "version": 2,
       "preconditions": [
         "active_spec_exists"
       ]
