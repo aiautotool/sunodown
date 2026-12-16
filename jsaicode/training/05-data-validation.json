@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "category": "05-data-validation",
+  "examples": [
+    {
+      "spec": "Mã khách hàng phải duy nhất",
+      "testcases": [
+        {
+          "title": "Kiểm tra Mã khách hàng phải duy nhất — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Tạo khách hàng với mã C001 chưa tồn tại"
+          ],
+          "expected": "Tạo thành công"
+        },
+        {
+          "title": "Kiểm tra Mã khách hàng phải duy nhất — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Tạo khách hàng khác cùng mã C001"
+          ],
+          "expected": "Từ chối mã trùng"
+        }
+      ]
+    },
+    {
+      "spec": "Ngày giao hàng không trước ngày đặt hàng",
+      "testcases": [
+        {
+          "title": "Kiểm tra Ngày giao hàng không trước ngày đặt hàng — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Đặt ngày giao bằng ngày đặt"
+          ],
+          "expected": "Chấp nhận quan hệ ngày"
+        },
+        {
+          "title": "Kiểm tra Ngày giao hàng không trước ngày đặt hàng — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Đặt ngày giao trước ngày đặt một ngày"
+          ],
+          "expected": "Từ chối ngày giao"
+        }
+      ]
+    },
+    {
+      "spec": "Currency chỉ nhận VND hoặc USD",
+      "testcases": [
+        {
+          "title": "Kiểm tra Currency chỉ nhận VND hoặc USD — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Gửi currency=VND rồi USD"
+          ],
+          "expected": "Chấp nhận cả hai giá trị"
+        },
+        {
+          "title": "Kiểm tra Currency chỉ nhận VND hoặc USD — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Gửi currency=ABC"
+          ],
+          "expected": "Từ chối giá trị ngoài enum"
+        }
+      ]
+    },
+    {
+      "spec": "Mã bưu chính phải gồm đúng 5 chữ số",
+      "testcases": [
+        {
+          "title": "Kiểm tra Mã bưu chính phải gồm đúng 5 chữ số — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Nhập 01234 dưới dạng chuỗi"
+          ],
+          "expected": "Chấp nhận và giữ số 0 đầu"
+        },
+        {
+          "title": "Kiểm tra Mã bưu chính phải gồm đúng 5 chữ số — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Nhập 12A34"
+          ],
+          "expected": "Từ chối ký tự không phải chữ số"
+        }
+      ]
+    },
+    {
+      "spec": "Ngày phải đúng ISO 8601 dạng YYYY-MM-DD",
+      "testcases": [
+        {
+          "title": "Kiểm tra Ngày phải đúng ISO 8601 dạng YYYY-MM-DD — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Nhập 2028-02-29"
+          ],
+          "expected": "Chấp nhận ngày nhuận hợp lệ"
+        },
+        {
+          "title": "Kiểm tra Ngày phải đúng ISO 8601 dạng YYYY-MM-DD — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Nhập 2027-02-29"
+          ],
+          "expected": "Từ chối ngày không tồn tại"
+        }
+      ]
+    }
+  ]
+}

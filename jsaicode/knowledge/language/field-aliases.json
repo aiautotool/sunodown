@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "source": "authored-qa5",
+  "aliases": {
+    "phi": "fee",
+    "phi chuyen tien": "fee",
+    "so tien": "amount",
+    "so tien chuyen": "amount",
+    "so du kha dung": "availableBalance",
+    "so luong": "quantity",
+    "tong tien": "totalAmount",
+    "muc giam gia": "discount"
+  }
+}

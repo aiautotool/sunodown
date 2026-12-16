@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "category": "07-business-rules",
+  "examples": [
+    {
+      "spec": "Tổng đơn từ 500000 VND trở lên miễn phí vận chuyển, dưới ngưỡng phí 30000 VND",
+      "testcases": [
+        {
+          "title": "Kiểm tra Tổng đơn từ 500000 VND trở lên miễn phí vận chuyển, dưới ngưỡng phí 30000 VND — tình huống 1",
+          "type": "boundary",
+          "steps": [
+            "Tạo đơn tổng 500000 VND và kiểm tra phí"
+          ],
+          "expected": "Phí 0 VND"
+        },
+        {
+          "title": "Kiểm tra Tổng đơn từ 500000 VND trở lên miễn phí vận chuyển, dưới ngưỡng phí 30000 VND — tình huống 2",
+          "type": "boundary",
+          "steps": [
+            "Tạo đơn tổng 499999 VND và kiểm tra phí"
+          ],
+          "expected": "Phí 30000 VND"
+        }
+      ]
+    },
+    {
+      "spec": "Giảm giá 10% cho đơn từ 1000000 VND trở lên",
+      "testcases": [
+        {
+          "title": "Kiểm tra Giảm giá 10% cho đơn từ 1000000 VND trở lên — tình huống 1",
+          "type": "conditional",
+          "steps": [
+            "Tạo đơn 1000000 VND đủ điều kiện"
+          ],
+          "expected": "Giảm 100000 VND"
+        },
+        {
+          "title": "Kiểm tra Giảm giá 10% cho đơn từ 1000000 VND trở lên — tình huống 2",
+          "type": "conditional",
+          "steps": [
+            "Tạo đơn 999999 VND"
+          ],
+          "expected": "Không áp dụng ưu đãi này"
+        }
+      ]
+    },
+    {
+      "spec": "Rút tiền không vượt quá số dư khả dụng",
+      "testcases": [
+        {
+          "title": "Kiểm tra Rút tiền không vượt quá số dư khả dụng — tình huống 1",
+          "type": "conditional",
+          "steps": [
+            "Chuẩn bị số dư 100000 VND và rút 100000 VND"
+          ],
+          "expected": "Chấp nhận nếu điều kiện khác hợp lệ"
+        },
+        {
+          "title": "Kiểm tra Rút tiền không vượt quá số dư khả dụng — tình huống 2",
+          "type": "conditional",
+          "steps": [
+            "Khôi phục số dư và rút 100001 VND"
+          ],
+          "expected": "Từ chối do vượt số dư"
+        }
+      ]
+    },
+    {
+      "spec": "Chỉ hoàn tiền khi đơn đã thanh toán và chưa hoàn tiền",
+      "testcases": [
+        {
+          "title": "Kiểm tra Chỉ hoàn tiền khi đơn đã thanh toán và chưa hoàn tiền — tình huống 1",
+          "type": "conditional",
+          "steps": [
+            "Chuẩn bị đơn đã thanh toán chưa hoàn tiền rồi yêu cầu hoàn"
+          ],
+          "expected": "Cho phép hoàn theo spec"
+        },
+        {
+          "title": "Kiểm tra Chỉ hoàn tiền khi đơn đã thanh toán và chưa hoàn tiền — tình huống 2",
+          "type": "conditional",
+          "steps": [
+            "Yêu cầu hoàn lần nữa sau khi đã hoàn"
+          ],
+          "expected": "Từ chối hoàn trùng"
+        }
+      ]
+    }
+  ]
+}

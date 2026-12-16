@@ -1,0 +1,480 @@
+﻿"STT","Mô tả cách làm","Mong muốn","Yes/No"
+"1","request.headers · Authorization — Bearer access token","",""
+"1.1","Thiếu Authorization
+1. Bỏ Authorization khỏi header. Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","HTTP 401, code = AUTH001. API báo thiếu Authorization.",""
+"1.2","Chấp nhận Authorization
+1. Dùng Authorization hợp lệ theo vai trò và kênh của tài khoản kiểm thử. Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","Authorization hợp lệ với vai trò và kênh đã chọn.",""
+"2","request.headers · Content-Type — application/json","",""
+"2.1","Thiếu Content-Type
+1. Bỏ Content-Type khỏi header. Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","HTTP 400, code = ACC001. API báo thiếu Content-Type.",""
+"2.2","Chấp nhận Content-Type
+1. Đặt Content-Type trong header thành ""application/json"". Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","""application/json"" đáp ứng kiểm tra của Content-Type.",""
+"3","request.headers · X-Request-ID — Mã định danh request","",""
+"3.1","Chấp nhận X-Request-ID
+1. Đặt X-Request-ID trong header thành ""550e8400-e29b-41d4-a716-446655440000"". Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","""550e8400-e29b-41d4-a716-446655440000"" đáp ứng kiểm tra của X-Request-ID.",""
+"3.2","Thiếu X-Request-ID
+1. Bỏ X-Request-ID khỏi header. Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","HTTP 400, code = ACC001. API báo thiếu X-Request-ID.",""
+"3.3","Sai định dạng X-Request-ID
+1. Đặt X-Request-ID trong header thành ""not-a-uuid"". Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","HTTP 400, code = ACC006. Từ chối do sai định dạng uuid.",""
+"4","request.headers · X-Channel — Kênh thực hiện","",""
+"4.1","Thiếu X-Channel
+1. Bỏ X-Channel khỏi header. Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","HTTP 400, code = ACC001. API báo thiếu X-Channel.",""
+"4.2","Chấp nhận X-Channel
+1. Dùng X-Channel hợp lệ theo vai trò và kênh của tài khoản kiểm thử. Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","X-Channel hợp lệ với vai trò và kênh đã chọn.",""
+"5","request.body · customerId — 10 chữ số ASCII","",""
+"5.1","Chấp nhận customerId
+1. Đặt customerId trong request body thành ""0000000001"". Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","customerId được nhận dưới dạng chuỗi ""0000000001"", giữ nguyên số 0 ở đầu.",""
+"5.2","Thiếu customerId
+1. Bỏ customerId khỏi request body. Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","HTTP 400, code = ACC001. API báo thiếu customerId.",""
+"5.3","Sai kiểu customerId
+1. Đặt customerId trong request body thành 123. Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","HTTP 400, code = ACC002. API báo customerId sai kiểu dữ liệu.",""
+"5.4","Null tại customerId
+1. Đặt customerId trong request body thành null. Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","Từ chối do customerId không cho phép null.",""
+"5.5","Chuỗi rỗng tại customerId
+1. Đặt customerId trong request body thành """". Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","HTTP 400, code = ACC003. Từ chối vì field không đạt độ dài tối thiểu.",""
+"5.6","Độ dài 9
+1. Đặt customerId trong request body thành ""111111111"". Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","HTTP 400, code = ACC003. API từ chối customerId có 9 ký tự.",""
+"5.7","Độ dài 10
+1. Đặt customerId trong request body thành ""0000000001"". Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","customerId có 10 ký tự, đúng độ dài cho phép.",""
+"5.8","Độ dài 11
+1. Đặt customerId trong request body thành ""11111111111"". Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","HTTP 400, code = ACC003. API từ chối customerId có 11 ký tự.",""
+"5.9","Ký tự không phải chữ số
+1. Đặt customerId trong request body thành ""A111111111"". Gửi tới POST /api/v1/accounts/list với các phần còn lại hợp lệ.","HTTP 400, code = ACC003. Từ chối do có ký tự không phải chữ số.",""
+"6","requestId — Mã request","",""
+"6.1","Phản hồi có requestId
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Kiểm tra requestId trong response body.","requestId xuất hiện trong phản hồi.",""
+"6.2","Kiểu dữ liệu của requestId
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Kiểm tra requestId trong response body.","requestId được trả về dưới dạng chuỗi.",""
+"7","code — Mã kết quả","",""
+"7.1","Phản hồi có code
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Kiểm tra code trong response body.","code xuất hiện trong phản hồi.",""
+"7.2","Kiểu dữ liệu của code
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Kiểm tra code trong response body.","code được trả về dưới dạng chuỗi.",""
+"8","message — Thông báo","",""
+"8.1","Phản hồi có message
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Kiểm tra message trong response body.","message xuất hiện trong phản hồi.",""
+"8.2","Kiểu dữ liệu của message
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Kiểm tra message trong response body.","message được trả về dưới dạng chuỗi.",""
+"9","timestamp — Thời điểm phản hồi","",""
+"9.1","Phản hồi có timestamp
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Kiểm tra timestamp trong response body.","timestamp xuất hiện trong phản hồi.",""
+"9.2","Kiểu dữ liệu của timestamp
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Kiểm tra timestamp trong response body.","timestamp được trả về dưới dạng chuỗi.",""
+"10","data — Dữ liệu kết quả thành công","",""
+"10.1","Phản hồi có data
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Kiểm tra data trong response body.","data xuất hiện trong phản hồi.",""
+"10.2","Kiểu dữ liệu của data
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Kiểm tra data trong response body.","data được trả về dưới dạng đối tượng.",""
+"11","data.customerId — CIF khách hàng","",""
+"11.1","Phản hồi có data.customerId
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Kiểm tra data.customerId trong response body.","data.customerId xuất hiện trong phản hồi.",""
+"11.2","Kiểu dữ liệu của data.customerId
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Kiểm tra data.customerId trong response body.","data.customerId được trả về dưới dạng chuỗi.",""
+"12","data.accounts — Danh sách tài khoản","",""
+"12.1","Phản hồi có data.accounts
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Kiểm tra data.accounts trong response body.","data.accounts xuất hiện trong phản hồi.",""
+"12.2","Kiểu dữ liệu của data.accounts
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Kiểm tra data.accounts trong response body.","data.accounts được trả về dưới dạng mảng.",""
+"13","data.pagination — Thông tin phân trang","",""
+"13.1","Phản hồi có data.pagination
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Kiểm tra data.pagination trong response body.","data.pagination xuất hiện trong phản hồi.",""
+"13.2","Kiểu dữ liệu của data.pagination
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Kiểm tra data.pagination trong response body.","data.pagination được trả về dưới dạng đối tượng.",""
+"14","data.accounts[].accountId — Mã tài khoản nội bộ duy nhất","",""
+"14.1","Phản hồi có accountId
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra accountId.","accountId xuất hiện trong mỗi phần tử của data.accounts.",""
+"14.2","Kiểu dữ liệu của accountId
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra accountId.","accountId được trả về dưới dạng chuỗi.",""
+"15","data.accounts[].accountNumber — Số tài khoản, 12 chữ số hoặc đã che","",""
+"15.1","Phản hồi có accountNumber
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra accountNumber.","accountNumber xuất hiện trong mỗi phần tử của data.accounts.",""
+"15.2","Kiểu dữ liệu của accountNumber
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra accountNumber.","accountNumber được trả về dưới dạng chuỗi.",""
+"16","data.accounts[].accountName — Tên tài khoản","",""
+"16.1","Phản hồi có accountName
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra accountName.","accountName xuất hiện trong mỗi phần tử của data.accounts.",""
+"16.2","Kiểu dữ liệu của accountName
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra accountName.","accountName được trả về dưới dạng chuỗi.",""
+"17","data.accounts[].accountType — Loại tài khoản","",""
+"17.1","Phản hồi có accountType
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra accountType.","accountType xuất hiện trong mỗi phần tử của data.accounts.",""
+"17.2","Kiểu dữ liệu của accountType
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra accountType.","accountType được trả về dưới dạng chuỗi.",""
+"18","data.accounts[].status — Trạng thái","",""
+"18.1","Phản hồi có status
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra status.","status xuất hiện trong mỗi phần tử của data.accounts.",""
+"18.2","Kiểu dữ liệu của status
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra status.","status được trả về dưới dạng chuỗi.",""
+"19","data.accounts[].currency — Loại tiền","",""
+"19.1","Phản hồi có currency
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra currency.","currency xuất hiện trong mỗi phần tử của data.accounts.",""
+"19.2","Kiểu dữ liệu của currency
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra currency.","currency được trả về dưới dạng chuỗi.",""
+"20","data.accounts[].balance — Số dư hiện tại","",""
+"20.1","Phản hồi có balance
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list với includeBalance = true.
+2. Trong từng phần tử của data.accounts, kiểm tra balance.","balance xuất hiện trong mỗi phần tử của data.accounts.",""
+"20.2","Kiểu dữ liệu của balance
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list với includeBalance = true.
+2. Trong từng phần tử của data.accounts, kiểm tra balance.","balance được trả về dưới dạng số.",""
+"21","data.accounts[].availableBalance — Số dư khả dụng","",""
+"21.1","Phản hồi có availableBalance
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list với includeBalance = true.
+2. Trong từng phần tử của data.accounts, kiểm tra availableBalance.","availableBalance xuất hiện trong mỗi phần tử của data.accounts.",""
+"21.2","Kiểu dữ liệu của availableBalance
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list với includeBalance = true.
+2. Trong từng phần tử của data.accounts, kiểm tra availableBalance.","availableBalance được trả về dưới dạng số.",""
+"22","data.accounts[].holdAmount — Số tiền phong tỏa","",""
+"22.1","Phản hồi có holdAmount
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list với includeBalance = true.
+2. Trong từng phần tử của data.accounts, kiểm tra holdAmount.","holdAmount xuất hiện trong mỗi phần tử của data.accounts.",""
+"22.2","Kiểu dữ liệu của holdAmount
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list với includeBalance = true.
+2. Trong từng phần tử của data.accounts, kiểm tra holdAmount.","holdAmount được trả về dưới dạng số.",""
+"23","data.accounts[].minimumBalance — Số dư tối thiểu","",""
+"23.1","Phản hồi có minimumBalance
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list với includeBalance = true.
+2. Trong từng phần tử của data.accounts, kiểm tra minimumBalance.","minimumBalance xuất hiện trong mỗi phần tử của data.accounts.",""
+"23.2","Kiểu dữ liệu của minimumBalance
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list với includeBalance = true.
+2. Trong từng phần tử của data.accounts, kiểm tra minimumBalance.","minimumBalance được trả về dưới dạng số.",""
+"24","data.accounts[].creditLimit — Hạn mức tín dụng","",""
+"24.1","Phản hồi có creditLimit
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list với includeBalance = true.
+2. Trong từng phần tử của data.accounts, kiểm tra creditLimit.","creditLimit xuất hiện trong mỗi phần tử của data.accounts.",""
+"24.2","Kiểu dữ liệu của creditLimit
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list với includeBalance = true.
+2. Trong từng phần tử của data.accounts, kiểm tra creditLimit.","creditLimit được trả về dưới dạng số.",""
+"25","data.accounts[].openedDate — Ngày mở tài khoản","",""
+"25.1","Phản hồi có openedDate
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra openedDate.","openedDate xuất hiện trong mỗi phần tử của data.accounts.",""
+"25.2","Kiểu dữ liệu của openedDate
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra openedDate.","openedDate được trả về dưới dạng chuỗi.",""
+"26","data.accounts[].closedDate — Ngày đóng tài khoản","",""
+"26.1","Phản hồi có closedDate
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra closedDate.","closedDate xuất hiện trong mỗi phần tử của data.accounts.",""
+"26.2","Kiểu dữ liệu của closedDate
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra closedDate.","closedDate được trả về dưới dạng chuỗi.",""
+"27","data.accounts[].maturityDate — Ngày đáo hạn","",""
+"27.1","Phản hồi có maturityDate
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra maturityDate.","maturityDate xuất hiện trong mỗi phần tử của data.accounts.",""
+"27.2","Kiểu dữ liệu của maturityDate
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra maturityDate.","maturityDate được trả về dưới dạng chuỗi.",""
+"28","data.accounts[].interestRate — Lãi suất %/năm","",""
+"28.1","Phản hồi có interestRate
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra interestRate.","interestRate xuất hiện trong mỗi phần tử của data.accounts.",""
+"28.2","Kiểu dữ liệu của interestRate
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra interestRate.","interestRate được trả về dưới dạng số.",""
+"29","data.accounts[].branchCode — Mã chi nhánh","",""
+"29.1","Phản hồi có branchCode
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra branchCode.","branchCode xuất hiện trong mỗi phần tử của data.accounts.",""
+"29.2","Kiểu dữ liệu của branchCode
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra branchCode.","branchCode được trả về dưới dạng chuỗi.",""
+"30","data.accounts[].isJointAccount — Tài khoản đồng sở hữu","",""
+"30.1","Phản hồi có isJointAccount
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra isJointAccount.","isJointAccount xuất hiện trong mỗi phần tử của data.accounts.",""
+"30.2","Kiểu dữ liệu của isJointAccount
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra isJointAccount.","isJointAccount được trả về dưới dạng boolean (true hoặc false).",""
+"31","data.accounts[].canDebit — Được phép ghi nợ","",""
+"31.1","Phản hồi có canDebit
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra canDebit.","canDebit xuất hiện trong mỗi phần tử của data.accounts.",""
+"31.2","Kiểu dữ liệu của canDebit
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra canDebit.","canDebit được trả về dưới dạng boolean (true hoặc false).",""
+"32","data.accounts[].canCredit — Được phép ghi có","",""
+"32.1","Phản hồi có canCredit
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra canCredit.","canCredit xuất hiện trong mỗi phần tử của data.accounts.",""
+"32.2","Kiểu dữ liệu của canCredit
+1. Gửi request hợp lệ tới POST /api/v1/accounts/list.
+2. Trong từng phần tử của data.accounts, kiểm tra canCredit.","canCredit được trả về dưới dạng boolean (true hoặc false).",""
+"33","Nếu X-Channel = MOBILE thì X-Device-ID bắt buộc.","",""
+"33.1","Thiếu X-Device-ID khi điều kiện đúng
+1. Thiết lập {""X-Channel"":""MOBILE""}.
+2. Bỏ X-Device-ID khỏi payload.
+3. Thực hiện thao tác theo spec và đối chiếu kết quả.","Vi phạm điều kiện bắt buộc của X-Device-ID.",""
+"33.2","Có X-Device-ID khi điều kiện đúng
+1. Thiết lập {""X-Channel"":""MOBILE""}.
+2. Gửi X-Device-ID với dữ liệu hợp lệ.
+3. Thực hiện thao tác theo spec và đối chiếu kết quả.","Thỏa điều kiện có mặt của X-Device-ID.",""
+"34","customerId là string, phải giữ nguyên số 0 ở đầu.","",""
+"34.1","CIF giữ số 0 ở đầu
+1. Dùng token có quyền với CIF mẫu.
+2. Đặt customerId = ""0000000001"".
+3. Gửi request tới POST /api/v1/accounts/list và kiểm tra phản hồi.
+4. Đối chiếu data.customerId với payload đã gửi.","data.customerId là string ""0000000001""; giữ nguyên số 0 ở đầu.",""
+"35","Array rỗng không áp dụng điều kiện lọc.","",""
+"35.1","Array rỗng tương đương không lọc
+1. Dùng CIF có tài khoản và dataset cố định.
+2. Gửi hai request giống nhau, một lần bỏ accountTypes, một lần đặt accountTypes = [].
+3. So sánh tập accountId và totalRecords.","Hai phản hồi có cùng tập tài khoản và cùng totalRecords.",""
+"36","minBalance không được lớn hơn maxBalance.","",""
+"36.1","Khoảng minBalance đến maxBalance bị đảo
+1. Thiết lập {""currencies"":[""VND""],""includeBalance"":true,""maxBalance"":1,""minBalance"":2}.
+2. Thực hiện thao tác theo spec và đối chiếu kết quả.","HTTP 422, code = ACC011. minBalance lớn hơn maxBalance.",""
+"36.2","minBalance bằng maxBalance
+1. Thiết lập {""currencies"":[""VND""],""includeBalance"":true,""maxBalance"":1,""minBalance"":1}.
+2. Thực hiện thao tác theo spec và đối chiếu kết quả.","Đạt quy tắc liên trường: minBalance không được lớn hơn maxBalance.",""
+"36.3","Khoảng minBalance đến maxBalance hợp lệ
+1. Thiết lập {""currencies"":[""VND""],""includeBalance"":true,""maxBalance"":2,""minBalance"":1}.
+2. Thực hiện thao tác theo spec và đối chiếu kết quả.","Đạt quy tắc liên trường: minBalance không được lớn hơn maxBalance.",""
+"37","Khoảng số dư bao gồm cả hai giá trị biên.","",""
+"37.1","Khoảng số dư nhận cả hai biên
+1. Dùng dữ liệu ACC001 và quyền truy vấn CIF 0000000001.
+2. Chọn currencies = [""VND""], includeBalance = true và đặt minBalance = maxBalance = 15000000.
+3. Gửi request tới POST /api/v1/accounts/list và kiểm tra phản hồi.","Tài khoản ACC001 nằm trong kết quả vì số dư đúng tại cả hai biên.",""
+"38","Sắp xếp theo balance hoặc availableBalance yêu cầu đúng một currency.","",""
+"38.1","Currency mismatch
+1. Đối chiếu điều kiện trong yêu cầu BR-033.
+2. Giao dịch khác loại tiền","TBD — cần xác nhận đặc tả",""
+"39","availableBalance = MAX(0, balance - holdAmount - minimumBalance)","",""
+"39.1","Exact funds
+1. Đối chiếu điều kiện trong yêu cầu R38.
+2. Số dư vừa đủ tổng nghĩa vụ","TBD — cần xác nhận đặc tả",""
+"40","availableBalance = MAX(0, creditLimit - balance - holdAmount)","",""
+"40.1","Daily limit
+1. Đối chiếu điều kiện trong yêu cầu R40.
+2. Tổng giao dịch trong kỳ vượt hạn mức","TBD — cần xác nhận đặc tả",""
+"41","openedFrom không lớn hơn openedTo.","",""
+"41.1","Khoảng openedFrom đến openedTo bị đảo
+1. Thiết lập {""openedTo"":""2026-01-01"",""openedFrom"":""2026-01-02""}.
+2. Thực hiện thao tác theo spec và đối chiếu kết quả.","HTTP 422, code = ACC012. openedFrom lớn hơn openedTo.",""
+"41.2","openedFrom bằng openedTo
+1. Thiết lập {""openedTo"":""2026-01-01"",""openedFrom"":""2026-01-01""}.
+2. Thực hiện thao tác theo spec và đối chiếu kết quả.","Đạt quy tắc liên trường: openedFrom không lớn hơn openedTo.",""
+"41.3","Khoảng openedFrom đến openedTo hợp lệ
+1. Thiết lập {""openedTo"":""2026-01-02"",""openedFrom"":""2026-01-01""}.
+2. Thực hiện thao tác theo spec và đối chiếu kết quả.","Đạt quy tắc liên trường: openedFrom không lớn hơn openedTo.",""
+"42","Nếu giá trị sortBy bằng nhau, sắp xếp phụ theo accountId ASC.","",""
+"42.1","Tie-break theo accountId qua ranh giới trang
+1. Dùng CIF 0000000005 với dữ liệu có cùng openedDate, đặt sortBy = ""openedDate"", sortDirection = ""DESC"", pageSize = 100.
+2. Gửi page = 1 và page = 2 tới POST /api/v1/accounts/list. Kiểm tra thứ tự trong từng trang và tại ranh giới trang.","Các tài khoản cùng openedDate được xếp theo accountId ASC; không trùng trong hai trang khi dữ liệu nguồn cố định.",""
+"43","Tài khoản CLOSED có balance, holdAmount và availableBalance bằng 0.","",""
+"43.1","Exact funds
+1. Đối chiếu điều kiện trong yêu cầu BR-064.
+2. Số dư vừa đủ tổng nghĩa vụ","TBD — cần xác nhận đặc tả",""
+"44","includeBalance = false phải loại bỏ balance, availableBalance, holdAmount, minimumBalance và creditLimit.","",""
+"44.1","Daily limit
+1. Đối chiếu điều kiện trong yêu cầu BR-066.
+2. Tổng giao dịch trong kỳ vượt hạn mức","TBD — cần xác nhận đặc tả",""
+"45","Response time — P95 không vượt 2000 ms","",""
+"45.1","Đo P95 theo cấu hình tải đã xác nhận
+1. Dùng dataset cố định, môi trường kiểm thử được phép và token riêng cho từng người dùng.
+2. Kiểm thử hiệu năng P95 thực hiện với 100 người dùng đồng thời, mỗi người dùng có token riêng, tổng tải 50 request/giây trong 10 phút, sử dụng bộ dữ liệu cố định.
+3. Đo latency từ phía client và tính P95 trên mẫu hợp lệ.","Response time — P95 không vượt 2000 ms",""
+"46","Rate limit — 60 request/phút/token","",""
+"46.1","Rate limit
+1. Đối chiếu điều kiện trong yêu cầu NFR-003.
+2. Vượt quota trong môi trường kiểm thử","TBD — cần xác nhận đặc tả",""
+"47","Timeout — Tối đa 10 giây","",""
+"47.1","Timeout
+1. Đối chiếu điều kiện trong yêu cầu NFR-004.
+2. Giả lập downstream timeout","TBD — cần xác nhận đặc tả",""
+"48","Giới hạn request sử dụng cửa sổ trượt 60 giây theo token. Request thứ 61 trong cửa sổ trả HTTP 429 và header Retry-After.","",""
+"48.1","Retry
+1. Đối chiếu điều kiện trong yêu cầu R92.
+2. Gọi lại sau lỗi tạm thời","TBD — cần xác nhận đặc tả",""
+"49","Request hợp lệ, có tài khoản","",""
+"49.1","Request hợp lệ, có tài khoản
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Đặt customerId = ""0000000001"".
+3. Dùng token có ACCOUNT_READ và kênh đúng vai trò; bỏ bộ lọc tùy chọn.
+4. Gửi request.","HTTP 200, danh sách đúng; accounts có ACC001.",""
+"50","Khách hàng không có tài khoản","",""
+"50.1","Khách hàng không có tài khoản
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Đặt customerId = ""0000000004"".
+3. Dùng token có quyền với CIF này, bỏ bộ lọc.
+4. Gửi request.","HTTP 200, accounts rỗng",""
+"51","Khách hàng không tồn tại, có quyền truy vấn","",""
+"51.1","Khách hàng không tồn tại, có quyền truy vấn
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Dùng token có quyền truy vấn toàn bộ CIF và một CIF đúng định dạng đã xác nhận không tồn tại.
+3. Gửi request.","HTTP 404; code = CUS001.",""
+"52","Token hết hạn","",""
+"52.1","Token hết hạn
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Giữ payload hợp lệ, dùng token kiểm thử đã hết hạn trong Authorization.
+3. Gửi request.","HTTP 401; code = AUTH003.",""
+"53","Truy vấn khách hàng ngoài phạm vi","",""
+"53.1","Truy vấn khách hàng ngoài phạm vi
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Dùng CUSTOMER của CIF 0000000001 có ACCOUNT_READ và kênh được phép.
+3. Đặt customerId = ""0000000002"".
+4. Gửi request.","HTTP 403; code = AUTH004.",""
+"54","Khoảng số dư không hợp lệ","",""
+"54.1","Khoảng số dư không hợp lệ
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Chọn currencies = [""VND""], includeBalance = true, minBalance = 200, maxBalance = 100.
+3. Gửi request.","HTTP 422, ACC011",""
+"55","Khoảng ngày không hợp lệ","",""
+"55.1","Khoảng ngày không hợp lệ
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Đặt openedFrom = ""2025-01-02"" và openedTo = ""2025-01-01""; giữ các field khác hợp lệ.
+3. Gửi request.","HTTP 422, ACC012",""
+"56","pageSize lớn hơn 100","",""
+"56.1","pageSize lớn hơn 100
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Đặt page = 1 và pageSize = 101.
+3. Gửi request.","HTTP 400, ACC005",""
+"57","Truy vấn CLOSED khi includeClosed = false","",""
+"57.1","Truy vấn CLOSED khi includeClosed = false
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Đặt statuses = [""CLOSED""], includeClosed = false.
+3. Gửi request.","HTTP 422, ACC013",""
+"58","Không có quyền bỏ che số tài khoản","",""
+"58.1","Không có quyền bỏ che số tài khoản
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Dùng vai trò khác AUDITOR, có ACCOUNT_READ và quyền truy vấn CIF nhưng thiếu ACCOUNT_UNMASK.
+3. Đặt maskAccountNumber = false.
+4. Gửi request.","HTTP 403, AUTH005",""
+"59","Core Banking timeout","",""
+"59.1","Core Banking timeout
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Cấu hình Mock Core Banking phản hồi muộn hơn timeout quy định.
+3. Gửi request.","HTTP 504; code = SYS002.",""
+"60","Core Banking không khả dụng","",""
+"60.1","Core Banking không khả dụng
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Cấu hình Mock Core Banking không khả dụng.
+3. Gửi request.","HTTP 503; code = SYS003.",""
+"61","Vượt rate limit","",""
+"61.1","Vượt rate limit
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Dùng một token hợp lệ trong môi trường mock với cửa sổ rate limit sạch.
+3. Gửi 60 yêu cầu hợp lệ trong 60 giây bằng cùng token; gửi yêu cầu tiếp theo trong cửa sổ đó.","HTTP 429; code = SYS004; có header Retry-After.",""
+"62","Truy vấn tài khoản đồng sở hữu hợp lệ","",""
+"62.1","Truy vấn tài khoản đồng sở hữu hợp lệ
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Dùng CUSTOMER của CIF 0000000001 trên kênh được phép.
+3. Đặt customerId = ""0000000001"".
+4. Đặt includeJoint = true; bỏ bộ lọc tùy chọn.
+5. Gửi request.","Có tài khoản được cấp quyền; có ACC009.",""
+"63","includeJoint = false","",""
+"63.1","includeJoint = false
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Dùng CUSTOMER của CIF 0000000001 trên kênh được phép.
+3. Đặt customerId = ""0000000001"".
+4. Đặt includeJoint = false; bỏ bộ lọc tùy chọn.
+5. Gửi request.","Không có tài khoản đồng sở hữu; không có ACC009.",""
+"64","includeBalance = false","",""
+"64.1","includeBalance = false
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Dùng CIF có tài khoản. Đặt includeBalance = false, bỏ minBalance và maxBalance, dùng sortBy phi tài chính.
+3. Gửi request.
+4. Đối chiếu các field của từng đối tượng trong data.accounts.","includeBalance = false phải loại bỏ balance, availableBalance, holdAmount, minimumBalance và creditLimit. interestRate vẫn xuất hiện.",""
+"65","AUDITOR yêu cầu bỏ che","",""
+"65.1","AUDITOR yêu cầu bỏ che
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Dùng AUDITOR có ACCOUNT_READ trên kênh INTERNAL, truy vấn CIF có tài khoản, đặt maskAccountNumber = false.
+3. Gửi request.","HTTP 200, số tài khoản vẫn được che; Che tám chữ số đầu của accountNumber, giữ bốn số cuối.",""
+"66","Phân trang vượt tổng số trang","",""
+"66.1","Phân trang vượt tổng số trang
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Đặt customerId = ""0000000005"".
+3. Dùng token có quyền với CIF này, bỏ bộ lọc và đặt page = 4, pageSize = 100.
+4. Gửi request.","HTTP 200, accounts rỗng",""
+"67","Điều kiện lọc không có kết quả","",""
+"67.1","Điều kiện lọc không có kết quả
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Đặt customerId = ""0000000001"".
+3. Dùng CUSTOMER có quyền với CIF này; chỉ lọc currencies = [""JPY""].
+4. Gửi request.
+5. Đối chiếu accounts và totalRecords.","HTTP 200, totalRecords = 0",""
+"68","Gọi API nhiều lần","",""
+"68.1","Gọi API nhiều lần
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Ghi trạng thái và số dư tài khoản trước test bằng kênh quan sát được phép.
+3. Gửi hai lần cùng payload hợp lệ trên dataset cố định.
+4. So sánh trạng thái và số dư tài khoản trước/sau.","Không làm thay đổi dữ liệu",""
+"69","Truy vấn CIF 0000000005, pageSize = 100, page = 3","",""
+"69.1","Truy vấn CIF 0000000005, pageSize = 100, page = 3
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Đặt customerId = ""0000000005"".
+3. Dùng token có quyền; bỏ bộ lọc tùy chọn. Đặt pageSize = 100, page = 3.
+4. Gửi request.
+5. Đếm data.accounts và đối chiếu data.pagination.","Trả 5 tài khoản, totalPages = 3. Tổng số tài khoản là 205 (totalRecords = 205); hasNext = false và hasPrevious = true.",""
+"70","Lọc VND với minBalance = 0.5","",""
+"70.1","Lọc VND với minBalance = 0.5
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Đặt currencies = [""VND""], includeBalance = true và minBalance = 0.5. Bỏ maxBalance.
+3. Gửi request.","HTTP 422, ACC016",""
+"71","Tìm kiếm thanh toán có dấu hoặc không dấu","",""
+"71.1","Tìm kiếm thanh toán có dấu hoặc không dấu
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Đặt customerId = ""0000000001"".
+3. Gửi hai request cùng bộ lọc, lần lượt keyword = ""THANH TOÁN"" và keyword = ""THANH TOAN"".
+4. So sánh tập accountId của hai phản hồi.","Kết quả tương đương",""
+"72","Nhiều bản ghi có cùng openedDate","",""
+"72.1","Nhiều bản ghi có cùng openedDate
+1. Dùng request hợp lệ cho POST /api/v1/accounts/list làm mẫu.
+2. Đặt customerId = ""0000000005"".
+3. Dùng fixture có cùng openedDate; bỏ bộ lọc, đặt sortBy = ""openedDate"", đọc hai trang liên tiếp.
+4. Gửi request.
+5. So sánh accountId theo thứ tự tăng dần, kể cả tại ranh giới hai trang.","Sắp xếp phụ accountId ASC",""
+"73","Ưu tiên xác thực trước field bắt buộc","",""
+"73.1","Token hết hạn đồng thời thiếu field bắt buộc
+1. Chuẩn bị request hợp lệ cho POST /api/v1/accounts/list.
+2. Dùng token kiểm thử đã hết hạn và bỏ customerId khỏi payload.
+3. Gửi request và đối chiếu lỗi đầu tiên.","HTTP 401, code = AUTH003.",""
+"74","Công thức số dư khả dụng · CURRENT","",""
+"74.1","Đối chiếu số dư khả dụng của ACC001
+1. Dùng fixture ACC001 của CIF 0000000001 và token có quyền truy vấn.
+2. Gửi request hợp lệ tới POST /api/v1/accounts/list với customerId = ""0000000001"", includeBalance = true; bỏ bộ lọc tùy chọn.
+3. Tìm ACC001 trong data.accounts, đối chiếu balance và các toán hạng với bộ fixture.","availableBalance = 13950000 VND theo availableBalance = MAX(0, balance - holdAmount - minimumBalance).",""
+"75","Công thức số dư khả dụng · SAVINGS","",""
+"75.1","Đối chiếu số dư khả dụng của ACC002
+1. Dùng fixture ACC002 của CIF 0000000001 và token có quyền truy vấn.
+2. Gửi request hợp lệ tới POST /api/v1/accounts/list với customerId = ""0000000001"", includeBalance = true; bỏ bộ lọc tùy chọn.
+3. Tìm ACC002 trong data.accounts, đối chiếu balance và các toán hạng với bộ fixture.","availableBalance = 50000000 VND theo availableBalance = MAX(0, balance - holdAmount - minimumBalance).",""
+"76","Công thức số dư khả dụng · TERM_DEPOSIT","",""
+"76.1","Đối chiếu số dư khả dụng của ACC004
+1. Dùng fixture ACC004 của CIF 0000000001 và token có quyền truy vấn.
+2. Gửi request hợp lệ tới POST /api/v1/accounts/list với customerId = ""0000000001"", includeBalance = true; bỏ bộ lọc tùy chọn.
+3. Tìm ACC004 trong data.accounts, đối chiếu balance và các toán hạng với bộ fixture.","availableBalance = 100000000 VND theo availableBalance = MAX(0, balance - holdAmount - minimumBalance).",""
+"77","Công thức số dư khả dụng · CREDIT","",""
+"77.1","Đối chiếu số dư khả dụng của ACC010
+1. Dùng fixture ACC010 của CIF 0000000002 và token có quyền truy vấn.
+2. Gửi request hợp lệ tới POST /api/v1/accounts/list với customerId = ""0000000002"", includeBalance = true; bỏ bộ lọc tùy chọn.
+3. Tìm ACC010 trong data.accounts, đối chiếu balance và các toán hạng với bộ fixture.","availableBalance = 23000000 VND theo availableBalance = MAX(0, creditLimit - balance - holdAmount).",""

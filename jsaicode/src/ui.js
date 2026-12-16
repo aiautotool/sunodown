@@ -1,0 +1,503 @@
+(function(root){
+'use strict';
+const $=id=>document.getElementById(id);
+const ai=new root.TestcaseAI();
+root.testcaseAI=ai;
+const storageKey='testcase-ai.checkpoint.v5';
+const baselineKey='testcase-ai.benchmark.v5';
+const database=new QA5.LocalDatabase();
+let persistenceTimer;
+let result, analyzed, baseline, feedbackCase;
+let rows=[];
+const sample=`# API đăng ký mượn thiết bị
+- Method: POST
+- Endpoint: /loans
+
+## Request Body
+| Field | Type | Required | Description |
+|---|---|---|---|
+| duration | Integer | Yes | Từ 1 đến 30 ngày |
+| deliveryMode | String | Yes | Chỉ chấp nhận PICKUP hoặc COURIER |
+| pickupPointId | String | No | Điểm nhận |
+| note | String | No | Ghi chú |
+
+## Success Response Body
+HTTP Status: 201
+| Field | Type | Required | Description |
+|---|---|---|---|
+| loanId | String | Yes | UUID v4 |
+| fee | Integer | Yes | Từ 0 đến 200000 VND |
+
+## Business Rules
+BR01. Nếu deliveryMode = PICKUP thì pickupPointId bắt buộc.
+BR02. Nếu duration từ 15 trở lên thì fee bằng 90000, ngược lại fee bằng 30000.
+BR03. Mã thiết bị phải duy nhất.
+`;
+function el(tag,text,cls){
+ const node=document.createElement(tag);
+ if(text!=null)node.textContent=text;
+ if(cls)node.className=cls;
+ return node;
+}
+function notify(id,message,error=false){
+ $(id).textContent=message;
+ $(id).classList.toggle('error',error);
+}
+function work(id,fn){
+ return async event=>{try{await fn(event);}catch(error){notify(id,error.message,true);}};
+}
+function persist(){
+ const checkpoint=ai.saveCheckpoint();
+ const draft=result?{spec:$('spec').value,result:QA5.clone(result)}:null;
+ database.save({knowledge:checkpoint,learning:[...ai.checkpoints.values()],feedback:checkpoint.feedback,testcases:draft}).catch(()=>{
+  try{
+   localStorage.setItem(storageKey,JSON.stringify(checkpoint));
+   if(draft)localStorage.setItem(storageKey+'.draft',JSON.stringify(draft));
+  }catch(error){notify('knowledgeStatus','Không lưu được dữ liệu local. Hãy export checkpoint.',true);}
+ });
+ return true;
+}
+function schedulePersistence(){
+ clearTimeout(persistenceTimer);
+ persistenceTimer=setTimeout(persist,250);
+}
+try{
+ const saved=localStorage.getItem(storageKey);
+ if(saved)ai.loadCheckpoint(JSON.parse(saved));
+ else{
+  const legacy=localStorage.getItem('testcase-ai.train.v4.0');
+  if(legacy)ai.importKnowledge(JSON.parse(legacy).examples??[]);
+ }
+ baseline=JSON.parse(localStorage.getItem(baselineKey)??'null');
+}catch(error){notify('knowledgeStatus','Không đọc được dữ liệu đã lưu. '+error.message,true);}
+function download(filename,content,type='application/json'){
+ const url=URL.createObjectURL(new Blob([content],{type}));
+ const link=el('a');link.href=url;link.download=filename;link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const shownSource=source=>source?.line?'Dòng '+source.line:source?.pointer??'';
+function refreshViews(){
+ const stats=ai.getStatistics();
+ $('modelStats').textContent=[
+  'Knowledge '+(stats.knowledgeVersion??'')+' · '+stats.rules+' quy tắc · '+stats.techniques+' kỹ thuật · '+stats.usedKnowledge+' mục đã dùng',
+  'Dataset v'+stats.datasetVersion+' · '+stats.examples+' mục · '+stats.approved+' đã duyệt · '+stats.pending+' chờ duyệt',
+  'Multinomial Naive Bayes v'+stats.modelVersion+' · '+stats.vocabulary+' token · '+stats.testcases+' testcase mẫu',
+  stats.inferenceMs!=null?'Lần phân tích gần nhất: '+stats.inferenceMs.toFixed(1)+' ms':'',
+ ].filter(Boolean).join(' | ');
+ $('versions').replaceChildren();
+ for(const version of ai.checkpoints.keys()){
+  const option=el('option','v'+version);option.value=version;$('versions').append(option);
+ }
+ $('versions').value=ai.knowledge.version;
+ const configured=ai.catalog?.pack?.agents.pipeline;
+ const agents=configured?configured.map(a=>ai.orchestrator.agents.get(a.id)).filter(Boolean):[...ai.orchestrator.agents.values()];
+ $('agentList').replaceChildren(...agents.map(agent=>{
+  const row=el('div',agent.id+' · '+agent.role,'library-item');
+  if(['api-contract','business-reasoning'].includes(agent.id)){
+   const check=el('input');check.type='checkbox';check.checked=agent.enabled;
+   check.setAttribute('aria-label','Bật '+agent.id);check.onchange=()=>{agent.enabled=check.checked;};
+   row.prepend(check);
+  }
+  return row;
+ }));
+ const correction=$('intentCorrection'), currentIntent=correction.value;
+ correction.replaceChildren(new Option('Chọn intent',''),...Object.keys(ai.chatConfig().intents).map(id=>new Option(id,id)));
+ correction.value=currentIntent;
+ $('approveIntent').disabled=!ai.lastQuestion;
+ const graph=analyzed?QA5.graphFrom(analyzed):null;
+ for(const id of ['pathFrom','pathTo']){
+  const select=$(id), previous=select.value;
+  select.replaceChildren(new Option('Chọn nút',''),...(graph?.nodes??[]).map(n=>new Option(n.id,n.id)));
+  select.value=previous;
+ }
+ $('queryDebug').textContent=ai.lastQuery?JSON.stringify(ai.lastQuery,null,2):'Chưa có câu hỏi về spec.';
+ $('agentHistory').textContent=JSON.stringify(ai.orchestrator.history.slice(-24).reverse(),null,2);
+ refreshKnowledge();
+}
+function refreshKnowledge(){
+ const query=QA5.normalize($('knowledgeSearch').value), status=$('reviewFilter').value;
+ const domain=$('domainFilter').value;
+ const matching=[...ai.knowledge.entries.values()].filter(e=>(!domain||e.domain===domain)&&(!status||e.reviewStatus===status)&&
+  QA5.normalize([e.id,e.spec,e.concept,e.source].join(' ')).includes(query));
+ $('entries').replaceChildren(el('p',matching.length+' mục', 'muted'),...matching.slice(0,80).map(entry=>{
+  const row=el('details',null,'library-item');
+  row.append(el('summary',entry.id+' · '+(entry.spec??entry.concept)));
+  row.append(el('p',entry.reviewStatus+' · '+entry.source,'source'));
+  if(entry.kind==='spec-import'){
+   const ref=entry.sourceRef;
+   row.append(el('p',[ref.operation,ref.requirementId,shownSource(ref)].filter(Boolean).join(' · '),'source'));
+   if(entry.content?.excerpt)row.append(el('pre',entry.content.excerpt));
+   if(entry.content?.expected)row.append(el('p','Kết quả trong spec · '+entry.content.expected));
+   if(!entry.testcases.length)row.append(el('p','Mục tham chiếu có nguồn','muted'));
+  }
+  if(entry.testcases?.length||entry.testcaseTemplates?.length)row.append(el('pre',JSON.stringify(entry.testcases??entry.testcaseTemplates,null,2)));
+  for(const [status,label] of [['approved','Duyệt'],['rejected','Loại'],['deprecated','Ngừng dùng']]){
+   if(entry.reviewStatus===status)continue;
+   const button=el('button',label);
+   button.onclick=work('knowledgeStatus',()=>{
+    if(status==='approved'&&!confirm('Xác nhận đã QA kiểm tra nội dung trước khi dùng để học?'))return;
+    ai.reviewKnowledge(entry.id,status,{benchmark:root.QA5_BENCHMARK});
+    notify('knowledgeStatus',entry.id+' → '+status+(persist()?'':'. Hãy lưu checkpoint để giữ thay đổi.'));
+    refreshViews();
+   });
+   row.append(button);
+  }
+  return row;
+ }));
+ const catalog=ai.catalog;
+ if(!catalog)return;
+ const currentDomains=Object.keys(catalog.pack.businessDomains);
+ for(const id of ['domainFilter','catalogDomain']){
+  const target=$(id),selected=target.value;
+  target.replaceChildren(new Option(id==='domainFilter'?'Tất cả':'Chung',''),...currentDomains.map(d=>new Option(d,d)));
+  target.value=currentDomains.includes(selected)?selected:'';
+ }
+ const records=(query?catalog.retrieve(query,{limit:100,domain,includePending:true,includeProjects:true}).map(hit=>hit.record):[...catalog.documents.values()].map(doc=>doc.record))
+  .filter(record=>(!domain||record.domain===domain||record.domains?.includes(domain)||record.category===domain)&&(!status||record.reviewStatus===status));
+ $('catalogStats').textContent=catalog.documents.size+' mục catalog · '+catalog.usage.size+' mục đã dùng · '+catalog.duplicates.length+' trùng · '+catalog.conflicts.length+' mâu thuẫn';
+ if(catalog.conflicts.length||catalog.duplicates.length){
+  const diagnostics=el('details');diagnostics.append(el('summary','Chi tiết trùng lặp và mâu thuẫn'),
+   el('pre',JSON.stringify({conflicts:catalog.conflicts,duplicates:catalog.duplicates},null,2)));$('entries').append(diagnostics);
+ }
+ $('entries').append(el('h2','Catalog chính'));
+ for(const record of records.slice(0,100)){
+  const row=el('details',null,'library-item');
+  row.append(el('summary',record.id+' · '+record.name),el('p',record.section+' · '+(record.domain??record.category??'chung')+' · đã dùng '+(catalog.usage.get(record.id)??0),'muted'),
+   el('pre',record.text));
+  const edit=el('button','Tạo phiên bản sửa');
+  edit.onclick=()=>{
+   $('catalogId').value=record.id;$('catalogName').value=record.name;
+   $('catalogDomain').value=record.domain??'';
+   const raw=record.section==='testDesign.rules'?catalog.pack.testDesign.rules.find(rule=>rule.id===record.id):null;
+   $('catalogText').value=raw?JSON.stringify(raw,null,2):record.text;$('catalogEditor').open=true;$('catalogText').focus();
+  };
+  row.append(edit);
+  if(record.section==='manager'&&record.reviewStatus==='pending')for(const [decision,label] of [['approved','Duyệt'],['rejected','Loại']]){
+   const button=el('button',label);
+   button.onclick=work('knowledgeStatus',()=>{
+    ai.reviewCatalogRecord(record.id,decision);persist();refreshViews();
+    notify('knowledgeStatus',record.id+' → '+decision);
+   });
+   row.append(button);
+  }
+  $('entries').append(row);
+ }
+
+}
+function renderCases(){
+ const target=$('cases');
+ target.replaceChildren();
+ if(!rows.length){target.append(el('p','Chưa có testcase.','muted'));return;}
+ const filter=QA5.normalize($('filter').value);
+ const table=el('table',null,'qa'), head=el('thead'), hr=el('tr'), body=el('tbody');
+ for(const label of ['STT','Mô tả cách làm','Mong muốn','Yes/No'])hr.append(el('th',label));
+ head.append(hr);
+ let group, printedGroup;
+ for(const row of rows){
+  if(!row.caseId){group=row;continue;}
+  if(filter&&!QA5.normalize(row.description+' '+row.expected+' '+group?.description).includes(filter))continue;
+  if(group&&group!==printedGroup){
+   const tr=el('tr',null,'group');
+   const desc=el('td',group.description);
+   if(shownSource(group.source))desc.append(el('div',shownSource(group.source),'source'));
+   tr.append(el('td',group.stt),desc,el('td'),el('td'));body.append(tr);printedGroup=group;
+  }
+  const tr=el('tr'), num=el('td',row.stt), desc=el('td',row.description), expected=el('td',row.expected), cell=el('td'), select=el('select');
+  const testcase=result.testcases.find(c=>c.id===row.caseId);
+  if(testcase?.needsReview)num.append(el('div','QA xem lại','reviewnote'));
+  for(const value of ['', 'Yes', 'No']){const option=el('option',value||'—');option.value=value;select.append(option);}
+  select.value=row.yesNo;select.className=row.yesNo.toLowerCase();select.setAttribute('aria-label','Kết quả '+row.stt);
+  select.onchange=()=>{row.yesNo=select.value;testcase.yesNo=row.yesNo;select.className=row.yesNo.toLowerCase();schedulePersistence();};
+  cell.append(select);
+  tr.onclick=()=>{$('selected').value=row.stt;};
+  for(const [node,key] of [[desc,'description'],[expected,'expected']]){
+   node.contentEditable='plaintext-only';node.setAttribute('aria-label',key+' '+row.stt);
+   node.oninput=()=>{
+    row[key]=node.innerText;row.yesNo='';testcase.yesNo='';select.value='';select.className='';
+    schedulePersistence();
+    if(key==='expected')testcase.expected=row.expected;
+    else {const [title,...steps]=row.description.split('\n').filter(Boolean);testcase.title=title??'';testcase.steps=steps.length?steps.map(s=>s.replace(/^\d+\.\s*/,'')):[title??''];}
+   };
+  }
+  tr.append(num,desc,expected,cell);body.append(tr);
+ }
+ table.append(head,body);
+ const wrap=el('div',null,'tablewrap');wrap.append(table);target.append(wrap);
+}
+function showResult(){
+ $('caseSource').hidden=true;
+ rows=ai.toRows(result);
+ result.coverage=ai.coverageReport(result.requirements,result.testcases);
+ $('count').textContent=result.testcases.length;
+ $('coverage').textContent=result.coverage.covered+'/'+result.coverage.total;
+ $('reviewCount').textContent=result.testcases.filter(c=>c.needsReview).length;
+ $('questions').replaceChildren(...result.questions.map(q=>el('p',q,'question')),
+  ...result.coverage.gaps.slice(0,30).map(g=>el('p',g.requirementId+' · '+g.message,'question')));
+ if(!result.questions.length)$('questions').append(el('p','Chưa phát hiện điểm cần làm rõ trong các kiểm tra hiện có.','muted'));
+ $('matrix').replaceChildren(...result.coverage.matrix.map(r=>el('p',r.requirementId+' · '+r.testcaseIds.length+' testcase · '+r.text+(r.source?' · '+shownSource(r.source):''))));
+ $('structured').textContent=JSON.stringify(result.model,null,2);
+ renderCases();refreshViews();
+}
+function run(){
+ const spec=$('spec').value.trim();if(!spec)throw Error('Nhập spec trước.');
+ result=ai.generateTestcases(spec,{maxCases:$('limit').value,includeSuggestions:$('suggestions').checked,onlyExplicitExpected:$('onlyExplicitExpected').checked});analyzed=result.model;
+ $('selected').value='';$('feedbackPanel').hidden=true;
+ showResult();schedulePersistence();notify('status',result.testcases.length+' testcase · '+result.stats.inferenceMs.toFixed(1)+' ms.');
+}
+function selectedRow(){
+ const row=rows.find(row=>row.stt===$('selected').value.trim()&&row.caseId);
+ if(!row)throw Error('Chọn STT của một testcase, ví dụ 1.1.');
+ return row;
+}
+function exportRows(delimiter){
+ const fields=['STT','Mô tả cách làm','Mong muốn','Yes/No'];
+ const values=[fields,...rows.map(row=>[row.stt,row.description,row.expected,row.yesNo])];
+ if(delimiter==='\t')return values.map(r=>r.map(v=>String(v).replaceAll('\t',' ').replaceAll('\n',' ↵ ')).join('\t')).join('\n');
+ return '\ufeff'+values.map(r=>r.map(value=>'"'+String(value).replaceAll('"','""')+'"').join(',')).join('\r\n');
+}
+document.querySelectorAll('[data-tab]').forEach(button=>{button.onclick=()=>{
+ document.querySelectorAll('[data-tab]').forEach(other=>{
+  $(other.dataset.tab).hidden=other!==button;
+  other.setAttribute('aria-selected',String(other===button));
+ });
+ refreshViews();
+};});
+$('sample').onclick=()=>{$('spec').value=sample;};
+$('chooseSpec').onclick=()=>$('specFile').click();
+$('specFile').onchange=work('status',async event=>{
+ const f=event.target.files[0];if(!f)return;
+ if(f.size>10*1024*1024)throw Error('Spec tối đa 10 MiB.');
+ $('spec').value=await f.text();
+ notify('status','Đã đọc '+f.name+'.');
+});
+$('analyze').onclick=work('status',()=>{
+ analyzed=ai.analyzeSpec($('spec').value);
+ $('structured').textContent=JSON.stringify(analyzed,null,2);
+ $('structured').closest('details').open=true;
+ notify('status',analyzed.fields.length+' field · '+analyzed.businessRules.length+' quy tắc.');
+ refreshViews();
+});
+$('generate').onclick=work('status',()=>{
+ if(rows.some(row=>row.yesNo)&&!confirm('Sinh lại sẽ thay bảng đang thực thi. Tiếp tục?'))return;
+ run();
+});
+$('graph').onclick=work('status',()=>{
+ if(!analyzed)throw Error('Hãy phân tích spec trước.');
+ download('knowledge-graph.json',JSON.stringify(QA5.graphFrom(analyzed),null,2));
+});
+$('ask').onclick=work('status',()=>{
+ const q=$('question').value.trim();if(!q)throw Error('Nhập câu hỏi.');
+ const response=ai.ask(q,{spec:$('spec').value.trim()||undefined});
+ $('answer').textContent=response.answer+(response.sources.length?'\n\nNguồn · '+response.sources.join(', '):'');
+ refreshViews();
+});
+$('filter').oninput=renderCases;
+$('csv').onclick=()=>download('testcases.csv',exportRows(','),'text/csv;charset=utf-8');
+$('json').onclick=()=>download('testcases.json',JSON.stringify(rows.map(({stt,description,expected,yesNo})=>({stt,description,expected,yesNo})),null,2));
+function wordTableHTML(){
+ const table=el('table');
+ table.style.cssText='border-collapse:collapse;width:100%;font-family:Calibri,Arial,sans-serif;font-size:11pt';
+ const widths=[8,49,34,9];
+ const addRow=(parent,values,{header=false,group=false}={})=>{
+  const tr=el('tr');
+  for(const [index,value] of values.entries()){
+   const cell=el(header?'th':'td');
+   cell.style.cssText='border:1px solid #9ca3af;padding:5px;vertical-align:top;width:'+widths[index]+'%';
+   if(header||group)cell.style.cssText+=';background-color:#e8eef7;font-weight:bold';
+   for(const [lineIndex,line] of String(value??'').split(/\r?\n/).entries()){
+    if(lineIndex)cell.append(el('br'));
+    cell.append(document.createTextNode(line));
+   }
+   if(!cell.childNodes.length)cell.append(document.createTextNode('\u00a0'));
+   tr.append(cell);
+  }
+  parent.append(tr);
+ };
+ const head=el('thead'), body=el('tbody');
+ addRow(head,['STT','Mô tả cách làm','Mong muốn','Yes/No'],{header:true});
+ for(const row of rows)addRow(body,[row.stt,row.description,row.expected,row.yesNo],{group:!row.caseId});
+ table.append(head,body);
+ return table.outerHTML;
+}
+$('copyWord').onclick=work('status',async()=>{
+ if(!rows.length)throw Error('Sinh testcase trước khi sao chép.');
+ const html=wordTableHTML(), plain=exportRows('\t');
+ let copied=false;
+ const onCopy=event=>{
+  if(!event.clipboardData)return;
+  event.clipboardData.setData('text/html',html);
+  event.clipboardData.setData('text/plain',plain);
+  event.preventDefault();
+  copied=true;
+ };
+ document.addEventListener('copy',onCopy);
+ try{
+  document.execCommand?.('copy');
+ }catch{copied=false;}
+ finally{document.removeEventListener('copy',onCopy);}
+ if(!copied){
+  try{
+   await navigator.clipboard.write([new ClipboardItem({
+    'text/html':new Blob([html],{type:'text/html'}),
+    'text/plain':new Blob([plain],{type:'text/plain'}),
+   })]);
+  }catch{throw Error('Trình duyệt chưa cấp quyền ghi bảng vào clipboard.');}
+ }
+ notify('status','Đã sao chép bảng testcase. Mở Word và dán.');
+});
+$('copy').onclick=work('status',async()=>{
+ const content=exportRows('\t');
+ try{await navigator.clipboard.writeText(content);}
+ catch{
+  const area=el('textarea');area.value=content;document.body.append(area);area.select();
+  const copied=document.execCommand('copy');area.remove();if(!copied)throw Error('Không thể truy cập clipboard. Dùng CSV.');
+ }
+ notify('status','Đã copy bảng TSV.');
+});
+$('addCase').onclick=work('status',()=>{
+ if(!result?.requirements.length)throw Error('Sinh testcase trước để có nhóm yêu cầu.');
+ const input=$('selected').value.trim();
+ const chosen=rows.find(row=>row.stt===input)||rows.find(row=>row.stt===input.split('.')[0]);
+ const req=chosen?.requirementId??result.requirements[0].id;
+ const id='MANUAL-'+Date.now();
+ result.testcases.push({id,requirementId:req,title:'Testcase mới',steps:[],expected:'',yesNo:'',needsReview:true,source:'manual'});
+ showResult();schedulePersistence();$('selected').value=rows.find(row=>row.caseId===id).stt;
+});
+$('deleteCase').onclick=work('status',()=>{
+ const row=selectedRow();
+ if(!confirm('Xóa testcase '+row.stt+' khỏi bảng hiện tại?'))return;
+ result.testcases=result.testcases.filter(c=>c.id!==row.caseId);
+ showResult();schedulePersistence();$('selected').value='';$('feedbackPanel').hidden=true;
+});
+$('inspectSource').onclick=work('status',()=>{
+ const row=selectedRow(), test=result.testcases.find(c=>c.id===row.caseId);
+ const sources=[test.evidence??row.source,...test.supportingEvidence??[]].filter(Boolean);
+ const excerpts=[...new Set(sources.map(source=>[shownSource(source),source.text?.trim()].filter(Boolean).join(' · ')))];
+ $('caseSourceText').textContent=[
+  'Testcase '+row.stt,
+  test.requirementRefs?.length?'Yêu cầu: '+test.requirementRefs.join(', '):'',
+  test.explicitCondition?'Điều kiện trong spec: '+test.explicitCondition:'',
+  test.explicitExpected?'Kết quả nêu trong spec: '+test.explicitExpected:'',
+  !test.explicitExpected&&test.needsReview?'Kỳ vọng cần QA xác nhận.':'',
+  !test.explicitExpected&&!test.needsReview?'Kỳ vọng được diễn giải hoặc tính từ các ràng buộc dưới đây.':'',
+  ...excerpts,
+ ].filter(Boolean).join('\n\n');
+ $('caseSource').hidden=false;$('caseSource').open=true;
+});
+$('feedbackPreview').onclick=work('status',()=>{
+ feedbackCase=selectedRow().caseId;
+ $('feedbackTarget').textContent='Testcase '+$('selected').value+'.';
+ $('feedbackPanel').hidden=false;$('feedbackReason').focus();
+});
+$('saveFeedback').onclick=work('status',()=>{
+ const testcase=result?.testcases.find(c=>c.id===feedbackCase);
+ if(!testcase)throw Error('Testcase không còn trong bảng.');
+ const req=result.requirements.find(r=>r.id===testcase.requirementId);
+ const saved=ai.learn({requirement:req.ruleText??req.text,sourceRef:req.source?.line?'Dòng '+req.source.line:req.source?.pointer,testcase,quality:$('quality').value,reason:$('feedbackReason').value});
+ notify('status',saved.entryId?'Đã lưu '+saved.entryId+' ở trạng thái chờ duyệt.':'Đã ghi nhận phản hồi chất lượng.');
+ persist();$('feedbackPanel').hidden=true;$('feedbackReason').value='';refreshViews();
+});
+$('learnSpecs').onclick=()=>$('learnSpecFiles').click();
+$('learnSpecFiles').onchange=work('knowledgeStatus',async event=>{
+ const files=[...event.target.files];
+ if(!files.length)return;
+ const button=$('learnSpecs');
+ button.disabled=true;
+ try{
+  const imported=await ai.importSpecs(files,{report:({index,total,name})=>
+   notify('knowledgeStatus','Đang phân tích '+index+'/'+total+' · '+name)});
+  $('reviewFilter').value='pending';$('domainFilter').value='';$('knowledgeSearch').value='';
+  persist();refreshViews();
+  notify('knowledgeStatus','Đã đọc '+imported.documents+' spec; thêm '+imported.added+
+   ' mục chờ duyệt trên '+imported.extracted+' mục trích được.'+
+   imported.failures.map(item=>'\\n'+item.name+' · '+item.error).join(''),Boolean(imported.failures.length));
+ }finally{button.disabled=false;event.target.value='';}
+});
+$('import').onclick=()=>$('trainFiles').click();
+$('importFolder').onclick=()=>$('trainFolder').click();
+for(const id of ['trainFiles','trainFolder'])$(id).onchange=work('knowledgeStatus',async event=>{
+ const files=[...event.target.files].filter(f=>f.name.endsWith('.json'));
+ if(files.some(file=>file.size>25*1024*1024))throw Error('Mỗi tệp JSON tối đa 25 MiB.');
+ notify('knowledgeStatus','Đang đọc '+files.length+' tệp JSON…');
+ const imported=await ai.importTrainingData(files);
+ event.target.value='';
+ notify('knowledgeStatus',(imported.packVersion?'Đã nạp knowledge pack '+imported.packVersion+'. ':'')+'Đã thêm '+imported.added+' mục chờ duyệt.'+(persist()?'':' Hãy export checkpoint để lưu.'));
+ refreshViews();
+});
+$('approveIntent').onclick=work('intentStatus',()=>{
+ const intent=$('intentCorrection').value;
+ if(!ai.lastQuestion||!intent)throw Error('Hãy hỏi rồi chọn intent đúng.');
+ ai.approveIntent(ai.lastQuestion,intent);persist();
+ notify('intentStatus','Đã duyệt intent '+intent+' và cập nhật bộ phân loại.');
+});
+$('findPath').onclick=work('pathResult',()=>{
+ if(!analyzed)throw Error('Hãy phân tích spec trước.');
+ const from=$('pathFrom').value,to=$('pathTo').value;
+ if(!from||!to)throw Error('Chọn nút nguồn và nút đích.');
+ const path=QA5.shortestPath(QA5.graphFrom(analyzed),from,to);
+ $('pathResult').textContent=path?JSON.stringify(path,null,2):'Không tìm thấy đường có hướng trong 3 bước.';
+});
+$('exportDomain').onclick=work('knowledgeStatus',()=>{
+ const domain=$('domainFilter').value;
+ if(!domain)throw Error('Chọn domain trước khi export.');
+ download('knowledge-'+domain+'.json',JSON.stringify(ai.exportDomain(domain),null,2));
+});
+$('exportFeedback').onclick=()=>download('feedback.json',JSON.stringify({schemaVersion:1,feedback:ai.knowledge.feedback},null,2));
+$('backup').onclick=()=>download('testcase-ai-checkpoint.json',JSON.stringify(ai.saveCheckpoint(),null,2));
+$('restore').onclick=()=>$('checkpointFile').click();
+$('checkpointFile').onchange=work('knowledgeStatus',async event=>{
+ const file=event.target.files[0];if(!file)return;
+ if(!confirm('Khôi phục checkpoint sẽ thay kho tri thức đang dùng. Tiếp tục?')){event.target.value='';return;}
+ ai.loadCheckpoint(JSON.parse(await file.text()));
+ event.target.value='';persist();refreshViews();notify('knowledgeStatus','Đã khôi phục checkpoint.');
+});
+$('knowledgeSearch').oninput=refreshKnowledge;
+$('reviewFilter').onchange=refreshKnowledge;
+$('domainFilter').onchange=refreshKnowledge;
+$('newKnowledge').onclick=()=>{
+ for(const id of ['catalogId','catalogName','catalogDomain','catalogText'])$(id).value='';
+ $('catalogEditor').open=true;$('catalogId').focus();
+};
+$('saveKnowledge').onclick=work('knowledgeStatus',()=>{
+ const record=ai.editCatalogRecord({id:$('catalogId').value.trim(),name:$('catalogName').value.trim(),
+  domain:$('catalogDomain').value,text:$('catalogText').value.trim()});
+ persist();refreshViews();
+ notify('knowledgeStatus','Đã lưu '+record.id+' trong catalog, chờ xác minh trước khi dùng suy luận.');
+});
+
+$('rollback').onclick=work('trainingStatus',()=>{
+ const version=$('versions').value;
+ if(!version||!confirm('Quay về checkpoint v'+version+'?'))return;
+ ai.rollback(version);persist();refreshViews();notify('trainingStatus','Đã khôi phục v'+version+'.');
+});
+$('benchmark').onclick=work('trainingStatus',()=>{
+ if(!root.QA5_BENCHMARK)throw Error('Thiếu bộ benchmark.');
+ const previous=ai.lastResult, previousSpec=ai.lastSpec;const current=ai.benchmark(root.QA5_BENCHMARK);
+ ai.lastResult=previous;ai.lastSpec=previousSpec;
+ const benchmarkReport={datasetVersion:ai.knowledge.version,result:current};
+ if(!baseline){baseline=benchmarkReport;try{localStorage.setItem(baselineKey,JSON.stringify(baseline));}catch{}}
+ const metrics=['fieldPrecision','fieldRecall','requiredAccuracy','boundaryRecall','retrievalAt3'];
+ const diff=Object.fromEntries(metrics.filter(key=>current[key]!=null&&baseline.result[key]!=null).map(key=>[key,current[key]-baseline.result[key]]));
+ $('benchmarkResult').textContent=JSON.stringify({baseline:baseline.datasetVersion,current:benchmarkReport,diff},null,2);
+ notify('trainingStatus',Object.values(diff).some(v=>v<0)?'Có chỉ số giảm so với lần đo gốc. Xem lại dữ liệu mới hoặc rollback.':'Đã chạy bộ spec độc lập.');
+ refreshViews();
+});
+async function initialize(){
+ $('spec').value=sample;
+ try{
+  const local=await database.load();
+  if(local.knowledge){
+   ai.loadCheckpoint(local.knowledge);
+   if(Array.isArray(local.learning))for(const checkpoint of local.learning.slice(-5))ai.checkpoints.set(checkpoint.version,checkpoint);
+  }
+  let draft=local.testcases;
+  if(!draft){try{draft=JSON.parse(localStorage.getItem(storageKey+'.draft')??'null');}catch{}}
+  if(draft?.spec&&draft.result?.testcases){
+   $('spec').value=draft.spec;result=draft.result;analyzed=result.model;ai.lastSpec=draft.spec;ai.lastResult=result;
+   showResult();notify('status','Đã khôi phục bảng testcase từ dữ liệu local.');return;
+  }
+ }catch(error){notify('knowledgeStatus','Dùng bản lưu dự phòng nếu IndexedDB không khả dụng.');}
+ try{run();}catch(error){notify('status',error.message,true);refreshViews();}
+}
+initialize();
+})(globalThis);

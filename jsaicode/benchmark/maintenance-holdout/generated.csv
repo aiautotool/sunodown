@@ -1,0 +1,38 @@
+﻿"STT","Mô tả cách làm","Mong muốn","Yes/No"
+"1","request.body · workshopId — Mã xưởng có đúng 4 ký tự","",""
+"1.1","Chấp nhận workshopId
+1. Đặt workshopId trong request body thành ""WS01"". Gửi tới POST /api/v2/work-orders/search với các phần còn lại hợp lệ.","""WS01"" đáp ứng kiểm tra của workshopId.",""
+"1.2","Thiếu workshopId
+1. Bỏ workshopId khỏi request body. Gửi tới POST /api/v2/work-orders/search với các phần còn lại hợp lệ.","HTTP 400, code = WORKSHOP_REQUIRED. API báo thiếu workshopId.",""
+"1.3","Sai kiểu workshopId
+1. Đặt workshopId trong request body thành 123. Gửi tới POST /api/v2/work-orders/search với các phần còn lại hợp lệ.","API báo workshopId sai kiểu dữ liệu.",""
+"1.4","Độ dài 3
+1. Đặt workshopId trong request body thành ""111"". Gửi tới POST /api/v2/work-orders/search với các phần còn lại hợp lệ.","API từ chối workshopId có 3 ký tự.",""
+"1.5","Độ dài 4
+1. Đặt workshopId trong request body thành ""WS01"". Gửi tới POST /api/v2/work-orders/search với các phần còn lại hợp lệ.","workshopId có 4 ký tự, đúng độ dài cho phép.",""
+"1.6","Độ dài 5
+1. Đặt workshopId trong request body thành ""11111"". Gửi tới POST /api/v2/work-orders/search với các phần còn lại hợp lệ.","API từ chối workshopId có 5 ký tự.",""
+"2","data.items — Danh sách phiếu bảo trì","",""
+"2.1","Phản hồi có data.items
+1. Gửi request hợp lệ tới POST /api/v2/work-orders/search.
+2. Kiểm tra data.items trong response body.","data.items xuất hiện trong phản hồi.",""
+"2.2","Kiểu dữ liệu của data.items
+1. Gửi request hợp lệ tới POST /api/v2/work-orders/search.
+2. Kiểm tra data.items trong response body.","data.items được trả về dưới dạng mảng.",""
+"3","data.totalRecords — Tổng số phiếu sau lọc","",""
+"3.1","Phản hồi có data.totalRecords
+1. Gửi request hợp lệ tới POST /api/v2/work-orders/search.
+2. Kiểm tra data.totalRecords trong response body.","data.totalRecords xuất hiện trong phản hồi.",""
+"3.2","Kiểu dữ liệu của data.totalRecords
+1. Gửi request hợp lệ tới POST /api/v2/work-orders/search.
+2. Kiểm tra data.totalRecords trong response body.","data.totalRecords được trả về dưới dạng số nguyên.",""
+"4","Nếu maxHours = 24 thì chỉ trả phiếu có thời lượng không quá 24 giờ.","",""
+"4.1","Nhánh THEN
+1. Thiết lập {""maxHours"":24}.
+2. Thực hiện thao tác theo spec và đối chiếu kết quả.","chỉ trả phiếu có thời lượng không quá 24 giờ",""
+"5","workshopId = WS01 AND maxHours = 24","",""
+"5.1","workshopId = WS01 AND maxHours = 24
+1. Dùng request hợp lệ cho POST /api/v2/work-orders/search làm mẫu.
+2. Đặt workshopId = ""WS01"".
+3. Đặt maxHours = 24.
+4. Gửi request.","HTTP 200. Có WO-101, WO-103, WO-104 và WO-106. totalRecords = 4.",""

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "chat": {
+    "conversation": {
+      "greeting": {
+        "phrases": ["chào", "chào bạn", "chào AI", "alo", "hi", "hello", "hey", "bạn ơi"],
+        "replies": ["Chào bạn! Bạn muốn xem phần nào trong spec?", "Mình đây. Bạn đang muốn làm rõ điều gì trong đặc tả?"]
+      },
+      "thanks": {
+        "phrases": ["cảm ơn", "cảm ơn bạn", "cảm ơn nhé", "cám ơn", "cám ơn nha", "ok cảm ơn", "thanks", "thank you"],
+        "replies": ["Không có gì nhé.", "Rất vui vì giúp được bạn."]
+      },
+      "acknowledge": {
+        "phrases": ["ok", "ừ", "ờ hiểu rồi", "mình hiểu rồi", "rõ rồi", "được rồi", "chuẩn rồi", "oke"],
+        "replies": ["Ừ, mình nắm rồi.", "Được nhé. Nếu muốn đào sâu phần nào, bạn cứ hỏi tiếp."]
+      },
+      "capabilities": {
+        "phrases": ["bạn làm được gì", "có thể giúp gì", "bạn giúp được gì", "mình hỏi được gì", "hỏi sao", "what can you do"],
+        "replies": ["Bạn có thể hỏi mình về field, quy tắc nghiệp vụ, mã lỗi hoặc lý do sinh một testcase. Ví dụ: “Nếu bỏ trường này thì sao?” hay “Case 2.1 dựa vào đâu?”"]
+      },
+      "brief": {
+        "phrases": ["nói ngắn lại", "nói gọn thôi", "gọn lại đi", "tóm tắt lại", "tóm gọn", "ngắn gọn hơn được không", "ý chính là gì", "say it briefly"],
+        "missing": "Bạn muốn mình tóm gọn phần nào?",
+        "overflow": "Đây là các ý đầu. Bạn có thể chỉ định phần muốn xem kỹ hơn."
+      },
+      "source": {
+        "phrases": ["căn cứ đâu", "dựa vào đâu", "nguồn ở đâu", "spec ghi ở đâu", "chỗ nào nói vậy", "sao bạn biết", "có dẫn chứng không", "show me the source"],
+        "intro": "Mình dựa vào các vị trí này:",
+        "missing": "Câu trả lời trước chưa có trích dẫn. Bạn chỉ giúp mình điều cần đối chiếu nhé."
+      },
+      "unknown": {
+        "spec": "Mình chưa tìm thấy chi tiết đó trong spec đang mở. Bạn có thể cho mình tên field, mã lỗi hoặc quy tắc liên quan không?",
+        "general": "Mình chưa có đủ thông tin để trả lời. Bạn gửi spec hoặc cho mình biết đang nói tới API nào nhé."
+      },
+      "intentPhrases": {
+        "overview": ["đọc nhanh giúp mình", "spec này nói gì", "nói sơ qua đi", "nhìn qua giúp mình", "luồng này dùng làm gì"],
+        "route": ["gọi đường nào", "đường gọi là gì", "bắn vào đâu", "gửi tới đâu", "api dùng get hay post"],
+        "fields": ["mình cần điền gì", "payload gửi gì", "phản hồi có những gì", "cần truyền mấy món", "input có gì vậy"],
+        "optional": ["field nào được bỏ", "cái nào bỏ cũng được", "có trường nào bỏ được"],
+        "required": ["phải điền chỗ nào", "thiếu gì là lỗi", "nhất thiết phải có", "mục nào phải gửi"],
+        "errors": ["fail thì ra gì", "trả mã gì khi lỗi", "mã lỗi cụ thể là gì", "bị reject thì sao"],
+        "success": ["ok thì trả mã gì", "chạy được thì ra status nào", "qua thì trả về mã mấy"]
+      }
+    }
+  }
+}

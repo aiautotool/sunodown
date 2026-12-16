@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "category": "06-integration-reliability",
+  "examples": [
+    {
+      "spec": "Cùng idempotency key chỉ tạo một giao dịch",
+      "testcases": [
+        {
+          "title": "Kiểm tra Cùng idempotency key chỉ tạo một giao dịch — tình huống 1",
+          "type": "integration",
+          "steps": [
+            "Gửi giao dịch test với key K1"
+          ],
+          "expected": "Tạo một giao dịch"
+        },
+        {
+          "title": "Kiểm tra Cùng idempotency key chỉ tạo một giao dịch — tình huống 2",
+          "type": "integration",
+          "steps": [
+            "Gửi lại cùng payload và K1"
+          ],
+          "expected": "Không tạo giao dịch thứ hai"
+        }
+      ]
+    },
+    {
+      "spec": "Import CSV phải rollback toàn bộ nếu một dòng sai",
+      "testcases": [
+        {
+          "title": "Kiểm tra Import CSV phải rollback toàn bộ nếu một dòng sai — tình huống 1",
+          "type": "integration",
+          "steps": [
+            "Import CSV test tất cả dòng hợp lệ"
+          ],
+          "expected": "Lưu đầy đủ các dòng"
+        },
+        {
+          "title": "Kiểm tra Import CSV phải rollback toàn bộ nếu một dòng sai — tình huống 2",
+          "type": "integration",
+          "steps": [
+            "Import CSV có một dòng sai"
+          ],
+          "expected": "Không lưu bất kỳ dòng nào của batch lỗi"
+        }
+      ]
+    },
+    {
+      "spec": "Cập nhật tồn kho đồng thời không được âm",
+      "testcases": [
+        {
+          "title": "Kiểm tra Cập nhật tồn kho đồng thời không được âm — tình huống 1",
+          "type": "integration",
+          "steps": [
+            "Chuẩn bị tồn kho 1 và gửi một yêu cầu mua 1"
+          ],
+          "expected": "Tồn kho về 0"
+        },
+        {
+          "title": "Kiểm tra Cập nhật tồn kho đồng thời không được âm — tình huống 2",
+          "type": "integration",
+          "steps": [
+            "Khôi phục tồn kho 1 rồi gửi hai yêu cầu mua 1 đồng thời"
+          ],
+          "expected": "Tối đa một yêu cầu thành công, tồn kho không âm"
+        }
+      ]
+    },
+    {
+      "spec": "Retry tối đa 3 lần sau timeout",
+      "testcases": [
+        {
+          "title": "Kiểm tra Retry tối đa 3 lần sau timeout — tình huống 1",
+          "type": "integration",
+          "steps": [
+            "Mô phỏng timeout hai lần rồi thành công"
+          ],
+          "expected": "Dừng retry khi thành công"
+        },
+        {
+          "title": "Kiểm tra Retry tối đa 3 lần sau timeout — tình huống 2",
+          "type": "integration",
+          "steps": [
+            "Mô phỏng timeout liên tục và đếm retry sau lần đầu"
+          ],
+          "expected": "Không vượt quá 3 lần retry"
+        }
+      ]
+    }
+  ]
+}

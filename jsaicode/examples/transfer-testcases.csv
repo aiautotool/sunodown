@@ -1,0 +1,548 @@
+﻿"STT","Mô tả cách làm","Mong muốn","Yes/No"
+"1","request.headers · Authorization — Bearer access token hợp lệ","",""
+"1.1","Thiếu Authorization
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Bỏ request.headers · Authorization khỏi request.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu Authorization.",""
+"1.2","Chấp nhận Authorization
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.headers · Authorization = ""QA sample"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do Authorization nếu các điều kiện khác hợp lệ.",""
+"2","request.headers · X-Request-ID — UUID v4, định danh request","",""
+"2.1","Chấp nhận X-Request-ID
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.headers · X-Request-ID = ""550e8400-e29b-41d4-a716-446655440000"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do X-Request-ID nếu các điều kiện khác hợp lệ.",""
+"2.2","Thiếu X-Request-ID
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Bỏ request.headers · X-Request-ID khỏi request.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu X-Request-ID.",""
+"2.3","Sai định dạng X-Request-ID
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.headers · X-Request-ID = ""not-a-uuid"".
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối do sai định dạng uuid-v4.",""
+"3","request.headers · Content-Type — application/json","",""
+"3.1","Thiếu Content-Type
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Bỏ request.headers · Content-Type khỏi request.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu Content-Type.",""
+"3.2","Chấp nhận Content-Type
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.headers · Content-Type = ""QA sample"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do Content-Type nếu các điều kiện khác hợp lệ.",""
+"4","request.headers · X-Channel — MOBILE, WEB hoặc ATM","",""
+"4.1","Chấp nhận X-Channel
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.headers · X-Channel = ""MOBILE"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do X-Channel nếu các điều kiện khác hợp lệ.",""
+"4.2","Thiếu X-Channel
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Bỏ request.headers · X-Channel khỏi request.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu X-Channel.",""
+"4.3","Giá trị ""WEB""
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.headers · X-Channel = ""WEB"".
+3. Gửi request và kiểm tra phản hồi.","Chấp nhận giá trị được liệt kê nếu thỏa điều kiện còn lại.",""
+"4.4","Giá trị ""ATM""
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.headers · X-Channel = ""ATM"".
+3. Gửi request và kiểm tra phản hồi.","Chấp nhận giá trị được liệt kê nếu thỏa điều kiện còn lại.",""
+"4.5","Ngoài danh sách X-Channel
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.headers · X-Channel = ""__OUTSIDE_ENUM__"".
+3. Gửi request và kiểm tra phản hồi.","Từ chối do giá trị ngoài tập được phép.",""
+"5","request.body · sourceAccount — Số tài khoản nguồn, từ 10 đến 16 chữ số","",""
+"5.1","Chấp nhận sourceAccount
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · sourceAccount = ""1111111111"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do sourceAccount nếu các điều kiện khác hợp lệ.",""
+"5.2","Thiếu sourceAccount
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Bỏ request.body · sourceAccount khỏi request.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu sourceAccount.",""
+"5.3","Sai kiểu sourceAccount
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · sourceAccount = 123.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối do sourceAccount không có kiểu string.",""
+"5.4","Null tại sourceAccount
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · sourceAccount = null.
+3. Gửi request và kiểm tra phản hồi.","Từ chối do sourceAccount không cho phép null.",""
+"5.5","Độ dài 9
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · sourceAccount = ""111111111"".
+3. Gửi request và kiểm tra phản hồi.","Từ chối do sai độ dài.",""
+"5.6","Độ dài 10
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · sourceAccount = ""1111111111"".
+3. Gửi request và kiểm tra phản hồi.","Đạt ràng buộc độ dài.",""
+"5.7","Độ dài 11
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · sourceAccount = ""11111111111"".
+3. Gửi request và kiểm tra phản hồi.","Đạt ràng buộc độ dài.",""
+"5.8","Độ dài 15
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · sourceAccount = ""111111111111111"".
+3. Gửi request và kiểm tra phản hồi.","Đạt ràng buộc độ dài.",""
+"5.9","Độ dài 16
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · sourceAccount = ""1111111111111111"".
+3. Gửi request và kiểm tra phản hồi.","Đạt ràng buộc độ dài.",""
+"5.10","Độ dài 17
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · sourceAccount = ""11111111111111111"".
+3. Gửi request và kiểm tra phản hồi.","Từ chối do sai độ dài.",""
+"5.11","Ký tự không phải chữ số
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · sourceAccount = ""A111111111"".
+3. Gửi request và kiểm tra phản hồi.","Từ chối do có ký tự không phải chữ số.",""
+"6","request.body · destinationAccount — Số tài khoản nhận, từ 10 đến 16 chữ số","",""
+"6.1","Chấp nhận destinationAccount
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · destinationAccount = ""1111111111"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do destinationAccount nếu các điều kiện khác hợp lệ.",""
+"6.2","Thiếu destinationAccount
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Bỏ request.body · destinationAccount khỏi request.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu destinationAccount.",""
+"6.3","Sai kiểu destinationAccount
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · destinationAccount = 123.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối do destinationAccount không có kiểu string.",""
+"6.4","Null tại destinationAccount
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · destinationAccount = null.
+3. Gửi request và kiểm tra phản hồi.","Từ chối do destinationAccount không cho phép null.",""
+"6.5","Độ dài 9
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · destinationAccount = ""111111111"".
+3. Gửi request và kiểm tra phản hồi.","Từ chối do sai độ dài.",""
+"6.6","Độ dài 10
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · destinationAccount = ""1111111111"".
+3. Gửi request và kiểm tra phản hồi.","Đạt ràng buộc độ dài.",""
+"6.7","Độ dài 11
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · destinationAccount = ""11111111111"".
+3. Gửi request và kiểm tra phản hồi.","Đạt ràng buộc độ dài.",""
+"6.8","Độ dài 15
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · destinationAccount = ""111111111111111"".
+3. Gửi request và kiểm tra phản hồi.","Đạt ràng buộc độ dài.",""
+"6.9","Độ dài 16
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · destinationAccount = ""1111111111111111"".
+3. Gửi request và kiểm tra phản hồi.","Đạt ràng buộc độ dài.",""
+"6.10","Độ dài 17
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · destinationAccount = ""11111111111111111"".
+3. Gửi request và kiểm tra phản hồi.","Từ chối do sai độ dài.",""
+"6.11","Ký tự không phải chữ số
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · destinationAccount = ""A111111111"".
+3. Gửi request và kiểm tra phản hồi.","Từ chối do có ký tự không phải chữ số.",""
+"7","request.body · bankCode — Mã ngân hàng gồm đúng 6 chữ số","",""
+"7.1","Chấp nhận bankCode
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · bankCode = ""111111"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do bankCode nếu các điều kiện khác hợp lệ.",""
+"7.2","Thiếu bankCode
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Bỏ request.body · bankCode khỏi request.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu bankCode.",""
+"7.3","Sai kiểu bankCode
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · bankCode = 123.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối do bankCode không có kiểu string.",""
+"7.4","Null tại bankCode
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · bankCode = null.
+3. Gửi request và kiểm tra phản hồi.","Từ chối do bankCode không cho phép null.",""
+"7.5","Độ dài 5
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · bankCode = ""11111"".
+3. Gửi request và kiểm tra phản hồi.","Từ chối do sai độ dài.",""
+"7.6","Độ dài 6
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · bankCode = ""111111"".
+3. Gửi request và kiểm tra phản hồi.","Đạt ràng buộc độ dài.",""
+"7.7","Độ dài 7
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · bankCode = ""1111111"".
+3. Gửi request và kiểm tra phản hồi.","Từ chối do sai độ dài.",""
+"7.8","Ký tự không phải chữ số
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · bankCode = ""A11111"".
+3. Gửi request và kiểm tra phản hồi.","Từ chối do có ký tự không phải chữ số.",""
+"8","request.body · amount — Số tiền từ 10.000 đến 500.000.000 VND, bao gồm hai giá trị biên","",""
+"8.1","Chấp nhận amount
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · amount = 10000.
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do amount nếu các điều kiện khác hợp lệ.",""
+"8.2","Thiếu amount
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Bỏ request.body · amount khỏi request.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu amount.",""
+"8.3","Sai kiểu amount
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · amount = ""abc"".
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối do amount không có kiểu integer.",""
+"8.4","Null tại amount
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · amount = null.
+3. Gửi request và kiểm tra phản hồi.","Từ chối do amount không cho phép null.",""
+"8.5","Giá trị biên 9999
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · amount = 9999.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_AMOUNT. Từ chối do vi phạm ràng buộc số của amount.",""
+"8.6","Giá trị biên 10000
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · amount = 10000.
+3. Gửi request và kiểm tra phản hồi.","Đạt ràng buộc số của amount.",""
+"8.7","Giá trị biên 10001
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · amount = 10001.
+3. Gửi request và kiểm tra phản hồi.","Đạt ràng buộc số của amount.",""
+"8.8","Giá trị biên 499999999
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · amount = 499999999.
+3. Gửi request và kiểm tra phản hồi.","Đạt ràng buộc số của amount.",""
+"8.9","Giá trị biên 500000000
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · amount = 500000000.
+3. Gửi request và kiểm tra phản hồi.","Đạt ràng buộc số của amount.",""
+"8.10","Giá trị biên 500000001
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · amount = 500000001.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_AMOUNT. Từ chối do vi phạm ràng buộc số của amount.",""
+"9","request.body · currency — Chỉ chấp nhận VND","",""
+"9.1","Chấp nhận currency
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · currency = ""VND"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do currency nếu các điều kiện khác hợp lệ.",""
+"9.2","Thiếu currency
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Bỏ request.body · currency khỏi request.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu currency.",""
+"9.3","Sai kiểu currency
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · currency = 123.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối do currency không có kiểu string.",""
+"9.4","Null tại currency
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · currency = null.
+3. Gửi request và kiểm tra phản hồi.","Từ chối do currency không cho phép null.",""
+"9.5","Ngoài danh sách currency
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · currency = ""__OUTSIDE_ENUM__"".
+3. Gửi request và kiểm tra phản hồi.","Từ chối do giá trị ngoài tập được phép.",""
+"10","request.body · transferType — INTERNAL hoặc INTERBANK","",""
+"10.1","Chấp nhận transferType
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · transferType = ""INTERNAL"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do transferType nếu các điều kiện khác hợp lệ.",""
+"10.2","Thiếu transferType
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Bỏ request.body · transferType khỏi request.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu transferType.",""
+"10.3","Sai kiểu transferType
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · transferType = 123.
+3. Gửi request và kiểm tra phản hồi.","HTTP 400, code = INVALID_REQUEST. Từ chối do transferType không có kiểu string.",""
+"10.4","Null tại transferType
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · transferType = null.
+3. Gửi request và kiểm tra phản hồi.","Từ chối do transferType không cho phép null.",""
+"10.5","Giá trị ""INTERBANK""
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · transferType = ""INTERBANK"".
+3. Gửi request và kiểm tra phản hồi.","Chấp nhận giá trị được liệt kê nếu thỏa điều kiện còn lại.",""
+"10.6","Ngoài danh sách transferType
+1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.
+2. Đặt request.body · transferType = ""__OUTSIDE_ENUM__"".
+3. Gửi request và kiểm tra phản hồi.","Từ chối do giá trị ngoài tập được phép.",""
+"11","response.headers · Content-Type — application/json","",""
+"11.1","Field có mặt
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc Content-Type tại response.headers.","Content-Type xuất hiện trong phản hồi.",""
+"12","response.headers · X-Request-ID — Trùng với X-Request-ID của request","",""
+"12.1","Field có mặt
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc X-Request-ID tại response.headers.","X-Request-ID xuất hiện trong phản hồi.",""
+"12.2","Đối chiếu với request
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc X-Request-ID tại response.headers.
+3. So sánh với giá trị tương ứng trong request đã gửi.","X-Request-ID khớp giá trị tương ứng trong request.",""
+"13","response.headers · X-Trace-ID — UUID v4 dùng để truy vết","",""
+"13.1","Field có mặt
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc X-Trace-ID tại response.headers.","X-Trace-ID xuất hiện trong phản hồi.",""
+"13.2","Định dạng uuid-v4
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc X-Trace-ID tại response.headers.","X-Trace-ID đúng định dạng uuid-v4.",""
+"14","response.body · code — Giá trị SUCCESS","",""
+"14.1","Field có mặt
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc code tại response.body.","code xuất hiện trong phản hồi.",""
+"14.2","Kiểu dữ liệu
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc code tại response.body.","code có kiểu string.",""
+"14.3","Giá trị khác null
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc code tại response.body.","code khác null.",""
+"14.4","Giá trị được phép
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc code tại response.body.","code thuộc ""SUCCESS"".",""
+"15","response.body · message — Thông báo thành công, không rỗng","",""
+"15.1","Field có mặt
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc message tại response.body.","message xuất hiện trong phản hồi.",""
+"15.2","Kiểu dữ liệu
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc message tại response.body.","message có kiểu string.",""
+"15.3","Giá trị khác null
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc message tại response.body.","message khác null.",""
+"16","response.body · transactionId — UUID v4 do hệ thống tự sinh","",""
+"16.1","Field có mặt
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc transactionId tại response.body.","transactionId xuất hiện trong phản hồi.",""
+"16.2","Kiểu dữ liệu
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc transactionId tại response.body.","transactionId có kiểu string.",""
+"16.3","Giá trị khác null
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc transactionId tại response.body.","transactionId khác null.",""
+"16.4","Định dạng uuid-v4
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc transactionId tại response.body.","transactionId đúng định dạng uuid-v4.",""
+"17","response.body · status — Giá trị PENDING","",""
+"17.1","Field có mặt
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc status tại response.body.","status xuất hiện trong phản hồi.",""
+"17.2","Kiểu dữ liệu
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc status tại response.body.","status có kiểu string.",""
+"17.3","Giá trị khác null
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc status tại response.body.","status khác null.",""
+"17.4","Giá trị được phép
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc status tại response.body.","status thuộc ""PENDING"".",""
+"18","response.body · amount — Bằng số tiền trong request","",""
+"18.1","Field có mặt
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc amount tại response.body.","amount xuất hiện trong phản hồi.",""
+"18.2","Kiểu dữ liệu
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc amount tại response.body.","amount có kiểu integer.",""
+"18.3","Giá trị khác null
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc amount tại response.body.","amount khác null.",""
+"18.4","Đối chiếu với request
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc amount tại response.body.
+3. So sánh với giá trị tương ứng trong request đã gửi.","amount khớp giá trị tương ứng trong request.",""
+"19","response.body · fee — Từ 0 đến 50.000 VND","",""
+"19.1","Field có mặt
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc fee tại response.body.","fee xuất hiện trong phản hồi.",""
+"19.2","Kiểu dữ liệu
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc fee tại response.body.","fee có kiểu integer.",""
+"19.3","Giá trị khác null
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc fee tại response.body.","fee khác null.",""
+"19.4","Giới hạn phản hồi
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc fee tại response.body.","fee thỏa ≥ 0 và ≤ 50000.",""
+"20","response.body · totalAmount — Bằng amount + fee","",""
+"20.1","Field có mặt
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc totalAmount tại response.body.","totalAmount xuất hiện trong phản hồi.",""
+"20.2","Kiểu dữ liệu
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc totalAmount tại response.body.","totalAmount có kiểu integer.",""
+"20.3","Giá trị khác null
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc totalAmount tại response.body.","totalAmount khác null.",""
+"20.4","Đối chiếu công thức
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc totalAmount tại response.body.
+3. Lấy amount và fee từ dữ liệu phản hồi.","totalAmount = amount + fee.",""
+"21","response.body · currency — VND","",""
+"21.1","Field có mặt
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc currency tại response.body.","currency xuất hiện trong phản hồi.",""
+"21.2","Kiểu dữ liệu
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc currency tại response.body.","currency có kiểu string.",""
+"21.3","Giá trị khác null
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc currency tại response.body.","currency khác null.",""
+"22","response.body · createdAt — Thời gian tạo giao dịch theo ISO 8601 UTC","",""
+"22.1","Field có mặt
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc createdAt tại response.body.","createdAt xuất hiện trong phản hồi.",""
+"22.2","Kiểu dữ liệu
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc createdAt tại response.body.","createdAt có kiểu string.",""
+"22.3","Giá trị khác null
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc createdAt tại response.body.","createdAt khác null.",""
+"22.4","Định dạng utc-date-time
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc createdAt tại response.body.","createdAt đúng định dạng utc-date-time.",""
+"23","response.body · expiredAt — Bằng createdAt + 300 giây","",""
+"23.1","Field có mặt
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc expiredAt tại response.body.","expiredAt xuất hiện trong phản hồi.",""
+"23.2","Kiểu dữ liệu
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc expiredAt tại response.body.","expiredAt có kiểu string.",""
+"23.3","Giá trị khác null
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc expiredAt tại response.body.","expiredAt khác null.",""
+"23.4","Đối chiếu công thức
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc expiredAt tại response.body.
+3. Lấy createdAt và 300 từ dữ liệu phản hồi.","expiredAt = createdAt + 300 giây.",""
+"24","Tài khoản nguồn phải tồn tại, thuộc sở hữu của người dùng đang đăng nhập và có trạng thái ACTIVE.","",""
+"24.1","Đối tượng không tồn tại
+1. Dùng định danh đúng định dạng của Tài khoản nguồn chưa tồn tại.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Từ chối do Tài khoản nguồn không tồn tại.",""
+"24.2","Đối tượng sai trạng thái
+1. Chuẩn bị Tài khoản nguồn tồn tại ở trạng thái khác ACTIVE.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Từ chối do trạng thái không đạt yêu cầu.",""
+"24.3","Đối tượng thuộc người dùng khác
+1. Dùng Tài khoản nguồn ở ACTIVE thuộc người dùng khác.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Từ chối do người đang đăng nhập không sở hữu đối tượng.",""
+"25","Tài khoản nhận phải tồn tại và có trạng thái ACTIVE.","",""
+"25.1","Đối tượng không tồn tại
+1. Dùng định danh đúng định dạng của Tài khoản nhận chưa tồn tại.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Từ chối do Tài khoản nhận không tồn tại.",""
+"25.2","Đối tượng sai trạng thái
+1. Chuẩn bị Tài khoản nhận tồn tại ở trạng thái khác ACTIVE.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Từ chối do trạng thái không đạt yêu cầu.",""
+"26","Tài khoản nguồn và tài khoản nhận không được giống nhau.","",""
+"26.1","Dùng cùng giá trị cho hai đối tượng
+1. Chuẩn bị dữ liệu hợp lệ.
+2. Theo quy tắc “Tài khoản nguồn và tài khoản nhận không được giống nhau.”, dùng cùng một giá trị hợp lệ cho hai đối tượng.
+3. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Từ chối do hai đối tượng phải khác nhau.",""
+"27","Số tiền chuyển phải là số nguyên, tối thiểu 10.000 VND và tối đa 500.000.000 VND.","",""
+"27.1","Kiểm tra amount = 9999
+1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 9999.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Từ chối do vi phạm kiểu số nguyên hoặc giới hạn.",""
+"27.2","Kiểm tra amount = 10000
+1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 10000.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Đạt điều kiện số nguyên và giới hạn.",""
+"27.3","Kiểm tra amount = 10001
+1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 10001.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Đạt điều kiện số nguyên và giới hạn.",""
+"27.4","Kiểm tra amount = 499999999
+1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 499999999.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Đạt điều kiện số nguyên và giới hạn.",""
+"27.5","Kiểm tra amount = 500000000
+1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 500000000.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Đạt điều kiện số nguyên và giới hạn.",""
+"27.6","Kiểm tra amount = 500000001
+1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 500000001.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Từ chối do vi phạm kiểu số nguyên hoặc giới hạn.",""
+"27.7","Kiểm tra amount = 10000.5
+1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 10000.5.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Từ chối do vi phạm kiểu số nguyên hoặc giới hạn.",""
+"28","Nếu transferType = INTERNAL thì phí chuyển tiền bằng 0 VND.","",""
+"28.1","Nhánh THEN
+1. Thiết lập {""transferType"":""INTERNAL""}.
+2. Thực hiện thao tác theo spec và đối chiếu kết quả.","phí chuyển tiền bằng 0 VND",""
+"29","Nếu transferType = INTERBANK và amount dưới 500.000 VND thì phí bằng 3.000 VND.","",""
+"29.1","Kiểm tra ngưỡng amount = 499999
+1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 499999, transferType = INTERBANK.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","fee = 3000; totalAmount = 502999.",""
+"30","Nếu transferType = INTERBANK và amount từ 500.000 VND trở lên thì phí bằng 5.000 VND.","",""
+"30.1","Kiểm tra ngưỡng amount = 500000
+1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 500000, transferType = INTERBANK.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","fee = 5000; totalAmount = 505000.",""
+"30.2","Kiểm tra ngưỡng amount = 500001
+1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 500001, transferType = INTERBANK.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","fee = 5000; totalAmount = 505001.",""
+"31","Số dư khả dụng của tài khoản nguồn phải lớn hơn hoặc bằng amount + fee.","",""
+"31.1","Kiểm tra Số dư khả dụng = 504999
+1. Đặt amount = 500000; đặt transferType = INTERBANK.
+2. Thiết lập Số dư khả dụng = 504999; ngưỡng tính được là 505000.
+3. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Từ chối do Số dư khả dụng dưới ngưỡng 505000.",""
+"31.2","Kiểm tra Số dư khả dụng = 505000
+1. Đặt amount = 500000; đặt transferType = INTERBANK.
+2. Thiết lập Số dư khả dụng = 505000; ngưỡng tính được là 505000.
+3. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Thỏa điều kiện Số dư khả dụng ≥ 505000.",""
+"31.3","Kiểm tra Số dư khả dụng = 505001
+1. Đặt amount = 500000; đặt transferType = INTERBANK.
+2. Thiết lập Số dư khả dụng = 505001; ngưỡng tính được là 505000.
+3. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Thỏa điều kiện Số dư khả dụng ≥ 505000.",""
+"32","Hạn mức chuyển tiền trong ngày là 1.000.000.000 VND. Tổng số tiền giao dịch thành công trong ngày cộng với amount không được vượt quá hạn mức.","",""
+"32.1","Tổng trong ngày 999999999
+1. Đặt amount = 10000.
+2. Chuẩn bị tổng đã thành công trong ngày = 999989999.
+3. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Đạt điều kiện hạn mức ngày.",""
+"32.2","Tổng trong ngày 1000000000
+1. Đặt amount = 10000.
+2. Chuẩn bị tổng đã thành công trong ngày = 999990000.
+3. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Đạt điều kiện hạn mức ngày.",""
+"32.3","Tổng trong ngày 1000000001
+1. Đặt amount = 10000.
+2. Chuẩn bị tổng đã thành công trong ngày = 999990001.
+3. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Từ chối do vượt hạn mức ngày.",""
+"33","Khi tất cả điều kiện hợp lệ, hệ thống tự sinh transactionId theo chuẩn UUID v4.","",""
+"33.1","UUID do hệ thống sinh
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Đọc transactionId trong phản hồi.","transactionId là UUID v4 hợp lệ.",""
+"34","transactionId phải duy nhất trong database, có 36 ký tự, đúng định dạng UUID v4 và không được trùng giữa các giao dịch khác nhau.","",""
+"34.1","Từ chối trùng transactionId
+1. Tạo bản ghi hợp lệ và lưu giá trị transactionId. Tạo bản ghi thứ hai dùng cùng giá trị đó, giữ các điều kiện khác hợp lệ. Kiểm tra phản hồi và dữ liệu đã lưu.","Bản ghi thứ hai bị từ chối vì trùng transactionId.",""
+"34.2","Hai giá trị transactionId khác nhau
+1. Chuẩn bị hai giá trị transactionId hợp lệ khác nhau. Tạo hai bản ghi độc lập với các điều kiện còn lại hợp lệ. Kiểm tra dữ liệu đã lưu.","Ràng buộc duy nhất của transactionId không chặn hai bản ghi có giá trị khác nhau.",""
+"35","Nếu gửi lại cùng X-Request-ID, cùng người dùng và cùng request body, hệ thống trả lại transactionId và response của giao dịch đã tạo, với HTTP 201. Không tạo thêm giao dịch.","",""
+"35.1","Phát lại request
+1. Chuẩn bị request hợp lệ với X-Request-ID cố định.
+2. Gửi request hai lần với cùng người dùng, payload và khóa.
+3. Đối chiếu định danh và số bản ghi.","Chỉ tạo một bản ghi. Request phát lại trả HTTP 201 theo đặc tả.",""
+"36","Nếu gửi lại cùng X-Request-ID và cùng người dùng nhưng request body khác nhau, hệ thống từ chối request với HTTP 409.","",""
+"36.1","Cùng khóa với payload khác
+1. Gửi request hợp lệ và lưu X-Request-ID.
+2. Gửi lại bằng cùng người dùng và khóa, thay đổi một field trong payload sang giá trị hợp lệ.","API từ chối với HTTP 409.",""
+"37","Nếu nhiều request giống nhau có cùng X-Request-ID được gửi đồng thời, hệ thống chỉ được tạo một bản ghi giao dịch.","",""
+"37.1","Request đồng thời
+1. Chuẩn bị request hợp lệ với X-Request-ID cố định.
+2. Gửi hai bản sao cùng lúc.
+3. Đối chiếu định danh và số bản ghi.","Chỉ tạo một bản ghi.",""
+"38","Giao dịch được lưu với trạng thái PENDING.","",""
+"38.1","Đọc lại trạng thái đã lưu
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Dùng định danh trả về để đọc lại Giao dịch.","Trạng thái là PENDING.",""
+"39","Submit thành công không làm thay đổi số dư tài khoản nguồn hoặc tài khoản nhận.","",""
+"39.1","Số dư trước và sau
+1. Ghi nhận số dư các tài khoản liên quan.
+2. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+3. Đọc lại số dư.","Số dư giữ nguyên.",""
+"40","Giao dịch hết hạn sau 300 giây kể từ thời điểm tạo. Khi đến thời điểm expiredAt, giao dịch không còn được phép xác nhận và chuyển sang EXPIRED.","",""
+"40.1","Trước hạn
+1. Tạo Giao dịch; ghi nhận thời điểm T.
+2. Thử xác nhận tại T + 300 giây − 1 giây.","Chưa bị chặn bởi điều kiện hết hạn.",""
+"40.2","Đúng hạn
+1. Tạo Giao dịch; ghi nhận thời điểm T.
+2. Thử xác nhận tại T + 300 giây.","Từ chối do hết hạn. Trạng thái là EXPIRED.",""
+"40.3","Sau hạn
+1. Tạo Giao dịch; ghi nhận thời điểm T.
+2. Thử xác nhận tại T + 300 giây + 1 giây.","Từ chối do hết hạn. Trạng thái là EXPIRED.",""
+"41","Nếu lưu giao dịch thất bại, hệ thống phải rollback, không để lại bản ghi giao dịch không hoàn chỉnh.","",""
+"41.1","Rollback khi lưu lỗi
+1. Thiết lập lỗi lưu dữ liệu trong môi trường test; ghi lại trạng thái trước test.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.
+3. Đọc lại các bản ghi thuộc thao tác.","Không để lại bản ghi xử lý dở dang.",""
+"42","Chỉ trả về HTTP 201 sau khi giao dịch đã được lưu thành công.","",""
+"42.1","Xác minh lưu trước phản hồi
+1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.
+2. Khi nhận HTTP 201, kiểm tra bản ghi tương ứng.","giao dịch đã được lưu.",""
+"42.2","Lỗi lưu không báo thành công
+1. Thiết lập lỗi lưu trong môi trường kiểm thử.
+2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.","Không trả HTTP 201.",""

@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "category": "04-workflow",
+  "examples": [
+    {
+      "spec": "Đơn hàng chỉ được hủy khi Pending",
+      "testcases": [
+        {
+          "title": "Kiểm tra Đơn hàng chỉ được hủy khi Pending — tình huống 1",
+          "type": "workflow",
+          "steps": [
+            "Tạo đơn Pending và thực hiện hủy"
+          ],
+          "expected": "Đơn chuyển sang Cancelled"
+        },
+        {
+          "title": "Kiểm tra Đơn hàng chỉ được hủy khi Pending — tình huống 2",
+          "type": "workflow",
+          "steps": [
+            "Tạo đơn Shipped và thực hiện hủy"
+          ],
+          "expected": "Từ chối, đơn vẫn Shipped"
+        }
+      ]
+    },
+    {
+      "spec": "Hồ sơ Draft được gửi duyệt thành Pending",
+      "testcases": [
+        {
+          "title": "Kiểm tra Hồ sơ Draft được gửi duyệt thành Pending — tình huống 1",
+          "type": "workflow",
+          "steps": [
+            "Tạo hồ sơ Draft hợp lệ và gửi duyệt"
+          ],
+          "expected": "Hồ sơ chuyển Pending"
+        },
+        {
+          "title": "Kiểm tra Hồ sơ Draft được gửi duyệt thành Pending — tình huống 2",
+          "type": "workflow",
+          "steps": [
+            "Tải lại hồ sơ sau gửi duyệt"
+          ],
+          "expected": "Trạng thái vẫn Pending"
+        }
+      ]
+    },
+    {
+      "spec": "Đơn đã Approved không được sửa số lượng",
+      "testcases": [
+        {
+          "title": "Kiểm tra Đơn đã Approved không được sửa số lượng — tình huống 1",
+          "type": "workflow",
+          "steps": [
+            "Mở đơn Draft và sửa số lượng hợp lệ"
+          ],
+          "expected": "Lưu số lượng mới nếu không có ràng buộc khác"
+        },
+        {
+          "title": "Kiểm tra Đơn đã Approved không được sửa số lượng — tình huống 2",
+          "type": "workflow",
+          "steps": [
+            "Mở đơn Approved và sửa số lượng"
+          ],
+          "expected": "Từ chối và giữ nguyên số lượng"
+        }
+      ]
+    },
+    {
+      "spec": "Khi thanh toán thất bại đơn vẫn Unpaid",
+      "testcases": [
+        {
+          "title": "Kiểm tra Khi thanh toán thất bại đơn vẫn Unpaid — tình huống 1",
+          "type": "integration",
+          "steps": [
+            "Mô phỏng thanh toán thành công trên môi trường test"
+          ],
+          "expected": "Đối chiếu trạng thái theo contract thành công"
+        },
+        {
+          "title": "Kiểm tra Khi thanh toán thất bại đơn vẫn Unpaid — tình huống 2",
+          "type": "integration",
+          "steps": [
+            "Mô phỏng thanh toán thất bại"
+          ],
+          "expected": "Đơn vẫn Unpaid"
+        }
+      ]
+    },
+    {
+      "spec": "Chỉ gửi thông báo sau khi giao dịch commit thành công",
+      "testcases": [
+        {
+          "title": "Kiểm tra Chỉ gửi thông báo sau khi giao dịch commit thành công — tình huống 1",
+          "type": "integration",
+          "steps": [
+            "Thực hiện giao dịch test commit thành công"
+          ],
+          "expected": "Gửi thông báo theo spec"
+        },
+        {
+          "title": "Kiểm tra Chỉ gửi thông báo sau khi giao dịch commit thành công — tình huống 2",
+          "type": "integration",
+          "steps": [
+            "Mô phỏng rollback giao dịch"
+          ],
+          "expected": "Không gửi thông báo thành công"
+        }
+      ]
+    }
+  ]
+}

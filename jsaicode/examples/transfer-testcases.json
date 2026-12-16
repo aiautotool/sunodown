@@ -1,0 +1,1112 @@
+[
+  {
+    "stt": "1",
+    "description": "request.headers · Authorization — Bearer access token hợp lệ",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "1.1",
+    "description": "Thiếu Authorization\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Bỏ request.headers · Authorization khỏi request.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu Authorization.",
+    "yesNo": ""
+  },
+  {
+    "stt": "1.2",
+    "description": "Chấp nhận Authorization\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.headers · Authorization = \"QA sample\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Không từ chối do Authorization nếu các điều kiện khác hợp lệ.",
+    "yesNo": ""
+  },
+  {
+    "stt": "2",
+    "description": "request.headers · X-Request-ID — UUID v4, định danh request",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "2.1",
+    "description": "Chấp nhận X-Request-ID\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.headers · X-Request-ID = \"550e8400-e29b-41d4-a716-446655440000\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Không từ chối do X-Request-ID nếu các điều kiện khác hợp lệ.",
+    "yesNo": ""
+  },
+  {
+    "stt": "2.2",
+    "description": "Thiếu X-Request-ID\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Bỏ request.headers · X-Request-ID khỏi request.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu X-Request-ID.",
+    "yesNo": ""
+  },
+  {
+    "stt": "2.3",
+    "description": "Sai định dạng X-Request-ID\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.headers · X-Request-ID = \"not-a-uuid\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối do sai định dạng uuid-v4.",
+    "yesNo": ""
+  },
+  {
+    "stt": "3",
+    "description": "request.headers · Content-Type — application/json",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "3.1",
+    "description": "Thiếu Content-Type\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Bỏ request.headers · Content-Type khỏi request.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu Content-Type.",
+    "yesNo": ""
+  },
+  {
+    "stt": "3.2",
+    "description": "Chấp nhận Content-Type\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.headers · Content-Type = \"QA sample\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Không từ chối do Content-Type nếu các điều kiện khác hợp lệ.",
+    "yesNo": ""
+  },
+  {
+    "stt": "4",
+    "description": "request.headers · X-Channel — MOBILE, WEB hoặc ATM",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "4.1",
+    "description": "Chấp nhận X-Channel\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.headers · X-Channel = \"MOBILE\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Không từ chối do X-Channel nếu các điều kiện khác hợp lệ.",
+    "yesNo": ""
+  },
+  {
+    "stt": "4.2",
+    "description": "Thiếu X-Channel\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Bỏ request.headers · X-Channel khỏi request.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu X-Channel.",
+    "yesNo": ""
+  },
+  {
+    "stt": "4.3",
+    "description": "Giá trị \"WEB\"\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.headers · X-Channel = \"WEB\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Chấp nhận giá trị được liệt kê nếu thỏa điều kiện còn lại.",
+    "yesNo": ""
+  },
+  {
+    "stt": "4.4",
+    "description": "Giá trị \"ATM\"\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.headers · X-Channel = \"ATM\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Chấp nhận giá trị được liệt kê nếu thỏa điều kiện còn lại.",
+    "yesNo": ""
+  },
+  {
+    "stt": "4.5",
+    "description": "Ngoài danh sách X-Channel\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.headers · X-Channel = \"__OUTSIDE_ENUM__\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do giá trị ngoài tập được phép.",
+    "yesNo": ""
+  },
+  {
+    "stt": "5",
+    "description": "request.body · sourceAccount — Số tài khoản nguồn, từ 10 đến 16 chữ số",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "5.1",
+    "description": "Chấp nhận sourceAccount\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · sourceAccount = \"1111111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Không từ chối do sourceAccount nếu các điều kiện khác hợp lệ.",
+    "yesNo": ""
+  },
+  {
+    "stt": "5.2",
+    "description": "Thiếu sourceAccount\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Bỏ request.body · sourceAccount khỏi request.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu sourceAccount.",
+    "yesNo": ""
+  },
+  {
+    "stt": "5.3",
+    "description": "Sai kiểu sourceAccount\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · sourceAccount = 123.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối do sourceAccount không có kiểu string.",
+    "yesNo": ""
+  },
+  {
+    "stt": "5.4",
+    "description": "Null tại sourceAccount\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · sourceAccount = null.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do sourceAccount không cho phép null.",
+    "yesNo": ""
+  },
+  {
+    "stt": "5.5",
+    "description": "Độ dài 9\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · sourceAccount = \"111111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do sai độ dài.",
+    "yesNo": ""
+  },
+  {
+    "stt": "5.6",
+    "description": "Độ dài 10\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · sourceAccount = \"1111111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Đạt ràng buộc độ dài.",
+    "yesNo": ""
+  },
+  {
+    "stt": "5.7",
+    "description": "Độ dài 11\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · sourceAccount = \"11111111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Đạt ràng buộc độ dài.",
+    "yesNo": ""
+  },
+  {
+    "stt": "5.8",
+    "description": "Độ dài 15\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · sourceAccount = \"111111111111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Đạt ràng buộc độ dài.",
+    "yesNo": ""
+  },
+  {
+    "stt": "5.9",
+    "description": "Độ dài 16\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · sourceAccount = \"1111111111111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Đạt ràng buộc độ dài.",
+    "yesNo": ""
+  },
+  {
+    "stt": "5.10",
+    "description": "Độ dài 17\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · sourceAccount = \"11111111111111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do sai độ dài.",
+    "yesNo": ""
+  },
+  {
+    "stt": "5.11",
+    "description": "Ký tự không phải chữ số\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · sourceAccount = \"A111111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do có ký tự không phải chữ số.",
+    "yesNo": ""
+  },
+  {
+    "stt": "6",
+    "description": "request.body · destinationAccount — Số tài khoản nhận, từ 10 đến 16 chữ số",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "6.1",
+    "description": "Chấp nhận destinationAccount\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · destinationAccount = \"1111111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Không từ chối do destinationAccount nếu các điều kiện khác hợp lệ.",
+    "yesNo": ""
+  },
+  {
+    "stt": "6.2",
+    "description": "Thiếu destinationAccount\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Bỏ request.body · destinationAccount khỏi request.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu destinationAccount.",
+    "yesNo": ""
+  },
+  {
+    "stt": "6.3",
+    "description": "Sai kiểu destinationAccount\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · destinationAccount = 123.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối do destinationAccount không có kiểu string.",
+    "yesNo": ""
+  },
+  {
+    "stt": "6.4",
+    "description": "Null tại destinationAccount\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · destinationAccount = null.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do destinationAccount không cho phép null.",
+    "yesNo": ""
+  },
+  {
+    "stt": "6.5",
+    "description": "Độ dài 9\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · destinationAccount = \"111111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do sai độ dài.",
+    "yesNo": ""
+  },
+  {
+    "stt": "6.6",
+    "description": "Độ dài 10\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · destinationAccount = \"1111111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Đạt ràng buộc độ dài.",
+    "yesNo": ""
+  },
+  {
+    "stt": "6.7",
+    "description": "Độ dài 11\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · destinationAccount = \"11111111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Đạt ràng buộc độ dài.",
+    "yesNo": ""
+  },
+  {
+    "stt": "6.8",
+    "description": "Độ dài 15\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · destinationAccount = \"111111111111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Đạt ràng buộc độ dài.",
+    "yesNo": ""
+  },
+  {
+    "stt": "6.9",
+    "description": "Độ dài 16\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · destinationAccount = \"1111111111111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Đạt ràng buộc độ dài.",
+    "yesNo": ""
+  },
+  {
+    "stt": "6.10",
+    "description": "Độ dài 17\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · destinationAccount = \"11111111111111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do sai độ dài.",
+    "yesNo": ""
+  },
+  {
+    "stt": "6.11",
+    "description": "Ký tự không phải chữ số\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · destinationAccount = \"A111111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do có ký tự không phải chữ số.",
+    "yesNo": ""
+  },
+  {
+    "stt": "7",
+    "description": "request.body · bankCode — Mã ngân hàng gồm đúng 6 chữ số",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "7.1",
+    "description": "Chấp nhận bankCode\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · bankCode = \"111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Không từ chối do bankCode nếu các điều kiện khác hợp lệ.",
+    "yesNo": ""
+  },
+  {
+    "stt": "7.2",
+    "description": "Thiếu bankCode\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Bỏ request.body · bankCode khỏi request.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu bankCode.",
+    "yesNo": ""
+  },
+  {
+    "stt": "7.3",
+    "description": "Sai kiểu bankCode\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · bankCode = 123.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối do bankCode không có kiểu string.",
+    "yesNo": ""
+  },
+  {
+    "stt": "7.4",
+    "description": "Null tại bankCode\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · bankCode = null.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do bankCode không cho phép null.",
+    "yesNo": ""
+  },
+  {
+    "stt": "7.5",
+    "description": "Độ dài 5\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · bankCode = \"11111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do sai độ dài.",
+    "yesNo": ""
+  },
+  {
+    "stt": "7.6",
+    "description": "Độ dài 6\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · bankCode = \"111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Đạt ràng buộc độ dài.",
+    "yesNo": ""
+  },
+  {
+    "stt": "7.7",
+    "description": "Độ dài 7\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · bankCode = \"1111111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do sai độ dài.",
+    "yesNo": ""
+  },
+  {
+    "stt": "7.8",
+    "description": "Ký tự không phải chữ số\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · bankCode = \"A11111\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do có ký tự không phải chữ số.",
+    "yesNo": ""
+  },
+  {
+    "stt": "8",
+    "description": "request.body · amount — Số tiền từ 10.000 đến 500.000.000 VND, bao gồm hai giá trị biên",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "8.1",
+    "description": "Chấp nhận amount\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · amount = 10000.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Không từ chối do amount nếu các điều kiện khác hợp lệ.",
+    "yesNo": ""
+  },
+  {
+    "stt": "8.2",
+    "description": "Thiếu amount\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Bỏ request.body · amount khỏi request.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu amount.",
+    "yesNo": ""
+  },
+  {
+    "stt": "8.3",
+    "description": "Sai kiểu amount\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · amount = \"abc\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối do amount không có kiểu integer.",
+    "yesNo": ""
+  },
+  {
+    "stt": "8.4",
+    "description": "Null tại amount\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · amount = null.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do amount không cho phép null.",
+    "yesNo": ""
+  },
+  {
+    "stt": "8.5",
+    "description": "Giá trị biên 9999\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · amount = 9999.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_AMOUNT. Từ chối do vi phạm ràng buộc số của amount.",
+    "yesNo": ""
+  },
+  {
+    "stt": "8.6",
+    "description": "Giá trị biên 10000\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · amount = 10000.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Đạt ràng buộc số của amount.",
+    "yesNo": ""
+  },
+  {
+    "stt": "8.7",
+    "description": "Giá trị biên 10001\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · amount = 10001.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Đạt ràng buộc số của amount.",
+    "yesNo": ""
+  },
+  {
+    "stt": "8.8",
+    "description": "Giá trị biên 499999999\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · amount = 499999999.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Đạt ràng buộc số của amount.",
+    "yesNo": ""
+  },
+  {
+    "stt": "8.9",
+    "description": "Giá trị biên 500000000\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · amount = 500000000.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Đạt ràng buộc số của amount.",
+    "yesNo": ""
+  },
+  {
+    "stt": "8.10",
+    "description": "Giá trị biên 500000001\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · amount = 500000001.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_AMOUNT. Từ chối do vi phạm ràng buộc số của amount.",
+    "yesNo": ""
+  },
+  {
+    "stt": "9",
+    "description": "request.body · currency — Chỉ chấp nhận VND",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "9.1",
+    "description": "Chấp nhận currency\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · currency = \"VND\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Không từ chối do currency nếu các điều kiện khác hợp lệ.",
+    "yesNo": ""
+  },
+  {
+    "stt": "9.2",
+    "description": "Thiếu currency\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Bỏ request.body · currency khỏi request.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu currency.",
+    "yesNo": ""
+  },
+  {
+    "stt": "9.3",
+    "description": "Sai kiểu currency\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · currency = 123.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối do currency không có kiểu string.",
+    "yesNo": ""
+  },
+  {
+    "stt": "9.4",
+    "description": "Null tại currency\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · currency = null.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do currency không cho phép null.",
+    "yesNo": ""
+  },
+  {
+    "stt": "9.5",
+    "description": "Ngoài danh sách currency\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · currency = \"__OUTSIDE_ENUM__\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do giá trị ngoài tập được phép.",
+    "yesNo": ""
+  },
+  {
+    "stt": "10",
+    "description": "request.body · transferType — INTERNAL hoặc INTERBANK",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "10.1",
+    "description": "Chấp nhận transferType\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · transferType = \"INTERNAL\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Không từ chối do transferType nếu các điều kiện khác hợp lệ.",
+    "yesNo": ""
+  },
+  {
+    "stt": "10.2",
+    "description": "Thiếu transferType\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Bỏ request.body · transferType khỏi request.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối request do thiếu transferType.",
+    "yesNo": ""
+  },
+  {
+    "stt": "10.3",
+    "description": "Sai kiểu transferType\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · transferType = 123.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "HTTP 400, code = INVALID_REQUEST. Từ chối do transferType không có kiểu string.",
+    "yesNo": ""
+  },
+  {
+    "stt": "10.4",
+    "description": "Null tại transferType\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · transferType = null.\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do transferType không cho phép null.",
+    "yesNo": ""
+  },
+  {
+    "stt": "10.5",
+    "description": "Giá trị \"INTERBANK\"\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · transferType = \"INTERBANK\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Chấp nhận giá trị được liệt kê nếu thỏa điều kiện còn lại.",
+    "yesNo": ""
+  },
+  {
+    "stt": "10.6",
+    "description": "Ngoài danh sách transferType\n1. Chuẩn bị request hợp lệ cho POST /api/v1/transfer/submit.\n2. Đặt request.body · transferType = \"__OUTSIDE_ENUM__\".\n3. Gửi request và kiểm tra phản hồi.",
+    "expected": "Từ chối do giá trị ngoài tập được phép.",
+    "yesNo": ""
+  },
+  {
+    "stt": "11",
+    "description": "response.headers · Content-Type — application/json",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "11.1",
+    "description": "Field có mặt\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc Content-Type tại response.headers.",
+    "expected": "Content-Type xuất hiện trong phản hồi.",
+    "yesNo": ""
+  },
+  {
+    "stt": "12",
+    "description": "response.headers · X-Request-ID — Trùng với X-Request-ID của request",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "12.1",
+    "description": "Field có mặt\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc X-Request-ID tại response.headers.",
+    "expected": "X-Request-ID xuất hiện trong phản hồi.",
+    "yesNo": ""
+  },
+  {
+    "stt": "12.2",
+    "description": "Đối chiếu với request\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc X-Request-ID tại response.headers.\n3. So sánh với giá trị tương ứng trong request đã gửi.",
+    "expected": "X-Request-ID khớp giá trị tương ứng trong request.",
+    "yesNo": ""
+  },
+  {
+    "stt": "13",
+    "description": "response.headers · X-Trace-ID — UUID v4 dùng để truy vết",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "13.1",
+    "description": "Field có mặt\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc X-Trace-ID tại response.headers.",
+    "expected": "X-Trace-ID xuất hiện trong phản hồi.",
+    "yesNo": ""
+  },
+  {
+    "stt": "13.2",
+    "description": "Định dạng uuid-v4\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc X-Trace-ID tại response.headers.",
+    "expected": "X-Trace-ID đúng định dạng uuid-v4.",
+    "yesNo": ""
+  },
+  {
+    "stt": "14",
+    "description": "response.body · code — Giá trị SUCCESS",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "14.1",
+    "description": "Field có mặt\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc code tại response.body.",
+    "expected": "code xuất hiện trong phản hồi.",
+    "yesNo": ""
+  },
+  {
+    "stt": "14.2",
+    "description": "Kiểu dữ liệu\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc code tại response.body.",
+    "expected": "code có kiểu string.",
+    "yesNo": ""
+  },
+  {
+    "stt": "14.3",
+    "description": "Giá trị khác null\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc code tại response.body.",
+    "expected": "code khác null.",
+    "yesNo": ""
+  },
+  {
+    "stt": "14.4",
+    "description": "Giá trị được phép\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc code tại response.body.",
+    "expected": "code thuộc \"SUCCESS\".",
+    "yesNo": ""
+  },
+  {
+    "stt": "15",
+    "description": "response.body · message — Thông báo thành công, không rỗng",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "15.1",
+    "description": "Field có mặt\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc message tại response.body.",
+    "expected": "message xuất hiện trong phản hồi.",
+    "yesNo": ""
+  },
+  {
+    "stt": "15.2",
+    "description": "Kiểu dữ liệu\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc message tại response.body.",
+    "expected": "message có kiểu string.",
+    "yesNo": ""
+  },
+  {
+    "stt": "15.3",
+    "description": "Giá trị khác null\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc message tại response.body.",
+    "expected": "message khác null.",
+    "yesNo": ""
+  },
+  {
+    "stt": "16",
+    "description": "response.body · transactionId — UUID v4 do hệ thống tự sinh",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "16.1",
+    "description": "Field có mặt\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc transactionId tại response.body.",
+    "expected": "transactionId xuất hiện trong phản hồi.",
+    "yesNo": ""
+  },
+  {
+    "stt": "16.2",
+    "description": "Kiểu dữ liệu\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc transactionId tại response.body.",
+    "expected": "transactionId có kiểu string.",
+    "yesNo": ""
+  },
+  {
+    "stt": "16.3",
+    "description": "Giá trị khác null\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc transactionId tại response.body.",
+    "expected": "transactionId khác null.",
+    "yesNo": ""
+  },
+  {
+    "stt": "16.4",
+    "description": "Định dạng uuid-v4\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc transactionId tại response.body.",
+    "expected": "transactionId đúng định dạng uuid-v4.",
+    "yesNo": ""
+  },
+  {
+    "stt": "17",
+    "description": "response.body · status — Giá trị PENDING",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "17.1",
+    "description": "Field có mặt\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc status tại response.body.",
+    "expected": "status xuất hiện trong phản hồi.",
+    "yesNo": ""
+  },
+  {
+    "stt": "17.2",
+    "description": "Kiểu dữ liệu\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc status tại response.body.",
+    "expected": "status có kiểu string.",
+    "yesNo": ""
+  },
+  {
+    "stt": "17.3",
+    "description": "Giá trị khác null\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc status tại response.body.",
+    "expected": "status khác null.",
+    "yesNo": ""
+  },
+  {
+    "stt": "17.4",
+    "description": "Giá trị được phép\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc status tại response.body.",
+    "expected": "status thuộc \"PENDING\".",
+    "yesNo": ""
+  },
+  {
+    "stt": "18",
+    "description": "response.body · amount — Bằng số tiền trong request",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "18.1",
+    "description": "Field có mặt\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc amount tại response.body.",
+    "expected": "amount xuất hiện trong phản hồi.",
+    "yesNo": ""
+  },
+  {
+    "stt": "18.2",
+    "description": "Kiểu dữ liệu\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc amount tại response.body.",
+    "expected": "amount có kiểu integer.",
+    "yesNo": ""
+  },
+  {
+    "stt": "18.3",
+    "description": "Giá trị khác null\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc amount tại response.body.",
+    "expected": "amount khác null.",
+    "yesNo": ""
+  },
+  {
+    "stt": "18.4",
+    "description": "Đối chiếu với request\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc amount tại response.body.\n3. So sánh với giá trị tương ứng trong request đã gửi.",
+    "expected": "amount khớp giá trị tương ứng trong request.",
+    "yesNo": ""
+  },
+  {
+    "stt": "19",
+    "description": "response.body · fee — Từ 0 đến 50.000 VND",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "19.1",
+    "description": "Field có mặt\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc fee tại response.body.",
+    "expected": "fee xuất hiện trong phản hồi.",
+    "yesNo": ""
+  },
+  {
+    "stt": "19.2",
+    "description": "Kiểu dữ liệu\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc fee tại response.body.",
+    "expected": "fee có kiểu integer.",
+    "yesNo": ""
+  },
+  {
+    "stt": "19.3",
+    "description": "Giá trị khác null\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc fee tại response.body.",
+    "expected": "fee khác null.",
+    "yesNo": ""
+  },
+  {
+    "stt": "19.4",
+    "description": "Giới hạn phản hồi\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc fee tại response.body.",
+    "expected": "fee thỏa ≥ 0 và ≤ 50000.",
+    "yesNo": ""
+  },
+  {
+    "stt": "20",
+    "description": "response.body · totalAmount — Bằng amount + fee",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "20.1",
+    "description": "Field có mặt\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc totalAmount tại response.body.",
+    "expected": "totalAmount xuất hiện trong phản hồi.",
+    "yesNo": ""
+  },
+  {
+    "stt": "20.2",
+    "description": "Kiểu dữ liệu\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc totalAmount tại response.body.",
+    "expected": "totalAmount có kiểu integer.",
+    "yesNo": ""
+  },
+  {
+    "stt": "20.3",
+    "description": "Giá trị khác null\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc totalAmount tại response.body.",
+    "expected": "totalAmount khác null.",
+    "yesNo": ""
+  },
+  {
+    "stt": "20.4",
+    "description": "Đối chiếu công thức\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc totalAmount tại response.body.\n3. Lấy amount và fee từ dữ liệu phản hồi.",
+    "expected": "totalAmount = amount + fee.",
+    "yesNo": ""
+  },
+  {
+    "stt": "21",
+    "description": "response.body · currency — VND",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "21.1",
+    "description": "Field có mặt\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc currency tại response.body.",
+    "expected": "currency xuất hiện trong phản hồi.",
+    "yesNo": ""
+  },
+  {
+    "stt": "21.2",
+    "description": "Kiểu dữ liệu\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc currency tại response.body.",
+    "expected": "currency có kiểu string.",
+    "yesNo": ""
+  },
+  {
+    "stt": "21.3",
+    "description": "Giá trị khác null\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc currency tại response.body.",
+    "expected": "currency khác null.",
+    "yesNo": ""
+  },
+  {
+    "stt": "22",
+    "description": "response.body · createdAt — Thời gian tạo giao dịch theo ISO 8601 UTC",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "22.1",
+    "description": "Field có mặt\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc createdAt tại response.body.",
+    "expected": "createdAt xuất hiện trong phản hồi.",
+    "yesNo": ""
+  },
+  {
+    "stt": "22.2",
+    "description": "Kiểu dữ liệu\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc createdAt tại response.body.",
+    "expected": "createdAt có kiểu string.",
+    "yesNo": ""
+  },
+  {
+    "stt": "22.3",
+    "description": "Giá trị khác null\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc createdAt tại response.body.",
+    "expected": "createdAt khác null.",
+    "yesNo": ""
+  },
+  {
+    "stt": "22.4",
+    "description": "Định dạng utc-date-time\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc createdAt tại response.body.",
+    "expected": "createdAt đúng định dạng utc-date-time.",
+    "yesNo": ""
+  },
+  {
+    "stt": "23",
+    "description": "response.body · expiredAt — Bằng createdAt + 300 giây",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "23.1",
+    "description": "Field có mặt\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc expiredAt tại response.body.",
+    "expected": "expiredAt xuất hiện trong phản hồi.",
+    "yesNo": ""
+  },
+  {
+    "stt": "23.2",
+    "description": "Kiểu dữ liệu\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc expiredAt tại response.body.",
+    "expected": "expiredAt có kiểu string.",
+    "yesNo": ""
+  },
+  {
+    "stt": "23.3",
+    "description": "Giá trị khác null\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc expiredAt tại response.body.",
+    "expected": "expiredAt khác null.",
+    "yesNo": ""
+  },
+  {
+    "stt": "23.4",
+    "description": "Đối chiếu công thức\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc expiredAt tại response.body.\n3. Lấy createdAt và 300 từ dữ liệu phản hồi.",
+    "expected": "expiredAt = createdAt + 300 giây.",
+    "yesNo": ""
+  },
+  {
+    "stt": "24",
+    "description": "Tài khoản nguồn phải tồn tại, thuộc sở hữu của người dùng đang đăng nhập và có trạng thái ACTIVE.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "24.1",
+    "description": "Đối tượng không tồn tại\n1. Dùng định danh đúng định dạng của Tài khoản nguồn chưa tồn tại.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Từ chối do Tài khoản nguồn không tồn tại.",
+    "yesNo": ""
+  },
+  {
+    "stt": "24.2",
+    "description": "Đối tượng sai trạng thái\n1. Chuẩn bị Tài khoản nguồn tồn tại ở trạng thái khác ACTIVE.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Từ chối do trạng thái không đạt yêu cầu.",
+    "yesNo": ""
+  },
+  {
+    "stt": "24.3",
+    "description": "Đối tượng thuộc người dùng khác\n1. Dùng Tài khoản nguồn ở ACTIVE thuộc người dùng khác.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Từ chối do người đang đăng nhập không sở hữu đối tượng.",
+    "yesNo": ""
+  },
+  {
+    "stt": "25",
+    "description": "Tài khoản nhận phải tồn tại và có trạng thái ACTIVE.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "25.1",
+    "description": "Đối tượng không tồn tại\n1. Dùng định danh đúng định dạng của Tài khoản nhận chưa tồn tại.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Từ chối do Tài khoản nhận không tồn tại.",
+    "yesNo": ""
+  },
+  {
+    "stt": "25.2",
+    "description": "Đối tượng sai trạng thái\n1. Chuẩn bị Tài khoản nhận tồn tại ở trạng thái khác ACTIVE.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Từ chối do trạng thái không đạt yêu cầu.",
+    "yesNo": ""
+  },
+  {
+    "stt": "26",
+    "description": "Tài khoản nguồn và tài khoản nhận không được giống nhau.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "26.1",
+    "description": "Dùng cùng giá trị cho hai đối tượng\n1. Chuẩn bị dữ liệu hợp lệ.\n2. Theo quy tắc “Tài khoản nguồn và tài khoản nhận không được giống nhau.”, dùng cùng một giá trị hợp lệ cho hai đối tượng.\n3. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Từ chối do hai đối tượng phải khác nhau.",
+    "yesNo": ""
+  },
+  {
+    "stt": "27",
+    "description": "Số tiền chuyển phải là số nguyên, tối thiểu 10.000 VND và tối đa 500.000.000 VND.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "27.1",
+    "description": "Kiểm tra amount = 9999\n1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 9999.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Từ chối do vi phạm kiểu số nguyên hoặc giới hạn.",
+    "yesNo": ""
+  },
+  {
+    "stt": "27.2",
+    "description": "Kiểm tra amount = 10000\n1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 10000.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Đạt điều kiện số nguyên và giới hạn.",
+    "yesNo": ""
+  },
+  {
+    "stt": "27.3",
+    "description": "Kiểm tra amount = 10001\n1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 10001.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Đạt điều kiện số nguyên và giới hạn.",
+    "yesNo": ""
+  },
+  {
+    "stt": "27.4",
+    "description": "Kiểm tra amount = 499999999\n1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 499999999.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Đạt điều kiện số nguyên và giới hạn.",
+    "yesNo": ""
+  },
+  {
+    "stt": "27.5",
+    "description": "Kiểm tra amount = 500000000\n1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 500000000.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Đạt điều kiện số nguyên và giới hạn.",
+    "yesNo": ""
+  },
+  {
+    "stt": "27.6",
+    "description": "Kiểm tra amount = 500000001\n1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 500000001.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Từ chối do vi phạm kiểu số nguyên hoặc giới hạn.",
+    "yesNo": ""
+  },
+  {
+    "stt": "27.7",
+    "description": "Kiểm tra amount = 10000.5\n1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 10000.5.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Từ chối do vi phạm kiểu số nguyên hoặc giới hạn.",
+    "yesNo": ""
+  },
+  {
+    "stt": "28",
+    "description": "Nếu transferType = INTERNAL thì phí chuyển tiền bằng 0 VND.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "28.1",
+    "description": "Nhánh THEN\n1. Thiết lập {\"transferType\":\"INTERNAL\"}.\n2. Thực hiện thao tác theo spec và đối chiếu kết quả.",
+    "expected": "phí chuyển tiền bằng 0 VND",
+    "yesNo": ""
+  },
+  {
+    "stt": "29",
+    "description": "Nếu transferType = INTERBANK và amount dưới 500.000 VND thì phí bằng 3.000 VND.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "29.1",
+    "description": "Kiểm tra ngưỡng amount = 499999\n1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 499999, transferType = INTERBANK.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "fee = 3000; totalAmount = 502999.",
+    "yesNo": ""
+  },
+  {
+    "stt": "30",
+    "description": "Nếu transferType = INTERBANK và amount từ 500.000 VND trở lên thì phí bằng 5.000 VND.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "30.1",
+    "description": "Kiểm tra ngưỡng amount = 500000\n1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 500000, transferType = INTERBANK.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "fee = 5000; totalAmount = 505000.",
+    "yesNo": ""
+  },
+  {
+    "stt": "30.2",
+    "description": "Kiểm tra ngưỡng amount = 500001\n1. Chuẩn bị dữ liệu hợp lệ; đặt amount = 500001, transferType = INTERBANK.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "fee = 5000; totalAmount = 505001.",
+    "yesNo": ""
+  },
+  {
+    "stt": "31",
+    "description": "Số dư khả dụng của tài khoản nguồn phải lớn hơn hoặc bằng amount + fee.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "31.1",
+    "description": "Kiểm tra Số dư khả dụng = 504999\n1. Đặt amount = 500000; đặt transferType = INTERBANK.\n2. Thiết lập Số dư khả dụng = 504999; ngưỡng tính được là 505000.\n3. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Từ chối do Số dư khả dụng dưới ngưỡng 505000.",
+    "yesNo": ""
+  },
+  {
+    "stt": "31.2",
+    "description": "Kiểm tra Số dư khả dụng = 505000\n1. Đặt amount = 500000; đặt transferType = INTERBANK.\n2. Thiết lập Số dư khả dụng = 505000; ngưỡng tính được là 505000.\n3. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Thỏa điều kiện Số dư khả dụng ≥ 505000.",
+    "yesNo": ""
+  },
+  {
+    "stt": "31.3",
+    "description": "Kiểm tra Số dư khả dụng = 505001\n1. Đặt amount = 500000; đặt transferType = INTERBANK.\n2. Thiết lập Số dư khả dụng = 505001; ngưỡng tính được là 505000.\n3. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Thỏa điều kiện Số dư khả dụng ≥ 505000.",
+    "yesNo": ""
+  },
+  {
+    "stt": "32",
+    "description": "Hạn mức chuyển tiền trong ngày là 1.000.000.000 VND. Tổng số tiền giao dịch thành công trong ngày cộng với amount không được vượt quá hạn mức.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "32.1",
+    "description": "Tổng trong ngày 999999999\n1. Đặt amount = 10000.\n2. Chuẩn bị tổng đã thành công trong ngày = 999989999.\n3. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Đạt điều kiện hạn mức ngày.",
+    "yesNo": ""
+  },
+  {
+    "stt": "32.2",
+    "description": "Tổng trong ngày 1000000000\n1. Đặt amount = 10000.\n2. Chuẩn bị tổng đã thành công trong ngày = 999990000.\n3. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Đạt điều kiện hạn mức ngày.",
+    "yesNo": ""
+  },
+  {
+    "stt": "32.3",
+    "description": "Tổng trong ngày 1000000001\n1. Đặt amount = 10000.\n2. Chuẩn bị tổng đã thành công trong ngày = 999990001.\n3. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Từ chối do vượt hạn mức ngày.",
+    "yesNo": ""
+  },
+  {
+    "stt": "33",
+    "description": "Khi tất cả điều kiện hợp lệ, hệ thống tự sinh transactionId theo chuẩn UUID v4.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "33.1",
+    "description": "UUID do hệ thống sinh\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Đọc transactionId trong phản hồi.",
+    "expected": "transactionId là UUID v4 hợp lệ.",
+    "yesNo": ""
+  },
+  {
+    "stt": "34",
+    "description": "transactionId phải duy nhất trong database, có 36 ký tự, đúng định dạng UUID v4 và không được trùng giữa các giao dịch khác nhau.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "34.1",
+    "description": "Từ chối trùng transactionId\n1. Tạo bản ghi hợp lệ và lưu giá trị transactionId. Tạo bản ghi thứ hai dùng cùng giá trị đó, giữ các điều kiện khác hợp lệ. Kiểm tra phản hồi và dữ liệu đã lưu.",
+    "expected": "Bản ghi thứ hai bị từ chối vì trùng transactionId.",
+    "yesNo": ""
+  },
+  {
+    "stt": "34.2",
+    "description": "Hai giá trị transactionId khác nhau\n1. Chuẩn bị hai giá trị transactionId hợp lệ khác nhau. Tạo hai bản ghi độc lập với các điều kiện còn lại hợp lệ. Kiểm tra dữ liệu đã lưu.",
+    "expected": "Ràng buộc duy nhất của transactionId không chặn hai bản ghi có giá trị khác nhau.",
+    "yesNo": ""
+  },
+  {
+    "stt": "35",
+    "description": "Nếu gửi lại cùng X-Request-ID, cùng người dùng và cùng request body, hệ thống trả lại transactionId và response của giao dịch đã tạo, với HTTP 201. Không tạo thêm giao dịch.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "35.1",
+    "description": "Phát lại request\n1. Chuẩn bị request hợp lệ với X-Request-ID cố định.\n2. Gửi request hai lần với cùng người dùng, payload và khóa.\n3. Đối chiếu định danh và số bản ghi.",
+    "expected": "Chỉ tạo một bản ghi. Request phát lại trả HTTP 201 theo đặc tả.",
+    "yesNo": ""
+  },
+  {
+    "stt": "36",
+    "description": "Nếu gửi lại cùng X-Request-ID và cùng người dùng nhưng request body khác nhau, hệ thống từ chối request với HTTP 409.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "36.1",
+    "description": "Cùng khóa với payload khác\n1. Gửi request hợp lệ và lưu X-Request-ID.\n2. Gửi lại bằng cùng người dùng và khóa, thay đổi một field trong payload sang giá trị hợp lệ.",
+    "expected": "API từ chối với HTTP 409.",
+    "yesNo": ""
+  },
+  {
+    "stt": "37",
+    "description": "Nếu nhiều request giống nhau có cùng X-Request-ID được gửi đồng thời, hệ thống chỉ được tạo một bản ghi giao dịch.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "37.1",
+    "description": "Request đồng thời\n1. Chuẩn bị request hợp lệ với X-Request-ID cố định.\n2. Gửi hai bản sao cùng lúc.\n3. Đối chiếu định danh và số bản ghi.",
+    "expected": "Chỉ tạo một bản ghi.",
+    "yesNo": ""
+  },
+  {
+    "stt": "38",
+    "description": "Giao dịch được lưu với trạng thái PENDING.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "38.1",
+    "description": "Đọc lại trạng thái đã lưu\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Dùng định danh trả về để đọc lại Giao dịch.",
+    "expected": "Trạng thái là PENDING.",
+    "yesNo": ""
+  },
+  {
+    "stt": "39",
+    "description": "Submit thành công không làm thay đổi số dư tài khoản nguồn hoặc tài khoản nhận.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "39.1",
+    "description": "Số dư trước và sau\n1. Ghi nhận số dư các tài khoản liên quan.\n2. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n3. Đọc lại số dư.",
+    "expected": "Số dư giữ nguyên.",
+    "yesNo": ""
+  },
+  {
+    "stt": "40",
+    "description": "Giao dịch hết hạn sau 300 giây kể từ thời điểm tạo. Khi đến thời điểm expiredAt, giao dịch không còn được phép xác nhận và chuyển sang EXPIRED.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "40.1",
+    "description": "Trước hạn\n1. Tạo Giao dịch; ghi nhận thời điểm T.\n2. Thử xác nhận tại T + 300 giây − 1 giây.",
+    "expected": "Chưa bị chặn bởi điều kiện hết hạn.",
+    "yesNo": ""
+  },
+  {
+    "stt": "40.2",
+    "description": "Đúng hạn\n1. Tạo Giao dịch; ghi nhận thời điểm T.\n2. Thử xác nhận tại T + 300 giây.",
+    "expected": "Từ chối do hết hạn. Trạng thái là EXPIRED.",
+    "yesNo": ""
+  },
+  {
+    "stt": "40.3",
+    "description": "Sau hạn\n1. Tạo Giao dịch; ghi nhận thời điểm T.\n2. Thử xác nhận tại T + 300 giây + 1 giây.",
+    "expected": "Từ chối do hết hạn. Trạng thái là EXPIRED.",
+    "yesNo": ""
+  },
+  {
+    "stt": "41",
+    "description": "Nếu lưu giao dịch thất bại, hệ thống phải rollback, không để lại bản ghi giao dịch không hoàn chỉnh.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "41.1",
+    "description": "Rollback khi lưu lỗi\n1. Thiết lập lỗi lưu dữ liệu trong môi trường test; ghi lại trạng thái trước test.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.\n3. Đọc lại các bản ghi thuộc thao tác.",
+    "expected": "Không để lại bản ghi xử lý dở dang.",
+    "yesNo": ""
+  },
+  {
+    "stt": "42",
+    "description": "Chỉ trả về HTTP 201 sau khi giao dịch đã được lưu thành công.",
+    "expected": "",
+    "yesNo": ""
+  },
+  {
+    "stt": "42.1",
+    "description": "Xác minh lưu trước phản hồi\n1. Gửi request hợp lệ tới POST /api/v1/transfer/submit.\n2. Khi nhận HTTP 201, kiểm tra bản ghi tương ứng.",
+    "expected": "giao dịch đã được lưu.",
+    "yesNo": ""
+  },
+  {
+    "stt": "42.2",
+    "description": "Lỗi lưu không báo thành công\n1. Thiết lập lỗi lưu trong môi trường kiểm thử.\n2. Gửi request tới POST /api/v1/transfer/submit và kiểm tra phản hồi.",
+    "expected": "Không trả HTTP 201.",
+    "yesNo": ""
+  }
+]

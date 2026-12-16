@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "shards": [
+    {
+      "file": "training/00-core.json",
+      "entries": 12,
+      "sha256": "2767be175a0a9b504578a594f76c42f00136510b1e2141d1be8f729023d84407"
+    },
+    {
+      "file": "training/01-api-contract.json",
+      "entries": 8,
+      "sha256": "d219fa05ea4cdc6a86ff7e8b5e024b5a5fb84afc71e005470e6daaf0e74772bf"
+    },
+    {
+      "file": "training/02-numeric-boundary.json",
+      "entries": 12,
+      "sha256": "76f5285116ea5f2ecd75932c215471e08a060419cff4b0d5bc9561ddf9bbaa10"
+    },
+    {
+      "file": "training/03-auth-permission.json",
+      "entries": 5,
+      "sha256": "ffbefc9ccd9cd5a591b24d76a139d70696cd801f030f2d04ea4b8eec877b3857"
+    },
+    {
+      "file": "training/04-workflow.json",
+      "entries": 5,
+      "sha256": "71f247ef9daefc833da24bcf03350e668976ffdee19007d850271ff1b0a05c3a"
+    },
+    {
+      "file": "training/05-data-validation.json",
+      "entries": 5,
+      "sha256": "862f5dfd4be3ad54a87cc593a4e9b91722cd02ddd5284a597629e5037c8e460e"
+    },
+    {
+      "file": "training/06-integration-reliability.json",
+      "entries": 4,
+      "sha256": "4f39f0d16d1cce9aa00cad06606ad1bf493956f4d924eff19dde5bae5338cfa2"
+    },
+    {
+      "file": "training/07-business-rules.json",
+      "entries": 4,
+      "sha256": "2ed06ed926ce1851cafb33444c677d2fcebb3bd8fa608d9b00bc1f731896f46f"
+    },
+    {
+      "file": "training/08-quality-attributes.json",
+      "entries": 3,
+      "sha256": "a233d82e93994b2c0ea41b89c48f2dd11f54cc2d384dae8b2125d302f996ca25"
+    },
+    {
+      "file": "knowledge/architecture/reference.json",
+      "entries": 6,
+      "sha256": "b21f4815b7fb05b486bc49d6d0280e6eff6d16e694f0117d29f3c5a9d747f7a5"
+    },
+    {
+      "file": "knowledge/chat/conversation-vi.json",
+      "entries": 0,
+      "sha256": "b354aab136e3acd2ed8b8c1ce2d543b47a3f52f33ab6f67f87c0e87810399c2b"
+    },
+    {
+      "file": "knowledge/chat/intents.json",
+      "entries": 0,
+      "sha256": "9df637c742ea7db34f72f69099ce646203a680adc6e8e29be87577a597c81db9"
+    },
+    {
+      "file": "knowledge/language/field-aliases.json",
+      "entries": 0,
+      "sha256": "32301c819384738dabe44c7aa2b90846a4fb85d075b45b5ae0444fcd6fb1e00a"
+    },
+    {
+      "file": "knowledge/packs/qa-knowledge-v2.json",
+      "entries": 0,
+      "sha256": "46a182961df308044ef7bc577fe60339886f56a647fa281fe2ffb51a807ff1eb"
+    },
+    {
+      "file": "knowledge/testing/uniqueness.json",
+      "entries": 1,
+      "sha256": "c74d120332723b3cab4150035b4241dcb5463624d7c35e8a5edff6a42f56c6ca"
+    }
+  ]
+}

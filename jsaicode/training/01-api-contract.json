@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "category": "01-api-contract",
+  "examples": [
+    {
+      "spec": "Request body customerId required string",
+      "testcases": [
+        {
+          "title": "Kiểm tra Request body customerId required string — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Gửi request có customerId=\"C001\""
+          ],
+          "expected": "Không bị từ chối do customerId"
+        },
+        {
+          "title": "Kiểm tra Request body customerId required string — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Xóa customerId khỏi body rồi gửi lại"
+          ],
+          "expected": "Từ chối vì thiếu customerId"
+        }
+      ]
+    },
+    {
+      "spec": "Request query page required integer minimum 1",
+      "testcases": [
+        {
+          "title": "Kiểm tra Request query page required integer minimum 1 — tình huống 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi query page=1"
+          ],
+          "expected": "Chấp nhận page=1"
+        },
+        {
+          "title": "Kiểm tra Request query page required integer minimum 1 — tình huống 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi query page=0"
+          ],
+          "expected": "Từ chối page=0"
+        }
+      ]
+    },
+    {
+      "spec": "Response body orderId required string",
+      "testcases": [
+        {
+          "title": "Kiểm tra Response body orderId required string — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Gửi request hợp lệ và kiểm tra orderId trong response"
+          ],
+          "expected": "orderId tồn tại và là string"
+        },
+        {
+          "title": "Kiểm tra Response body orderId required string — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Gửi request hợp lệ và đối chiếu toàn bộ response với schema"
+          ],
+          "expected": "Response thiếu orderId hoặc sai kiểu được ghi nhận là lỗi contract"
+        }
+      ]
+    },
+    {
+      "spec": "Request header X-Request-ID required UUID",
+      "testcases": [
+        {
+          "title": "Kiểm tra Request header X-Request-ID required UUID — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Gửi header X-Request-ID với UUID hợp lệ"
+          ],
+          "expected": "Không bị từ chối do header"
+        },
+        {
+          "title": "Kiểm tra Request header X-Request-ID required UUID — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Gửi lại request không có X-Request-ID"
+          ],
+          "expected": "Từ chối do thiếu header bắt buộc"
+        }
+      ]
+    },
+    {
+      "spec": "Response header Content-Type required application/json",
+      "testcases": [
+        {
+          "title": "Kiểm tra Response header Content-Type required application/json — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Gửi request hợp lệ và đọc Content-Type"
+          ],
+          "expected": "Media type là application/json"
+        },
+        {
+          "title": "Kiểm tra Response header Content-Type required application/json — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Đối chiếu Content-Type của response với contract"
+          ],
+          "expected": "Ghi nhận lỗi nếu thiếu hoặc khác media type đã quy định"
+        }
+      ]
+    },
+    {
+      "spec": "Request body items required array minItems 1",
+      "testcases": [
+        {
+          "title": "Kiểm tra Request body items required array minItems 1 — tình huống 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi items chứa một phần tử hợp lệ"
+          ],
+          "expected": "Chấp nhận số phần tử"
+        },
+        {
+          "title": "Kiểm tra Request body items required array minItems 1 — tình huống 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi items=[]"
+          ],
+          "expected": "Từ chối mảng rỗng"
+        }
+      ]
+    },
+    {
+      "spec": "Request body active required boolean",
+      "testcases": [
+        {
+          "title": "Kiểm tra Request body active required boolean — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Gửi active=false"
+          ],
+          "expected": "Chấp nhận boolean false"
+        },
+        {
+          "title": "Kiểm tra Request body active required boolean — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Gửi active=\"false\" dạng string"
+          ],
+          "expected": "Từ chối sai kiểu boolean"
+        }
+      ]
+    },
+    {
+      "spec": "Request path accountId required integer",
+      "testcases": [
+        {
+          "title": "Kiểm tra Request path accountId required integer — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Gửi accountId của tài khoản test hợp lệ"
+          ],
+          "expected": "Không bị từ chối do kiểu dữ liệu"
+        },
+        {
+          "title": "Kiểm tra Request path accountId required integer — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Gửi accountId=abc"
+          ],
+          "expected": "Từ chối kiểu dữ liệu không hợp lệ"
+        }
+      ]
+    }
+  ]
+}

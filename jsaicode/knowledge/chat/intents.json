@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "chat": {
+    "intents": {
+      "overview": ["tóm tắt", "nói về gì", "spec này làm gì", "api này làm gì", "mục đích", "overview", "summarize"],
+      "route": ["endpoint", "đường dẫn", "url", "http method", "phương thức", "gọi api thế nào", "api gọi ở đâu"],
+      "fields": ["danh sách field", "field nào", "trường nào", "tham số nào", "input gồm", "output gồm", "cần gửi gì", "trả về gì", "request có gì", "response có gì", "fields"],
+      "count": ["bao nhiêu trường", "bao nhiêu field", "mấy trường", "how many fields"],
+      "optional": ["optional", "không bắt buộc", "có thể bỏ qua", "không cần gửi"],
+      "required": ["required", "bắt buộc", "phải gửi", "mandatory"],
+      "errors": ["lỗi gì", "mã lỗi", "báo lỗi", "trả lỗi", "error code", "http status", "lỗi nào"],
+      "rules": ["quy tắc nghiệp vụ", "business rules", "luật nghiệp vụ", "điều kiện nghiệp vụ"],
+      "coverage": ["còn thiếu testcase", "thiếu testcase", "chưa có testcase", "coverage", "cần làm rõ", "spec còn thiếu gì"],
+      "testcases": ["cần kiểm thử gì", "cần test gì", "sinh bao nhiêu testcase", "test gì", "testcase nào", "giá trị biên để test", "boundary testcase"],
+      "success": ["thành công trả gì", "thành công trả mã nào", "thành công trả status", "mã thành công", "success status", "status thành công", "http bao nhiêu khi thành công"]
+    },
+    "locations": {
+      "request.headers": ["request header", "header gửi", "header đầu vào"],
+      "request.body": ["request body", "body gửi", "body đầu vào"],
+      "request.query": ["query parameter", "query param", "tham số query", "tham số truy vấn"],
+      "request.path": ["path parameter", "tham số path", "tham số đường dẫn"],
+      "response.headers": ["response header", "header trả về", "header phản hồi"],
+      "response.body": ["response body", "body trả về", "body phản hồi"],
+      "request": ["request", "đầu vào", "input", "cần gửi"],
+      "response": ["response", "đầu ra", "output", "trả về"]
+    },
+    "concepts": {
+      "expiry": {"questions":["hết hạn khi nào","bao lâu thì hết hạn","bao lâu hết hạn","thời gian hiệu lực","hiệu lực bao lâu","khi nào hết hạn","expires","expiry","hết hạn"],"evidence":["hết hạn","expired","expiredAt","expiration","hiệu lực"]},
+      "fee": {"questions":["tính phí","phí thế nào","phí bao nhiêu","tiền phí","phí chuyển tiền","fee","phí"],"evidence":["phí","fee"]},
+      "balance": {"questions":["số dư","đủ tiền","không đủ tiền","balance"],"evidence":["số dư","balance"]},
+      "limit": {"questions":["hạn mức","giới hạn","tối đa","tối thiểu","vượt mức","maximum","minimum"],"evidence":["hạn mức","giới hạn","tối đa","tối thiểu","minimum","maximum"]},
+      "retry": {"questions":["gửi lại","gửi trùng","gọi hai lần","request đồng thời","gọi lại","idempotency","retry"],"evidence":["gửi lại","đồng thời","idempotency","trùng x-request-id","retry"]},
+      "authorization": {"questions":["ai được phép","ai có quyền","quyền gì","có cần token","đăng nhập","token hết hạn","ủy quyền"],"evidence":["được phép","có quyền","token","authorization","sở hữu","đăng nhập"]},
+      "state": {"questions":["trạng thái","chuyển sang","status nào","state transition"],"evidence":["trạng thái","status","chuyển sang"]},
+      "persistence": {"questions":["lưu thất bại","lưu lỗi","rollback","ghi thất bại","đã lưu chưa"],"evidence":["lưu","rollback","bản ghi"]},
+      "format": {"questions":["định dạng","format","uuid","kiểu dữ liệu","kiểu gì"],"evidence":["định dạng","uuid","format","kiểu dữ liệu"]},
+      "comparison": {"questions":["giống nhau","trùng nhau","khác nhau","trùng lặp","duy nhất"],"evidence":["giống nhau","khác nhau","trùng","duy nhất"]}
+    }
+  }
+}

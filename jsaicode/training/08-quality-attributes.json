@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "category": "08-quality-attributes",
+  "examples": [
+    {
+      "spec": "API có SLA p95 không quá 500ms với 100 người dùng đồng thời",
+      "testcases": [
+        {
+          "title": "Kiểm tra API có SLA p95 không quá 500ms với 100 người dùng đồng thời — tình huống 1",
+          "type": "performance",
+          "steps": [
+            "Chạy tải 100 người dùng đồng thời trên môi trường test và đo p95"
+          ],
+          "expected": "p95 không quá 500ms"
+        },
+        {
+          "title": "Kiểm tra API có SLA p95 không quá 500ms với 100 người dùng đồng thời — tình huống 2",
+          "type": "performance",
+          "steps": [
+            "Lặp lại cùng cấu hình tải và ghi nhận p95"
+          ],
+          "expected": "Ghi nhận lỗi SLA nếu p95 vượt 500ms"
+        }
+      ]
+    },
+    {
+      "spec": "Mật khẩu không được xuất hiện trong log",
+      "testcases": [
+        {
+          "title": "Kiểm tra Mật khẩu không được xuất hiện trong log — tình huống 1",
+          "type": "security",
+          "steps": [
+            "Đăng nhập bằng mật khẩu test và kiểm tra log được phép"
+          ],
+          "expected": "Không chứa mật khẩu test"
+        },
+        {
+          "title": "Kiểm tra Mật khẩu không được xuất hiện trong log — tình huống 2",
+          "type": "security",
+          "steps": [
+            "Thực hiện đăng nhập thất bại và kiểm tra log"
+          ],
+          "expected": "Không chứa mật khẩu đã nhập"
+        }
+      ]
+    },
+    {
+      "spec": "Form hỗ trợ Chrome desktop và Safari mobile",
+      "testcases": [
+        {
+          "title": "Kiểm tra Form hỗ trợ Chrome desktop và Safari mobile — tình huống 1",
+          "type": "compatibility",
+          "steps": [
+            "Mở form bằng Chrome desktop và gửi dữ liệu hợp lệ"
+          ],
+          "expected": "Luồng hoàn thành theo spec"
+        },
+        {
+          "title": "Kiểm tra Form hỗ trợ Chrome desktop và Safari mobile — tình huống 2",
+          "type": "compatibility",
+          "steps": [
+            "Lặp lại bằng Safari mobile"
+          ],
+          "expected": "Luồng hoàn thành theo spec"
+        }
+      ]
+    }
+  ]
+}

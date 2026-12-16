@@ -1,0 +1,13 @@
+{
+  "name": "jsai",
+  "compatibility_date": "2026-12-15",
+  "assets": {
+    "directory": "."
+  },
+  "routes": [
+    {
+      "pattern": "jsai.aiautotool.com",
+      "custom_domain": true
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "category": "00-core",
+  "examples": [
+    {
+      "spec": "Mật khẩu bắt buộc từ 8 đến 20 ký tự.",
+      "testcases": [
+        {
+          "title": "Kiểm tra mật khẩu 8 ký tự",
+          "type": "boundary",
+          "steps": [
+            "Nhập mật khẩu Abcd1234",
+            "Gửi form với các trường còn lại hợp lệ"
+          ],
+          "data": "Abcd1234",
+          "expected": "Chấp nhận độ dài 8 ký tự nếu đáp ứng các điều kiện khác."
+        },
+        {
+          "title": "Kiểm tra mật khẩu 21 ký tự",
+          "type": "boundary",
+          "steps": [
+            "Nhập mật khẩu có 21 ký tự",
+            "Gửi form"
+          ],
+          "expected": "Từ chối mật khẩu vượt quá 20 ký tự."
+        }
+      ]
+    },
+    {
+      "spec": "Email bắt buộc, đúng định dạng email.",
+      "testcases": [
+        {
+          "title": "Email hợp lệ với subdomain",
+          "type": "validation",
+          "steps": [
+            "Nhập qa@sub.example.com",
+            "Gửi form"
+          ],
+          "data": "qa@sub.example.com",
+          "expected": "Chấp nhận nếu thỏa chính sách email của hệ thống."
+        },
+        {
+          "title": "Kiểm tra khoảng trắng đầu cuối của {{field}}",
+          "type": "validation",
+          "template": true,
+          "keywords": [
+            "email"
+          ],
+          "steps": [
+            "Nhập email có khoảng trắng ở đầu hoặc cuối",
+            "Gửi form"
+          ],
+          "expected": "Xử lý khoảng trắng nhất quán theo quy tắc đã xác nhận; không lưu email sai định dạng."
+        }
+      ]
+    },
+    {
+      "spec": "Tên người dùng phải duy nhất, không được trùng lặp.",
+      "testcases": [
+        {
+          "title": "Kiểm tra tạo đồng thời hai bản ghi trùng {{field}}",
+          "type": "integration",
+          "template": true,
+          "keywords": [
+            "duy nhat"
+          ],
+          "steps": [
+            "Chuẩn bị hai yêu cầu tạo bản ghi có cùng giá trị cần duy nhất",
+            "Gửi đồng thời trên môi trường kiểm thử",
+            "Đối chiếu dữ liệu lưu"
+          ],
+          "expected": "Không tồn tại hai bản ghi vi phạm ràng buộc duy nhất."
+        }
+      ]
+    },
+    {
+      "spec": "Chỉ admin được phép xóa tài khoản. Người dùng thường không có quyền.",
+      "testcases": [
+        {
+          "title": "Thử thao tác trực tiếp qua API bằng tài khoản không có quyền",
+          "type": "permission",
+          "template": true,
+          "keywords": [
+            "quyen"
+          ],
+          "steps": [
+            "Đăng nhập tài khoản không có quyền thực hiện yêu cầu",
+            "Gửi yêu cầu trực tiếp đến endpoint tương ứng trên môi trường test",
+            "Kiểm tra phản hồi và dữ liệu"
+          ],
+          "expected": "Máy chủ từ chối thao tác không được cấp quyền, không thay đổi dữ liệu trái phép."
+        }
+      ]
+    },
+    {
+      "spec": "API thanh toán có retry khi timeout, không được tạo giao dịch trùng lặp.",
+      "testcases": [
+        {
+          "title": "Kiểm tra tính idempotent khi retry",
+          "type": "integration",
+          "template": true,
+          "keywords": [
+            "retry"
+          ],
+          "steps": [
+            "Gửi yêu cầu giao dịch trên môi trường test",
+            "Mô phỏng mất phản hồi sau khi máy chủ xử lý",
+            "Gửi lại theo chính sách retry"
+          ],
+          "expected": "Không phát sinh tác dụng phụ trùng nếu spec quy định idempotency; xác nhận cơ chế với nhóm phát triển."
+        }
+      ]
+    },
+    {
+      "spec": "Số lượng phải là số nguyên từ 1 đến 100.",
+      "testcases": [
+        {
+          "title": "Số lượng dạng thập phân",
+          "type": "validation",
+          "steps": [
+            "Nhập 1.5",
+            "Gửi form"
+          ],
+          "data": "1.5",
+          "expected": "Từ chối do số lượng phải là số nguyên."
+        }
+      ]
+    },
+    {
+      "spec": "Order status can transition from Pending to Approved.",
+      "testcases": [
+        {
+          "title": "Check persistence after valid status transition",
+          "type": "workflow",
+          "template": true,
+          "keywords": [
+            "status"
+          ],
+          "steps": [
+            "Prepare a record in a permitted source state",
+            "Execute the valid transition",
+            "Reload the record"
+          ],
+          "expected": "The new state persists according to the specified transition."
+        }
+      ]
+    },
+    {
+      "spec": "Password must not be logged. Authentication token must be kept secret.",
+      "testcases": [
+        {
+          "title": "Inspect permitted logs for accidental sensitive data exposure",
+          "type": "security",
+          "template": true,
+          "keywords": [
+            "password"
+          ],
+          "steps": [
+            "Use synthetic credentials on a test environment",
+            "Execute the relevant operation",
+            "Inspect authorized application logs"
+          ],
+          "expected": "Sensitive values are not exposed contrary to the security policy."
+        }
+      ]
+    },
+    {
+      "spec": "The API must respond within 500 ms under 100 concurrent users.",
+      "testcases": [
+        {
+          "title": "Check latency under stated concurrent load",
+          "type": "performance",
+          "template": true,
+          "keywords": [
+            "concurrent"
+          ],
+          "steps": [
+            "Prepare controlled load test data",
+            "Run the operation at the concurrency specified in the requirement",
+            "Record latency and errors"
+          ],
+          "expected": "Measured latency satisfies the specified SLA; agree the percentile and test conditions."
+        }
+      ]
+    },
+    {
+      "spec": "Ngày sinh phải đúng định dạng dd/mm/yyyy.",
+      "testcases": [
+        {
+          "title": "Ngày không tồn tại trong lịch",
+          "type": "validation",
+          "steps": [
+            "Nhập 31/02/2026",
+            "Gửi form"
+          ],
+          "data": "31/02/2026",
+          "expected": "Từ chối ngày không tồn tại."
+        }
+      ]
+    },
+    {
+      "spec": "Ứng dụng hỗ trợ trình duyệt desktop và mobile.",
+      "testcases": [
+        {
+          "title": "Kiểm tra chức năng sau khi đổi kích thước màn hình",
+          "type": "compatibility",
+          "template": true,
+          "keywords": [
+            "mobile"
+          ],
+          "steps": [
+            "Mở chức năng trên thiết bị hỗ trợ",
+            "Đổi kích thước màn hình",
+            "Thực hiện lại luồng chính"
+          ],
+          "expected": "Chức năng vẫn hoạt động theo yêu cầu trên các kích thước được hỗ trợ."
+        }
+      ]
+    },
+    {
+      "spec": "Trạng thái đơn hàng chỉ cho phép Pending, Approved, Cancelled.",
+      "testcases": [
+        {
+          "title": "Từ chối trạng thái không được khai báo",
+          "type": "validation",
+          "steps": [
+            "Gửi giá trị Unknown cho trường trạng thái"
+          ],
+          "data": "Unknown",
+          "expected": "Từ chối giá trị ngoài tập hợp cho phép."
+        }
+      ]
+    }
+  ]
+}

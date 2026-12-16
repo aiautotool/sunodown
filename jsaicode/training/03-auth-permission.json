@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "category": "03-auth-permission",
+  "examples": [
+    {
+      "spec": "Access token hết hạn phải bị từ chối",
+      "testcases": [
+        {
+          "title": "Kiểm tra Access token hết hạn phải bị từ chối — tình huống 1",
+          "type": "security",
+          "steps": [
+            "Gửi request với token test còn hạn"
+          ],
+          "expected": "Không bị từ chối do hết hạn"
+        },
+        {
+          "title": "Kiểm tra Access token hết hạn phải bị từ chối — tình huống 2",
+          "type": "security",
+          "steps": [
+            "Gửi cùng request với token test đã hết hạn"
+          ],
+          "expected": "Từ chối xác thực"
+        }
+      ]
+    },
+    {
+      "spec": "Chỉ chủ sở hữu được xem hóa đơn của mình",
+      "testcases": [
+        {
+          "title": "Kiểm tra Chỉ chủ sở hữu được xem hóa đơn của mình — tình huống 1",
+          "type": "permission",
+          "steps": [
+            "Đăng nhập chủ sở hữu và mở hóa đơn test"
+          ],
+          "expected": "Hiển thị hóa đơn"
+        },
+        {
+          "title": "Kiểm tra Chỉ chủ sở hữu được xem hóa đơn của mình — tình huống 2",
+          "type": "permission",
+          "steps": [
+            "Đăng nhập tài khoản khác và yêu cầu cùng hóa đơn"
+          ],
+          "expected": "Không tiết lộ hóa đơn"
+        }
+      ]
+    },
+    {
+      "spec": "Chỉ vai trò approver được duyệt hồ sơ",
+      "testcases": [
+        {
+          "title": "Kiểm tra Chỉ vai trò approver được duyệt hồ sơ — tình huống 1",
+          "type": "permission",
+          "steps": [
+            "Đăng nhập approver và duyệt hồ sơ đủ điều kiện"
+          ],
+          "expected": "Duyệt thành công"
+        },
+        {
+          "title": "Kiểm tra Chỉ vai trò approver được duyệt hồ sơ — tình huống 2",
+          "type": "permission",
+          "steps": [
+            "Đăng nhập viewer và thực hiện cùng thao tác"
+          ],
+          "expected": "Từ chối, hồ sơ không đổi"
+        }
+      ]
+    },
+    {
+      "spec": "Sau logout session hiện tại không còn hợp lệ",
+      "testcases": [
+        {
+          "title": "Kiểm tra Sau logout session hiện tại không còn hợp lệ — tình huống 1",
+          "type": "security",
+          "steps": [
+            "Đăng nhập và truy cập chức năng được cấp quyền"
+          ],
+          "expected": "Truy cập thành công"
+        },
+        {
+          "title": "Kiểm tra Sau logout session hiện tại không còn hợp lệ — tình huống 2",
+          "type": "security",
+          "steps": [
+            "Logout rồi dùng lại session test cũ"
+          ],
+          "expected": "Từ chối session cũ"
+        }
+      ]
+    },
+    {
+      "spec": "OTP chỉ sử dụng một lần",
+      "testcases": [
+        {
+          "title": "Kiểm tra OTP chỉ sử dụng một lần — tình huống 1",
+          "type": "security",
+          "steps": [
+            "Nhập OTP test chưa dùng còn hạn"
+          ],
+          "expected": "Xác thực thành công"
+        },
+        {
+          "title": "Kiểm tra OTP chỉ sử dụng một lần — tình huống 2",
+          "type": "security",
+          "steps": [
+            "Nhập lại chính OTP vừa dùng"
+          ],
+          "expected": "Từ chối OTP đã dùng"
+        }
+      ]
+    }
+  ]
+}

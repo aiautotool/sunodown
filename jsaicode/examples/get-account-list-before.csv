@@ -1,0 +1,150 @@
+﻿"STT","Mô tả cách làm","Mong muốn","Yes/No"
+"1","request.headers · Authorization — Bearer access token","",""
+"1.1","Thiếu Authorization
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Bỏ request.headers · Authorization khỏi request.
+3. Gửi request và kiểm tra phản hồi.","Từ chối request do thiếu Authorization.",""
+"1.2","Chấp nhận Authorization
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.headers · Authorization = ""QA sample"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do Authorization nếu các điều kiện khác hợp lệ.",""
+"2","request.headers · Content-Type — application/json","",""
+"2.1","Thiếu Content-Type
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Bỏ request.headers · Content-Type khỏi request.
+3. Gửi request và kiểm tra phản hồi.","Từ chối request do thiếu Content-Type.",""
+"2.2","Chấp nhận Content-Type
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.headers · Content-Type = ""QA sample"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do Content-Type nếu các điều kiện khác hợp lệ.",""
+"3","request.headers · X-Request-ID — Mã định danh request","",""
+"3.1","Thiếu X-Request-ID
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Bỏ request.headers · X-Request-ID khỏi request.
+3. Gửi request và kiểm tra phản hồi.","Từ chối request do thiếu X-Request-ID.",""
+"4","request.headers · X-Channel — Kênh thực hiện","",""
+"4.1","Thiếu X-Channel
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Bỏ request.headers · X-Channel khỏi request.
+3. Gửi request và kiểm tra phản hồi.","Từ chối request do thiếu X-Channel.",""
+"4.2","Chấp nhận X-Channel
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.headers · X-Channel = ""QA sample"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do X-Channel nếu các điều kiện khác hợp lệ.",""
+"5","request.body · customerId","",""
+"5.1","Chấp nhận customerId
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.body · customerId = ""QA sample"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do customerId nếu các điều kiện khác hợp lệ.",""
+"5.2","Thiếu customerId
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Bỏ request.body · customerId khỏi request.
+3. Gửi request và kiểm tra phản hồi.","Từ chối request do thiếu customerId.",""
+"5.3","Sai kiểu customerId
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.body · customerId = 123.
+3. Gửi request và kiểm tra phản hồi.","Từ chối do customerId không có kiểu string.",""
+"6","request.body · requestId — Mã request","",""
+"6.1","Thiếu requestId
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Bỏ request.body · requestId khỏi request.
+3. Gửi request và kiểm tra phản hồi.","Từ chối request do thiếu requestId.",""
+"6.2","Sai kiểu requestId
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.body · requestId = 123.
+3. Gửi request và kiểm tra phản hồi.","Từ chối do requestId không có kiểu string.",""
+"6.3","Chấp nhận requestId
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.body · requestId = ""QA sample"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do requestId nếu các điều kiện khác hợp lệ.",""
+"7","request.body · code — Mã kết quả","",""
+"7.1","Thiếu code
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Bỏ request.body · code khỏi request.
+3. Gửi request và kiểm tra phản hồi.","Từ chối request do thiếu code.",""
+"7.2","Sai kiểu code
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.body · code = 123.
+3. Gửi request và kiểm tra phản hồi.","Từ chối do code không có kiểu string.",""
+"7.3","Chấp nhận code
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.body · code = ""QA sample"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do code nếu các điều kiện khác hợp lệ.",""
+"8","request.body · message — Thông báo","",""
+"8.1","Thiếu message
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Bỏ request.body · message khỏi request.
+3. Gửi request và kiểm tra phản hồi.","Từ chối request do thiếu message.",""
+"8.2","Sai kiểu message
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.body · message = 123.
+3. Gửi request và kiểm tra phản hồi.","Từ chối do message không có kiểu string.",""
+"8.3","Chấp nhận message
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.body · message = ""QA sample"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do message nếu các điều kiện khác hợp lệ.",""
+"9","request.body · timestamp — Thời điểm phản hồi","",""
+"9.1","Thiếu timestamp
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Bỏ request.body · timestamp khỏi request.
+3. Gửi request và kiểm tra phản hồi.","Từ chối request do thiếu timestamp.",""
+"10","request.body · data — Dữ liệu kết quả thành công","",""
+"10.1","Thiếu data
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Bỏ request.body · data khỏi request.
+3. Gửi request và kiểm tra phản hồi.","Từ chối request do thiếu data.",""
+"10.2","Sai kiểu data
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.body · data = ""abc"".
+3. Gửi request và kiểm tra phản hồi.","Từ chối do data không có kiểu object.",""
+"10.3","Chấp nhận data
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.body · data = [object Object].
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do data nếu các điều kiện khác hợp lệ.",""
+"11","request.body · data.customerId — CIF khách hàng","",""
+"11.1","Thiếu data.customerId
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Bỏ request.body · data.customerId khỏi request.
+3. Gửi request và kiểm tra phản hồi.","Từ chối request do thiếu data.customerId.",""
+"11.2","Sai kiểu data.customerId
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.body · data.customerId = 123.
+3. Gửi request và kiểm tra phản hồi.","Từ chối do data.customerId không có kiểu string.",""
+"11.3","Chấp nhận data.customerId
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.body · data.customerId = ""QA sample"".
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do data.customerId nếu các điều kiện khác hợp lệ.",""
+"12","request.body · data.accounts — Danh sách tài khoản","",""
+"12.1","Thiếu data.accounts
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Bỏ request.body · data.accounts khỏi request.
+3. Gửi request và kiểm tra phản hồi.","Từ chối request do thiếu data.accounts.",""
+"12.2","Sai kiểu data.accounts
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.body · data.accounts = ""abc"".
+3. Gửi request và kiểm tra phản hồi.","Từ chối do data.accounts không có kiểu array.",""
+"12.3","Chấp nhận data.accounts
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.body · data.accounts = 1.
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do data.accounts nếu các điều kiện khác hợp lệ.",""
+"13","request.body · data.pagination — Thông tin phân trang","",""
+"13.1","Thiếu data.pagination
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Bỏ request.body · data.pagination khỏi request.
+3. Gửi request và kiểm tra phản hồi.","Từ chối request do thiếu data.pagination.",""
+"13.2","Sai kiểu data.pagination
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.body · data.pagination = ""abc"".
+3. Gửi request và kiểm tra phản hồi.","Từ chối do data.pagination không có kiểu object.",""
+"13.3","Chấp nhận data.pagination
+1. Chuẩn bị request hợp lệ cho API trong đặc tả.
+2. Đặt request.body · data.pagination = [object Object].
+3. Gửi request và kiểm tra phản hồi.","Không từ chối do data.pagination nếu các điều kiện khác hợp lệ.",""
+"14","Ghi audit log.","",""
+"14.1","Audit access
+1. Đối chiếu điều kiện trong yêu cầu R20.
+2. Thực hiện thao tác cần ghi audit","TBD — cần xác nhận đặc tả",""
+"15","Giới hạn request sử dụng cửa sổ trượt 60 giây theo token. Request thứ 61 trong cửa sổ trả HTTP 429 và header Retry-After.","",""
+"15.1","Retry
+1. Đối chiếu điều kiện trong yêu cầu R22.
+2. Gọi lại sau lỗi tạm thời","TBD — cần xác nhận đặc tả",""

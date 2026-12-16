@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "QA-UNIQUE-001",
+      "version": 1,
+      "concept": "uniqueness",
+      "domain": "testing",
+      "category": "data-integrity",
+      "language": ["vi", "en"],
+      "keywords": ["unique", "không được trùng", "phải duy nhất"],
+      "trainingExamples": ["Biển số xe không cho phép lặp lại", "The inventory serial number must be unique"],
+      "negativeExamples": ["Tên hiển thị được phép trùng"],
+      "source": "authored-qa5",
+      "reviewStatus": "approved",
+      "testcaseTemplates": [
+        {
+          "id": "duplicate",
+          "title": "Từ chối trùng {{entity}}",
+          "type": "negative",
+          "description": "Tạo bản ghi hợp lệ và lưu giá trị {{entity}}. Tạo bản ghi thứ hai dùng cùng giá trị đó, giữ các điều kiện khác hợp lệ. Kiểm tra phản hồi và dữ liệu đã lưu.",
+          "expected": "Bản ghi thứ hai bị từ chối vì trùng {{entity}}."
+        },
+        {
+          "id": "distinct",
+          "title": "Hai giá trị {{entity}} khác nhau",
+          "type": "positive",
+          "description": "Chuẩn bị hai giá trị {{entity}} hợp lệ khác nhau. Tạo hai bản ghi độc lập với các điều kiện còn lại hợp lệ. Kiểm tra dữ liệu đã lưu.",
+          "expected": "Ràng buộc duy nhất của {{entity}} không chặn hai bản ghi có giá trị khác nhau."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+/*
+!/index.html
+!/src/
+!/knowledge/
+!/benchmark/
+!/tests/
+
+/knowledge/*
+!/knowledge/default.js
+/benchmark/*
+!/benchmark/default.js
+/tests/*
+!/tests/test-runner.html
+!/tests/browser-tests.js

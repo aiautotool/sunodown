@@ -1,0 +1,58 @@
+{
+  "shards": [
+    {
+      "file": "00-core.json",
+      "examples": 12,
+      "testcases": 14,
+      "bytes": 7800
+    },
+    {
+      "file": "01-api-contract.json",
+      "examples": 8,
+      "testcases": 16,
+      "bytes": 5677
+    },
+    {
+      "file": "02-numeric-boundary.json",
+      "examples": 12,
+      "testcases": 72,
+      "bytes": 23930
+    },
+    {
+      "file": "03-auth-permission.json",
+      "examples": 5,
+      "testcases": 10,
+      "bytes": 3666
+    },
+    {
+      "file": "04-workflow.json",
+      "examples": 5,
+      "testcases": 10,
+      "bytes": 3747
+    },
+    {
+      "file": "05-data-validation.json",
+      "examples": 5,
+      "testcases": 10,
+      "bytes": 3443
+    },
+    {
+      "file": "06-integration-reliability.json",
+      "examples": 4,
+      "testcases": 8,
+      "bytes": 3037
+    },
+    {
+      "file": "07-business-rules.json",
+      "examples": 4,
+      "testcases": 8,
+      "bytes": 3166
+    },
+    {
+      "file": "08-quality-attributes.json",
+      "examples": 3,
+      "testcases": 6,
+      "bytes": 2422
+    }
+  ]
+}

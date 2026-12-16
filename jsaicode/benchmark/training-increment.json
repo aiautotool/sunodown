@@ -1,0 +1,18 @@
+{
+  "schemaVersion":1,
+  "entries":[
+    {
+      "id":"LEARN-CALIBRATION-1",
+      "source":"authored-benchmark-training",
+      "spec":"Phiếu hiệu chuẩn chỉ được kết sổ sau khi bộ phận đo lường xác nhận lần hai.",
+      "testcases":[
+        {
+          "type":"workflow",
+          "title":"Kết sổ sau hai lần xác nhận",
+          "steps":["Tạo phiếu hiệu chuẩn có một lần xác nhận và thử kết sổ.","Yêu cầu bộ phận đo lường xác nhận lần hai rồi kết sổ lại."],
+          "expected":"Lần đầu bị chặn. Lần sau kết sổ thành công nếu các điều kiện khác hợp lệ. Khi chưa có xác nhận lần hai, phiếu chưa được kết sổ."
+        }
+      ]
+    }
+  ]
+}

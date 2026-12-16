@@ -1,0 +1,714 @@
+{
+  "version": 1,
+  "category": "02-numeric-boundary",
+  "examples": [
+    {
+      "spec": "Input quantity required integer minimum 1 maximum 100.",
+      "testcases": [
+        {
+          "title": "quantity = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với quantity=0; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị quantity=0 theo giới hạn [1, 100].",
+          "data": "0"
+        },
+        {
+          "title": "quantity = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với quantity=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị quantity=1 theo giới hạn [1, 100].",
+          "data": "1"
+        },
+        {
+          "title": "quantity = 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với quantity=2; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị quantity=2 theo giới hạn [1, 100].",
+          "data": "2"
+        },
+        {
+          "title": "quantity = 99",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với quantity=99; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị quantity=99 theo giới hạn [1, 100].",
+          "data": "99"
+        },
+        {
+          "title": "quantity = 100",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với quantity=100; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị quantity=100 theo giới hạn [1, 100].",
+          "data": "100"
+        },
+        {
+          "title": "quantity = 101",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với quantity=101; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị quantity=101 theo giới hạn [1, 100].",
+          "data": "101"
+        }
+      ]
+    },
+    {
+      "spec": "Input pageSize required integer minimum 1 maximum 50.",
+      "testcases": [
+        {
+          "title": "pageSize = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với pageSize=0; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị pageSize=0 theo giới hạn [1, 50].",
+          "data": "0"
+        },
+        {
+          "title": "pageSize = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với pageSize=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị pageSize=1 theo giới hạn [1, 50].",
+          "data": "1"
+        },
+        {
+          "title": "pageSize = 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với pageSize=2; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị pageSize=2 theo giới hạn [1, 50].",
+          "data": "2"
+        },
+        {
+          "title": "pageSize = 49",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với pageSize=49; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị pageSize=49 theo giới hạn [1, 50].",
+          "data": "49"
+        },
+        {
+          "title": "pageSize = 50",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với pageSize=50; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị pageSize=50 theo giới hạn [1, 50].",
+          "data": "50"
+        },
+        {
+          "title": "pageSize = 51",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với pageSize=51; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị pageSize=51 theo giới hạn [1, 50].",
+          "data": "51"
+        }
+      ]
+    },
+    {
+      "spec": "Input age required integer minimum 18 maximum 65.",
+      "testcases": [
+        {
+          "title": "age = 17",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với age=17; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị age=17 theo giới hạn [18, 65].",
+          "data": "17"
+        },
+        {
+          "title": "age = 18",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với age=18; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị age=18 theo giới hạn [18, 65].",
+          "data": "18"
+        },
+        {
+          "title": "age = 19",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với age=19; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị age=19 theo giới hạn [18, 65].",
+          "data": "19"
+        },
+        {
+          "title": "age = 64",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với age=64; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị age=64 theo giới hạn [18, 65].",
+          "data": "64"
+        },
+        {
+          "title": "age = 65",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với age=65; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị age=65 theo giới hạn [18, 65].",
+          "data": "65"
+        },
+        {
+          "title": "age = 66",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với age=66; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị age=66 theo giới hạn [18, 65].",
+          "data": "66"
+        }
+      ]
+    },
+    {
+      "spec": "Input retryCount required integer minimum 0 maximum 3.",
+      "testcases": [
+        {
+          "title": "retryCount = -1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với retryCount=-1; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị retryCount=-1 theo giới hạn [0, 3].",
+          "data": "-1"
+        },
+        {
+          "title": "retryCount = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với retryCount=0; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị retryCount=0 theo giới hạn [0, 3].",
+          "data": "0"
+        },
+        {
+          "title": "retryCount = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với retryCount=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị retryCount=1 theo giới hạn [0, 3].",
+          "data": "1"
+        },
+        {
+          "title": "retryCount = 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với retryCount=2; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị retryCount=2 theo giới hạn [0, 3].",
+          "data": "2"
+        },
+        {
+          "title": "retryCount = 3",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với retryCount=3; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị retryCount=3 theo giới hạn [0, 3].",
+          "data": "3"
+        },
+        {
+          "title": "retryCount = 4",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với retryCount=4; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị retryCount=4 theo giới hạn [0, 3].",
+          "data": "4"
+        }
+      ]
+    },
+    {
+      "spec": "Input rating required integer minimum 1 maximum 5.",
+      "testcases": [
+        {
+          "title": "rating = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với rating=0; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị rating=0 theo giới hạn [1, 5].",
+          "data": "0"
+        },
+        {
+          "title": "rating = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với rating=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị rating=1 theo giới hạn [1, 5].",
+          "data": "1"
+        },
+        {
+          "title": "rating = 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với rating=2; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị rating=2 theo giới hạn [1, 5].",
+          "data": "2"
+        },
+        {
+          "title": "rating = 4",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với rating=4; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị rating=4 theo giới hạn [1, 5].",
+          "data": "4"
+        },
+        {
+          "title": "rating = 5",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với rating=5; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị rating=5 theo giới hạn [1, 5].",
+          "data": "5"
+        },
+        {
+          "title": "rating = 6",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với rating=6; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị rating=6 theo giới hạn [1, 5].",
+          "data": "6"
+        }
+      ]
+    },
+    {
+      "spec": "Input discountPercent required integer minimum 0 maximum 100.",
+      "testcases": [
+        {
+          "title": "discountPercent = -1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với discountPercent=-1; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị discountPercent=-1 theo giới hạn [0, 100].",
+          "data": "-1"
+        },
+        {
+          "title": "discountPercent = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với discountPercent=0; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị discountPercent=0 theo giới hạn [0, 100].",
+          "data": "0"
+        },
+        {
+          "title": "discountPercent = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với discountPercent=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị discountPercent=1 theo giới hạn [0, 100].",
+          "data": "1"
+        },
+        {
+          "title": "discountPercent = 99",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với discountPercent=99; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị discountPercent=99 theo giới hạn [0, 100].",
+          "data": "99"
+        },
+        {
+          "title": "discountPercent = 100",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với discountPercent=100; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị discountPercent=100 theo giới hạn [0, 100].",
+          "data": "100"
+        },
+        {
+          "title": "discountPercent = 101",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với discountPercent=101; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị discountPercent=101 theo giới hạn [0, 100].",
+          "data": "101"
+        }
+      ]
+    },
+    {
+      "spec": "Input stock required integer minimum 0 maximum 10000.",
+      "testcases": [
+        {
+          "title": "stock = -1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với stock=-1; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị stock=-1 theo giới hạn [0, 10000].",
+          "data": "-1"
+        },
+        {
+          "title": "stock = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với stock=0; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị stock=0 theo giới hạn [0, 10000].",
+          "data": "0"
+        },
+        {
+          "title": "stock = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với stock=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị stock=1 theo giới hạn [0, 10000].",
+          "data": "1"
+        },
+        {
+          "title": "stock = 9999",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với stock=9999; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị stock=9999 theo giới hạn [0, 10000].",
+          "data": "9999"
+        },
+        {
+          "title": "stock = 10000",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với stock=10000; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị stock=10000 theo giới hạn [0, 10000].",
+          "data": "10000"
+        },
+        {
+          "title": "stock = 10001",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với stock=10001; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị stock=10001 theo giới hạn [0, 10000].",
+          "data": "10001"
+        }
+      ]
+    },
+    {
+      "spec": "Input durationDays required integer minimum 1 maximum 365.",
+      "testcases": [
+        {
+          "title": "durationDays = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với durationDays=0; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị durationDays=0 theo giới hạn [1, 365].",
+          "data": "0"
+        },
+        {
+          "title": "durationDays = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với durationDays=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị durationDays=1 theo giới hạn [1, 365].",
+          "data": "1"
+        },
+        {
+          "title": "durationDays = 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với durationDays=2; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị durationDays=2 theo giới hạn [1, 365].",
+          "data": "2"
+        },
+        {
+          "title": "durationDays = 364",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với durationDays=364; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị durationDays=364 theo giới hạn [1, 365].",
+          "data": "364"
+        },
+        {
+          "title": "durationDays = 365",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với durationDays=365; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị durationDays=365 theo giới hạn [1, 365].",
+          "data": "365"
+        },
+        {
+          "title": "durationDays = 366",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với durationDays=366; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị durationDays=366 theo giới hạn [1, 365].",
+          "data": "366"
+        }
+      ]
+    },
+    {
+      "spec": "Input port required integer minimum 1 maximum 65535.",
+      "testcases": [
+        {
+          "title": "port = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với port=0; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị port=0 theo giới hạn [1, 65535].",
+          "data": "0"
+        },
+        {
+          "title": "port = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với port=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị port=1 theo giới hạn [1, 65535].",
+          "data": "1"
+        },
+        {
+          "title": "port = 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với port=2; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị port=2 theo giới hạn [1, 65535].",
+          "data": "2"
+        },
+        {
+          "title": "port = 65534",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với port=65534; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị port=65534 theo giới hạn [1, 65535].",
+          "data": "65534"
+        },
+        {
+          "title": "port = 65535",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với port=65535; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị port=65535 theo giới hạn [1, 65535].",
+          "data": "65535"
+        },
+        {
+          "title": "port = 65536",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với port=65536; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị port=65536 theo giới hạn [1, 65535].",
+          "data": "65536"
+        }
+      ]
+    },
+    {
+      "spec": "Input priority required integer minimum 1 maximum 10.",
+      "testcases": [
+        {
+          "title": "priority = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với priority=0; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị priority=0 theo giới hạn [1, 10].",
+          "data": "0"
+        },
+        {
+          "title": "priority = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với priority=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị priority=1 theo giới hạn [1, 10].",
+          "data": "1"
+        },
+        {
+          "title": "priority = 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với priority=2; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị priority=2 theo giới hạn [1, 10].",
+          "data": "2"
+        },
+        {
+          "title": "priority = 9",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với priority=9; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị priority=9 theo giới hạn [1, 10].",
+          "data": "9"
+        },
+        {
+          "title": "priority = 10",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với priority=10; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị priority=10 theo giới hạn [1, 10].",
+          "data": "10"
+        },
+        {
+          "title": "priority = 11",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với priority=11; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị priority=11 theo giới hạn [1, 10].",
+          "data": "11"
+        }
+      ]
+    },
+    {
+      "spec": "Input installments required integer minimum 1 maximum 24.",
+      "testcases": [
+        {
+          "title": "installments = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với installments=0; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị installments=0 theo giới hạn [1, 24].",
+          "data": "0"
+        },
+        {
+          "title": "installments = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với installments=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị installments=1 theo giới hạn [1, 24].",
+          "data": "1"
+        },
+        {
+          "title": "installments = 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với installments=2; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị installments=2 theo giới hạn [1, 24].",
+          "data": "2"
+        },
+        {
+          "title": "installments = 23",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với installments=23; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị installments=23 theo giới hạn [1, 24].",
+          "data": "23"
+        },
+        {
+          "title": "installments = 24",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với installments=24; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị installments=24 theo giới hạn [1, 24].",
+          "data": "24"
+        },
+        {
+          "title": "installments = 25",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với installments=25; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị installments=25 theo giới hạn [1, 24].",
+          "data": "25"
+        }
+      ]
+    },
+    {
+      "spec": "Input score required integer minimum 0 maximum 100.",
+      "testcases": [
+        {
+          "title": "score = -1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với score=-1; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị score=-1 theo giới hạn [0, 100].",
+          "data": "-1"
+        },
+        {
+          "title": "score = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với score=0; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị score=0 theo giới hạn [0, 100].",
+          "data": "0"
+        },
+        {
+          "title": "score = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với score=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị score=1 theo giới hạn [0, 100].",
+          "data": "1"
+        },
+        {
+          "title": "score = 99",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với score=99; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị score=99 theo giới hạn [0, 100].",
+          "data": "99"
+        },
+        {
+          "title": "score = 100",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với score=100; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị score=100 theo giới hạn [0, 100].",
+          "data": "100"
+        },
+        {
+          "title": "score = 101",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với score=101; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị score=101 theo giới hạn [0, 100].",
+          "data": "101"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "examples": [
+    {
+      "id": "phrase-learning",
+      "spec": "Phiếu hiệu chuẩn chỉ được kết sổ sau khi bộ phận đo lường xác nhận lần hai.",
+      "fields": [],
+      "expectedFragments": [
+        "Khi chưa có xác nhận lần hai, phiếu chưa được kết sổ."
+      ],
+      "retrieval": {
+        "query": "kết sổ phiếu hiệu chuẩn xác nhận đo lường lần hai",
+        "id": "LEARN-CALIBRATION-1"
+      }
+    }
+  ]
+}

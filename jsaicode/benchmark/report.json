@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "environment": {
+    "node": "v24.22.3",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "evaluation": {
+    "heldOut": 5,
+    "description": "Independent documents. Pending and approved training contain only the separately labeled exact-match learning probe."
+  },
+  "initialStats": {
+    "datasetVersion": 1,
+    "modelVersion": 1,
+    "examples": 65,
+    "approved": 1,
+    "pending": 0,
+    "reference": 64,
+    "testcases": 160,
+    "vocabulary": 272,
+    "catalogRecords": 293,
+    "rules": 107,
+    "techniques": 8,
+    "usedKnowledge": 0,
+    "knowledgeVersion": "2.0.0",
+    "feedback": 0
+  },
+  "imported": {
+    "added": 1,
+    "total": 66,
+    "version": 2
+  },
+  "reviewMs": 13.358416000000005,
+  "ruleOnly": {
+    "examples": 5,
+    "fieldPrecision": 1,
+    "fieldRecall": 1,
+    "requiredAccuracy": 1,
+    "optionalViolations": 0,
+    "boundaryRecall": 1,
+    "expectedFragmentRecall": 1,
+    "coverage": 1,
+    "retrievalAt3": 0,
+    "elapsedMs": 10.113,
+    "details": [
+      {
+        "id": "warehouse-markdown",
+        "cases": 14,
+        "coverage": "3/3",
+        "inferenceMs": 1.3055829999999844
+      },
+      {
+        "id": "shipment-tsv",
+        "cases": 8,
+        "coverage": "2/2",
+        "inferenceMs": 0.7168330000000083
+      },
+      {
+        "id": "reservation-analogy",
+        "cases": 15,
+        "coverage": "4/4",
+        "inferenceMs": 3.220166000000006
+      },
+      {
+        "id": "swagger-v2",
+        "cases": 10,
+        "coverage": "2/2",
+        "inferenceMs": 3.0903749999999945
+      },
+      {
+        "id": "openapi-v3",
+        "cases": 14,
+        "coverage": "2/2",
+        "inferenceMs": 1.4930830000000128
+      }
+    ]
+  },
+  "before": {
+    "examples": 5,
+    "fieldPrecision": 1,
+    "fieldRecall": 1,
+    "requiredAccuracy": 1,
+    "optionalViolations": 0,
+    "boundaryRecall": 1,
+    "expectedFragmentRecall": 1,
+    "coverage": 1,
+    "retrievalAt3": 1,
+    "elapsedMs": 18.980625000000003,
+    "details": [
+      {
+        "id": "warehouse-markdown",
+        "cases": 14,
+        "coverage": "3/3",
+        "inferenceMs": 8.628040999999996
+      },
+      {
+        "id": "shipment-tsv",
+        "cases": 8,
+        "coverage": "2/2",
+        "inferenceMs": 1.28504199999999
+      },
+      {
+        "id": "reservation-analogy",
+        "cases": 16,
+        "coverage": "4/4",
+        "inferenceMs": 5.899750000000012
+      },
+      {
+        "id": "swagger-v2",
+        "cases": 10,
+        "coverage": "2/2",
+        "inferenceMs": 1.4152909999999963
+      },
+      {
+        "id": "openapi-v3",
+        "cases": 14,
+        "coverage": "2/2",
+        "inferenceMs": 1.2262079999999855
+      }
+    ]
+  },
+  "after": {
+    "examples": 5,
+    "fieldPrecision": 1,
+    "fieldRecall": 1,
+    "requiredAccuracy": 1,
+    "optionalViolations": 0,
+    "boundaryRecall": 1,
+    "expectedFragmentRecall": 1,
+    "coverage": 1,
+    "retrievalAt3": 1,
+    "elapsedMs": 4.716666000000004,
+    "details": [
+      {
+        "id": "warehouse-markdown",
+        "cases": 14,
+        "coverage": "3/3",
+        "inferenceMs": 1.0453329999999994
+      },
+      {
+        "id": "shipment-tsv",
+        "cases": 8,
+        "coverage": "2/2",
+        "inferenceMs": 0.6542090000000087
+      },
+      {
+        "id": "reservation-analogy",
+        "cases": 16,
+        "coverage": "4/4",
+        "inferenceMs": 1.4893749999999955
+      },
+      {
+        "id": "swagger-v2",
+        "cases": 10,
+        "coverage": "2/2",
+        "inferenceMs": 0.6937499999999943
+      },
+      {
+        "id": "openapi-v3",
+        "cases": 14,
+        "coverage": "2/2",
+        "inferenceMs": 0.7216250000000173
+      }
+    ]
+  },
+  "exactMatchProbe": {
+    "before": {
+      "examples": 1,
+      "fieldPrecision": null,
+      "fieldRecall": null,
+      "requiredAccuracy": null,
+      "optionalViolations": 0,
+      "boundaryRecall": null,
+      "expectedFragmentRecall": 0,
+      "coverage": 0,
+      "retrievalAt3": 0,
+      "elapsedMs": 4.640625,
+      "details": [
+        {
+          "id": "phrase-learning",
+          "cases": 0,
+          "coverage": "0/1",
+          "inferenceMs": 4.568124999999981
+        }
+      ]
+    },
+    "pending": {
+      "examples": 1,
+      "fieldPrecision": null,
+      "fieldRecall": null,
+      "requiredAccuracy": null,
+      "optionalViolations": 0,
+      "boundaryRecall": null,
+      "expectedFragmentRecall": 0,
+      "coverage": 0,
+      "retrievalAt3": 0,
+      "elapsedMs": 3.556083000000001,
+      "details": [
+        {
+          "id": "phrase-learning",
+          "cases": 0,
+          "coverage": "0/1",
+          "inferenceMs": 3.467917
+        }
+      ]
+    },
+    "approved": {
+      "examples": 1,
+      "fieldPrecision": null,
+      "fieldRecall": null,
+      "requiredAccuracy": null,
+      "optionalViolations": 0,
+      "boundaryRecall": null,
+      "expectedFragmentRecall": 1,
+      "coverage": 1,
+      "retrievalAt3": 1,
+      "elapsedMs": 0.9107500000000073,
+      "details": [
+        {
+          "id": "phrase-learning",
+          "cases": 1,
+          "coverage": "1/1",
+          "inferenceMs": 0.843041999999997
+        }
+      ]
+    }
+  },
+  "totalElapsedMs": 62.52504200000001
+}

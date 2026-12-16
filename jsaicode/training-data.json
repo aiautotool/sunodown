@@ -1,0 +1,1656 @@
+{
+  "version": 1,
+  "examples": [
+    {
+      "spec": "Mật khẩu bắt buộc từ 8 đến 20 ký tự.",
+      "testcases": [
+        {
+          "title": "Kiểm tra mật khẩu 8 ký tự",
+          "type": "boundary",
+          "steps": [
+            "Nhập mật khẩu Abcd1234",
+            "Gửi form với các trường còn lại hợp lệ"
+          ],
+          "data": "Abcd1234",
+          "expected": "Chấp nhận độ dài 8 ký tự nếu đáp ứng các điều kiện khác."
+        },
+        {
+          "title": "Kiểm tra mật khẩu 21 ký tự",
+          "type": "boundary",
+          "steps": [
+            "Nhập mật khẩu có 21 ký tự",
+            "Gửi form"
+          ],
+          "expected": "Từ chối mật khẩu vượt quá 20 ký tự."
+        }
+      ]
+    },
+    {
+      "spec": "Email bắt buộc, đúng định dạng email.",
+      "testcases": [
+        {
+          "title": "Email hợp lệ với subdomain",
+          "type": "validation",
+          "steps": [
+            "Nhập qa@sub.example.com",
+            "Gửi form"
+          ],
+          "data": "qa@sub.example.com",
+          "expected": "Chấp nhận nếu thỏa chính sách email của hệ thống."
+        },
+        {
+          "title": "Kiểm tra khoảng trắng đầu cuối của {{field}}",
+          "type": "validation",
+          "template": true,
+          "keywords": [
+            "email"
+          ],
+          "steps": [
+            "Nhập email có khoảng trắng ở đầu hoặc cuối",
+            "Gửi form"
+          ],
+          "expected": "Xử lý khoảng trắng nhất quán theo quy tắc đã xác nhận; không lưu email sai định dạng."
+        }
+      ]
+    },
+    {
+      "spec": "Tên người dùng phải duy nhất, không được trùng lặp.",
+      "testcases": [
+        {
+          "title": "Kiểm tra tạo đồng thời hai bản ghi trùng {{field}}",
+          "type": "integration",
+          "template": true,
+          "keywords": [
+            "duy nhat"
+          ],
+          "steps": [
+            "Chuẩn bị hai yêu cầu tạo bản ghi có cùng giá trị cần duy nhất",
+            "Gửi đồng thời trên môi trường kiểm thử",
+            "Đối chiếu dữ liệu lưu"
+          ],
+          "expected": "Không tồn tại hai bản ghi vi phạm ràng buộc duy nhất."
+        }
+      ]
+    },
+    {
+      "spec": "Chỉ admin được phép xóa tài khoản. Người dùng thường không có quyền.",
+      "testcases": [
+        {
+          "title": "Thử thao tác trực tiếp qua API bằng tài khoản không có quyền",
+          "type": "permission",
+          "template": true,
+          "keywords": [
+            "quyen"
+          ],
+          "steps": [
+            "Đăng nhập tài khoản không có quyền thực hiện yêu cầu",
+            "Gửi yêu cầu trực tiếp đến endpoint tương ứng trên môi trường test",
+            "Kiểm tra phản hồi và dữ liệu"
+          ],
+          "expected": "Máy chủ từ chối thao tác không được cấp quyền, không thay đổi dữ liệu trái phép."
+        }
+      ]
+    },
+    {
+      "spec": "API thanh toán có retry khi timeout, không được tạo giao dịch trùng lặp.",
+      "testcases": [
+        {
+          "title": "Kiểm tra tính idempotent khi retry",
+          "type": "integration",
+          "template": true,
+          "keywords": [
+            "retry"
+          ],
+          "steps": [
+            "Gửi yêu cầu giao dịch trên môi trường test",
+            "Mô phỏng mất phản hồi sau khi máy chủ xử lý",
+            "Gửi lại theo chính sách retry"
+          ],
+          "expected": "Không phát sinh tác dụng phụ trùng nếu spec quy định idempotency; xác nhận cơ chế với nhóm phát triển."
+        }
+      ]
+    },
+    {
+      "spec": "Số lượng phải là số nguyên từ 1 đến 100.",
+      "testcases": [
+        {
+          "title": "Số lượng dạng thập phân",
+          "type": "validation",
+          "steps": [
+            "Nhập 1.5",
+            "Gửi form"
+          ],
+          "data": "1.5",
+          "expected": "Từ chối do số lượng phải là số nguyên."
+        }
+      ]
+    },
+    {
+      "spec": "Order status can transition from Pending to Approved.",
+      "testcases": [
+        {
+          "title": "Check persistence after valid status transition",
+          "type": "workflow",
+          "template": true,
+          "keywords": [
+            "status"
+          ],
+          "steps": [
+            "Prepare a record in a permitted source state",
+            "Execute the valid transition",
+            "Reload the record"
+          ],
+          "expected": "The new state persists according to the specified transition."
+        }
+      ]
+    },
+    {
+      "spec": "Password must not be logged. Authentication token must be kept secret.",
+      "testcases": [
+        {
+          "title": "Inspect permitted logs for accidental sensitive data exposure",
+          "type": "security",
+          "template": true,
+          "keywords": [
+            "password"
+          ],
+          "steps": [
+            "Use synthetic credentials on a test environment",
+            "Execute the relevant operation",
+            "Inspect authorized application logs"
+          ],
+          "expected": "Sensitive values are not exposed contrary to the security policy."
+        }
+      ]
+    },
+    {
+      "spec": "The API must respond within 500 ms under 100 concurrent users.",
+      "testcases": [
+        {
+          "title": "Check latency under stated concurrent load",
+          "type": "performance",
+          "template": true,
+          "keywords": [
+            "concurrent"
+          ],
+          "steps": [
+            "Prepare controlled load test data",
+            "Run the operation at the concurrency specified in the requirement",
+            "Record latency and errors"
+          ],
+          "expected": "Measured latency satisfies the specified SLA; agree the percentile and test conditions."
+        }
+      ]
+    },
+    {
+      "spec": "Ngày sinh phải đúng định dạng dd/mm/yyyy.",
+      "testcases": [
+        {
+          "title": "Ngày không tồn tại trong lịch",
+          "type": "validation",
+          "steps": [
+            "Nhập 31/02/2026",
+            "Gửi form"
+          ],
+          "data": "31/02/2026",
+          "expected": "Từ chối ngày không tồn tại."
+        }
+      ]
+    },
+    {
+      "spec": "Ứng dụng hỗ trợ trình duyệt desktop và mobile.",
+      "testcases": [
+        {
+          "title": "Kiểm tra chức năng sau khi đổi kích thước màn hình",
+          "type": "compatibility",
+          "template": true,
+          "keywords": [
+            "mobile"
+          ],
+          "steps": [
+            "Mở chức năng trên thiết bị hỗ trợ",
+            "Đổi kích thước màn hình",
+            "Thực hiện lại luồng chính"
+          ],
+          "expected": "Chức năng vẫn hoạt động theo yêu cầu trên các kích thước được hỗ trợ."
+        }
+      ]
+    },
+    {
+      "spec": "Trạng thái đơn hàng chỉ cho phép Pending, Approved, Cancelled.",
+      "testcases": [
+        {
+          "title": "Từ chối trạng thái không được khai báo",
+          "type": "validation",
+          "steps": [
+            "Gửi giá trị Unknown cho trường trạng thái"
+          ],
+          "data": "Unknown",
+          "expected": "Từ chối giá trị ngoài tập hợp cho phép."
+        }
+      ]
+    },
+    {
+      "spec": "Request body customerId required string",
+      "testcases": [
+        {
+          "title": "Kiểm tra Request body customerId required string — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Gửi request có customerId=\"C001\""
+          ],
+          "expected": "Không bị từ chối do customerId"
+        },
+        {
+          "title": "Kiểm tra Request body customerId required string — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Xóa customerId khỏi body rồi gửi lại"
+          ],
+          "expected": "Từ chối vì thiếu customerId"
+        }
+      ]
+    },
+    {
+      "spec": "Request query page required integer minimum 1",
+      "testcases": [
+        {
+          "title": "Kiểm tra Request query page required integer minimum 1 — tình huống 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi query page=1"
+          ],
+          "expected": "Chấp nhận page=1"
+        },
+        {
+          "title": "Kiểm tra Request query page required integer minimum 1 — tình huống 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi query page=0"
+          ],
+          "expected": "Từ chối page=0"
+        }
+      ]
+    },
+    {
+      "spec": "Response body orderId required string",
+      "testcases": [
+        {
+          "title": "Kiểm tra Response body orderId required string — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Gửi request hợp lệ và kiểm tra orderId trong response"
+          ],
+          "expected": "orderId tồn tại và là string"
+        },
+        {
+          "title": "Kiểm tra Response body orderId required string — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Gửi request hợp lệ và đối chiếu toàn bộ response với schema"
+          ],
+          "expected": "Response thiếu orderId hoặc sai kiểu được ghi nhận là lỗi contract"
+        }
+      ]
+    },
+    {
+      "spec": "Request header X-Request-ID required UUID",
+      "testcases": [
+        {
+          "title": "Kiểm tra Request header X-Request-ID required UUID — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Gửi header X-Request-ID với UUID hợp lệ"
+          ],
+          "expected": "Không bị từ chối do header"
+        },
+        {
+          "title": "Kiểm tra Request header X-Request-ID required UUID — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Gửi lại request không có X-Request-ID"
+          ],
+          "expected": "Từ chối do thiếu header bắt buộc"
+        }
+      ]
+    },
+    {
+      "spec": "Response header Content-Type required application/json",
+      "testcases": [
+        {
+          "title": "Kiểm tra Response header Content-Type required application/json — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Gửi request hợp lệ và đọc Content-Type"
+          ],
+          "expected": "Media type là application/json"
+        },
+        {
+          "title": "Kiểm tra Response header Content-Type required application/json — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Đối chiếu Content-Type của response với contract"
+          ],
+          "expected": "Ghi nhận lỗi nếu thiếu hoặc khác media type đã quy định"
+        }
+      ]
+    },
+    {
+      "spec": "Request body items required array minItems 1",
+      "testcases": [
+        {
+          "title": "Kiểm tra Request body items required array minItems 1 — tình huống 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi items chứa một phần tử hợp lệ"
+          ],
+          "expected": "Chấp nhận số phần tử"
+        },
+        {
+          "title": "Kiểm tra Request body items required array minItems 1 — tình huống 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi items=[]"
+          ],
+          "expected": "Từ chối mảng rỗng"
+        }
+      ]
+    },
+    {
+      "spec": "Request body active required boolean",
+      "testcases": [
+        {
+          "title": "Kiểm tra Request body active required boolean — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Gửi active=false"
+          ],
+          "expected": "Chấp nhận boolean false"
+        },
+        {
+          "title": "Kiểm tra Request body active required boolean — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Gửi active=\"false\" dạng string"
+          ],
+          "expected": "Từ chối sai kiểu boolean"
+        }
+      ]
+    },
+    {
+      "spec": "Request path accountId required integer",
+      "testcases": [
+        {
+          "title": "Kiểm tra Request path accountId required integer — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Gửi accountId của tài khoản test hợp lệ"
+          ],
+          "expected": "Không bị từ chối do kiểu dữ liệu"
+        },
+        {
+          "title": "Kiểm tra Request path accountId required integer — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Gửi accountId=abc"
+          ],
+          "expected": "Từ chối kiểu dữ liệu không hợp lệ"
+        }
+      ]
+    },
+    {
+      "spec": "Input quantity required integer minimum 1 maximum 100.",
+      "testcases": [
+        {
+          "title": "quantity = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với quantity=0; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị quantity=0 theo giới hạn [1, 100].",
+          "data": "0"
+        },
+        {
+          "title": "quantity = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với quantity=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị quantity=1 theo giới hạn [1, 100].",
+          "data": "1"
+        },
+        {
+          "title": "quantity = 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với quantity=2; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị quantity=2 theo giới hạn [1, 100].",
+          "data": "2"
+        },
+        {
+          "title": "quantity = 99",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với quantity=99; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị quantity=99 theo giới hạn [1, 100].",
+          "data": "99"
+        },
+        {
+          "title": "quantity = 100",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với quantity=100; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị quantity=100 theo giới hạn [1, 100].",
+          "data": "100"
+        },
+        {
+          "title": "quantity = 101",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với quantity=101; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị quantity=101 theo giới hạn [1, 100].",
+          "data": "101"
+        }
+      ]
+    },
+    {
+      "spec": "Input pageSize required integer minimum 1 maximum 50.",
+      "testcases": [
+        {
+          "title": "pageSize = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với pageSize=0; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị pageSize=0 theo giới hạn [1, 50].",
+          "data": "0"
+        },
+        {
+          "title": "pageSize = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với pageSize=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị pageSize=1 theo giới hạn [1, 50].",
+          "data": "1"
+        },
+        {
+          "title": "pageSize = 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với pageSize=2; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị pageSize=2 theo giới hạn [1, 50].",
+          "data": "2"
+        },
+        {
+          "title": "pageSize = 49",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với pageSize=49; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị pageSize=49 theo giới hạn [1, 50].",
+          "data": "49"
+        },
+        {
+          "title": "pageSize = 50",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với pageSize=50; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị pageSize=50 theo giới hạn [1, 50].",
+          "data": "50"
+        },
+        {
+          "title": "pageSize = 51",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với pageSize=51; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị pageSize=51 theo giới hạn [1, 50].",
+          "data": "51"
+        }
+      ]
+    },
+    {
+      "spec": "Input age required integer minimum 18 maximum 65.",
+      "testcases": [
+        {
+          "title": "age = 17",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với age=17; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị age=17 theo giới hạn [18, 65].",
+          "data": "17"
+        },
+        {
+          "title": "age = 18",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với age=18; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị age=18 theo giới hạn [18, 65].",
+          "data": "18"
+        },
+        {
+          "title": "age = 19",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với age=19; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị age=19 theo giới hạn [18, 65].",
+          "data": "19"
+        },
+        {
+          "title": "age = 64",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với age=64; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị age=64 theo giới hạn [18, 65].",
+          "data": "64"
+        },
+        {
+          "title": "age = 65",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với age=65; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị age=65 theo giới hạn [18, 65].",
+          "data": "65"
+        },
+        {
+          "title": "age = 66",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với age=66; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị age=66 theo giới hạn [18, 65].",
+          "data": "66"
+        }
+      ]
+    },
+    {
+      "spec": "Input retryCount required integer minimum 0 maximum 3.",
+      "testcases": [
+        {
+          "title": "retryCount = -1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với retryCount=-1; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị retryCount=-1 theo giới hạn [0, 3].",
+          "data": "-1"
+        },
+        {
+          "title": "retryCount = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với retryCount=0; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị retryCount=0 theo giới hạn [0, 3].",
+          "data": "0"
+        },
+        {
+          "title": "retryCount = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với retryCount=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị retryCount=1 theo giới hạn [0, 3].",
+          "data": "1"
+        },
+        {
+          "title": "retryCount = 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với retryCount=2; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị retryCount=2 theo giới hạn [0, 3].",
+          "data": "2"
+        },
+        {
+          "title": "retryCount = 3",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với retryCount=3; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị retryCount=3 theo giới hạn [0, 3].",
+          "data": "3"
+        },
+        {
+          "title": "retryCount = 4",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với retryCount=4; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị retryCount=4 theo giới hạn [0, 3].",
+          "data": "4"
+        }
+      ]
+    },
+    {
+      "spec": "Input rating required integer minimum 1 maximum 5.",
+      "testcases": [
+        {
+          "title": "rating = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với rating=0; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị rating=0 theo giới hạn [1, 5].",
+          "data": "0"
+        },
+        {
+          "title": "rating = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với rating=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị rating=1 theo giới hạn [1, 5].",
+          "data": "1"
+        },
+        {
+          "title": "rating = 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với rating=2; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị rating=2 theo giới hạn [1, 5].",
+          "data": "2"
+        },
+        {
+          "title": "rating = 4",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với rating=4; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị rating=4 theo giới hạn [1, 5].",
+          "data": "4"
+        },
+        {
+          "title": "rating = 5",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với rating=5; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị rating=5 theo giới hạn [1, 5].",
+          "data": "5"
+        },
+        {
+          "title": "rating = 6",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với rating=6; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị rating=6 theo giới hạn [1, 5].",
+          "data": "6"
+        }
+      ]
+    },
+    {
+      "spec": "Input discountPercent required integer minimum 0 maximum 100.",
+      "testcases": [
+        {
+          "title": "discountPercent = -1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với discountPercent=-1; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị discountPercent=-1 theo giới hạn [0, 100].",
+          "data": "-1"
+        },
+        {
+          "title": "discountPercent = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với discountPercent=0; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị discountPercent=0 theo giới hạn [0, 100].",
+          "data": "0"
+        },
+        {
+          "title": "discountPercent = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với discountPercent=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị discountPercent=1 theo giới hạn [0, 100].",
+          "data": "1"
+        },
+        {
+          "title": "discountPercent = 99",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với discountPercent=99; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị discountPercent=99 theo giới hạn [0, 100].",
+          "data": "99"
+        },
+        {
+          "title": "discountPercent = 100",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với discountPercent=100; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị discountPercent=100 theo giới hạn [0, 100].",
+          "data": "100"
+        },
+        {
+          "title": "discountPercent = 101",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với discountPercent=101; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị discountPercent=101 theo giới hạn [0, 100].",
+          "data": "101"
+        }
+      ]
+    },
+    {
+      "spec": "Input stock required integer minimum 0 maximum 10000.",
+      "testcases": [
+        {
+          "title": "stock = -1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với stock=-1; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị stock=-1 theo giới hạn [0, 10000].",
+          "data": "-1"
+        },
+        {
+          "title": "stock = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với stock=0; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị stock=0 theo giới hạn [0, 10000].",
+          "data": "0"
+        },
+        {
+          "title": "stock = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với stock=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị stock=1 theo giới hạn [0, 10000].",
+          "data": "1"
+        },
+        {
+          "title": "stock = 9999",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với stock=9999; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị stock=9999 theo giới hạn [0, 10000].",
+          "data": "9999"
+        },
+        {
+          "title": "stock = 10000",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với stock=10000; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị stock=10000 theo giới hạn [0, 10000].",
+          "data": "10000"
+        },
+        {
+          "title": "stock = 10001",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với stock=10001; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị stock=10001 theo giới hạn [0, 10000].",
+          "data": "10001"
+        }
+      ]
+    },
+    {
+      "spec": "Input durationDays required integer minimum 1 maximum 365.",
+      "testcases": [
+        {
+          "title": "durationDays = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với durationDays=0; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị durationDays=0 theo giới hạn [1, 365].",
+          "data": "0"
+        },
+        {
+          "title": "durationDays = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với durationDays=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị durationDays=1 theo giới hạn [1, 365].",
+          "data": "1"
+        },
+        {
+          "title": "durationDays = 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với durationDays=2; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị durationDays=2 theo giới hạn [1, 365].",
+          "data": "2"
+        },
+        {
+          "title": "durationDays = 364",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với durationDays=364; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị durationDays=364 theo giới hạn [1, 365].",
+          "data": "364"
+        },
+        {
+          "title": "durationDays = 365",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với durationDays=365; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị durationDays=365 theo giới hạn [1, 365].",
+          "data": "365"
+        },
+        {
+          "title": "durationDays = 366",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với durationDays=366; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị durationDays=366 theo giới hạn [1, 365].",
+          "data": "366"
+        }
+      ]
+    },
+    {
+      "spec": "Input port required integer minimum 1 maximum 65535.",
+      "testcases": [
+        {
+          "title": "port = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với port=0; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị port=0 theo giới hạn [1, 65535].",
+          "data": "0"
+        },
+        {
+          "title": "port = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với port=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị port=1 theo giới hạn [1, 65535].",
+          "data": "1"
+        },
+        {
+          "title": "port = 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với port=2; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị port=2 theo giới hạn [1, 65535].",
+          "data": "2"
+        },
+        {
+          "title": "port = 65534",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với port=65534; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị port=65534 theo giới hạn [1, 65535].",
+          "data": "65534"
+        },
+        {
+          "title": "port = 65535",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với port=65535; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị port=65535 theo giới hạn [1, 65535].",
+          "data": "65535"
+        },
+        {
+          "title": "port = 65536",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với port=65536; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị port=65536 theo giới hạn [1, 65535].",
+          "data": "65536"
+        }
+      ]
+    },
+    {
+      "spec": "Input priority required integer minimum 1 maximum 10.",
+      "testcases": [
+        {
+          "title": "priority = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với priority=0; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị priority=0 theo giới hạn [1, 10].",
+          "data": "0"
+        },
+        {
+          "title": "priority = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với priority=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị priority=1 theo giới hạn [1, 10].",
+          "data": "1"
+        },
+        {
+          "title": "priority = 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với priority=2; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị priority=2 theo giới hạn [1, 10].",
+          "data": "2"
+        },
+        {
+          "title": "priority = 9",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với priority=9; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị priority=9 theo giới hạn [1, 10].",
+          "data": "9"
+        },
+        {
+          "title": "priority = 10",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với priority=10; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị priority=10 theo giới hạn [1, 10].",
+          "data": "10"
+        },
+        {
+          "title": "priority = 11",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với priority=11; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị priority=11 theo giới hạn [1, 10].",
+          "data": "11"
+        }
+      ]
+    },
+    {
+      "spec": "Input installments required integer minimum 1 maximum 24.",
+      "testcases": [
+        {
+          "title": "installments = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với installments=0; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị installments=0 theo giới hạn [1, 24].",
+          "data": "0"
+        },
+        {
+          "title": "installments = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với installments=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị installments=1 theo giới hạn [1, 24].",
+          "data": "1"
+        },
+        {
+          "title": "installments = 2",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với installments=2; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị installments=2 theo giới hạn [1, 24].",
+          "data": "2"
+        },
+        {
+          "title": "installments = 23",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với installments=23; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị installments=23 theo giới hạn [1, 24].",
+          "data": "23"
+        },
+        {
+          "title": "installments = 24",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với installments=24; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị installments=24 theo giới hạn [1, 24].",
+          "data": "24"
+        },
+        {
+          "title": "installments = 25",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với installments=25; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị installments=25 theo giới hạn [1, 24].",
+          "data": "25"
+        }
+      ]
+    },
+    {
+      "spec": "Input score required integer minimum 0 maximum 100.",
+      "testcases": [
+        {
+          "title": "score = -1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với score=-1; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị score=-1 theo giới hạn [0, 100].",
+          "data": "-1"
+        },
+        {
+          "title": "score = 0",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với score=0; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị score=0 theo giới hạn [0, 100].",
+          "data": "0"
+        },
+        {
+          "title": "score = 1",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với score=1; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị score=1 theo giới hạn [0, 100].",
+          "data": "1"
+        },
+        {
+          "title": "score = 99",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với score=99; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị score=99 theo giới hạn [0, 100].",
+          "data": "99"
+        },
+        {
+          "title": "score = 100",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với score=100; các trường khác hợp lệ."
+          ],
+          "expected": "Chấp nhận giá trị score=100 theo giới hạn [0, 100].",
+          "data": "100"
+        },
+        {
+          "title": "score = 101",
+          "type": "boundary",
+          "steps": [
+            "Gửi request với score=101; các trường khác hợp lệ."
+          ],
+          "expected": "Từ chối giá trị score=101 theo giới hạn [0, 100].",
+          "data": "101"
+        }
+      ]
+    },
+    {
+      "spec": "Access token hết hạn phải bị từ chối",
+      "testcases": [
+        {
+          "title": "Kiểm tra Access token hết hạn phải bị từ chối — tình huống 1",
+          "type": "security",
+          "steps": [
+            "Gửi request với token test còn hạn"
+          ],
+          "expected": "Không bị từ chối do hết hạn"
+        },
+        {
+          "title": "Kiểm tra Access token hết hạn phải bị từ chối — tình huống 2",
+          "type": "security",
+          "steps": [
+            "Gửi cùng request với token test đã hết hạn"
+          ],
+          "expected": "Từ chối xác thực"
+        }
+      ]
+    },
+    {
+      "spec": "Chỉ chủ sở hữu được xem hóa đơn của mình",
+      "testcases": [
+        {
+          "title": "Kiểm tra Chỉ chủ sở hữu được xem hóa đơn của mình — tình huống 1",
+          "type": "permission",
+          "steps": [
+            "Đăng nhập chủ sở hữu và mở hóa đơn test"
+          ],
+          "expected": "Hiển thị hóa đơn"
+        },
+        {
+          "title": "Kiểm tra Chỉ chủ sở hữu được xem hóa đơn của mình — tình huống 2",
+          "type": "permission",
+          "steps": [
+            "Đăng nhập tài khoản khác và yêu cầu cùng hóa đơn"
+          ],
+          "expected": "Không tiết lộ hóa đơn"
+        }
+      ]
+    },
+    {
+      "spec": "Chỉ vai trò approver được duyệt hồ sơ",
+      "testcases": [
+        {
+          "title": "Kiểm tra Chỉ vai trò approver được duyệt hồ sơ — tình huống 1",
+          "type": "permission",
+          "steps": [
+            "Đăng nhập approver và duyệt hồ sơ đủ điều kiện"
+          ],
+          "expected": "Duyệt thành công"
+        },
+        {
+          "title": "Kiểm tra Chỉ vai trò approver được duyệt hồ sơ — tình huống 2",
+          "type": "permission",
+          "steps": [
+            "Đăng nhập viewer và thực hiện cùng thao tác"
+          ],
+          "expected": "Từ chối, hồ sơ không đổi"
+        }
+      ]
+    },
+    {
+      "spec": "Sau logout session hiện tại không còn hợp lệ",
+      "testcases": [
+        {
+          "title": "Kiểm tra Sau logout session hiện tại không còn hợp lệ — tình huống 1",
+          "type": "security",
+          "steps": [
+            "Đăng nhập và truy cập chức năng được cấp quyền"
+          ],
+          "expected": "Truy cập thành công"
+        },
+        {
+          "title": "Kiểm tra Sau logout session hiện tại không còn hợp lệ — tình huống 2",
+          "type": "security",
+          "steps": [
+            "Logout rồi dùng lại session test cũ"
+          ],
+          "expected": "Từ chối session cũ"
+        }
+      ]
+    },
+    {
+      "spec": "OTP chỉ sử dụng một lần",
+      "testcases": [
+        {
+          "title": "Kiểm tra OTP chỉ sử dụng một lần — tình huống 1",
+          "type": "security",
+          "steps": [
+            "Nhập OTP test chưa dùng còn hạn"
+          ],
+          "expected": "Xác thực thành công"
+        },
+        {
+          "title": "Kiểm tra OTP chỉ sử dụng một lần — tình huống 2",
+          "type": "security",
+          "steps": [
+            "Nhập lại chính OTP vừa dùng"
+          ],
+          "expected": "Từ chối OTP đã dùng"
+        }
+      ]
+    },
+    {
+      "spec": "Đơn hàng chỉ được hủy khi Pending",
+      "testcases": [
+        {
+          "title": "Kiểm tra Đơn hàng chỉ được hủy khi Pending — tình huống 1",
+          "type": "workflow",
+          "steps": [
+            "Tạo đơn Pending và thực hiện hủy"
+          ],
+          "expected": "Đơn chuyển sang Cancelled"
+        },
+        {
+          "title": "Kiểm tra Đơn hàng chỉ được hủy khi Pending — tình huống 2",
+          "type": "workflow",
+          "steps": [
+            "Tạo đơn Shipped và thực hiện hủy"
+          ],
+          "expected": "Từ chối, đơn vẫn Shipped"
+        }
+      ]
+    },
+    {
+      "spec": "Hồ sơ Draft được gửi duyệt thành Pending",
+      "testcases": [
+        {
+          "title": "Kiểm tra Hồ sơ Draft được gửi duyệt thành Pending — tình huống 1",
+          "type": "workflow",
+          "steps": [
+            "Tạo hồ sơ Draft hợp lệ và gửi duyệt"
+          ],
+          "expected": "Hồ sơ chuyển Pending"
+        },
+        {
+          "title": "Kiểm tra Hồ sơ Draft được gửi duyệt thành Pending — tình huống 2",
+          "type": "workflow",
+          "steps": [
+            "Tải lại hồ sơ sau gửi duyệt"
+          ],
+          "expected": "Trạng thái vẫn Pending"
+        }
+      ]
+    },
+    {
+      "spec": "Đơn đã Approved không được sửa số lượng",
+      "testcases": [
+        {
+          "title": "Kiểm tra Đơn đã Approved không được sửa số lượng — tình huống 1",
+          "type": "workflow",
+          "steps": [
+            "Mở đơn Draft và sửa số lượng hợp lệ"
+          ],
+          "expected": "Lưu số lượng mới nếu không có ràng buộc khác"
+        },
+        {
+          "title": "Kiểm tra Đơn đã Approved không được sửa số lượng — tình huống 2",
+          "type": "workflow",
+          "steps": [
+            "Mở đơn Approved và sửa số lượng"
+          ],
+          "expected": "Từ chối và giữ nguyên số lượng"
+        }
+      ]
+    },
+    {
+      "spec": "Khi thanh toán thất bại đơn vẫn Unpaid",
+      "testcases": [
+        {
+          "title": "Kiểm tra Khi thanh toán thất bại đơn vẫn Unpaid — tình huống 1",
+          "type": "integration",
+          "steps": [
+            "Mô phỏng thanh toán thành công trên môi trường test"
+          ],
+          "expected": "Đối chiếu trạng thái theo contract thành công"
+        },
+        {
+          "title": "Kiểm tra Khi thanh toán thất bại đơn vẫn Unpaid — tình huống 2",
+          "type": "integration",
+          "steps": [
+            "Mô phỏng thanh toán thất bại"
+          ],
+          "expected": "Đơn vẫn Unpaid"
+        }
+      ]
+    },
+    {
+      "spec": "Chỉ gửi thông báo sau khi giao dịch commit thành công",
+      "testcases": [
+        {
+          "title": "Kiểm tra Chỉ gửi thông báo sau khi giao dịch commit thành công — tình huống 1",
+          "type": "integration",
+          "steps": [
+            "Thực hiện giao dịch test commit thành công"
+          ],
+          "expected": "Gửi thông báo theo spec"
+        },
+        {
+          "title": "Kiểm tra Chỉ gửi thông báo sau khi giao dịch commit thành công — tình huống 2",
+          "type": "integration",
+          "steps": [
+            "Mô phỏng rollback giao dịch"
+          ],
+          "expected": "Không gửi thông báo thành công"
+        }
+      ]
+    },
+    {
+      "spec": "Mã khách hàng phải duy nhất",
+      "testcases": [
+        {
+          "title": "Kiểm tra Mã khách hàng phải duy nhất — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Tạo khách hàng với mã C001 chưa tồn tại"
+          ],
+          "expected": "Tạo thành công"
+        },
+        {
+          "title": "Kiểm tra Mã khách hàng phải duy nhất — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Tạo khách hàng khác cùng mã C001"
+          ],
+          "expected": "Từ chối mã trùng"
+        }
+      ]
+    },
+    {
+      "spec": "Ngày giao hàng không trước ngày đặt hàng",
+      "testcases": [
+        {
+          "title": "Kiểm tra Ngày giao hàng không trước ngày đặt hàng — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Đặt ngày giao bằng ngày đặt"
+          ],
+          "expected": "Chấp nhận quan hệ ngày"
+        },
+        {
+          "title": "Kiểm tra Ngày giao hàng không trước ngày đặt hàng — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Đặt ngày giao trước ngày đặt một ngày"
+          ],
+          "expected": "Từ chối ngày giao"
+        }
+      ]
+    },
+    {
+      "spec": "Currency chỉ nhận VND hoặc USD",
+      "testcases": [
+        {
+          "title": "Kiểm tra Currency chỉ nhận VND hoặc USD — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Gửi currency=VND rồi USD"
+          ],
+          "expected": "Chấp nhận cả hai giá trị"
+        },
+        {
+          "title": "Kiểm tra Currency chỉ nhận VND hoặc USD — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Gửi currency=ABC"
+          ],
+          "expected": "Từ chối giá trị ngoài enum"
+        }
+      ]
+    },
+    {
+      "spec": "Mã bưu chính phải gồm đúng 5 chữ số",
+      "testcases": [
+        {
+          "title": "Kiểm tra Mã bưu chính phải gồm đúng 5 chữ số — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Nhập 01234 dưới dạng chuỗi"
+          ],
+          "expected": "Chấp nhận và giữ số 0 đầu"
+        },
+        {
+          "title": "Kiểm tra Mã bưu chính phải gồm đúng 5 chữ số — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Nhập 12A34"
+          ],
+          "expected": "Từ chối ký tự không phải chữ số"
+        }
+      ]
+    },
+    {
+      "spec": "Ngày phải đúng ISO 8601 dạng YYYY-MM-DD",
+      "testcases": [
+        {
+          "title": "Kiểm tra Ngày phải đúng ISO 8601 dạng YYYY-MM-DD — tình huống 1",
+          "type": "validation",
+          "steps": [
+            "Nhập 2028-02-29"
+          ],
+          "expected": "Chấp nhận ngày nhuận hợp lệ"
+        },
+        {
+          "title": "Kiểm tra Ngày phải đúng ISO 8601 dạng YYYY-MM-DD — tình huống 2",
+          "type": "validation",
+          "steps": [
+            "Nhập 2027-02-29"
+          ],
+          "expected": "Từ chối ngày không tồn tại"
+        }
+      ]
+    },
+    {
+      "spec": "Cùng idempotency key chỉ tạo một giao dịch",
+      "testcases": [
+        {
+          "title": "Kiểm tra Cùng idempotency key chỉ tạo một giao dịch — tình huống 1",
+          "type": "integration",
+          "steps": [
+            "Gửi giao dịch test với key K1"
+          ],
+          "expected": "Tạo một giao dịch"
+        },
+        {
+          "title": "Kiểm tra Cùng idempotency key chỉ tạo một giao dịch — tình huống 2",
+          "type": "integration",
+          "steps": [
+            "Gửi lại cùng payload và K1"
+          ],
+          "expected": "Không tạo giao dịch thứ hai"
+        }
+      ]
+    },
+    {
+      "spec": "Import CSV phải rollback toàn bộ nếu một dòng sai",
+      "testcases": [
+        {
+          "title": "Kiểm tra Import CSV phải rollback toàn bộ nếu một dòng sai — tình huống 1",
+          "type": "integration",
+          "steps": [
+            "Import CSV test tất cả dòng hợp lệ"
+          ],
+          "expected": "Lưu đầy đủ các dòng"
+        },
+        {
+          "title": "Kiểm tra Import CSV phải rollback toàn bộ nếu một dòng sai — tình huống 2",
+          "type": "integration",
+          "steps": [
+            "Import CSV có một dòng sai"
+          ],
+          "expected": "Không lưu bất kỳ dòng nào của batch lỗi"
+        }
+      ]
+    },
+    {
+      "spec": "Cập nhật tồn kho đồng thời không được âm",
+      "testcases": [
+        {
+          "title": "Kiểm tra Cập nhật tồn kho đồng thời không được âm — tình huống 1",
+          "type": "integration",
+          "steps": [
+            "Chuẩn bị tồn kho 1 và gửi một yêu cầu mua 1"
+          ],
+          "expected": "Tồn kho về 0"
+        },
+        {
+          "title": "Kiểm tra Cập nhật tồn kho đồng thời không được âm — tình huống 2",
+          "type": "integration",
+          "steps": [
+            "Khôi phục tồn kho 1 rồi gửi hai yêu cầu mua 1 đồng thời"
+          ],
+          "expected": "Tối đa một yêu cầu thành công, tồn kho không âm"
+        }
+      ]
+    },
+    {
+      "spec": "Retry tối đa 3 lần sau timeout",
+      "testcases": [
+        {
+          "title": "Kiểm tra Retry tối đa 3 lần sau timeout — tình huống 1",
+          "type": "integration",
+          "steps": [
+            "Mô phỏng timeout hai lần rồi thành công"
+          ],
+          "expected": "Dừng retry khi thành công"
+        },
+        {
+          "title": "Kiểm tra Retry tối đa 3 lần sau timeout — tình huống 2",
+          "type": "integration",
+          "steps": [
+            "Mô phỏng timeout liên tục và đếm retry sau lần đầu"
+          ],
+          "expected": "Không vượt quá 3 lần retry"
+        }
+      ]
+    },
+    {
+      "spec": "Tổng đơn từ 500000 VND trở lên miễn phí vận chuyển, dưới ngưỡng phí 30000 VND",
+      "testcases": [
+        {
+          "title": "Kiểm tra Tổng đơn từ 500000 VND trở lên miễn phí vận chuyển, dưới ngưỡng phí 30000 VND — tình huống 1",
+          "type": "boundary",
+          "steps": [
+            "Tạo đơn tổng 500000 VND và kiểm tra phí"
+          ],
+          "expected": "Phí 0 VND"
+        },
+        {
+          "title": "Kiểm tra Tổng đơn từ 500000 VND trở lên miễn phí vận chuyển, dưới ngưỡng phí 30000 VND — tình huống 2",
+          "type": "boundary",
+          "steps": [
+            "Tạo đơn tổng 499999 VND và kiểm tra phí"
+          ],
+          "expected": "Phí 30000 VND"
+        }
+      ]
+    },
+    {
+      "spec": "Giảm giá 10% cho đơn từ 1000000 VND trở lên",
+      "testcases": [
+        {
+          "title": "Kiểm tra Giảm giá 10% cho đơn từ 1000000 VND trở lên — tình huống 1",
+          "type": "conditional",
+          "steps": [
+            "Tạo đơn 1000000 VND đủ điều kiện"
+          ],
+          "expected": "Giảm 100000 VND"
+        },
+        {
+          "title": "Kiểm tra Giảm giá 10% cho đơn từ 1000000 VND trở lên — tình huống 2",
+          "type": "conditional",
+          "steps": [
+            "Tạo đơn 999999 VND"
+          ],
+          "expected": "Không áp dụng ưu đãi này"
+        }
+      ]
+    },
+    {
+      "spec": "Rút tiền không vượt quá số dư khả dụng",
+      "testcases": [
+        {
+          "title": "Kiểm tra Rút tiền không vượt quá số dư khả dụng — tình huống 1",
+          "type": "conditional",
+          "steps": [
+            "Chuẩn bị số dư 100000 VND và rút 100000 VND"
+          ],
+          "expected": "Chấp nhận nếu điều kiện khác hợp lệ"
+        },
+        {
+          "title": "Kiểm tra Rút tiền không vượt quá số dư khả dụng — tình huống 2",
+          "type": "conditional",
+          "steps": [
+            "Khôi phục số dư và rút 100001 VND"
+          ],
+          "expected": "Từ chối do vượt số dư"
+        }
+      ]
+    },
+    {
+      "spec": "Chỉ hoàn tiền khi đơn đã thanh toán và chưa hoàn tiền",
+      "testcases": [
+        {
+          "title": "Kiểm tra Chỉ hoàn tiền khi đơn đã thanh toán và chưa hoàn tiền — tình huống 1",
+          "type": "conditional",
+          "steps": [
+            "Chuẩn bị đơn đã thanh toán chưa hoàn tiền rồi yêu cầu hoàn"
+          ],
+          "expected": "Cho phép hoàn theo spec"
+        },
+        {
+          "title": "Kiểm tra Chỉ hoàn tiền khi đơn đã thanh toán và chưa hoàn tiền — tình huống 2",
+          "type": "conditional",
+          "steps": [
+            "Yêu cầu hoàn lần nữa sau khi đã hoàn"
+          ],
+          "expected": "Từ chối hoàn trùng"
+        }
+      ]
+    },
+    {
+      "spec": "API có SLA p95 không quá 500ms với 100 người dùng đồng thời",
+      "testcases": [
+        {
+          "title": "Kiểm tra API có SLA p95 không quá 500ms với 100 người dùng đồng thời — tình huống 1",
+          "type": "performance",
+          "steps": [
+            "Chạy tải 100 người dùng đồng thời trên môi trường test và đo p95"
+          ],
+          "expected": "p95 không quá 500ms"
+        },
+        {
+          "title": "Kiểm tra API có SLA p95 không quá 500ms với 100 người dùng đồng thời — tình huống 2",
+          "type": "performance",
+          "steps": [
+            "Lặp lại cùng cấu hình tải và ghi nhận p95"
+          ],
+          "expected": "Ghi nhận lỗi SLA nếu p95 vượt 500ms"
+        }
+      ]
+    },
+    {
+      "spec": "Mật khẩu không được xuất hiện trong log",
+      "testcases": [
+        {
+          "title": "Kiểm tra Mật khẩu không được xuất hiện trong log — tình huống 1",
+          "type": "security",
+          "steps": [
+            "Đăng nhập bằng mật khẩu test và kiểm tra log được phép"
+          ],
+          "expected": "Không chứa mật khẩu test"
+        },
+        {
+          "title": "Kiểm tra Mật khẩu không được xuất hiện trong log — tình huống 2",
+          "type": "security",
+          "steps": [
+            "Thực hiện đăng nhập thất bại và kiểm tra log"
+          ],
+          "expected": "Không chứa mật khẩu đã nhập"
+        }
+      ]
+    },
+    {
+      "spec": "Form hỗ trợ Chrome desktop và Safari mobile",
+      "testcases": [
+        {
+          "title": "Kiểm tra Form hỗ trợ Chrome desktop và Safari mobile — tình huống 1",
+          "type": "compatibility",
+          "steps": [
+            "Mở form bằng Chrome desktop và gửi dữ liệu hợp lệ"
+          ],
+          "expected": "Luồng hoàn thành theo spec"
+        },
+        {
+          "title": "Kiểm tra Form hỗ trợ Chrome desktop và Safari mobile — tình huống 2",
+          "type": "compatibility",
+          "steps": [
+            "Lặp lại bằng Safari mobile"
+          ],
+          "expected": "Luồng hoàn thành theo spec"
+        }
+      ]
+    }
+  ]
+}
