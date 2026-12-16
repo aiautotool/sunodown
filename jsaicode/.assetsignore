@@ -12,3 +12,4 @@
 /tests/*
 !/tests/test-runner.html
 !/tests/browser-tests.js
+!/testcase-ai-v4.zip
