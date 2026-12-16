@@ -599,6 +599,7 @@ class TestcaseAI {
   if(!this.catalog?.pack&&model.businessRules.length&&this.orchestrator.agents.get('business-reasoning')?.enabled)stages.push(this.callAgent('business-reasoning','generate',{model}).result);
   if(options.universal===true)stages.push(QA.universalCases(model));
   if(options.autoPairwise===true)stages.push(QA.autoPairwise(model));
+  if(options.advanced===true)stages.push(QA.advancedPlan(spec,model,this.knowledge));
   const generatedRequirements=new Map(stages.flatMap(stage=>stage.requirements).map(r=>[r.id,r]));
   const baseRequirements=this.requirements(model);
   const baseIds=new Set(baseRequirements.map(r=>r.id));
@@ -613,7 +614,7 @@ class TestcaseAI {
    this.callAgent('coverage','measure',{requirements,cases:testcases}).result;
   if(this.catalog?.pack)this.callAgent('knowledge_curator','propose',{report});
   const diagnostics=[...model.unresolvedRequirements,...stages.flatMap(stage=>stage.warnings),...verified.warnings];
-  const result={requirements,testcases,model,pairwisePlans:stages.flatMap(s=>s.plans??[]),pairwise:QA.pairwiseReport(stages.flatMap(s=>s.plans??[]),testcases),graph:QA.graphFrom(model),diagnostics,coverage:report,
+  const result={requirements,testcases,model,advanced:stages.find(s=>s.advanced)?.advanced,qualityAudit:options.advanced===true?QA.advancedAudit(requirements,candidates,verified,testcases):null,pairwisePlans:stages.flatMap(s=>s.plans??[]),pairwise:QA.pairwiseReport(stages.flatMap(s=>s.plans??[]),testcases),graph:QA.graphFrom(model),diagnostics,coverage:report,
    questions:[...new Set(diagnostics.map(w=>w.message))],stats:{generated:testcases.length,covered:report.covered,
     totalCandidates:candidates.length,truncated:verified.cases.filter(c=>includeCase(c,options)).length>testcases.length,
     trainingExamples:this.knowledge.documents.size,inferenceMs:performance.now()-start}};
@@ -762,7 +763,7 @@ class TestcaseAI {
   if(!['rejected','duplicate'].includes(item.quality)){
    const domain=this.lastResult?.model?.domains?.[0]?.domain??'general';
    imported=this.knowledge.merge([{id:'CASE-'+item.id,spec:item.requirement,testcases:[item.testcase],source:'qa-feedback',
-    kind:'testcase-feedback',domain,sourceRef:feedback.sourceRef??null,createdAt:item.timestamp,
+    kind:'testcase-feedback',domain,sourceRef:{...(typeof feedback.sourceRef==='object'?feedback.sourceRef:{location:feedback.sourceRef??null}),revision:this.lastResult?.model?.revision??null,operation:feedback.operation??null},createdAt:item.timestamp,
     content:{requirement:item.requirement,testcase:item.testcase},status:'pending',reviewer:null}]);
   }
   this.knowledge.feedback.push(item);
