@@ -473,3 +473,28 @@ test('scenario failure and flow use declared evidence only',()=>{
  const empty=ai.ask('Luồng xử lý',{spec:'GET /health'});
  assert(!empty.answer.includes('→'));
 });
+
+test('universal API mode covers unfamiliar optional constraints and operation-level proposals without invented status',()=>{
+ const ai=new AI();
+ const spec={openapi:'3.0.3',paths:{'/devices':{post:{requestBody:{required:true,content:{'application/json':{schema:{type:'object',required:['enabled'],properties:{enabled:{type:'boolean'},tags:{type:'array',minItems:1,maxItems:3,uniqueItems:true},label:{type:'string',minLength:2,maxLength:5}}}}}},responses:{201:{description:'Created'},409:{description:'Device already exists'}}}}}};
+ const result=ai.generate(spec,{universal:true});
+ const cases=result.testcases;
+ assert(cases.some(c=>c.title.includes('Bỏ field không bắt buộc tags')));
+ assert(cases.some(c=>c.title==='Mảng chứa phần tử trùng'));
+ assert(cases.some(c=>c.title==='Boolean dạng chuỗi'));
+ assert(cases.some(c=>c.title==='Luồng phản hồi thành công 201'));
+ assert(cases.some(c=>c.type==='performance'&&c.needsReview));
+ assert(!cases.some(c=>/HTTP 400/.test(c.expected)));
+ assert(!cases.some(c=>c.title.includes('Bỏ field không bắt buộc enabled')));
+ const strict=ai.generate(spec,{universal:true,includeSuggestions:false});
+ assert(!strict.testcases.some(c=>c.expected.startsWith('TBD')));
+});
+test('universal planner handles operation-only endpoints and distinct HTTP contracts',()=>{
+ const ai=new AI();
+ const spec={openapi:'3.0.3',paths:{'/health':{get:{responses:{200:{description:'OK'}}}},'/jobs/{id}':{delete:{responses:{204:{description:'Deleted'},404:{description:'Not found'}}}}}};
+ const r=ai.generate(spec,{universal:true});
+ assert(r.testcases.some(c=>c.requirementId==='U-OP-GET /health'&&c.expected.includes('HTTP 200')));
+ assert(r.testcases.some(c=>c.requirementId==='U-OP-DELETE /jobs/{id}'&&c.expected.includes('HTTP 204')));
+ assert(!r.testcases.some(c=>c.requirementId==='U-OP-GET /health'&&c.expected.includes('HTTP 204')));
+ assert(!r.testcases.some(c=>c.requirementId==='U-OP-GET /health'&&c.title.includes('đồng thời')));
+});

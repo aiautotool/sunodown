@@ -24,6 +24,7 @@ nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px max(20px,calc((100vw - 1280
 <label class="field">Đặc tả<textarea id="spec" spellcheck="false" placeholder="Dán Markdown, TSV, JSON hoặc OpenAPI…"></textarea></label>
 <div class="row"><button id="sample">Spec mẫu</button><button id="chooseSpec">Import spec</button><input id="specFile" type="file" hidden accept=".md,.txt,.json,.tsv"></div>
 <div class="row"><label>Giới hạn <input id="limit" type="number" min="1" max="500" value="500" style="width:83px"></label><label><input id="suggestions" type="checkbox" checked> Đề xuất cần QA</label></div>
+<label><input id="universalMode" type="checkbox" checked> AI mở rộng — kiểm thử API đa kịch bản</label>
 <label><input id="onlyExplicitExpected" type="checkbox"> Chỉ sinh ca có kết quả nêu rõ trong spec</label>
 <div class="row"><button id="analyze">Phân tích spec</button><button id="generate" class="primary">Sinh testcase</button></div>
 <p id="status" class="status" role="status"></p>

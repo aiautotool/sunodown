@@ -55,12 +55,12 @@ function verify(model,requirements,cases){
  }
  for(const c of cases){
   const requirement=req.get(c.requirementId);
-  const operation=requirement?.field?.operation;
+  const operation=requirement?.field?.operation??(requirement?.id.startsWith('U-OP-')?requirement.id.slice(5):undefined);
   const localStatus=operation?new Set([...model.fields.filter(f=>f.operation===operation).map(f=>f.status),
    ...model.errorMappings.filter(e=>e.operation===operation).map(e=>e.status),
    ...(model.operations?.find(op=>op.id===operation)?.statuses??[])].filter(Boolean).map(String)):documented;
   let issue;
-  if(!requirement||requirement.field?.required===false)issue='Testcase thiếu yêu cầu hoặc thuộc field optional.';
+  if(!requirement||(requirement.field?.required===false&&!requirement.id.startsWith('U-')))issue='Testcase thiếu yêu cầu hoặc thuộc field optional.';
   else if(!c.steps?.length||!c.expected||c.steps.some(step=>!String(step).trim()))issue='Thiếu bước hoặc kết quả.';
   else if([...c.expected.matchAll(/\bHTTP\s+(\d{3})/gi)].some(match=>!localStatus.has(match[1])))issue='Mã HTTP thiếu căn cứ.';
   else if([...c.expected.matchAll(/\bcode\s*=\s*([A-Z][A-Z0-9_]*)/g)].some(match=>
@@ -118,6 +118,70 @@ function select(requirements,cases,options){
   {expected:c.explicitExpected,expectedResults:[c.explicitExpected]}:{}),
   id:'TC-'+String(i+1).padStart(3,'0'),yesNo:''}));
 }
+
+/* Universal API scenario planner — independent of API names and business domains. */
+QA.universalCases=function(model){
+ const requirements=[],cases=[],warnings=[];
+ const fmt=v=>JSON.stringify(v);
+ const ops=model.operations?.length?model.operations:[{id:[model.api.method,model.api.endpoint].filter(Boolean).join(' '),statuses:model.api.successStatus?[model.api.successStatus]:[]}];
+ const add=(req,title,steps,expected,type='negative',meta={})=>cases.push({requirementId:req.id,title,steps,expected,type,source:'spec',...meta});
+ const register=(id,text,source,field)=>{const req={id,text,source,field,features:['universal',field?.type??'operation']};requirements.push(req);return req;};
+ for(const f of model.fields){
+  const request=f.location.startsWith('request'),route=f.operation||ops[0]?.id||'API trong spec';
+  const req=register('U-'+f.id,'Kiểm thử mở rộng · '+f.location+' · '+f.name,f.source,f);
+  const send=v=>['Chuẩn bị request thỏa các điều kiện còn lại của '+route+'.','Đặt '+f.location+' '+f.name+' = '+fmt(v)+'; gửi request và kiểm tra phản hồi.'];
+  const observe=what=>['Gửi request hợp lệ tới '+route+'.','Nếu '+f.name+' xuất hiện trong '+f.location+', kiểm tra '+what+'.'];
+  const check=(title,v,expected,type='negative')=>add(req,title,send(v),expected,type,{data:v,testData:{field:f.name,value:v},reasoning:{kind:'schema-constraint'}});
+  if(request&&f.required===false){
+   add(req,'Bỏ field không bắt buộc '+f.name,['Chuẩn bị request hợp lệ tới '+route+'.','Bỏ key '+f.name+' khỏi '+f.location+' và gửi request.'],'Không vi phạm khai báo Required của '+f.name+'; kiểm tra điều kiện nghiệp vụ khác nếu có.','positive',{reasoning:{kind:'optional-omission'}});
+   if(f.nullable===false)check('Optional nhưng không nullable',null,'Giá trị null vi phạm nullable của '+f.name+'.');
+   if(f.nullable===true)check('Optional cho phép null',null,'Không vi phạm nullable của '+f.name+'.','positive');
+   if(f.type)check('Sai kiểu khi field optional được gửi',f.type==='string'?123:'__INVALID_TYPE__','Dữ liệu vi phạm kiểu '+f.type+' của '+f.name+'.');
+   if(f.enum?.length){for(const value of f.enum.slice(0,8))check('Optional với giá trị '+fmt(value),value,'Giá trị thuộc tập enum của '+f.name+'.','positive');}
+   if(['number','integer'].includes(f.type))for(const v of QA.boundaryValues(f).values)check('Biên optional '+v,v,QA.meetsNumeric(f,v)?'Đạt giới hạn số của '+f.name+'.':'Vi phạm giới hạn số của '+f.name+'.','boundary');
+  }
+  if(request&&f.type==='integer')check('Số thập phân thay cho integer',1.5,'Giá trị 1.5 vi phạm kiểu integer của '+f.name+'.');
+  if(request&&f.type==='boolean'){
+   for(const v of [true,false])if(!f.enum||f.enum.includes(v))check('Boolean '+v,v,'Giá trị đúng kiểu boolean của '+f.name+'.','positive');
+   check('Boolean dạng chuỗi','true','Giá trị chuỗi không đúng kiểu boolean của '+f.name+'.');
+  }
+  if(request&&f.type==='string'){
+   if(f.minLength>0)check('Chuỗi rỗng vi phạm độ dài','', 'Độ dài 0 nhỏ hơn minLength '+f.minLength+' của '+f.name+'.');
+   if(f.required===false&&(f.minLength!=null||f.maxLength!=null))for(const n of QA.boundaryValues({type:'integer',minimum:f.minLength,maximum:f.maxLength}).values.filter(n=>n>=0&&n<=1000)){
+    check('Biên độ dài optional '+n,'x'.repeat(n),n>=(f.minLength??0)&&n<=(f.maxLength??Infinity)?'Đạt giới hạn độ dài của '+f.name+'.':'Vi phạm giới hạn độ dài của '+f.name+'.','boundary');
+   }
+   if(f.pattern)add(req,'Kiểm tra mẫu regex '+f.name,['Chuẩn bị hai chuỗi đã đối chiếu với pattern '+f.pattern+'; một khớp, một không khớp.','Gửi từng request tới '+route+'.'],'Chuỗi khớp pattern đạt ràng buộc pattern; chuỗi không khớp vi phạm.','validation',{reasoning:{kind:'pattern'}});
+  }
+  if(request&&f.type==='array'){
+   for(const n of QA.boundaryValues({type:'integer',minimum:f.minItems,maximum:f.maxItems}).values.filter(n=>n>=0&&n<=10000))add(req,'Số phần tử '+n,['Tạo '+f.name+' gồm '+n+' phần tử đúng schema con.','Gửi request tới '+route+'.'],n>=(f.minItems??0)&&n<=(f.maxItems??Infinity)?'Đạt giới hạn số phần tử.':'Vi phạm giới hạn số phần tử.','boundary',{testData:{itemCount:n}});
+   if(f.uniqueItems===true)add(req,'Mảng chứa phần tử trùng',['Chuẩn bị hai phần tử giống nhau, các điều kiện khác hợp lệ.','Gửi '+f.name+' tới '+route+'.'],'Vi phạm uniqueItems của '+f.name+'.','negative');
+  }
+  if(request&&f.type==='object'&&f.additionalProperties===false)add(req,'Thuộc tính ngoài schema',['Thêm một key chưa khai báo vào '+f.name+'.','Gửi request tới '+route+'.'],'Vi phạm additionalProperties=false của '+f.name+'.','negative');
+  if(!request&&f.required===false&&f.type)add(req,'Kiểm tra field response optional khi xuất hiện',observe('kiểu '+f.type),'Nếu xuất hiện, '+f.name+' phải có kiểu '+f.type+'; việc vắng mặt không vi phạm Required.','positive');
+  if(!request&&f.type==='array'&&(f.minItems!=null||f.maxItems!=null))add(req,'Giới hạn kích thước mảng phản hồi',observe('số phần tử'),'Số phần tử của '+f.name+' nằm trong ['+(f.minItems??0)+', '+(f.maxItems??'không giới hạn khai báo')+'].','boundary');
+  if(!cases.some(c=>c.requirementId===req.id))requirements.pop();
+ }
+ for(const op of ops.filter(x=>x.id)){
+  const req=register('U-OP-'+op.id,'Contract thao tác · '+op.id,op.source??model.fields.find(f=>f.operation===op.id)?.source);
+  const statuses=op.statuses??[];
+  for(const status of statuses.filter(n=>n>=200&&n<300))add(req,'Luồng phản hồi thành công '+status,['Chuẩn bị fixture thỏa tất cả điều kiện cho phản hồi '+status+' theo spec.','Thực hiện '+op.id+' và ghi nhận phản hồi.'],'HTTP '+status+' khi điều kiện thành công tương ứng được đáp ứng.','positive',{explicitExpected:'HTTP '+status,needsReview:statuses.filter(n=>n>=200&&n<300).length>1});
+  for(const error of model.errorMappings.filter(e=>!e.operation||e.operation===op.id)){
+   if(!error.condition)continue;
+   add(req,'Kịch bản lỗi '+error.status+(error.code?' '+error.code:''),['Thiết lập điều kiện lỗi được ghi trong spec: '+error.condition+'.','Thực hiện '+op.id+'; ghi nhận status và nội dung lỗi.'],'HTTP '+error.status+(error.code?', code = '+error.code:'')+' khi đúng điều kiện đã nêu.','negative',{needsReview:true,testData:{condition:error.condition},reasoning:{kind:'documented-error'}});
+  }
+  const groups=[
+   ['Xác thực và phân quyền','Thử tài khoản không có quyền hoặc thiếu thông tin xác thực trên môi trường QA.','permission'],
+   ['Timeout và retry','Mô phỏng mất phản hồi hoặc timeout rồi thử lại theo chính sách được duyệt.','integration'],
+   ['Tính nhất quán dữ liệu','Đối chiếu dữ liệu trước và sau thao tác và sau khi lỗi.','integration'],
+   ['Định dạng request','Gửi request sai định dạng hoặc Content-Type không được hỗ trợ.','validation'],
+   ['Hiệu năng','Đo thời gian phản hồi và tỷ lệ lỗi với tải đã được QA thống nhất.','performance']
+  ];
+  for(const [title,step,type] of groups)add(req,title,['Chuẩn bị môi trường kiểm thử và fixture cho '+op.id+'.',step],'TBD — cần xác nhận chính sách và kết quả mong muốn của thao tác; không tự gán mã HTTP.',type,{needsReview:true,source:'universal-proposal'});
+  if(!['GET','HEAD','OPTIONS'].includes(op.method))add(req,'Gửi đồng thời và chống tác dụng phụ trùng',['Chuẩn bị hai request tương đương trên môi trường QA.','Gửi đồng thời tới '+op.id+'; đối chiếu số lần cập nhật dữ liệu.'],'TBD — xác nhận yêu cầu idempotency và concurrency trước khi đánh giá.', 'integration',{needsReview:true,source:'universal-proposal'});
+ }
+ return {requirements,cases,warnings};
+};
+
 class TestcaseAI {
  constructor(data=root.QA5_DEFAULT??[]){
   this.knowledge=new QA.KnowledgeStore(Array.isArray(data)?data:data.entries??data.examples??[]);
@@ -173,12 +237,12 @@ class TestcaseAI {
    const group=byReq.get(r.id)??[];
    const add=(kind,message)=>gaps.push({requirementId:r.id,kind,message,source:r.source});
    if(!group.length)add('uncovered','Chưa có testcase có căn cứ.');
-   if(r.field?.location.startsWith('request')&&(r.field.minimum!=null||r.field.maximum!=null)){
+   if(!r.id.startsWith('U-')&&r.field?.location.startsWith('request')&&(r.field.minimum!=null||r.field.maximum!=null)){
     const expected=QA.boundaryValues(r.field).values;
     const missing=expected.filter(value=>!group.some(c=>c.type==='boundary'&&c.data===value));
     if(missing.length)add('boundary','Thiếu giá trị biên: '+missing.join(', '));
    }
-   if(r.field?.location.startsWith('request')&&!group.some(c=>c.type==='negative'))add('negative','Thiếu testcase âm cho field bắt buộc.');
+   if(r.field?.required===true&&r.field?.location.startsWith('request')&&!group.some(c=>c.type==='negative'))add('negative','Thiếu testcase âm cho field bắt buộc.');
    if(r.rule&&!group.length)add('business',policy?.gapQuestions?.missing_side_effect??'Cần kết quả nghiệp vụ cụ thể.');
    if(r.rule?.concept==='state'&&!group.some(c=>c.type==='workflow'))add('transition',policy?.gapQuestions?.missing_state??'Thiếu kiểm thử chuyển trạng thái.');
   }
@@ -259,6 +323,7 @@ class TestcaseAI {
   if(this.catalog?.pack)stages.push(this.callAgent('test_designer','generate',{model}).result);
   else if(model.fields.some(f=>f.required===true)&&this.orchestrator.agents.get('api-contract')?.enabled)stages.push(this.callAgent('api-contract','generate',{model}).result);
   if(!this.catalog?.pack&&model.businessRules.length&&this.orchestrator.agents.get('business-reasoning')?.enabled)stages.push(this.callAgent('business-reasoning','generate',{model}).result);
+  if(options.universal===true)stages.push(QA.universalCases(model));
   const generatedRequirements=new Map(stages.flatMap(stage=>stage.requirements).map(r=>[r.id,r]));
   const baseRequirements=this.requirements(model);
   const baseIds=new Set(baseRequirements.map(r=>r.id));

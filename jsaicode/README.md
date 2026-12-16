@@ -126,3 +126,7 @@ Trên máy phát triển, chạy `npx wrangler deploy --dry-run` để kiểm tr
 ### Scenario Reasoning v5.1
 
 Chat supports evidence-scoped compare, boundaries, constraints, examples, nullable/missing/empty, allowed values, defaults, risk review, failure conditions and state/relationship flows. Follow-ups reuse the current field within the same spec and project. No remote model or API token is required. Scenario outputs distinguish field-level constraint checks from full API acceptance. Run `node --test tests/v5.test.cjs`.
+
+### Universal API testing mode
+
+Enabled by default in the browser; programmatic API: generate(spec, {universal:true}). Adds optional-field checks, type and array constraints, operation-level status checks and review-only risk scenarios. These are not executed HTTP requests. Unknown expected results stay TBD. Legacy benchmark mode is preserved.
