@@ -577,3 +577,16 @@ test('agent memory persists task context and isolates sessions and spec revision
  assert.deepEqual(next.result.testcases.slice(0,first.result.testcases.length),first.result.testcases);
  restored.clearAgentMemory(spec,'a');assert.equal(restored.getAgentMemory(spec,'a').turns.length,0);
 });
+
+test('workspace redesign preserves exact four-column testcase render and CSV contract',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+ const ui=fs.readFileSync(path.join(__dirname,'../src/ui.js'),'utf8');
+ assert(html.includes('id="specPane"'));assert(html.includes('id="specRich"'));assert(html.includes('id="chatDock"'));
+ assert(ui.includes("['STT','Mô tả cách làm','Mong muốn','Yes/No']"));
+ assert(ui.includes('tr.append(num,desc,expected,cell)'));
+ assert(ui.includes("tr.append(el('td',group.stt),desc,el('td'),el('td'))"));
+ const ai=new AI();const result=ai.generate(transfer,{maxCases:5});
+ const csv=ai.exportTestcases('csv',result);assert(csv.startsWith('\ufeff"STT","Mô tả cách làm","Mong muốn","Yes/No"'));
+ assert.deepEqual(Object.keys(JSON.parse(ai.exportTestcases('json',result))[0]),['stt','description','expected','yesNo']);
+});

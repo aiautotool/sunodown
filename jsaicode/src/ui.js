@@ -404,7 +404,10 @@ try{chatSessions=JSON.parse(localStorage.getItem(chatHistoryKey)||'[]');if(!Arra
 function archiveChat(){if(!chatRecords.length)return;chatSessions.unshift({revision:chatRevision,session:chatSession,records:chatRecords.slice(),time:Date.now()});chatSessions=chatSessions.slice(0,20);try{localStorage.setItem(chatHistoryKey,JSON.stringify(chatSessions));}catch{}chatRecords=[];}
 function dockChat(open){$('chatDock').hidden=!open;document.body.classList.toggle('chat-open',open);$('chatLauncher').setAttribute('aria-expanded',String(open));if(open){chatScope();$('question').focus();}else $('chatLauncher').focus();}
 $('chatLauncher').onclick=()=>dockChat(true);$('chatClose').onclick=()=>dockChat(false);
-$('chatSource').onclick=()=>{$('specChat').classList.remove('expanded');$('chatExpand').setAttribute('aria-expanded','false');$('chatExpand').textContent='⤢';dockChat(false);(specMode==='rich'?specRich:specRaw).focus();specWrap.scrollIntoView({block:'center'});};
+$('headerChat').onclick=()=>dockChat($('chatDock').hidden);
+$('specToggle').onclick=()=>{const hidden=!$('specPane').hidden;$('specPane').hidden=hidden;$('workspace').classList.toggle('spec-hidden',hidden);$('specToggle').setAttribute('aria-expanded',String(!hidden));$('specToggle').textContent=hidden?'Hiện đặc tả':'Ẩn đặc tả';};
+document.querySelectorAll('.export-options button').forEach(b=>b.addEventListener('click',()=>b.closest('details').open=false));
+$('chatSource').onclick=()=>{$('specChat').classList.remove('expanded');$('chatExpand').setAttribute('aria-expanded','false');$('chatExpand').textContent='⤢';dockChat(false);if($('specPane').hidden)$('specToggle').click();(specMode==='rich'?specRich:specRaw).focus();specWrap.scrollIntoView({block:'center'});};
 function chatScope(){
  const spec=$('spec').value.trim(),revision=spec?QA5.specRevision(spec):null;
  const memory=ai.getAgentMemory(spec,chatSession);$('chatMemoryCount').textContent='Bộ nhớ · '+memory.turns.length+' lượt';
