@@ -645,3 +645,22 @@ test('Notebook research identifies declared differences without mixing distinct 
  const r=QA.notebookResearch(n,'So sánh amount',ai);assert(r.answer.includes('Khác biệt khai báo'));assert(r.answer.includes('type'));assert(r.citations.length>=2);
  n.sources[1].enabled=false;const s=QA.notebookResearch(n,'So sánh amount',ai);assert(!s.answer.includes('Khác biệt khai báo'));
 });
+
+test('Notebook concept search expands Vietnamese domain synonyms',()=>{
+ assert(QA.notebookExpand('số tiền').includes('amount'));
+ const r=QA.notebookRetrieve([{id:'a',title:'API',text:'amount minimum 10'}],'số tiền');
+ assert(r.length);
+});
+test('Notebook reviewed memory is scoped by source revision and can be revoked',()=>{
+ const ai=new AI(),n={sources:[{id:'a',title:'Spec',text:JSON.stringify({input:[{name:'amount',type:'integer',required:true}]})}]};
+ const r=QA.notebookResearchAgent(n,'Field amount',ai);const msg={...r,question:'Field amount'};
+ assert(QA.notebookMemoryReview(n,msg,true));assert.equal(QA.notebookResearchAgent(n,'Field amount',ai).intent,'reviewed-memory');
+ assert(QA.notebookMemoryReview(n,msg,false));assert.equal(QA.notebookMemoryFacts(n).length,0);
+ assert(QA.notebookMemoryReview(n,msg,true));n.sources[0].text+=' ';n.sources[0].text=n.sources[0].text.replace('integer','string');assert.equal(QA.notebookMemoryFacts(n).length,0);
+});
+test('Notebook graph separates source evidence and research agent decomposes compound tasks',()=>{
+ const ai=new AI(),n={sources:[{id:'a',title:'Spec',text:transfer}]};
+ const g=QA.notebookGraph(n.sources,ai);assert(g.nodes.some(x=>x.type==='field'));assert(g.edges.length);
+ const r=QA.notebookResearchAgent(n,'Tóm tắt tài liệu; liệt kê field',ai);assert(r.plan[0].includes('2'));assert(r.citations.length);
+ assert(QA.notebookResearchAgent(n,'Vẽ mind map',ai).graph.nodes.length);
+});

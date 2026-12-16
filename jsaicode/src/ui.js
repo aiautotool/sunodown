@@ -769,7 +769,9 @@ function nbShowSource(id,range){
 function nbNote(text){activeNotebook().notes.unshift({id:nbId(),text:String(text).slice(0,40000)});nbSave();nbRender();}
 function nbRender(){
  const n=activeNotebook();nbActive=n.id;
+ if(nbGraph&&nbGraph.scope!==QA5.notebookScope(n.sources)){$('nbGraphPanel').hidden=true;nbGraph=null;nbGraphSVG=null;}
  const ctx=n.memory?.contexts?.[QA5.notebookScope(n.sources)];$('nbMemoryStatus').textContent=(ctx?.turns.length??0)+' lượt trong ngữ cảnh hiện tại · '+(n.memory?.turnCount??0)+' lượt đã xử lý';$('nbMemoryFocus').textContent=ctx?.focus?'Chủ đề: '+ctx.focus:'Chưa có chủ đề ghi nhớ';
+ const facts=QA5.notebookMemoryFacts(n);$('nbReviewedCount').textContent=facts.length+' kết quả đã duyệt còn hiệu lực';$('nbReviewedList').replaceChildren(...facts.map(f=>el('p',f.question,'muted')));
  $('nbSelect').replaceChildren(...notebooks.map(x=>new Option(x.title,x.id)));$('nbSelect').value=n.id;
  $('nbSourceCount').textContent=n.sources.filter(s=>s.enabled!==false).length+'/'+n.sources.length;
  $('nbSources').replaceChildren(...n.sources.map(s=>{
@@ -784,7 +786,8 @@ function nbRender(){
   const user=el('div',m.question,'nb-msg user'),answer=el('div',null,'nb-msg assistant');
   answer.append(el('div','✦ Notebook AI','nb-msg-label'),el('div',m.answer));
   if(m.citations?.length){const refs=el('div',null,'nb-citations');m.citations.forEach((c,i)=>{const b=el('button','['+(i+1)+'] '+c.title+' · '+(c.pointer??c.start));b.onclick=()=>nbShowSource(c.sourceId,c);refs.append(b);});answer.append(refs);}
-  const save=el('button','Lưu ghi chú');save.onclick=()=>nbNote(m.answer+'\n\nNguồn: '+(m.citations??[]).map(c=>c.title+' '+(c.pointer??('dòng '+c.start))).join('; '));answer.append(save);log.append(user,answer);
+  const save=el('button','Lưu ghi chú');save.onclick=()=>nbNote(m.answer+'\n\nNguồn: '+(m.citations??[]).map(c=>c.title+' '+(c.pointer??('dòng '+c.start))).join('; '));const actions=el('div',null,'nb-review-actions');actions.append(save);if(m.plan?.length)answer.append(el('div','Research Agent: '+m.plan.join(' → '),'nb-plan'));
+ if(m.citations?.length){const approve=el('button','✓ Duyệt & ghi nhớ'),reject=el('button','Bỏ duyệt');approve.onclick=()=>{if(!QA5.notebookMemoryReview(n,m,true)){$('nbStatus').textContent='Nguồn không còn cùng phiên bản hoặc thiếu căn cứ.';return;}nbSave();nbRender();};reject.onclick=()=>{if(QA5.notebookMemoryReview(n,m,false)){nbSave();nbRender();}};actions.append(approve,reject);}answer.append(actions);log.append(user,answer);
  }log.scrollTop=log.scrollHeight;
  $('nbNotes').replaceChildren(...n.notes.map(note=>{
   const row=el('div',null,'nb-note'),area=el('textarea');area.value=note.text;area.setAttribute('aria-label','Ghi chú');area.onchange=()=>{note.text=area.value;nbSave();};
@@ -798,9 +801,30 @@ function nbAddSource(title,text,richHTML=null){
  n.sources.push({id:nbId(),title:title.trim()||'Nguồn '+(n.sources.length+1),text,richHTML,enabled:true});
  nbSave();nbRender();
 }
+
+let nbGraph=null,nbGraphSVG=null;
+function nbPaintGraph(g){
+ nbGraph=g;$('nbGraphPanel').hidden=false;const canvas=$('nbGraphCanvas');canvas.replaceChildren();
+ const nodes=g.nodes.slice(0,100),positions=new Map(),columns=['source','api','field','rule'];
+ const buckets=columns.map(type=>nodes.filter(n=>n.type===type));
+ const width=1060,height=Math.max(200,...buckets.map(b=>b.length*58+50));
+ const svg=svgEl('svg',{xmlns:svgNS,viewBox:'0 0 '+width+' '+height,width,height,role:'img','aria-label':'Notebook knowledge map'});
+ for(const [i,b] of buckets.entries())b.forEach((n,j)=>positions.set(n.id,{x:135+i*260,y:40+j*58,n}));
+ for(const edge of g.edges){const a=positions.get(edge.from),b=positions.get(edge.to);if(!a||!b)continue;svg.append(svgEl('path',{d:'M '+a.x+' '+a.y+' C '+((a.x+b.x)/2)+' '+a.y+' '+((a.x+b.x)/2)+' '+b.y+' '+b.x+' '+b.y,fill:'none',stroke:edge.relation==='possible dependency'?'#b7791f':'#94a3b8','stroke-width':1.1,...(edge.relation==='possible dependency'?{'stroke-dasharray':'5 4'}:{})}));}
+ for(const {x,y,n} of positions.values()){
+  const item=svgEl('g',{tabindex:0,role:'button','aria-label':n.label});item.append(svgEl('rect',{x:x-115,y:y-20,width:230,height:40,rx:8,fill:n.type==='source'?'#ede9fe':n.type==='rule'?'#fff5db':'#edf3ff',stroke:'#94a3b8'}),svgEl('text',{x,y:y+4,'text-anchor':'middle','font-size':12,'font-family':'system-ui',fill:'#172b4d'},String(n.label).slice(0,33)),svgEl('title',{},n.label));
+  const inspect=()=>{$('nbGraphInfo').textContent=n.label+' · '+g.edges.filter(e=>e.from===n.id||e.to===n.id).map(e=>e.relation).join(', ');if(n.evidence?.sourceId)nbShowSource(n.evidence.sourceId,n.evidence.start||n.evidence.pointer?n.evidence:undefined);};item.onclick=inspect;item.onkeydown=e=>{if(e.key==='Enter')inspect();};svg.append(item);
+ }
+ canvas.append(svg);nbGraphSVG=svg;$('nbGraphInfo').textContent='Hiển thị '+nodes.length+'/'+g.nodes.length+' node; nét đứt là giả thuyết phụ thuộc. JSON chứa toàn bộ đồ thị.';
+}
+$('nbGraphExport').onclick=()=>{if(nbGraphSVG)download('notebook-mindmap.svg',new XMLSerializer().serializeToString(nbGraphSVG),'image/svg+xml');};
+$('nbGraphJSON').onclick=()=>{if(nbGraph)download('notebook-knowledge-graph.json',JSON.stringify(nbGraph,null,2));};
+$('nbGraphFull').onclick=()=>$('nbGraphPanel').classList.toggle('full');
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('nbGraphPanel').classList.remove('full');});
+
 function nbAsk(question){
  const n=activeNotebook(),q=question.trim();if(!q)return;
- const reply=QA5.notebookResearch(n,q,ai);n.messages.push({question:q,...reply});n.messages=n.messages.slice(-40);$('nbQuestion').value='';nbSave();nbRender();
+ const reply=QA5.notebookResearchAgent(n,q,ai);if(reply.graph)nbPaintGraph(reply.graph);n.messages.push({question:q,...reply});n.messages=n.messages.slice(-40);$('nbQuestion').value='';nbSave();nbRender();
 }
 function nbSingleSource(){const list=activeNotebook().sources.filter(s=>s.enabled!==false);if(list.length!==1)throw Error('Chọn đúng một nguồn để sinh testcase hoặc sơ đồ; không trộn các API khác nhau.');return list[0];}
 function nbWorkspace(source,action){
@@ -824,6 +848,8 @@ document.querySelectorAll('[data-nb-prompt]').forEach(b=>b.onclick=()=>nbAsk(b.d
 document.querySelectorAll('[data-nb-output]').forEach(b=>b.onclick=work('nbStatus',()=>{
  const action=b.dataset.nbOutput;
  if(action==='summary'){nbAsk('Tóm tắt tài liệu');return;}
+ if(action==='mindmap'){nbAsk('Vẽ mind map');return;}
+ if(action==='decisions'){nbAsk('Tìm mâu thuẫn và câu hỏi cho BA');return;}
  if(action==='requirements'){
   const parts=[];for(const s of activeNotebook().sources.filter(s=>s.enabled!==false)){try{const m=ai.analyzeSpec(s.text);parts.push(s.title+'\n'+m.fields.map(f=>f.location+' · '+f.name+' · '+(f.type??'?')+' · '+(f.required?'Required':'Optional/unknown')+' · '+shownSource(f.source)).join('\n')+'\n'+m.businessRules.map(r=>r.text+' · '+shownSource(r.source)).join('\n'));}catch(e){parts.push(s.title+': '+e.message);}}
   if(!parts.length)throw Error('Chọn nguồn trước.');nbNote(parts.join('\n\n'));return;

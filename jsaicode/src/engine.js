@@ -542,7 +542,7 @@ QA.logicDiagrams=function(model,advanced){
 QA.notebookRetrieve=function(sources,question,limit=6){
  const norm=QA.normalize,stop=new Set('cho toi minh hay ve cua la co cac nhung va hoac trong nay do gi nao the nhu mot duoc khong voi tu tren duoi de can bao nhieu how what which the a an of is are to for in'.split(' '));
  const tokens=s=>[...new Set((norm(s).match(/[\p{L}\p{N}_]+/gu)??[]).filter(t=>t.length>1&&!stop.has(t)))];
- const query=tokens(question),chunks=[];
+ const query=tokens(QA.notebookExpand?QA.notebookExpand(question):question),chunks=[];
  for(const source of sources.filter(s=>s.enabled!==false&&typeof s.text==='string')){
   const lines=source.text.split(/\r?\n/);
   for(let i=0;i<lines.length;){
@@ -664,6 +664,99 @@ QA.notebookResearch=function(notebook,question,ai){
  const keys=Object.keys(memory.contexts).sort((a,b)=>memory.contexts[b].updatedAt-memory.contexts[a].updatedAt);
  for(const key of keys.slice(12))delete memory.contexts[key];
  reply.scope=scope;reply.followUp=!!(follow&&prior);return reply;
+};
+
+
+/* Offline notebook research v2: concept expansion, evidence graph and reviewed memory. */
+const nbConcepts=[
+ ['amount','so tien','gia tri giao dich','transaction amount','payment amount'],['fee','phi','chi phi','charge','commission'],['required','bat buoc','mandatory','must provide'],['nullable','null','rong','empty'],['balance','so du','available balance','so du kha dung'],['customer','khach hang','cif','customerid'],['account','tai khoan','accountid','account number'],['authentication','xac thuc','otp','token','authorization'],['error','loi','that bai','failure','invalid'],['limit','gioi han','nguong','threshold','boundary','gia tri bien'],['request','dau vao','input','payload'],['response','dau ra','output','ket qua'],['status','trang thai','state'],['business rule','quy tac','nghiep vu','dieu kien'],['currency','tien te','loai tien'],['pagination','phan trang','pagesize','page size'],['transaction','giao dich','transfer','chuyen tien']
+];
+QA.notebookExpand=function(q){
+ const n=QA.normalize(q),terms=new Set([n]);
+ for(const group of nbConcepts)if(group.some(t=>(' '+n+' ').includes(' '+t+' ')||n===t))for(const t of group)terms.add(t);
+ return [...terms].join(' ');
+};
+const nbEvidence=(s,ref)=>({sourceId:s.id,title:s.title,revision:QA.specRevision(s.text),start:ref?.line??null,end:ref?.line??null,pointer:ref?.pointer??null});
+QA.notebookGraph=function(sources,ai){
+ const nodes=[],edges=[],issues=[],fields=[],seen=new Set(),models=[];
+ const add=(id,label,type,evidence)=>{if(!seen.has(id)){seen.add(id);nodes.push({id,label,type,evidence});}return id;};
+ const link=(from,to,relation,evidence)=>edges.push({from,to,relation,evidence});
+ for(const s of sources.filter(s=>s.enabled!==false)){
+  const sid=add('source:'+s.id,s.title,'source',nbEvidence(s));let m;
+  try{m=ai.analyzeSpec(s.text);models.push({s,m});}catch(error){issues.push({kind:'parse',question:'Kiểm tra cấu trúc nguồn '+s.title,evidence:[nbEvidence(s)]});continue;}
+  const fallback=[m.api?.method,m.api?.endpoint].filter(Boolean).join(' ');
+  for(const f of m.fields){
+   const operation=f.operation||fallback,op=add('op:'+s.id+':'+(operation||'?'),operation||'API chưa xác định','api',nbEvidence(s,f.source));
+   if(!edges.some(e=>e.from===sid&&e.to===op))link(sid,op,'defines',nbEvidence(s));
+   const id=add('field:'+s.id+':'+f.id,f.name,'field',nbEvidence(s,f.source));link(op,id,f.location,nbEvidence(s,f.source));
+   fields.push({id,s,f,operation});
+   if(f.required==null)issues.push({kind:'missing',question:'Field '+f.name+' có bắt buộc không?',evidence:[nbEvidence(s,f.source)]});
+  }
+  for(const r of m.businessRules){
+   const id=add('rule:'+s.id+':'+r.id,r.text,'rule',nbEvidence(s,r.source));link(sid,id,'rule',nbEvidence(s,r.source));
+   for(const x of fields.filter(x=>x.s.id===s.id&&QA.normalize(r.text).includes(QA.normalize(x.f.name))))link(id,x.id,'mentions',nbEvidence(s,r.source));
+  }
+ }
+ const groups=new Map();
+ for(const x of fields){if(!x.operation)continue;const key=[x.operation,x.f.location,QA.normalize(x.f.name)].join('|');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x);}
+ for(const group of groups.values()){
+  for(let i=0;i<group.length;i++)for(let j=i+1;j<group.length;j++){
+   const a=group[i],b=group[j];if(a.s.id===b.s.id)continue;
+   const evidence=[nbEvidence(a.s,a.f.source),nbEvidence(b.s,b.f.source)];
+   link(a.id,b.id,'same contract field',evidence);
+   for(const prop of ['type','required','nullable','minimum','maximum','enum']){
+    if(a.f[prop]==null||b.f[prop]==null)continue;
+    const canonical=v=>JSON.stringify(Array.isArray(v)?v.slice().sort():v);
+    if(canonical(a.f[prop])!==canonical(b.f[prop]))issues.push({kind:'conflict',question:a.operation+' · '+a.f.name+' · '+prop+': BA xác nhận '+canonical(a.f[prop])+' hay '+canonical(b.f[prop])+'?',evidence});
+   }
+  }
+ }
+ const outputs=fields.filter(x=>x.f.location.startsWith('response')),inputs=fields.filter(x=>x.f.location.startsWith('request'));
+ for(const a of outputs)for(const b of inputs){
+  if(a.s.id===b.s.id||!a.operation||!b.operation||a.operation===b.operation||QA.normalize(a.f.name)!==QA.normalize(b.f.name)||!/(?:id|token|key|code)$/i.test(a.f.name)||!a.f.type||a.f.type!==b.f.type)continue;
+  const evidence=[nbEvidence(a.s,a.f.source),nbEvidence(b.s,b.f.source)];
+  link(a.id,b.id,'possible dependency',evidence);
+  issues.push({kind:'hypothesis',question:'Có truyền '+a.f.name+' từ '+a.operation+' sang '+b.operation+' không? Cần BA xác nhận.',evidence});
+  if(issues.length>=200)break;
+ }
+ return {nodes,edges,issues:issues.slice(0,200),scope:QA.notebookScope(sources)};
+};
+QA.notebookMemoryReview=function(n,message,approved){
+ const memory=n.memory??={version:2,contexts:{},turnCount:0};
+ const scope=QA.notebookScope(n.sources);
+ if(message.scope!==scope||!message.citations?.length)return false;
+ const selected=n.sources.filter(s=>s.enabled!==false);
+ if(!message.citations.every(c=>selected.some(s=>s.id===c.sourceId&&QA.specRevision(s.text)===c.revision)))return false;
+ memory.reviewed??=[];
+ const key=scope+'|'+QA.normalize(message.question);
+ memory.reviewed=memory.reviewed.filter(x=>x.key!==key);
+ if(approved)memory.reviewed.push({key,scope,question:message.question,answer:message.answer,citations:message.citations,time:Date.now()});
+ memory.reviewed=memory.reviewed.slice(-100);return true;
+};
+QA.notebookMemoryFacts=function(n){
+ const selected=n.sources.filter(s=>s.enabled!==false),scope=QA.notebookScope(selected);
+ return (n.memory?.reviewed??[]).filter(x=>x.scope===scope&&x.citations.every(c=>selected.some(s=>s.id===c.sourceId&&QA.specRevision(s.text)===c.revision)));
+};
+QA.notebookResearchAgent=function(n,question,ai){
+ const q=QA.normalize(question),scope=QA.notebookScope(n.sources);
+ const remembered=QA.notebookMemoryFacts(n).find(x=>QA.normalize(x.question)===q);
+ if(remembered)return {answer:'Kết quả đã được bạn duyệt trước đây:\n\n'+remembered.answer,citations:remembered.citations,scope,intent:'reviewed-memory',plan:['Khôi phục kiến thức đã duyệt','Kiểm tra phiên bản nguồn']};
+ const graphRequested=/mind map|ban do kien thuc|knowledge graph|do thi kien thuc/.test(q);
+ const decisions=/mau thuan|cau hoi.*ba|phu thuoc|dependency|decision engine/.test(q);
+ if(graphRequested||decisions){
+  const g=QA.notebookGraph(n.sources,ai),citations=[];
+  const ref=e=>{let i=citations.findIndex(c=>JSON.stringify(c)===JSON.stringify(e));if(i<0){i=citations.length;citations.push(e);}return '['+(i+1)+']';};
+  const answer=graphRequested?'Bản đồ gồm '+g.nodes.length+' node và '+g.edges.length+' quan hệ. Quan hệ phụ thuộc suy đoán được đánh dấu riêng.':g.issues.length?g.issues.map(x=>'• '+x.question+' '+x.evidence.map(ref).join(' ')).join('\n'):'Chưa phát hiện mâu thuẫn khai báo hoặc phụ thuộc ứng viên theo các quy tắc hiện tại; không có nghĩa spec đã đầy đủ.';
+  return {answer,citations,scope,intent:graphRequested?'graph':'decision',graph:g,plan:['Phân tích từng nguồn','Liên kết field cùng contract','Đối chiếu ràng buộc','Tách giả thuyết cần BA xác nhận']};
+ }
+ const subtasks=String(question).split(/;\s*|\n+|(?<=\?)\s+|\s+và\s+(?=so sánh|phân tích|tóm tắt|liệt kê|kiểm tra)/iu).map(x=>x.trim()).filter(Boolean).slice(0,5);
+ const replies=(subtasks.length?subtasks:[question]).map(s=>QA.notebookResearch(n,s,ai));
+ const citations=[],answers=[];
+ for(const r of replies){
+  const map=r.citations.map(c=>{let i=citations.findIndex(x=>x.sourceId===c.sourceId&&x.start===c.start&&x.end===c.end&&x.pointer===c.pointer&&x.revision===c.revision);if(i<0){i=citations.length;citations.push(c);}return i+1;});
+  answers.push(r.answer.replace(/\[(\d+)\]/g,(whole,i)=>map[Number(i)-1]?'['+map[Number(i)-1]+']':whole));
+ }
+ return {...replies.at(-1),answer:answers.join('\n\n'),citations,scope,plan:['Nhận diện '+replies.length+' nhiệm vụ','Truy xuất theo khái niệm và ngữ cảnh','Tổng hợp theo nguồn','Kiểm tra trích dẫn']};
 };
 
 class TestcaseAI {

@@ -146,3 +146,5 @@ Local notebooks with selected sources, extractive lexical retrieval, source/line
 ### Notebook research memory
 
 Notebook-scoped persistent topic memory, selected-source revision isolation, structured API summaries, field/rule analysis, source comparison, risk checks and testcase planning. Source references are line numbers or JSON pointers. Stores up to 12 source-selection contexts, 50 turns per context. No remote LLM; the research engine is deterministic and source-grounded.
+
+Notebook Research v2: local concept dictionary expansion, source-evidence graph, reviewed answer memory, multi-task decomposition, SVG mind map and BA conflict/hypothesis report. No embeddings or LLM; exact reviewed query reuse and bounded deterministic analysis. Only known matching endpoints are compared in graph conflict checks. Possible dependencies are hypotheses.
