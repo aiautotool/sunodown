@@ -158,4 +158,152 @@ QA.answerSpec=function answerSpec(question, model, rawSpec, previous, config=roo
  }
  return null;
 };
+
+/* Scenario reasoning v5.1: deterministic, evidence-scoped response plans. */
+const scenarioPlans=[
+ {id:'compare',triggers:['so sánh','khác nhau thế nào','khác gì','phân biệt','compare','difference between']},
+ {id:'boundary',triggers:['giá trị biên','test biên','boundary values','boundary test','test ngưỡng','test những giá trị nào']},
+ {id:'constraints',triggers:['ràng buộc gì','ràng buộc nào','có điều kiện gì','validation rules','constraints','giới hạn của','quy định của','kiểm tra những gì']},
+ {id:'risks',triggers:['rủi ro','điểm chưa rõ','điểm nào cần làm rõ','thiếu thông tin','risk analysis','ambiguities','điểm mơ hồ']},
+ {id:'example',triggers:['cho ví dụ','lấy ví dụ','ví dụ cụ thể','example please','give an example']},
+ {id:'explain',triggers:['giải thích kỹ hơn','giải thích thêm','tại sao lại vậy','vì sao vậy','nói rõ hơn','why is that','tại sao','vì sao']},
+ {id:'failure',triggers:['điều kiện nào khiến','trường hợp nào thất bại','khi nào thất bại','khi nào bị từ chối','failure conditions','when does it fail']},
+ {id:'flow',triggers:['luồng xử lý','luồng nghiệp vụ','luồng trạng thái','các bước xử lý','business flow','state flow']},
+ {id:'format',triggers:['kiểu dữ liệu nào','định dạng nào','kiểu dữ liệu gì','data type','định dạng của']},
+ {id:'allowed',triggers:['giá trị nào được phép','giá trị hợp lệ nào','giá trị cho phép','allowed values','enum values']},
+ {id:'default',triggers:['giá trị mặc định','mặc định là gì','default value']},
+ {id:'presence',triggers:['missing null','null và rỗng','null và empty','bỏ trường và null','missing và null','khác nhau giữa missing','empty và blank']}
+];
+QA.scenarioPlans=scenarioPlans.map(({id,triggers})=>({id,triggers:[...triggers]}));
+const scenarioSource=s=>s?.line?'Dòng '+s.line:s?.pointer??null;
+const printable=v=>JSON.stringify(v)??String(v);
+const distinct=items=>[...new Set(items.filter(Boolean))];
+const fieldLabel=f=>f.name+' ('+[f.operation,f.location].filter(Boolean).join(' · ')+')';
+function scenarioFacts(f){
+ const facts=[];
+ if(f.type)facts.push('Kiểu: '+f.type);
+ if(f.required!=null)facts.push(f.required?'Bắt buộc gửi':'Không bắt buộc gửi');
+ if(f.nullable!=null)facts.push(f.nullable?'Cho phép null':'Không cho phép null');
+ if(f.minimum!=null)facts.push('Min '+(f.exclusiveMinimum?'> ':'≥ ')+f.minimum);
+ if(f.maximum!=null)facts.push('Max '+(f.exclusiveMaximum?'< ':'≤ ')+f.maximum);
+ if(f.multipleOf!=null)facts.push('Bội số của '+f.multipleOf);
+ if(f.minLength!=null)facts.push('Độ dài tối thiểu '+f.minLength);
+ if(f.maxLength!=null)facts.push('Độ dài tối đa '+f.maxLength);
+ if(f.minItems!=null)facts.push('Ít nhất '+f.minItems+' phần tử');
+ if(f.maxItems!=null)facts.push('Nhiều nhất '+f.maxItems+' phần tử');
+ if(f.enum?.length)facts.push('Tập giá trị: '+f.enum.map(printable).join(', '));
+ if(f.format)facts.push('Định dạng: '+f.format);
+ if(f.digits)facts.push('Chỉ gồm chữ số');
+ if(f.uniqueItems===true)facts.push('Các phần tử không trùng nhau');
+ if(f.defaultValue!==undefined)facts.push('Mặc định: '+printable(f.defaultValue));
+ return facts;
+}
+function scenarioBoundary(f){
+ if(['integer','number'].includes(f.type)){
+  const b=QA.boundaryValues(f);
+  return {lines:b.values.map(v=>printable(v)+' → '+(QA.meetsNumeric(f,v)&&(f.type!=='integer'||Number.isInteger(v))?'đạt ràng buộc số':'vi phạm ràng buộc số')),warning:b.warning};
+ }
+ const string=f.type==='string',array=f.type==='array';
+ const min=string?f.minLength:array?f.minItems:undefined,max=string?f.maxLength:array?f.maxItems:undefined;
+ if((string||array)&&(min!=null||max!=null)){
+  const b=QA.boundaryValues({type:'integer',minimum:min,maximum:max});
+  return {lines:b.values.filter(n=>n>=0).map(n=>n+(string?' ký tự':' phần tử')+' → '+(n>=(min??0)&&n<=(max??Infinity)?'đạt giới hạn':'vi phạm giới hạn')),warning:b.warning};
+ }
+ return {lines:[],warning:'Spec chưa khai báo giới hạn định lượng cho field này.'};
+}
+function scenarioPresence(f){
+ return [
+  'Missing (không có key): '+(f.required===true?'vi phạm Required':f.required===false?'được bỏ theo khai báo Required':'chưa xác định Required'),
+  'Null (key có giá trị null): '+(f.nullable===true?'cho phép theo nullable':f.nullable===false?'không cho phép theo nullable':'spec chưa xác định nullable'),
+  'Empty (chuỗi rỗng): '+(f.type&&f.type!=='string'?'không đúng kiểu '+f.type:f.minLength>0?'vi phạm minLength '+f.minLength:'chưa đủ điều kiện kết luận toàn bộ quy tắc'),
+  'Blank (chỉ khoảng trắng): spec cần nêu rõ quy tắc trim/blank; không đồng nhất với missing hoặc null.'
+ ];
+}
+function scenarioExample(f){
+ const enumValue=f.enum?.[0];
+ if(enumValue!==undefined)return printable(enumValue)+' (thuộc tập enum)';
+ if(f.type==='integer'||f.type==='number'){
+  const v=QA.boundaryValues(f).values.find(x=>QA.meetsNumeric(f,x)&&(f.type!=='integer'||Number.isInteger(x)));
+  if(v!==undefined)return printable(v)+' (đạt giới hạn số đã khai báo)';
+ }
+ if(f.type==='string'&&f.minLength!=null&&f.minLength<=64&&f.minLength<=(f.maxLength??Infinity)&&!f.format&&!f.pattern){
+  return printable('1'.repeat(Math.max(0,f.minLength)))+' (đạt độ dài đã khai báo)';
+ }
+ return 'Chưa đủ dữ liệu để tạo ví dụ xác thực; cần fixture hoặc giá trị mẫu trong spec.';
+}
+QA.scenarioReply=function(question,model,query,history,focus){
+ const text=canonical(question);
+ const matches=plan=>plan.triggers.some(t=>includes(text,t));
+ const emit=(id,lines,sources=[],fields=[])=>({answer:lines.join('\n'),sources:distinct(sources.map(s=>typeof s==='string'?s:scenarioSource(s))).slice(0,30),kind:'DERIVED',scenario:id,...(fields.length?{focus:{kind:'field',ids:fields.map(f=>f.id)}}:{})});
+ const prior=[...history].reverse().find(x=>x.kind!=='conversation'&&x.answer&&x.sources?.length);
+ const explicit=model?.fields?.filter(f=>includes(text,f.name))??[];
+ let fields=explicit.length?explicit:model?.fields?.filter(f=>query?.fields?.some(x=>x.id===f.id))??[];
+ const follow=/^(?:con|vay|the|cho vi du|lay vi du|vi du|tai sao|vi sao|giai thich|noi ro|so sanh|phan biet|gia tri bien|test bien|rang buoc|gia tri mac dinh|gia tri nao duoc phep)\b/.test(text);
+ if(!fields.length&&follow&&focus?.kind==='field')fields=model?.fields?.filter(f=>focus.ids?.includes(f.id))??[];
+ const location=query?.fields?.[0]?.location;
+ if(fields.length>1&&location&&query?.fields?.length===1)fields=fields.filter(f=>f.id===query.fields[0].id);
+ if(!model)return null;
+ const fieldSources=fields.map(f=>f.source);
+ const rulesFor=fs=>(model.businessRules??[]).filter(r=>fs.some(f=>includes(canonical(r.text),f.name)||r.entity===f.name||r.guard?.field===f.name));
+ const hasPresence=scenarioPlans.find(x=>x.id==='presence').triggers.some(t=>includes(text,t))||(/\b(?:missing|khong gui|bo truong)\b/.test(text)&&/\bnull\b/.test(text)&&/\b(?:khac|so sanh|phan biet|empty|rong)\b/.test(text));
+ if(hasPresence){
+  if(fields.length===1)return emit('presence',[fieldLabel(fields[0]),...scenarioPresence(fields[0])],fieldSources,fields);
+  if(fields.length>1)return {...emit('presence',['Bạn muốn phân biệt missing/null/empty cho field nào?',...fields.map(fieldLabel)]),kind:'UNKNOWN'};
+  return {...emit('presence',['Missing: không gửi key. Null: gửi key có giá trị null. Empty: gửi chuỗi "" hoặc tập hợp rỗng. Blank: chuỗi chỉ chứa khoảng trắng.','Đây là khái niệm chung. Hãy chỉ định field để đối chiếu Required, nullable và các ràng buộc trong spec.']),kind:'GENERAL'};
+ }
+ const plan=scenarioPlans.find(x=>x.id!=='presence'&&matches(x));
+ if(!plan)return null;
+ if(plan.id==='compare'){
+  if(fields.length<2)return null;
+  if(fields.length>6)return {...emit('compare',['Có nhiều field trùng tên hoặc cùng khớp. Hãy chọn tối đa 6 field và chỉ rõ request/response.',...fields.slice(0,12).map(fieldLabel)]),kind:'UNKNOWN'};
+  const lines=fields.flatMap(f=>[fieldLabel(f)+': '+(scenarioFacts(f).join('; ')||'chưa khai báo ràng buộc')]);
+  const facts=fields.map(scenarioFacts);
+  const common=facts[0].filter(x=>facts.every(list=>list.includes(x)));
+  lines.push('Điểm giống theo khai báo: '+(common.join('; ')||'chưa tìm thấy thuộc tính chung đã khai báo')+'.');
+  lines.push('Các khác biệt được liệt kê ở từng field; không suy diễn giá trị chưa ghi trong spec.');
+  return emit('compare',lines,fieldSources,fields);
+ }
+ if(plan.id==='risks'){
+  const unresolved=model.unresolvedRequirements??[];
+  const uncertain=model.fields.filter(f=>f.required==null);
+  const lines=[...unresolved.map(r=>r.message),...uncertain.map(f=>'Cần xác nhận Required: '+fieldLabel(f))];
+  if(!model.errorMappings?.length)lines.push('Chưa trích xuất được ánh xạ lỗi; xác nhận mã lỗi và điều kiện từ chối.');
+  if(!model.operations?.length&&!model.api?.endpoint)lines.push('Chưa xác định endpoint từ tài liệu.');
+  if(!lines.length)lines.push('Chưa phát hiện điểm thiếu qua các kiểm tra cấu trúc này; điều đó không chứng minh spec đã đầy đủ.');
+  return emit('risks',['Điểm cần QA xác nhận:',...distinct(lines).slice(0,20)], [...unresolved.map(r=>r.source),...uncertain.map(f=>f.source)]);
+ }
+ if(plan.id==='failure'){
+  const relevant=fields.length?model.errorMappings.filter(e=>fields.some(f=>includes(canonical(errorText(e)),f.name))):model.errorMappings;
+  const rules=rulesFor(fields);
+  if(relevant.length||rules.length)return emit('failure',['Điều kiện và phản hồi được ghi trong spec:',...relevant.map(errorText),...rules.map(r=>r.text)], [...relevant.map(e=>e.source),...rules.map(r=>r.source)],fields);
+  return null;
+ }
+ if(plan.id==='flow'){
+  const transitions=model.stateTransitions??[];
+  const rel=model.relationships??[];
+  if(!transitions.length&&!rel.length)return null;
+  return emit('flow',['Luồng được trích xuất (không tự thêm bước):',...transitions.map(t=>t.entity+': '+t.from+' → '+t.to),...rel.map(r=>r.operands.join(' + ')+' → '+r.output+' · '+r.concept)], [...transitions.map(t=>t.source),...rel.map(r=>r.source)]);
+ }
+ if(plan.id==='explain'&&!fields.length){
+  if(!prior||!['tai sao','vi sao','tai sao lai vay','vi sao vay','giai thich ky hon','giai thich them','noi ro hon','why is that'].includes(text))return null;
+  return {...emit('explain',['Căn cứ của câu trả lời trước:',prior.answer,'Đây là thông tin có nguồn; lý do thiết kế sâu hơn chưa thể kết luận nếu tài liệu không mô tả.'],prior.sources),kind:'conversation'};
+ }
+ if(!fields.length)return null;
+ if(fields.length!==1)return {...emit(plan.id,['Có nhiều field phù hợp; hãy chỉ rõ vị trí hoặc tên field:',...fields.slice(0,12).map(fieldLabel)]),kind:'UNKNOWN'};
+ const f=fields[0], facts=scenarioFacts(f), rules=rulesFor(fields);
+ const sources=[...fieldSources,...rules.map(r=>r.source)];
+ let lines=[fieldLabel(f)];
+ switch(plan.id){
+  case 'boundary': {const b=scenarioBoundary(f);lines.push(...b.lines);if(b.warning)lines.push(b.warning);lines.push('Kết quả chỉ đánh giá ràng buộc đã nêu; mã HTTP và kết quả cuối phải theo spec.');break;}
+  case 'constraints': lines.push(...(facts.length?facts:['Chưa trích xuất được ràng buộc rõ ràng.']),...rules.map(r=>r.text));break;
+  case 'example': lines.push('Ví dụ: '+scenarioExample(f),'Các trường và quy tắc khác vẫn cần được đáp ứng.');break;
+  case 'format': lines.push('Kiểu dữ liệu: '+(f.type??'chưa khai báo'), 'Định dạng: '+(f.format??'chưa khai báo'));break;
+  case 'allowed': lines.push(f.enum?.length?'Giá trị đã khai báo: '+f.enum.map(printable).join(', '):'Spec chưa khai báo tập enum; không tự suy ra danh sách giá trị.');break;
+  case 'default': lines.push(f.defaultValue!==undefined?'Giá trị mặc định: '+printable(f.defaultValue):'Spec chưa khai báo giá trị mặc định. Không giả định giá trị mặc định.');break;
+  case 'explain': lines.push(...(facts.length?facts:['Chưa có ràng buộc rõ ràng.']),...rules.map(r=>r.text),'Đây là căn cứ của đặc tả, không phải lý do thiết kế chưa được tài liệu nêu.');break;
+  default:return null;
+ }
+ return emit(plan.id,lines,sources,fields);
+};
+
 })(globalThis);

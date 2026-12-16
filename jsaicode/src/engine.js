@@ -300,6 +300,7 @@ class TestcaseAI {
   const spec=typeof context==='string'?context:context.spec;
   const hasSpec=spec!=null&&String(spec).trim()!=='';
   const projectId=context?.projectId;
+   if(!hasSpec&&this.chatSpec!=null){this.chatSpec=null;this.chatModel=null;this.chatFocus=null;}
   if(projectId!==this.chatProjectId){this.chatModel=null;this.chatFocus=null;this.chatProjectId=projectId;}
   if(hasSpec&&spec!==this.chatSpec){this.chatSpec=spec;this.chatFocus=null;this.chatModel=null;}
   if(hasSpec&&!this.chatModel)this.chatModel=this.lastSpec===spec?this.lastResult?.model??this.analyzeSpec(spec):this.analyzeSpec(spec);
@@ -311,7 +312,13 @@ class TestcaseAI {
   if(query)query.learnedIntents=intentCandidates;
   const dialogue=this.chatConfig().conversation;
   const scope=hasSpec?this.chatModel?.revision??spec:null;
-  let response=QA.conversationReply?.(question,dialogue,this.chat.filter(item=>item.scope===scope&&item.projectId===projectId));
+  const scopedHistory=this.chat.filter(item=>item.scope===scope&&item.projectId===projectId);
+   let response=QA.conversationReply?.(question,dialogue,scopedHistory);
+   if(!response&&hasSpec&&!stt&&!coverageQuestion&&!testcaseQuestion){
+    response=QA.scenarioReply?.(question,this.chatModel,query,scopedHistory,this.chatFocus);
+    if(response?.focus)this.chatFocus=response.focus;
+    if(query&&response?.scenario)query.scenario=response.scenario;
+   }
   if(!response&&query&&!stt&&!coverageQuestion&&!testcaseQuestion){
    response=QA.explainConstraint(query,this.chatModel);
    if(response?.focus)this.chatFocus=response.focus;
@@ -364,7 +371,7 @@ class TestcaseAI {
     dialogue?.unknown?.general??'Chưa đủ căn cứ trong dữ liệu local để trả lời.',
     sources:hits.map(hit=>hit.entry.id+' · '+hit.entry.source)};
   }
-  const reply={answer:response.answer,...(response.kind?{kind:response.kind}:{}),sources:[...new Set(response.sources)].slice(0,30)};
+  const reply={answer:response.answer,...(response.kind?{kind:response.kind}:{}),...(response.scenario?{scenario:response.scenario}:{}),sources:[...new Set(response.sources)].slice(0,30)};
   this.lastQuery=query;
   this.lastQuestion=question;
   this.chat.push({question,...reply,scope,projectId});if(this.chat.length>50)this.chat.shift();

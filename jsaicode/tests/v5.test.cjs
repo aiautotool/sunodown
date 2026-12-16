@@ -437,3 +437,39 @@ test('natural conversation handles greetings, informal questions and scoped sour
  assert.deepEqual(switched.sources,[]);
  assert(!switched.answer.includes('transfer'));
 });
+
+test('scenario reasoning compares constraints, enumerations, defaults and boundaries from structured spec',()=>{
+ const ai=new AI();
+ const spec={input:[{name:'amount',type:'integer',required:true,minimum:10,maximum:20},{name:'fee',type:'integer',required:false,minimum:0,maximum:5},{name:'mode',type:'string',required:true,enum:['FAST','NORMAL'],default:'NORMAL'},{name:'nickname',type:'string',required:false,minLength:2,maxLength:4,nullable:true}]};
+ const ask=q=>ai.ask(q,{spec});
+ const compare=ask('So sánh amount và fee');
+ assert.equal(compare.scenario,'compare');assert.match(compare.answer,/amount/);assert.match(compare.answer,/fee/);assert.match(compare.answer,/Không bắt buộc/);assert(compare.sources.length>=2);
+ const boundary=ask('Giá trị biên amount');
+ assert.equal(boundary.scenario,'boundary');assert.match(boundary.answer,/9 → vi phạm/);assert.match(boundary.answer,/10 → đạt/);assert.match(boundary.answer,/21 → vi phạm/);
+ assert.match(ask('Giá trị nào được phép của mode?').answer,/"FAST".*"NORMAL"/);
+ assert.match(ask('Giá trị mặc định của mode?').answer,/"NORMAL"/);
+ assert.match(ask('Giá trị mặc định của fee?').answer,/chưa khai báo/);
+ const length=ask('Test biên nickname');assert.match(length.answer,/1 ký tự → vi phạm/);assert.match(length.answer,/2 ký tự → đạt/);
+ const presence=ask('Phân biệt missing và null của nickname');
+ assert.equal(presence.scenario,'presence');assert.match(presence.answer,/được bỏ/);assert.match(presence.answer,/cho phép theo nullable/);
+});
+test('scenario follow-ups remain scoped and distinguish uncertainty',()=>{
+ const ai=new AI();
+ const spec={input:[{name:'quantity',type:'integer',required:true,minimum:3,maximum:7}]};
+ const ask=q=>ai.ask(q,{spec,projectId:'p1'});
+ assert.match(ask('quantity có những ràng buộc gì?').answer,/Min ≥ 3/);
+ const example=ask('Cho ví dụ cụ thể đi');
+ assert.equal(example.scenario,'example');assert.match(example.answer,/3 \(đạt giới hạn số/);
+ assert.match(ask('Tại sao?').answer,/không phải lý do thiết kế/);
+ const different=ai.ask('Cho ví dụ cụ thể đi',{spec:{input:[{name:'other',type:'string'}]},projectId:'p2'});
+ assert(!different.answer.includes('quantity'));assert(!different.sources.includes('/input/0')||!different.answer.includes('3 (đạt'));
+ const risk=ask('Spec này có rủi ro gì?');assert.equal(risk.scenario,'risks');assert.match(risk.answer,/ánh xạ lỗi/);
+ assert.doesNotMatch(ask('Test biên quantity').answer,/HTTP 400/);
+});
+test('scenario failure and flow use declared evidence only',()=>{
+ const ai=new AI();
+ const fail=ai.ask('Điều kiện nào khiến giao dịch thất bại?',{spec:transfer});
+ assert.equal(fail.scenario,'failure');assert(fail.sources.length);assert.match(fail.answer,/HTTP/);
+ const empty=ai.ask('Luồng xử lý',{spec:'GET /health'});
+ assert(!empty.answer.includes('→'));
+});

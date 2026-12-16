@@ -122,3 +122,7 @@ Repo dùng Workers Static Assets. Trong Cloudflare Dashboard, chọn **Workers &
 Trên máy phát triển, chạy `npx wrangler deploy --dry-run` để kiểm tra cấu hình. `.assetsignore` giới hạn các tệp được phục vụ. Dữ liệu do người dùng nhập và phản hồi QA vẫn lưu trong trình duyệt. Khi chuyển từ `file://` sang URL Workers, dùng **Export checkpoint** trên bản local rồi **Khôi phục checkpoint** ở URL mới để chuyển kho tri thức.
 
 [Hướng dẫn Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/)
+
+### Scenario Reasoning v5.1
+
+Chat supports evidence-scoped compare, boundaries, constraints, examples, nullable/missing/empty, allowed values, defaults, risk review, failure conditions and state/relationship flows. Follow-ups reuse the current field within the same spec and project. No remote model or API token is required. Scenario outputs distinguish field-level constraint checks from full API acceptance. Run `node --test tests/v5.test.cjs`.
