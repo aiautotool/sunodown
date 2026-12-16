@@ -478,7 +478,7 @@ class TestcaseAI {
   this.catalog=QA.Catalog?new QA.Catalog():null;
   this.intentModel=QA.IntentModel?new QA.IntentModel():null;
   this.orchestrator=new Orchestrator();
-  this.checkpoints=new Map();this.providers=new Map();this.chat=[];this.remember();
+  this.checkpoints=new Map();this.providers=new Map();this.chat=[];this.agentMemory=new Map();this.remember();
   const register=(id,role,run)=>this.registerAgent(new LocalAgent(id,role,run));
   register('document-analyst','Phân tích tài liệu và gắn nguồn',(_,c)=>QA.parseDocument(c.spec));
   register('requirement-analyst','Trích xuất ràng buộc và truy xuất tri thức',(_,c)=>QA.structure(c.model,this.knowledge));
@@ -644,8 +644,52 @@ class TestcaseAI {
   return result;
  }
 
- dispatchChat(question,{spec,agent='general',options={},currentResult=null,allowReplace=true}={}){
-  const action=QA.routeChatAction(question,agent);
+
+ memoryKey(spec,session='default'){return JSON.stringify([String(session),spec?QA.specRevision(spec):null]);}
+ getAgentMemory(spec,session='default'){return this.agentMemory.get(this.memoryKey(spec,session))??{turns:[],lastAction:null,focus:null};}
+ clearAgentMemory(spec,session='default'){this.agentMemory.delete(this.memoryKey(spec,session));this.chat=[];this.chatFocus=null;this.chatModel=null;this.chatSpec=null;}
+ resolveChatAction(question,{spec,agent='general',session='default'}={}){
+  const q=QA.normalize(question).replace(/[.!?]+$/,'').trim(),m=this.getAgentMemory(spec,session);
+  if(/^(?:sinh tiep|tao them|sinh them|bo sung|tiep tuc sinh|continue generating)(?:\s+testcase)?$/.test(q))return 'append';
+  if(/^(?:danh gia|review|kiem tra)(?:\s+(?:bang|ket qua|testcase))?(?:\s+(?:vua sinh|do|vua roi|nay))?$/.test(q)&&m.lastAction==='generate')return 'review';
+  if(/^(?:tiep tuc|lam tiep|continue)$/.test(q)&&['generate','append'].includes(m.lastAction))return 'append';
+  if(/^(?:tiep tuc|lam tiep|continue)$/.test(q)&&['review','payload','dependency','analyze'].includes(m.lastAction))return m.lastAction;
+  return QA.routeChatAction(question,agent);
+ }
+ dispatchChat(question,context={}){
+  const {spec,session='default'}=context,key=this.memoryKey(spec,session),m=this.getAgentMemory(spec,session);
+  if(this.activeAgentMemory!==key){
+   this.chat=QA.clone(m.turns.filter(t=>t.action==='answer').map(t=>({question:t.question,answer:t.answer,sources:t.sources,scope:spec?QA.specRevision(spec):null})));
+   this.chatSpec=spec;this.chatModel=spec?this.analyzeSpec(spec):null;this.chatFocus=m.focus??null;this.activeAgentMemory=key;
+  }
+  const action=this.resolveChatAction(question,context);
+  let response;
+  if(action==='append'){
+   const old=context.currentResult;
+   if(!old||old.model.revision!==QA.specRevision(spec))response={action,agent:'chat-qa-designer',answer:'Chưa có bảng testcase cùng spec để bổ sung. Hãy sinh testcase trước.',sources:[]};
+   else{
+    const fresh=this.callAgent('chat-qa-designer','append',{spec,options:{universal:true,autoPairwise:true,advanced:true,...context.options,maxCases:500}}).result;
+    const signature=c=>JSON.stringify([c.requirementId,c.steps,c.expected]);
+    const seen=new Set(old.testcases.map(signature)),added=[];
+    for(const c of fresh.testcases){const k=signature(c);if(seen.has(k))continue;seen.add(k);added.push({...c,id:'APP-'+(old.testcases.length+added.length+1)+'-'+Date.now()});}
+    const reqs=new Map(old.requirements.map(r=>[r.id,r]));for(const r of fresh.requirements)if(!reqs.has(r.id))reqs.set(r.id,r);
+    const result={...fresh,requirements:[...reqs.values()],testcases:[...old.testcases,...added]};
+    result.coverage=this.coverageReport(result.requirements,result.testcases);result.pairwise=QA.pairwiseReport(result.pairwisePlans,result.testcases);result.stats={...result.stats,generated:result.testcases.length,covered:result.coverage.covered};
+    this.lastResult=result;this.lastSpec=spec;
+    response={action,agent:'chat-qa-designer',answer:added.length?'Đã bổ sung '+added.length+' testcase mới, giữ nguyên '+old.testcases.length+' testcase trước đó.':'Không tìm thấy testcase mới khác biệt trong phạm vi engine hiện tại; giữ nguyên bảng cũ.',sources:[],result};
+   }
+  }else response=this.executeChatAction(question,{...context,resolvedAction:action});
+  if(!response.cancelled){
+   const turn={question:String(question).slice(0,4000),answer:String(response.answer).slice(0,12000),sources:(response.sources??[]).slice(0,30),action,agent:response.agent,time:Date.now()};
+   const lastAction=action==='answer'?m.lastAction:action;
+   const next={turns:[...m.turns,turn].slice(-30),lastAction,focus:this.chatFocus?QA.clone(this.chatFocus):null,updatedAt:Date.now()};
+   this.agentMemory.delete(key);this.agentMemory.set(key,next);while(this.agentMemory.size>20)this.agentMemory.delete(this.agentMemory.keys().next().value);
+  }
+  return response;
+ }
+
+ executeChatAction(question,{spec,agent='general',options={},currentResult=null,allowReplace=true,resolvedAction}={}){
+  const action=resolvedAction??QA.routeChatAction(question,agent);
   if(action==='answer')return {action,agent:'assistant',...this.ask(question,{spec})};
   if(!spec||!String(spec).trim())return {action,agent:'assistant',answer:'Hãy nhập hoặc import spec trước. Sau đó tôi có thể thực hiện yêu cầu này.',sources:[]};
   if(action==='generate'){
@@ -988,6 +1032,7 @@ class TestcaseAI {
  }
  saveCheckpoint(){
   const snapshot=this.knowledge.checkpoint();snapshot.model.datasetVersion=snapshot.version;
+  snapshot.agentMemory=QA.clone([...(this.agentMemory??new Map()).entries()]);
   if(this.intentModel)snapshot.intentExamples=[...this.intentModel.records.values()];
   if(this.catalog?.pack){
    snapshot.knowledgePack=QA.clone(this.catalog.pack);snapshot.catalogRecords=QA.clone(this.catalog.overlays);
@@ -1036,6 +1081,7 @@ class TestcaseAI {
   if(catalog)catalog.usage=new Map(Object.entries(snapshot.usage??{}).filter(([,n])=>Number.isFinite(n)&&n>=0));
   const intentModel=QA.IntentModel?new QA.IntentModel(snapshot.intentExamples??[]):null;
   this.knowledge=restored;this.intentModel=intentModel;this.catalog=catalog;this.chatModel=null;this.chatFocus=null;
+  this.agentMemory=new Map((Array.isArray(snapshot.agentMemory)?snapshot.agentMemory:[]).filter(x=>Array.isArray(x)&&typeof x[0]==='string'&&Array.isArray(x[1]?.turns)).slice(-20));this.activeAgentMemory=null;this.chat=[];
   if(this.catalog?.pack)this.installPipeline();
   this.remember();
   return this.getStatistics();

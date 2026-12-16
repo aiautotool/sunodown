@@ -562,3 +562,18 @@ test('chat agents execute analysis and review tools rather than only changing pr
  assert(ai.orchestrator.history.some(x=>x.agent==='chat-quality-reviewer'));
  assert(ai.orchestrator.history.some(x=>x.agent==='chat-qa-designer'));
 });
+
+test('agent memory persists task context and isolates sessions and spec revisions',()=>{
+ const ai=new AI(),spec=transfer;
+ const first=ai.dispatchChat('sinh testcase',{spec,session:'a',options:{maxCases:5}});
+ assert.equal(ai.getAgentMemory(spec,'a').lastAction,'generate');
+ assert.equal(ai.resolveChatAction('tiếp tục',{spec,session:'a'}),'append');
+ assert.equal(ai.resolveChatAction('tiếp tục',{spec,session:'b'}),'answer');
+ assert.equal(ai.resolveChatAction('tiếp tục',{spec:'GET /other',session:'a'}),'answer');
+ const restored=new AI();restored.loadCheckpoint(ai.saveCheckpoint());
+ assert.equal(restored.resolveChatAction('đánh giá bảng vừa sinh',{spec,session:'a'}),'review');
+ const next=restored.dispatchChat('sinh tiếp',{spec,session:'a',currentResult:first.result});
+ assert.equal(next.action,'append');assert(next.result.testcases.length>=first.result.testcases.length);
+ assert.deepEqual(next.result.testcases.slice(0,first.result.testcases.length),first.result.testcases);
+ restored.clearAgentMemory(spec,'a');assert.equal(restored.getAgentMemory(spec,'a').turns.length,0);
+});
