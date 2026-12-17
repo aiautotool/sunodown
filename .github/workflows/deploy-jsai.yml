@@ -21,6 +21,9 @@ jobs:
       - name: Test source
         working-directory: jsaicode
         run: node --test tests/v5.test.cjs
+      - name: Build standalone bookmarklet
+        working-directory: jsaicode
+        run: node scripts/build-bookmarklet.cjs
       - name: Check Cloudflare credentials
         if: github.ref == 'refs/heads/jsai'
         env:
@@ -46,6 +49,7 @@ jobs:
           path: |
             jsaicode/jsai-v*.zip
             jsaicode/jsai-v*.zip.sha256
+            jsaicode/bookmarklet/**
       - name: Deploy isolated Worker
         if: github.ref == 'refs/heads/jsai'
         uses: cloudflare/wrangler-action@v3
