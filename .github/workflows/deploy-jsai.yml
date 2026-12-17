@@ -35,7 +35,7 @@ jobs:
           cd jsaicode
           ver=$(cat VERSION)
           [[ "$ver" =~ ^3\.[0-9]+$ ]]
-          python3 -c 'import re,sys,pathlib; p=pathlib.Path("index.html"); s=p.read_text(); v=sys.argv[1]; s,n=re.subn(r"(<a\\b[^>]*href=\")jsai-v[0-9.]+\\.zip(\"[^>]*>)[^<]*(</a>)",lambda m:m[1]+"jsai-v"+v+".zip"+m[2]+"V"+v+" ZIP"+m[3],s); assert n>=1,"Missing versioned ZIP link"; p.write_text(s)' "$ver"
+          python3 -c 'import re,sys,pathlib; p=pathlib.Path("index.html"); s=p.read_text(); v=sys.argv[1]; s,n=re.subn(r"(<a[^>]*href=\")jsai-v[0-9.]+[.]zip(\"[^>]*>)[^<]*(</a>)",lambda m:m[1]+"jsai-v"+v+".zip"+m[2]+"V"+v+" ZIP"+m[3],s); assert n>=1,"Missing versioned ZIP link"; p.write_text(s)' "$ver"
           zip -qr /tmp/jsai-v$ver.zip . -x '*.zip' 'node_modules/*' '.wrangler/*'
           unzip -tq /tmp/jsai-v$ver.zip
           cp /tmp/jsai-v$ver.zip jsai-v$ver.zip
