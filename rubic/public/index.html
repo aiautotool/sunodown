@@ -5792,6 +5792,7 @@ function vtToggleFixedView(){
  if(!vt||vt.snapshot.n!==3||vtLoading||vtExport||vtCapture?.finishing)return;
  const prior=vt.timeline,at=vtTime,frame=videoAt(prior,at),finished=at>=prior.total,wasPractice=!!vt.practice;
  const formulaStop=vt.formulaHold?.value,chapterStop=vt.chapterHold;
+ const comparison=vt.snapshot.realCube&&vt.practice?.phase==='compare'?vt.practice:null;
  vtStopPlaybackCapture();vtPause();
  if(vtDownload){URL.revokeObjectURL(vtDownload.url);vtDownload=null}
  vt.fixed=!vt.fixed;
@@ -5803,12 +5804,14 @@ function vtToggleFixedView(){
  const chapter=videoChapterHoldScene(vt.timeline,chapterStop);
  // A turn may already be done while its rest frame is visible. Map the
  // phase within that scene, not merely its start, or it will play twice.
- const time=same&&!wasPractice?videoVoiceRestoreTime(prior,vt.timeline,at):same?.start??next?.start??0;
+ const compareScene=comparison&&vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===comparison.scene.index&&s.m===comparison.scene.m&&s.before===comparison.scene.before&&s.after===comparison.scene.after);
+ const time=compareScene?videoPracticeWindow(compareScene).after:same&&!wasPractice?videoVoiceRestoreTime(prior,vt.timeline,at):same?.start??next?.start??0;
  vtSeek(finished?vt.timeline.total:formula?.start??chapter?.start??time);
  if(finished)vt.lessonEnded=true;
  else if(formula)vt.formulaHold=formula;
  else if(chapter)vt.chapterHold=chapter;
- if(wasPractice&&!finished)vtPracticeApproach();
+ if(compareScene&&!finished)vt.practice={...comparison,scene:compareScene};
+ else if(wasPractice&&!finished)vtPracticeApproach();
  vtMessage=vt.fixed?'Góc cố định · chỉ xoay tầng.':'Theo mặt · khối đổi góc khi cần.';
  vtUI();
 }
