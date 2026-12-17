@@ -6034,6 +6034,17 @@ async function vtAudioWindow(Offline,clips,music,rate,first,last){
  const window=ctx.createBuffer(1,last-first,rate);
  window.copyToChannel(mix.getChannelData(0).subarray(first-origin),0);return window;
 }
+// Some AAC encoders (including WebKit) repeat an input buffer's timestamp
+// for every AAC access unit when fed a large PCM buffer. Submit one AAC-LC
+// frame at a time so the MP4 has distinct presentation timestamps.
+async function vtAddAacBlocks(source,buffer,job){
+ const size=1024,samples=buffer.getChannelData(0);
+ for(let offset=0;offset<buffer.length&&!job.cancelled;offset+=size){
+  const block=new AudioBuffer({numberOfChannels:1,length:Math.min(size,buffer.length-offset),sampleRate:buffer.sampleRate});
+  block.copyToChannel(samples.subarray(offset,offset+size),0);
+  await source.add(block);
+ }
+}
 // Render and timestamp each frame against the same lesson clock as the offline audio.
 async function vtExportOffline(project,profile){
  const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;
@@ -6055,6 +6066,10 @@ async function vtExportOffline(project,profile){
   if(!chosen)return false;
   const [videoCodec,audioCodec,Format,mime]=chosen;
   const fps=24,total=project.timeline.total,rate=48000,frames=Math.ceil(total*fps);
+  // 64 video frames at 24 fps align to 128000 samples at 48 kHz (125 AAC
+  // frames). Keep all intermediate audio windows aligned, including on AAC
+  // encoders that cannot split a partial input frame safely.
+  const batchFrames=audioCodec==='aac'?64:fps;
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
   const audioFrames=Math.ceil(total*rate),clips=vtAudioClips(project.timeline.scenes.filter(s=>videoVoiceScene(s,project.voiceDetail)),vtBuffers,rate);
   const music=soundPrefs.music?vtMusicBuffer:null;
@@ -6067,7 +6082,7 @@ async function vtExportOffline(project,profile){
   vtExportSurfaceKey='';
   for(let i=0;i<frames;){
    if(job.cancelled||vt!==project)return true;
-   const next=Math.min(i+fps,frames),audioStart=i*rate/fps,audioEnd=Math.min(audioFrames,next*rate/fps);
+   const next=Math.min(i+batchFrames,frames),audioStart=i*rate/fps,audioEnd=Math.min(audioFrames,next*rate/fps);
    const chunk=await vtAudioWindow(Offline,clips,music,rate,audioStart,audioEnd);
    if(job.cancelled||vt!==project)return true;
    // Feed audio and video together so long lessons do not queue an entire track.
@@ -6078,7 +6093,7 @@ async function vtExportOffline(project,profile){
      await video.add(t,1/fps);
     }
    })();
-   await Promise.all([audio.add(chunk),videoPart]);
+   await Promise.all([audioCodec==='aac'?vtAddAacBlocks(audio,chunk,job):audio.add(chunk),videoPart]);
    job.time=Math.min(total,i/fps);
    vtExportProgress(job);
    await new Promise(resolve=>setTimeout(resolve,0));
