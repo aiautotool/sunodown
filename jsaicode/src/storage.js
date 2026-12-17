@@ -31,6 +31,18 @@ class LocalDatabase {
   if(typeof project!=='string'||!project.trim()||typeof id!=='string'||!id.trim())throw Error('Project and id required');
   return [project,id];
  }
+ async reviewMemory(project,id,status){
+  const key=this.memoryKey(project,id);
+  const transitions={pending:['approved','reference','rejected'],reference:['approved','rejected','deprecated'],approved:['deprecated','rejected'],rejected:['pending'],deprecated:['pending']};
+  return this.memoryTransaction(['memory'],'readwrite',(tx,done)=>{
+   const store=tx.objectStore('memory'),req=store.get(key);
+   req.onsuccess=()=>{
+    const record=req.result;
+    if(!record||!Object.prototype.hasOwnProperty.call(transitions,record.status)||!transitions[record.status].includes(status)){done(false);return;}
+    store.put({...record,status,reviewedAt:new Date().toISOString()},key);done(true);
+   };
+  });
+ }
  async putMemory(project,record){
   const key=this.memoryKey(project,record.id);
   if(!['working','episodic','semantic','procedural','long-term'].includes(record.kind))throw Error('Invalid memory kind');
