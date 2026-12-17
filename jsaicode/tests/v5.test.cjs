@@ -725,3 +725,29 @@ test('V3.4 conflicting explicit logic outcomes are withheld',()=>{
  assert.equal(model.unresolvedRequirements.length,1);QA.detectLogicConflicts(model);assert.equal(model.unresolvedRequirements.length,1);
  assert.equal(QA.logicCases({...model,fields:[]},'TBD').some(x=>x.requirementId==='A'||x.requirementId==='B'),false);
 });
+
+
+require('../src/storage');
+test('memory rejects unreviewed truth and invalid source identity before storage',async()=>{
+ const db=new QA.LocalDatabase();
+ const base={id:'fact',kind:'semantic',status:'pending',sourceId:'spec',sourceVersion:'1'};
+ db.memoryTransaction=()=>{throw Error('unexpected storage access');};
+ await assert.rejects(db.putMemory('p',{...base,status:'approved'}),/pending review/);
+ await assert.rejects(db.putMemory('p',{...base,sourceVersion:''}),/Source version/);
+ await assert.rejects(db.putMemory('p',{...base,kind:'unknown'}),/Invalid memory kind/);
+ await assert.rejects(db.putMemory('',base),/Project and id/);
+});
+test('memory approval transitions and project keys',async()=>{
+ const db=new QA.LocalDatabase();
+ let record={id:'fact',project:'p',status:'pending'};
+ db.memoryTransaction=async(stores,mode,work)=>{
+  let result,req={result:record};
+  work({objectStore:()=>({get:key=>{assert.deepEqual(key,['p','fact']);return req;},put:(value,key)=>{assert.deepEqual(key,['p','fact']);record=value;}})},v=>{result=v;});
+  req.onsuccess();return result;
+ };
+ assert.equal(await db.reviewMemory('p','fact','approved'),true);
+ assert.equal(record.status,'approved');
+ assert.equal(await db.reviewMemory('p','fact','pending'),false);
+ assert.equal(await db.reviewMemory('p','fact','deprecated'),true);
+ assert.equal(await db.reviewMemory('p','fact','pending'),true);
+});
