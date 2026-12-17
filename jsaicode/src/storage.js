@@ -46,9 +46,9 @@ class LocalDatabase {
  async putMemory(project,record){
   const key=this.memoryKey(project,record.id);
   if(!['working','episodic','semantic','procedural','long-term'].includes(record.kind))throw Error('Invalid memory kind');
-  if(!['pending','approved','rejected','reference','deprecated'].includes(record.status))throw Error('Invalid memory status');
+  if(record.status!=='pending')throw Error('New memory must be pending review');
   if(typeof record.sourceId!=='string'||!record.sourceId.trim()||typeof record.sourceVersion!=='string'||!record.sourceVersion.trim())throw Error('Source version required');
-  return this.memoryTransaction(['memory'],'readwrite',(tx)=>tx.objectStore('memory').put({...record,project},key));
+  return this.memoryTransaction(['memory'],'readwrite',(tx)=>tx.objectStore('memory').add({...record,project,reviewedAt:null},key));
  }
  async readMemory(project,versions){
   this.memoryKey(project,'scope');
