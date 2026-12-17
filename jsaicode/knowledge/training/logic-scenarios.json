@@ -1,0 +1,686 @@
+{
+  "schemaVersion": 1,
+  "version": "3.4",
+  "kind": "logic-reference",
+  "records": [
+    {
+      "id": "L01",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "gte",
+          "args": [
+            {
+              "field": "amount"
+            },
+            {
+              "value": 100
+            }
+          ]
+        },
+        "unless": null,
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {
+        "amount": 100
+      },
+      "expectedBranch": "then"
+    },
+    {
+      "id": "L02",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "gte",
+          "args": [
+            {
+              "field": "amount"
+            },
+            {
+              "value": 100
+            }
+          ]
+        },
+        "unless": null,
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {
+        "amount": 99
+      },
+      "expectedBranch": "else"
+    },
+    {
+      "id": "L03",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "gte",
+          "args": [
+            {
+              "field": "amount"
+            },
+            {
+              "value": 100
+            }
+          ]
+        },
+        "unless": null,
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {},
+      "expectedBranch": "unknown"
+    },
+    {
+      "id": "L04",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "and",
+          "args": [
+            {
+              "op": "gte",
+              "args": [
+                {
+                  "field": "amount"
+                },
+                {
+                  "value": 100
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "field": "vip"
+                },
+                {
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        "unless": null,
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {
+        "amount": 100,
+        "vip": true
+      },
+      "expectedBranch": "then"
+    },
+    {
+      "id": "L05",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "and",
+          "args": [
+            {
+              "op": "gte",
+              "args": [
+                {
+                  "field": "amount"
+                },
+                {
+                  "value": 100
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "field": "vip"
+                },
+                {
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        "unless": null,
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {
+        "amount": 99
+      },
+      "expectedBranch": "else"
+    },
+    {
+      "id": "L06",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "or",
+          "args": [
+            {
+              "op": "gte",
+              "args": [
+                {
+                  "field": "amount"
+                },
+                {
+                  "value": 100
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "field": "vip"
+                },
+                {
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        "unless": null,
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {
+        "vip": true
+      },
+      "expectedBranch": "then"
+    },
+    {
+      "id": "L07",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "or",
+          "args": [
+            {
+              "op": "gte",
+              "args": [
+                {
+                  "field": "amount"
+                },
+                {
+                  "value": 100
+                }
+              ]
+            },
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "field": "vip"
+                },
+                {
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        "unless": null,
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {
+        "vip": false
+      },
+      "expectedBranch": "unknown"
+    },
+    {
+      "id": "L08",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "not",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "field": "blocked"
+                },
+                {
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        "unless": null,
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {
+        "blocked": false
+      },
+      "expectedBranch": "then"
+    },
+    {
+      "id": "L09",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "not",
+          "args": [
+            {
+              "op": "eq",
+              "args": [
+                {
+                  "field": "blocked"
+                },
+                {
+                  "value": true
+                }
+              ]
+            }
+          ]
+        },
+        "unless": null,
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {},
+      "expectedBranch": "unknown"
+    },
+    {
+      "id": "L10",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "gte",
+          "args": [
+            {
+              "field": "amount"
+            },
+            {
+              "value": 100
+            }
+          ]
+        },
+        "unless": {
+          "op": "eq",
+          "args": [
+            {
+              "field": "blocked"
+            },
+            {
+              "value": true
+            }
+          ]
+        },
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {
+        "amount": 200,
+        "blocked": true
+      },
+      "expectedBranch": "exception"
+    },
+    {
+      "id": "L11",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "gte",
+          "args": [
+            {
+              "field": "amount"
+            },
+            {
+              "value": 100
+            }
+          ]
+        },
+        "unless": {
+          "op": "eq",
+          "args": [
+            {
+              "field": "blocked"
+            },
+            {
+              "value": true
+            }
+          ]
+        },
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {
+        "amount": 200
+      },
+      "expectedBranch": "unknown"
+    },
+    {
+      "id": "L12",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "gte",
+          "args": [
+            {
+              "field": "amount"
+            },
+            {
+              "value": 100
+            }
+          ]
+        },
+        "unless": {
+          "op": "eq",
+          "args": [
+            {
+              "field": "blocked"
+            },
+            {
+              "value": true
+            }
+          ]
+        },
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {
+        "blocked": true
+      },
+      "expectedBranch": "exception"
+    },
+    {
+      "id": "L13",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "and",
+          "args": [
+            {
+              "op": "or",
+              "args": [
+                {
+                  "op": "gte",
+                  "args": [
+                    {
+                      "field": "amount"
+                    },
+                    {
+                      "value": 100
+                    }
+                  ]
+                },
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "field": "vip"
+                    },
+                    {
+                      "value": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "op": "not",
+              "args": [
+                {
+                  "op": "eq",
+                  "args": [
+                    {
+                      "field": "blocked"
+                    },
+                    {
+                      "value": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "unless": null,
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {
+        "vip": true,
+        "blocked": false
+      },
+      "expectedBranch": "then"
+    },
+    {
+      "id": "L14",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "lt",
+          "args": [
+            {
+              "field": "start"
+            },
+            {
+              "field": "end"
+            }
+          ]
+        },
+        "unless": null,
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {
+        "start": "2026-01-01",
+        "end": "2026-01-02"
+      },
+      "expectedBranch": "then"
+    },
+    {
+      "id": "L15",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "eq",
+          "args": [
+            {
+              "field": "value"
+            },
+            {
+              "value": null
+            }
+          ]
+        },
+        "unless": null,
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {
+        "value": null
+      },
+      "expectedBranch": "then"
+    },
+    {
+      "id": "L16",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "eq",
+          "args": [
+            {
+              "field": "value"
+            },
+            {
+              "value": null
+            }
+          ]
+        },
+        "unless": null,
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {},
+      "expectedBranch": "unknown"
+    },
+    {
+      "id": "L17",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "gte",
+          "args": [
+            {
+              "field": "amount"
+            },
+            {
+              "value": 100
+            }
+          ]
+        },
+        "unless": null,
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {
+        "amount": "100"
+      },
+      "expectedBranch": "unknown"
+    },
+    {
+      "id": "L18",
+      "reviewStatus": "reference",
+      "logic": {
+        "condition": {
+          "op": "neq",
+          "args": [
+            {
+              "field": "value"
+            },
+            {
+              "value": 0
+            }
+          ]
+        },
+        "unless": null,
+        "then": {
+          "kind": "assert",
+          "text": "result = ACCEPT"
+        },
+        "else": {
+          "kind": "assert",
+          "text": "result = REJECT"
+        }
+      },
+      "input": {
+        "value": false
+      },
+      "expectedBranch": "then"
+    }
+  ]
+}

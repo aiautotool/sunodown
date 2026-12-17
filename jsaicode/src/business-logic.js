@@ -174,7 +174,7 @@ QA.enrichLogic=function enrichLogic(model,catalog){
     concept:'conditional-required',operands:[dep],output:rule.logic.then.field,source:rule.source,requirementId:rule.id});
   }
  }
- return model;
+ return QA.detectLogicConflicts(model);
 };
 function crossFieldContext(model,dependencies){
  const fields=new Set(model.fields.filter(f=>f.location==='request.body').map(f=>f.name));
@@ -193,6 +193,42 @@ function crossFieldContext(model,dependencies){
  }
  return {data,sources,refs};
 }
+// Three-valued decision evaluation: missing inputs never imply ELSE.
+QA.evaluateDecision=function(logic,data){
+ const condition=evaluate(logic.condition,data);
+ const exception=logic.unless?evaluate(logic.unless,data):false;
+ if(exception===true)return {branch:'exception',outcome:null};
+ if(exception!==false||typeof condition!=='boolean')return {branch:'unknown',outcome:null};
+ const branch=condition?'then':'else';
+ return {branch,outcome:logic[branch]??null};
+};
+// Only exact, same-scope predicates with incompatible explicit assignments
+// are flagged. Different predicates are not assumed mutually exclusive.
+function assignment(action){
+ if(action?.kind!=='assert')return null;
+ const m=action.text.match(/^([\w.-]+)\s*=\s*(.+)$/);
+ if(!m)return null;
+ try{return {field:m[1],value:operand(m[2],new Set()).value};}catch{return null;}
+}
+QA.detectLogicConflicts=function(model){
+ const groups=new Map();
+ for(const rule of model.businessRules){
+  if(!rule.logic||rule.logic.cross)continue;
+  for(const branch of ['then','else']){
+   const a=assignment(rule.logic[branch]);if(!a||a.value===undefined)continue;
+   const key=JSON.stringify([rule.operation??null,rule.logic.condition,rule.logic.unless,branch,a.field]);
+   const list=groups.get(key)??[];list.push({rule,a});groups.set(key,list);
+  }
+ }
+ for(const group of groups.values()){
+  if(new Set(group.map(x=>JSON.stringify(x.a.value))).size<2)continue;
+  for(const {rule} of group)rule.conflict=true;
+  const ids=group.map(x=>x.rule.id);
+  if(!model.unresolvedRequirements.some(x=>x.logicConflict===ids.join(',')))model.unresolvedRequirements.push({source:group[0].rule.source,logicConflict:ids.join(','),message:'Quy tắc logic mâu thuẫn: '+ids.join(', ')});
+ }
+ return model;
+};
+
 QA.logicCases=function logicCases(model,tbd){
  const cases=[];
  for(const rule of model.businessRules.filter(r=>r.logic&&!r.conflict)){
@@ -210,12 +246,11 @@ QA.logicCases=function logicCases(model,tbd){
   for(const [field,set] of values)rows=rows.flatMap(row=>[...set].map(value=>({...row,[field]:value}))).slice(0,256);
   const seen=new Set();
   for(const data of rows){
+   const decision=QA.evaluateDecision(logic,data);
+   if(decision.branch==='unknown')continue;
    const value=evaluate(logic.condition,data);
-   if(value===undefined)continue;
-   const exception=logic.unless?evaluate(logic.unless,data):false;
-   if(exception===undefined)continue;
    const equal=logic.cross&&data[logic.condition.args[0].field]===data[logic.condition.args[1].field];
-   const branch=logic.cross?(equal?'equal':value?'valid':'invalid'):exception?'exception':value?'then':'else';
+   const branch=logic.cross?(equal?'equal':value?'valid':'invalid'):decision.branch;
    if(seen.has(branch))continue;
    if(logic.cross){
     const context=crossFieldContext(model,rule.dependencies??[]);

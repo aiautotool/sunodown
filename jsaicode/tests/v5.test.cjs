@@ -699,3 +699,29 @@ test('hybrid classifier ranks unseen typos and never auto-executes fuzzy suggest
  for(const [q] of cases){assert.equal(QA.hybridIntent(d,q).autoExecute,false);const r=QA.trainingRoute(d,q);if(r?.reason==='hybrid-suggestion')assert.equal(r.action,'answer');}
  for(const q of ['Không sinh testcasse','Why generate testcasse?','Sinh testcase và vẽ sơ đồ'])assert.equal(QA.hybridIntent(d,q),null);
 });
+
+test('V3.4 reference logic scenarios preserve unknown and exception precedence',()=>{
+ const cases=require('../knowledge/training/logic-scenarios.json').records;
+ let before=0,after=0;
+ for(const c of cases){
+  const condition=QA.evaluateCondition(c.logic.condition,c.input);
+  const exception=c.logic.unless?QA.evaluateCondition(c.logic.unless,c.input):false;
+  const legacy=condition===undefined||exception===undefined?'unknown':exception?'exception':condition?'then':'else';
+  if(legacy===c.expectedBranch)before++;
+  const result=QA.evaluateDecision(c.logic,c.input);
+  if(result.branch===c.expectedBranch)after++;
+  assert.equal(result.branch,c.expectedBranch,c.id);
+  if(['unknown','exception'].includes(result.branch))assert.equal(result.outcome,null);
+ }
+ console.log('LOGIC_REFERENCE_BENCHMARK '+JSON.stringify({before,after,total:cases.length}));
+ assert(after>=before);
+});
+test('V3.4 conflicting explicit logic outcomes are withheld',()=>{
+ const condition={op:'eq',args:[{field:'vip'},{value:true}]};
+ const rule=(id,text,operation)=>({id,operation,source:{line:1},logic:{condition,unless:null,then:{kind:'assert',text},else:null}});
+ const model={businessRules:[rule('A','fee = 10','POST /a'),rule('B','fee = 20','POST /a'),rule('C','fee = 30','POST /b')],unresolvedRequirements:[]};
+ QA.detectLogicConflicts(model);
+ assert.equal(model.businessRules[0].conflict,true);assert.equal(model.businessRules[1].conflict,true);assert.equal(model.businessRules[2].conflict,undefined);
+ assert.equal(model.unresolvedRequirements.length,1);QA.detectLogicConflicts(model);assert.equal(model.unresolvedRequirements.length,1);
+ assert.equal(QA.logicCases({...model,fields:[]},'TBD').some(x=>x.requirementId==='A'||x.requirementId==='B'),false);
+});
