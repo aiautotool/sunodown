@@ -35,6 +35,7 @@ jobs:
           cd jsaicode
           ver=$(cat VERSION)
           [[ "$ver" =~ ^3\.[0-9]+$ ]]
+          python3 -c 'import re,sys,pathlib; p=pathlib.Path("index.html"); s=p.read_text(); v=sys.argv[1]; s,n=re.subn(r"(<a\\b[^>]*href=\")jsai-v[0-9.]+\\.zip(\"[^>]*>)[^<]*(</a>)",lambda m:m[1]+"jsai-v"+v+".zip"+m[2]+"V"+v+" ZIP"+m[3],s); assert n>=1,"Missing versioned ZIP link"; p.write_text(s)' "$ver"
           zip -qr /tmp/jsai-v$ver.zip . -x '*.zip' 'node_modules/*' '.wrangler/*'
           unzip -tq /tmp/jsai-v$ver.zip
           cp /tmp/jsai-v$ver.zip jsai-v$ver.zip
@@ -65,4 +66,10 @@ jobs:
           test -s /tmp/jsai-engine.js
           curl --fail https://jsai.aiautotool.com/testcase-ai-v4.zip -o /tmp/live-jsai.zip
           unzip -tq /tmp/live-jsai.zip
+          ver=$(cat jsaicode/VERSION)
+          grep -Fq "href=\"jsai-v$ver.zip\"" /tmp/jsai.html
+          curl --fail --retry 6 --retry-all-errors --retry-delay 5 "https://jsai.aiautotool.com/jsai-v$ver.zip" -o /tmp/live-version.zip
+          unzip -tq /tmp/live-version.zip
+          test "$(unzip -p /tmp/live-version.zip VERSION | tr -d '\r\n')" = "$ver"
+          cmp /tmp/live-jsai.zip /tmp/live-version.zip
           grep -q 'testcase-ai-v4.zip' /tmp/jsai.html
