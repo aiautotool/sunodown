@@ -5625,11 +5625,16 @@ async function videoVoiceFetch(url,timeout,live,request=globalThis.fetch){
  try{first.body?.cancel().catch(()=>{});}catch{}
  return send(left,'reload');
 }
+// Some mobile audio APIs may leave their promise pending (e.g. locked audio
+// output). Fail back to captions and allow a fresh user-initiated retry.
+async function videoVoiceBounded(work,ms){
+ let timer;try{return await Promise.race([work,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Audio operation timed out')),ms)})]);}finally{clearTimeout(timer)}
+}
 async function vtLoadAudio(epoch,retry=null){
  vtLoading=true;vtMessage=retry?.story?'Đang chuẩn bị cách kể mới…':retry?'Đang tải lại giọng đọc…':'Đang chuẩn bị giọng MC…';vtUI();
  try{
   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('Thiết bị không hỗ trợ Web Audio');
-  if(!vtCtx)vtCtx=new Audio();vtEnsureMonitor();await vtCtx.resume();
+  if(!vtCtx)vtCtx=new Audio();vtEnsureMonitor();await videoVoiceBounded(vtCtx.resume(),5000);
   if(epoch!==vtEpoch||!vt)return;
   const keys=[...new Set(videoTimeline(vt.snapshot).scenes.map(s=>s.key))];
   const previewHost=/^rubic-v41-preview\.[a-z0-9-]+\.workers\.dev$/.test(location.hostname);
@@ -5664,11 +5669,11 @@ async function vtLoadAudio(epoch,retry=null){
    if(!live())return;
    if(compatible&&await videoVoiceSha256(bytes)!==manifest.clips[key].audio_sha256)throw Error('Audio bytes do not match the reviewed voice');
    if(!live())return;
-   const clip=await vtCtx.decodeAudioData(bytes);
+   const clip=await videoVoiceBounded(vtCtx.decodeAudioData(bytes),12000);
    if(live())vtBuffers.set(key,clip);
   });
   if(!live())return;
-  if(soundPrefs.music)await vtBuildMusic().catch(()=>{});if(epoch!==vtEpoch||!vt)return;
+  if(soundPrefs.music)await videoVoiceBounded(vtBuildMusic(),8000).catch(()=>{});if(epoch!==vtEpoch||!vt)return;
   vtAudioReady=true;vt.voiceFailed=false;vt.timeline=videoTimeline(vt.snapshot,Object.fromEntries(keys.map(k=>[k,vtBuffers.get(k).duration])),vt.fixed);
   vtTime=retry?videoVoiceRestoreTime(retry.timeline,vt.timeline,retry.time):0;
   if(retry){vt.chapterHold=null;vt.formulaHold=null;vt.chapterReplayed=null;}
