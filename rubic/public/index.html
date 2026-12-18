@@ -5394,6 +5394,8 @@ function vtPracticeUI(){
  toggle.disabled=vtLoading||!!vtExport||!!vtCapture?.finishing;
  toggle.setAttribute('aria-pressed',String(!!practice));
  const panel=$('#vtPractice'),compareSide=practice?.compareSide||'after',repeat=practice?.repeat;
+ const warning=$('#vtPracticeSaveWarning');warning.hidden=!vt.practiceSavePending;
+ if(!warning.hidden){warning.querySelector('button').disabled=vtLoading||!!vtExport;const message='Chưa lưu được mốc nước '+(vt.practiceSavePending.step+1)+'. Thử lưu lại trước khi đóng trang.';if(warning.querySelector('p').textContent!==message)warning.querySelector('p').textContent=message;}
  const loop=$('#vtPracticeLoop'),round=repeat?.round||0,action=$('#vtPracticeAction');
  const skipIntro=!!(vt.snapshot.realCube&&phase==='approach'&&scene?.index===0&&scene.start-vtTime>4);
  const resumeTurn=!!(vt.snapshot.realCube&&scene&&phase==='reveal'&&!vtPlaying);
@@ -5438,11 +5440,15 @@ function vtPracticeToggle(){
 function vtSaveOwnPracticeNext(scene){
  if(!vt.ownStudy||!vt.snapshot.realCube)return;
  const step=scene.index+1;
- if(step>=vt.snapshot.moves.length){forgetOwnVideoStudy(vt.snapshot.start);vt.savedStudyStep=null;return;}
+ if(step>=vt.snapshot.moves.length){vt.practiceSavePending=null;forgetOwnVideoStudy(vt.snapshot.start);vt.savedStudyStep=null;return;}
  const next=vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===step&&s.before===scene.after);
  if(!next)return;
  const mark={v:1,start:vt.snapshot.start,story:vt.snapshot.story??0,at:Date.now(),step,clip:next.key,layout:next.before,practice:true};
- try{localStorage.setItem(VIDEO_OWN_STUDY_KEY,JSON.stringify(mark));vt.savedStudyStep=step}catch{}
+ vt.practiceSavePending=mark;vtRetryOwnPracticeSave();
+}
+function vtRetryOwnPracticeSave(){
+ const mark=vt?.practiceSavePending;if(!mark||!vt.ownStudy)return;
+ try{localStorage.setItem(VIDEO_OWN_STUDY_KEY,JSON.stringify(mark));vt.savedStudyStep=mark.step;vt.practiceSavePending=null}catch{}
 }
 function vtPracticeAction(replay=false){
  const p=vt.practice;if(!p?.scene||vtLoading)return;
@@ -5491,7 +5497,7 @@ function vtTrackStudy(){
  const source=vt.ownStudy?{start:vt.snapshot.start}:{id:vt.lessonId};
  const mark={v:1,...source,story:vt.snapshot.story??0,at:Date.now(),step,clip:next.key,layout:next.before};
  if(home){if(setHomeVideoStudy(mark))vt.savedStudyStep=step;return;}
- try{localStorage.setItem(vt.ownStudy?VIDEO_OWN_STUDY_KEY:VIDEO_STUDY_KEY,JSON.stringify(mark));vt.savedStudyStep=step}catch{}
+ try{localStorage.setItem(vt.ownStudy?VIDEO_OWN_STUDY_KEY:VIDEO_STUDY_KEY,JSON.stringify(mark));vt.savedStudyStep=step;if(vt.ownStudy)vt.practiceSavePending=null}catch{}
 }
 function vtReplayTarget(){
  return vt.chapterReplay||vt.chapterReplayed||videoChapterWindow(vt.timeline,vtTime,!!vt.chapterHold);
@@ -5868,7 +5874,7 @@ function vtRender(){
  const orientTool=vt.snapshot.yellowOrientation?'<section class="vt-orient-panel" id="vtOrientPanel" aria-label="Đối chiếu hướng hai cạnh vàng" hidden><strong id="vtOrientTitle"></strong><div class="vt-orient-diagrams" id="vtOrientDiagrams"></div><p id="vtOrientNotice"></p>'+orientationTrial+'</section><button type="button" id="vtOrientMore" class="secondary wide" data-vt="orient-options" aria-expanded="false">Tùy chọn video</button>':'';
  const errorChoice='<div id="vtErrorChoices" class="vt-error-choices" hidden><div class="vt-error-options" role="group" aria-label="Chọn nước xoay mặt trắng">'+VIDEO_ERROR_TURNS.map(([move,label,arrow])=>'<button type="button" data-vt="error-pick" data-error-turn="'+esc(move)+'" aria-pressed="false"><span aria-hidden="true">'+arrow+'</span> '+esc(label)+'</button>').join('')+'</div><p id="vtErrorFeedback" class="vt-error-feedback" role="status"></p><div class="vt-error-choice-footer"><button type="button" class="secondary" data-vt="error-end">Quay lại video</button><button type="button" id="vtErrorApply" class="primary" data-vt="error-apply" hidden>Xem cách xoay</button></div></div>';
  const errorTool=vt.snapshot.errorLesson?'<section class="vt-error-panel" id="vtErrorPanel" hidden aria-label="So màu cạnh với tâm"><strong id="vtErrorTitle"></strong><div class="vt-error-pairs" id="vtErrorPairs"></div>'+errorChoice+'</section><div class="vt-error-tools"><button type="button" id="vtTryFix" class="primary wide" data-vt="error-try">Tự chọn nước sửa</button><button type="button" id="vtErrorMore" class="secondary wide" data-vt="error-options" aria-expanded="false">Tùy chọn video</button></div>':'';
- const practiceTool=vt.snapshot.n===3?'<button type="button" id="vtPracticeToggle" class="secondary vt-practice-toggle" data-vt="practice-toggle" aria-pressed="false">Tập theo từng nước</button><section id="vtPractice" class="vt-practice" aria-label="Tập theo từng nước" hidden><strong id="vtPracticeLabel"></strong><p id="vtPracticeHint" aria-live="polite"></p><div id="vtPracticeCompare" class="vt-practice-compare" role="group" aria-label="So khối trước và sau nước xoay" hidden><button type="button" data-vt="practice-compare" data-compare-side="before" aria-pressed="false">Trước xoay</button><button type="button" data-vt="practice-compare" data-compare-side="after" aria-pressed="true">Sau xoay</button></div><div class="vt-practice-actions"><button type="button" id="vtPracticeAction" class="primary" data-vt="practice-action" hidden>Xem nước này</button><button type="button" id="vtPracticeAgain" class="secondary" data-vt="practice-replay" hidden>Xem lại nước này</button><button type="button" id="vtPracticeLoop" class="secondary" data-vt="practice-loop" aria-describedby="vtPracticeHint" hidden>Lặp chậm 3 lần</button></div><details class="vt-face-tip" id="vtFaceTip" hidden><summary>Nhìn thẳng mặt đang xoay</summary><div class="vt-face-tip-body"></div></details></section><button type="button" id="vtPracticeMore" class="secondary wide" data-vt="practice-more" aria-expanded="false" hidden>Tùy chọn video</button>':'';
+ const practiceTool=vt.snapshot.n===3?'<button type="button" id="vtPracticeToggle" class="secondary vt-practice-toggle" data-vt="practice-toggle" aria-pressed="false">Tập theo từng nước</button><section id="vtPractice" class="vt-practice" aria-label="Tập theo từng nước" hidden><strong id="vtPracticeLabel"></strong><p id="vtPracticeHint" aria-live="polite"></p><div id="vtPracticeSaveWarning" class="paint-warning" hidden><p role="status"></p><button type="button" class="secondary wide" data-vt="practice-save-retry">Thử lưu lại</button></div><div id="vtPracticeCompare" class="vt-practice-compare" role="group" aria-label="So khối trước và sau nước xoay" hidden><button type="button" data-vt="practice-compare" data-compare-side="before" aria-pressed="false">Trước xoay</button><button type="button" data-vt="practice-compare" data-compare-side="after" aria-pressed="true">Sau xoay</button></div><div class="vt-practice-actions"><button type="button" id="vtPracticeAction" class="primary" data-vt="practice-action" hidden>Xem nước này</button><button type="button" id="vtPracticeAgain" class="secondary" data-vt="practice-replay" hidden>Xem lại nước này</button><button type="button" id="vtPracticeLoop" class="secondary" data-vt="practice-loop" aria-describedby="vtPracticeHint" hidden>Lặp chậm 3 lần</button></div><details class="vt-face-tip" id="vtFaceTip" hidden><summary>Nhìn thẳng mặt đang xoay</summary><div class="vt-face-tip-body"></div></details></section><button type="button" id="vtPracticeMore" class="secondary wide" data-vt="practice-more" aria-expanded="false" hidden>Tùy chọn video</button>':'';
  const chapterPause=chapters.length>1?'<button type="button" class="secondary wide vt-chapter-hold" id="vtChapterPause" data-vt="chapter-pause" aria-pressed="false">Tự dừng ở mỗi mốc</button><div role="status" id="vtChapterNotice" hidden></div>':'';
  const chapterReplay=chapters.length?'<button type="button" class="secondary wide" id="vtChapterReplay" data-vt="chapter-replay" hidden>↺ Xem lại mốc</button><p id="vtChapterReplayStatus" class="vt-replay-status" role="status" hidden></p>':'';
  const lessonShare=vt.lessonId&&!vt.snapshot.homeCross?'<button type="button" class="secondary wide" data-vt="copy-lesson">Sao chép link bài học</button><label class="vt-share-link" id="vtShareField" hidden>Chạm giữ để sao chép link<input id="vtShareUrl" readonly inputmode="none" aria-label="Link bài học"></label>':'';
@@ -6207,6 +6213,7 @@ function vtHandle(b){
  else if(a==='practice-more'){vt.practiceOptions=!vt.practiceOptions;vtUI()}
  else if(a==='practice-compare')vtPracticeCompareSide(b.dataset.compareSide);
  else if(a==='practice-loop')vtPracticeLoop();
+ else if(a==='practice-save-retry'){vtRetryOwnPracticeSave();vtUI()}
  else if(a==='practice-action'||a==='practice-replay')vtPracticeAction(a==='practice-replay');
  else if(a==='theme')vtChangeTheme(b.dataset.videoThemeId);
  else if(a==='theme-replay'){vt.themeReplay=false;vtPause();vtSeek(0);vtPlay()}
