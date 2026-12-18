@@ -5433,6 +5433,17 @@ function vtPracticeToggle(){
  vtPracticeApproach();
  if(!vtPlaying)vtPlay();else vtUI();
 }
+// Save only the learner's explicit move to the next turn, not a preview,
+ // a replay, a seek, or a comparison of an unconfirmed physical cube.
+function vtSaveOwnPracticeNext(scene){
+ if(!vt.ownStudy||!vt.snapshot.realCube)return;
+ const step=scene.index+1;
+ if(step>=vt.snapshot.moves.length){forgetOwnVideoStudy(vt.snapshot.start);vt.savedStudyStep=null;return;}
+ const next=vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===step&&s.before===scene.after);
+ if(!next)return;
+ const mark={v:1,start:vt.snapshot.start,story:vt.snapshot.story??0,at:Date.now(),step,clip:next.key,layout:next.before,practice:true};
+ try{localStorage.setItem(VIDEO_OWN_STUDY_KEY,JSON.stringify(mark));vt.savedStudyStep=step}catch{}
+}
 function vtPracticeAction(replay=false){
  const p=vt.practice;if(!p?.scene||vtLoading)return;
  if(p.phase==='approach'&&vt.snapshot.realCube&&p.scene.index===0&&p.scene.start-vtTime>4){
@@ -5443,7 +5454,7 @@ function vtPracticeAction(replay=false){
  if(p.phase==='wait'||p.phase==='compare'&&replay){
   vtTime=videoPracticeWindow(p.scene).before;p.phase='reveal';p.compareSide='after';vtPlay();
  }else if(p.phase==='compare'){
-  vtPracticeApproach();vtPlay();
+  vtSaveOwnPracticeNext(p.scene);vtPracticeApproach();vtPlay();
  }
 }
 function vtFinishPracticeLoop(){
@@ -5679,7 +5690,10 @@ async function vtLoadAudio(epoch,retry=null){
   if(mark){
    const safe=videoStudyScene(vt.timeline,mark);
    if(safe){vtTime=safe.start;vt.savedStudyStep=mark.step;
-    if(vt.ownStudy)vtMessage+=' · Đối chiếu khối rồi bấm phát.';
+    if(vt.ownStudy&&vt.snapshot.realCube&&mark.practice===true){
+     vt.practice={scene:safe,phase:'wait'};vt.practiceOptions=false;vtTime=videoPracticeWindow(safe).before;
+     vtMessage+=' · Đối chiếu khối rồi bấm Xem nước này.';
+    }else if(vt.ownStudy)vtMessage+=' · Đối chiếu khối rồi bấm phát.';
    }else if(vt.ownStudy){
     forgetOwnVideoStudy(vt.snapshot.start,mark.at);vtMessage+=' · Bài đã đổi, kiểm tra lại từ đầu.';
    }else if(readVideoStudy()?.at===mark.at){forgetVideoStudy();vtMessage+=' · Bài đã cập nhật, phát lại từ đầu.'}
