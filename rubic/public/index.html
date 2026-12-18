@@ -2294,6 +2294,16 @@ function videoMiddleEntryFrame(frame){
 }
 // The teaching solver returns exact chosen actions. Do not re-segment by
 // guessing substrings of a fast solution: each card must match its actual state.
+function videoWhiteCornerInsert(before,after){
+ const a=fromFacelets(before),b=fromFacelets(after);
+ const gained=TEACH_UP.filter(j=>!teachAt(a,'c',[j])&&teachAt(b,'c',[j]));
+ if(gained.length!==1||TEACH_UP.some(j=>teachAt(a,'c',[j])&&!teachAt(b,'c',[j])))return null;
+ const piece=gained[0],at=a.cp.indexOf(piece),target=[...cc[piece]];
+ if(!TEACH_DOWN.includes(at))return null;
+ const stickers=cf[at].map(i=>({face:FACES[Math.floor(i/9)],slot:i%9,color:before[i]}));
+ if(!target.every(c=>stickers.some(s=>s.color===c)))return null;
+ return {stickers,target};
+}
 function teachStudyParts(snapshot){
  if(snapshot.n!==3||!snapshot.chapters?.length)return [];
  const same=(a,b)=>a.length===b.length&&a.every((m,i)=>m===b[i]);
@@ -2305,13 +2315,15 @@ function teachStudyParts(snapshot){
    const first=i,end=i+seq.length;i=end;
    if(!same(seq,snapshot.moves.slice(first,end)))return [];
    const before=snapshot.states[first],after=snapshot.states[end];
-   let code='',name='',when='',goal='',pllMotion=null,pllT=null;
+   let code='',name='',when='',goal='',pllMotion=null,pllT=null,studyCorner=null;
    if(ch.id==='white-cross'){
     name='Dựng dấu cộng trắng';when='Tìm cạnh trắng. Màu còn lại của viên cạnh phải gặp tâm bên cùng màu.';goal='Dấu cộng chỉ đúng khi cả bốn màu bên khớp tâm.';
    }else if(seq.length===1){
     name='Căn tầng vàng';when='Chỉ xoay tầng vàng để đưa mẫu về đúng hướng như hình.';goal='Nước căn hướng không thuộc công thức tiếp theo.';
    }else if(ch.id==='white-layer'&&member(TEACH_CORNER,seq)){
     code='corner';name='Góc trắng · Bốn nhịp';when='Tìm khe có ba tâm cùng ba màu với viên góc cần xử lý.';goal='Cuối cụm, kiểm tra màu trắng và hai màu bên.';
+    studyCorner=snapshot.realCube?videoWhiteCornerInsert(before,after):null;
+    if(studyCorner)when='Góc '+studyCorner.target.map(c=>LABELS[c].toLowerCase()).join('–')+'. Tìm khe giữa ba tâm cùng màu.';
    }else if(ch.id==='middle'){
     const dir=TEACH_MIDDLE.slice(3,11).findIndex(x=>same(x,seq));
     const undo=dir<0&&member(TEACH_MIDDLE.slice(11),seq);
@@ -2357,7 +2369,7 @@ function teachStudyParts(snapshot){
    const prev=parts.at(-1);
    if(!code&&prev&&!prev.code&&prev.stage===ch.id&&prev.name===name&&prev.moves.length+seq.length<=6){
     prev.end=end;prev.moves.push(...seq);
-   }else parts.push({stage:ch.id,first,end,code,name,when,goal,moves:[...seq],...(pllMotion?{pllMotion}:{}),...(pllT?{pllT}:{})});
+   }else parts.push({stage:ch.id,first,end,code,name,when,goal,moves:[...seq],...(pllMotion?{pllMotion}:{}),...(pllT?{pllT}:{}),...(studyCorner?{studyCorner}:{})});
   }
   if(i!==ch.end)return [];
  }
@@ -2460,14 +2472,22 @@ function videoReviewMiddleHint(p){
  if(!videoReviewMiddleFaces(p))return '';
  return 'Khe '+(edge.direction==='left'?'trái':'phải')+' khi nhìn thẳng mặt có tâm '+LABELS[edge.anchor].toLowerCase()+'. Hai ô được đánh dấu thuộc cùng một viên cạnh.';
 }
+function videoReviewCornerFaces(p){
+ const cue=p.studyCorner;
+ return cue?[...new Set(['U',...cue.stickers.map(s=>s.face),...cue.target])].join(''):null;
+}
+function videoReviewCornerHint(p){
+ return p.studyCorner?'Ba ô được đánh dấu thuộc cùng một viên góc. Ghép về khe giữa ba tâm '+p.studyCorner.target.map(c=>LABELS[c].toLowerCase()).join('–')+'.':'';
+}
+function videoReviewSticker(p,f,i){return p.studyEdge?.stickers.some(k=>k.face===f&&k.slot===i)||p.studyCorner?.stickers.some(k=>k.face===f&&k.slot===i);}
 function videoStudyWorksheet(rows){
  if(!rows.length)return '';
  const cap=i=>String(i+1).padStart(2,'0');
  const grids=(p)=>{
-  const faces=videoReviewMiddleFaces(p)||(p.code.startsWith('pll')?'FRBL':p.code==='corner'?'UFR':p.code.startsWith('middle')?'DFRBL':'D');
+  const faces=videoReviewMiddleFaces(p)||videoReviewCornerFaces(p)||(p.code.startsWith('pll')?'FRBL':p.code==='corner'?'UFR':p.code.startsWith('middle')?'DFRBL':'D');
   const center=f=>LABELS[p.state[FACES.indexOf(f)*9+4]];
   return [...faces].flatMap(f=>{
-   const o=FACES.indexOf(f)*9,a=p.state.slice(o,o+9).split('').map((c,i)=>p.studyEdge?.stickers.some(k=>k.face===f&&k.slot===i)?'['+VIDEO_REVIEW_COLORS[c]+']':VIDEO_REVIEW_COLORS[c]);
+   const o=FACES.indexOf(f)*9,a=p.state.slice(o,o+9).split('').map((c,i)=>videoReviewSticker(p,f,i)?'['+VIDEO_REVIEW_COLORS[c]+']':VIDEO_REVIEW_COLORS[c]);
    return ['Mặt '+f+' ('+center(f)+') · phía trên lưới: '+center(GUIDED_TOP[f])+' · bên phải: '+center(GUIDED_RIGHT[f]),...range(3).map(r=>'  '+a.slice(r*3,r*3+3).join(' '))];
   });
  };
@@ -2476,7 +2496,7 @@ function videoStudyWorksheet(rows){
   'Màu: T = trắng; Đ = đỏ; L = xanh lá; V = vàng; C = cam; B = xanh dương.',
   'Ký hiệu: U trên, R phải, F trước, D dưới, L trái, B sau; ′ = xoay ngược chiều kim đồng hồ khi nhìn thẳng vào mặt đó; 2 = nửa vòng.',
   '', 'PHẦN 1 · TỰ NHẨM',
-  ...rows.flatMap((p,i)=>['',cap(i)+' · '+p.when,...(videoReviewMiddleHint(p)?[videoReviewMiddleHint(p)+' Ô trong [ ] là ô được đánh dấu.']:[]),...grids(p)]),
+  ...rows.flatMap((p,i)=>['',cap(i)+' · '+p.when,...((videoReviewMiddleHint(p)||videoReviewCornerHint(p))?[(videoReviewMiddleHint(p)||videoReviewCornerHint(p))+' Ô trong [ ] là ô được đánh dấu.']:[]),...grids(p)]),
   '', '────────────────────────', 'PHẦN 2 · ĐÁP ÁN',
   ...rows.flatMap((p,i)=>['',cap(i)+' · '+p.name+' (bắt đầu ở nước '+(p.first+1)+')',p.moves.map(m=>m.replace("'",'′')).join(' '),p.goal]),
   '','rubic.aiautotool.com',''].join('\n');
@@ -2496,17 +2516,17 @@ function videoStudyColorSheet(rows){
    f==='D'&&(p.code==='sune'||p.code==='antisune')&&p.stage!=='fish-setup'?VIDEO_QUIZ_CORNERS.filter(i=>cells[i]==='D'):[];
   return '<figure><figcaption>Mặt '+f+' · '+safe(center(f))+'</figcaption><svg viewBox="0 0 96 96" width="96" height="96" data-face="'+f+'" role="img" aria-label="'+safe(cells.map(k=>LABELS[k]).join(', '))+'">'+
    cells.map((k,i)=>{
-    const x=3+i%3*31,y=3+Math.floor(i/3)*31,on=focus.includes(i),edge=!!p.studyEdge?.stickers.some(k=>k.face===f&&k.slot===i);
-    return '<rect x="'+x+'" y="'+y+'" rx="4" width="28" height="28" fill="'+COLORS[k]+'" data-slot="'+i+'"'+(edge?' data-edge-mark="1" stroke="#142a47" stroke-width="4"':on?' data-mark="1" stroke="#142a47" stroke-width="3"':'')+'/>'+(edge?'<rect x="'+(x+3)+'" y="'+(y+3)+'" rx="3" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.5"/>':'')+'<text x="'+(x+14)+'" y="'+(y+19)+'" fill="#081628" text-anchor="middle">'+VIDEO_REVIEW_COLORS[k]+'</text>';
+    const x=3+i%3*31,y=3+Math.floor(i/3)*31,on=focus.includes(i),edge=!!p.studyEdge?.stickers.some(k=>k.face===f&&k.slot===i),corner=!!p.studyCorner?.stickers.some(k=>k.face===f&&k.slot===i);
+    return '<rect x="'+x+'" y="'+y+'" rx="4" width="28" height="28" fill="'+COLORS[k]+'" data-slot="'+i+'"'+(edge||corner?' data-'+(edge?'edge':'corner')+'-mark="1" stroke="#142a47" stroke-width="4"':on?' data-mark="1" stroke="#142a47" stroke-width="3"':'')+'/>'+(edge||corner?'<rect x="'+(x+3)+'" y="'+(y+3)+'" rx="3" width="22" height="22" fill="none" stroke="#fff" stroke-width="1.5"/>':'')+'<text x="'+(x+14)+'" y="'+(y+19)+'" fill="#081628" text-anchor="middle">'+VIDEO_REVIEW_COLORS[k]+'</text>';
    }).join('')+'</svg><small>Trên lưới: '+safe(center(GUIDED_TOP[f]))+'<br>Bên phải: '+safe(center(GUIDED_RIGHT[f]))+'</small></figure>';
  };
  const body=cards.map((p,i)=>{
-  const faces=videoReviewMiddleFaces(p)||(p.code.startsWith('pll')?'FRBL':p.code==='corner'?'UFR':p.code.startsWith('middle')||p.code==='sune'||p.code==='antisune'?'DFRBL':'D');
-  return '<article><h2>Mẫu '+(i+1)+' · bắt đầu từ nước '+safe(p.first+1)+'</h2><p>'+safe(p.when)+'</p>'+(videoReviewMiddleHint(p)?'<p data-middle-hint>'+safe(videoReviewMiddleHint(p))+'</p>':'')+'<div class="faces">'+[...faces].map(f=>board(p,f)).join('')+'</div>'+
+  const faces=videoReviewMiddleFaces(p)||videoReviewCornerFaces(p)||(p.code.startsWith('pll')?'FRBL':p.code==='corner'?'UFR':p.code.startsWith('middle')||p.code==='sune'||p.code==='antisune'?'DFRBL':'D');
+  return '<article><h2>Mẫu '+(i+1)+' · bắt đầu từ nước '+safe(p.first+1)+'</h2><p>'+safe(p.when)+'</p>'+(videoReviewMiddleHint(p)?'<p data-middle-hint>'+safe(videoReviewMiddleHint(p))+'</p>':videoReviewCornerHint(p)?'<p data-corner-hint>'+safe(videoReviewCornerHint(p))+'</p>':'')+'<div class="faces">'+[...faces].map(f=>board(p,f)).join('')+'</div>'+
    '<details><summary>Mở đáp án</summary><p><strong>'+safe(p.name)+'</strong></p><code>'+safe(p.moves.map(m=>m.replace("'",'′')).join(' '))+'</code><p>'+safe(p.goal)+'</p></details></article>';
  }).join('');
  return '<!doctype html><html lang="vi"><head id="worksheet"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; style-src &apos;unsafe-inline&apos;"><title>Rubic · Thẻ ôn có hình màu</title>'+
-  '<style>body{font:16px/1.5 system-ui,sans-serif;color:#142847;background:#fff;margin:0 auto;padding:16px;max-width:900px}h1{line-height:1.2}h2{font-size:18px;margin:0}article{padding:12px;border:1px solid #c3d2de;border-radius:12px;margin:12px 0;break-inside:avoid}figure{margin:0;padding:5px;text-align:center;min-width:110px}figcaption{font-weight:700}svg{display:block;margin:4px auto}svg text{font-size:12px;font-weight:700}.faces{display:flex;flex-wrap:wrap;gap:5px}small{display:block;color:#3b5266}details{border-top:1px solid #c6d3de;padding-top:5px;margin-top:8px}summary{min-height:44px;cursor:pointer;font-weight:750;color:#145575;align-content:center}code{font-size:16px;overflow-wrap:anywhere}@media print{body{padding:0}article{border-color:#82909d}summary{min-height:0}}</style></head><body>'+
+  '<style>body{font:16px/1.5 system-ui,sans-serif;color:#142847;background:#fff;margin:0 auto;padding:16px;max-width:900px}h1{line-height:1.2}h2{font-size:18px;margin:0}article{padding:12px;border:1px solid #c3d2de;border-radius:12px;margin:12px 0;break-inside:avoid}figure{margin:0;padding:5px;text-align:center;min-width:110px}figcaption{font-weight:700}svg{display:block;margin:4px auto}svg text{font-size:12px;font-weight:700}.faces{display:flex;flex-wrap:wrap;gap:5px}small{display:block;color:#3b5266}details{border-top:1px solid #c6d3de;padding-top:5px;margin-top:8px}summary{min-height:44px;cursor:pointer;font-weight:750;color:#145575;align-content:center}code{font-size:16px;overflow-wrap:anywhere}@media(max-width:480px){.faces{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}figure{min-width:0;overflow-wrap:anywhere}figcaption{font-size:14px}small{font-size:12px}}@media print{body{padding:0}article{border-color:#82909d}summary{min-height:0}}</style></head><body>'+
   '<header><small>RUBIC 3×3 · HỌC NGOẠI TUYẾN</small><h1>Thẻ ôn có hình màu</h1><p>Xem các ô của khối lúc bắt đầu công thức. Đối chiếu hai tâm để cầm đúng hướng, nhẩm rồi mở đáp án.</p><p>T: trắng · Đ: đỏ · L: xanh lá · V: vàng · C: cam · B: xanh dương</p></header>'+
   body+'<footer><small>rubic.aiautotool.com</small></footer></body></html>';
 }
