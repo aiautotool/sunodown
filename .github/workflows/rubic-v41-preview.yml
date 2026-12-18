@@ -2,7 +2,7 @@ name: Deploy and test Rubic V4.1 preview
 on:
   push:
     branches: ['rubic-v4.1']
-    paths: ['rubic/public/**', 'rubic/voice-drafts/vi-rubi-001/hai-dang/**', 'rubic/preview-*', 'rubic/wrangler.preview.toml', '.github/workflows/rubic-v41-preview.yml']
+    paths: ['rubic/public/**', 'rubic/check.mjs', 'rubic/voice-drafts/vi-rubi-001/hai-dang/**', 'rubic/preview-*', 'rubic/wrangler.preview.toml', '.github/workflows/rubic-v41-preview.yml']
 permissions:
   contents: read
 concurrency:
