@@ -2659,7 +2659,7 @@ function videoTeachPlan(snapshot){
    // learner a separate recognition beat for the current permutation.
    const tag=part?.stage+':'+part?.code+(snapshot.realCube&&(part?.pllT||part?.pllMotion)?':'+part.first:'');
    const studyEdge=videoMiddleEntry(snapshot,part,i);
-   const details=part?{studyPart:part,studyEdge}:{};
+   const details=part?{studyPart:part,studyEdge,...(snapshot.realCube&&studyEdge&&spokenStudy.has(tag)?{middleObserve:2.5}:{})}:{};
    if(part?.code&&part.first===i&&!spokenStudy.has(tag)){spokenStudy.add(tag);put('study-'+part.code,i,'guide',part.name,details);}
    const v=i===0?'first':i===moves.length-1?'last':['plain','next','flow'][(seed+i)%3];
    put('move-'+moves[i].replace("'","-prime")+'-'+v,i,'move','Bước '+(i+1)+' / '+moves.length,details);
@@ -2863,7 +2863,7 @@ function videoTimeline(snapshot,durations={},fixed=false){
   const boundary=!!(item.coldOpen||item.chapter||item.kind==='outro');
   const anchor=!!face&&(!fixed||!move&&boundary&&!VIDEO_VIEWS[currentView].faces.includes(face));
   const toView=anchor?videoViewIndex(face):currentView,fromView=item.coldOpen?toView:currentView;
-  const viewDuration=fromView===toView?0:1.25,voiceAt=move||(story&&item.group||fixed&&anchor)?viewDuration:0;
+  const viewDuration=fromView===toView?0:1.25,voiceAt=(move||(story&&item.group||fixed&&anchor)?viewDuration:0)+(move?(item.middleObserve??0):0);
   const formulaResult=move&&item.studyPart?.end===item.index+1?videoFormulaResult(snapshot,item.studyPart):null;
   const resultHold=formulaResult?1.35:0,part=item.studyPart;
   if(part&&!phrasePlans.has(part))phrasePlans.set(part,videoPhrasePlan(part));
@@ -2886,7 +2886,9 @@ function videoChapterVoiceAvailable(snapshot){
 function videoRealTurnRest(frame,enabled){
  return !!enabled&&frame.scene.kind==='move'&&!frame.aligning&&frame.progress>=1;
 }
+function videoMiddleObserve(frame){return !!frame.scene.middleObserve&&frame.ready&&frame.local<frame.scene.voiceAt;}
 function videoCaptionFor(frame,showResult=true,detail='full',realFollow=false){
+ if(videoMiddleObserve(frame))return 'Quan sát viên cạnh mới và khe cần ghép. Chưa xoay.';
  const result=showResult?videoResultFrame(frame):null;if(result)return result.text;
  if(showResult&&videoPhraseCue(frame)?.rest)return 'Nghỉ một nhịp. Giữ nguyên cách cầm.';
  if(videoRealTurnRest(frame,realFollow&&showResult))return 'Mẫu đã xoay '+notation(frame.scene.m)+'. Giữ nguyên cách cầm.';
@@ -4624,7 +4626,9 @@ function vtDraw(canvas,time,project=vt,recording=false){
  canvas.dataset.fishHalf=fishCue?String(fishCue.half+1):'';
  canvas.dataset.fishActive=fishCue&&m&&!aligning?String(s.index-fishCue.first+1):'';
  canvas.dataset.lessonCue=lessonCue?.phase||'';canvas.dataset.lessonCueCount=lessonCue?lessonCue.done+'/'+lessonCue.count:'';
- const story=videoStory(project.snapshot),accent=story?.hue||'#73eadf',layerCue=!quizzing&&frame.ready&&(s.fixed||!!story||!recording&&!!project.practice),quizBeat=videoQuizPresentation(s,local);
+ const middleObserve=videoMiddleObserve(frame)&&!comparing&&!project.errorTrial&&!quizzing;
+ canvas.dataset.middleObserve=middleObserve?'yes':'';
+ const story=videoStory(project.snapshot),accent=story?.hue||'#73eadf',layerCue=!middleObserve&&!quizzing&&frame.ready&&(s.fixed||!!story||!recording&&!!project.practice),quizBeat=videoQuizPresentation(s,local);
  const marks=n===3&&s.shapeFace&&!m&&quizBeat?.phase!=='question'?videoPatternMarks(s.before,s.shapeFace,s.patternMark):[];
  const markColor={center:'#edf8ff',edge:'#85edff',corner:'#ffd27c'};
  const studyEdge=!comparing&&!project.errorTrial?videoMiddleEntryFrame(frame):null;
@@ -4789,7 +4793,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
   }
   vtText(c,face==='D'?'MẶT VÀNG':'MẶT TRẮNG',labelX,y+3*unit+12,12,'#e5f6ff','800','center');
  }
- canvas.dataset.videoPhase=aligning?'orient':layerCue?'prepare':m?'turn':'hold';canvas.dataset.videoView=String(s.toView);canvas.dataset.videoLayer=layerCue?m[0]:'';canvas.dataset.videoOpening=s.coldOpen?s.key:'';
+ canvas.dataset.videoPhase=aligning?'orient':middleObserve?'observe':layerCue?'prepare':m?'turn':'hold';canvas.dataset.videoView=String(s.toView);canvas.dataset.videoLayer=layerCue?m[0]:'';canvas.dataset.videoOpening=s.coldOpen?s.key:'';
  canvas.dataset.videoQuiz=quizBeat?.phase||'';
  canvas.dataset.videoQuizChoices=quizBeat?.phase==='question'?quizBeat.card.choices.join('|'):'';
  canvas.dataset.videoQuizAnswer=quizBeat?.shownAnswer||'';
@@ -4927,6 +4931,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  if(hPairs)vtText(c,hPairs.map(p=>p.map(key=>LABELS[key]).join(' ↔ ')).join('   ·   '),360,823,17,'#ffe2a6','700','center');
  if(uCycle)vtText(c,uCycle.map(k=>LABELS[k]).join('  →  '),360,823,19,'#ffe2a6','800','center');
  if(actualTPairs)vtText(c,'Mặt vàng · Trên lưới: '+LABELS[actualTPairs.above]+' · Phải: '+LABELS[actualTPairs.right],360,823,17,'#e5f6ff','700','center');
+ else if(middleObserve)vtText(c,'NHÌN KỸ VIÊN CẠNH MỚI · CHƯA XOAY',360,823,17,'#ffe0a3','800','center');
  else if(!aligning&&m&&!resultCue&&!quizzing&&!phrase?.rest&&!followRest)vtText(c,layerCue?'Chỉ xoay tầng đang viền sáng':pose.guide,360,823,17,layerCue?accent:'#b9d3df','600','center');
  vtRound(c,40,839,640,273,22,'#172d40');
  if(errorPairs){
