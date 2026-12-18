@@ -2655,7 +2655,9 @@ function videoTeachPlan(snapshot){
   for(let i=ch.index;i<ch.end;i++){
    if(ch.cueOffset!==undefined&&i===ch.index+ch.cueOffset)guide('yellow-cross-form',i,{viewFace:'D',shapeFace:'D',patternMark:'cross',focus:'edge',group:ch.formula});
    const part=study.find(x=>x.first<=i&&i<x.end);
-   const tag=part?.stage+':'+part?.code;
+   // Each real T application can exchange different pieces. Give the learner
+   // a full recognition beat for the new pair, not just the next turn.
+   const tag=part?.stage+':'+part?.code+(snapshot.realCube&&part?.pllT?':'+part.first:'');
    const studyEdge=videoMiddleEntry(snapshot,part,i);
    const details=part?{studyPart:part,studyEdge}:{};
    if(part?.code&&part.first===i&&!spokenStudy.has(tag)){spokenStudy.add(tag);put('study-'+part.code,i,'guide',part.name,details);}
