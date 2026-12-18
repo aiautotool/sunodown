@@ -753,6 +753,21 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
  console.log('Repeated physical corner: new exact three-color recognition, 2.5s before voice, sample unchanged');
 }
 
+{
+ const start='UUUUUULUURRRRRRRRBUFFDFFLFFFDDDDDBFRLLFLLLDBDBBBBBBDLL',route=teachBeginner(fromFacelets(start));
+ const s={...videoSnapshot(3,start,route.moves),chapters:route.chapters,formulaStudy:true,realCube:true};
+ const parts=teachStudyParts(s).filter(p=>p.code==='corner'),first=parts[0],next=parts[1],cue=first.studyCorner;
+ assert(parts.length===2&&first.first===0&&first.end===4&&cue?.release&&cue.target.join('')==='UFL','first four-turn action really releases a misplaced corner');
+ assert(cue.stickers.map(k=>k.face+k.slot).sort().join(',')==='F0,L2,U6'&&cue.stickers.every(k=>s.states[0][FACES.indexOf(k.face)*9+k.slot]===k.color),'mark exact source corner, not destination');
+ assert(TEACH_DOWN.includes(fromFacelets(s.states[4]).cp.indexOf(1))&&!teachAt(fromFacelets(s.states[4]),'c',[1])&&next.studyCorner?.target.join('')==='UFL'&&!next.studyCorner.release,'second action inserts; first only releases');
+ assert(first.name.includes('Đưa góc ra')&&first.goal.includes('chưa ghép')&&first.when.includes('xuống tầng vàng')&&next.when.includes('Tìm khe'),'distinguish purposes of identical turn formula');
+ const rows=videoStudyReview(s,videoTimeline(s)),r=rows.find(p=>p.first===0),sheet=videoStudyColorSheet([r]),txt=videoStudyWorksheet([r]);
+ assert(videoReviewCornerFaces(r).length===4&&videoReviewCornerFaces(r).includes('D')&&videoReviewCornerHint(r).includes('chưa ghép'),'release worksheet includes current and destination layers');
+ assert((sheet.match(/data-corner-mark="1"/g)||[]).length===3&&(txt.match(/\[[TĐLVCB]\]/g)||[]).length===3,'both worksheet formats mark exact three current stickers');
+ assert(teachStudyParts({...s,realCube:false}).every(p=>!p.studyCorner),'sample pacing and cue unchanged');
+ console.log('Real white corner: distinguish release to yellow layer from insertion of same piece');
+}
+
 let worksheetChecks=0;
 for(const c of lessonCases){
  const route=teachBeginner(c);
