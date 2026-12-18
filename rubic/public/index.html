@@ -2310,10 +2310,25 @@ function videoMiddleReleaseCue(snapshot,ch){
  if(!target.every(c=>stickers.some(k=>k.color===c)))return null;
  return {stickers,target,direction:null,anchor:null,release:true};
 }
+// Some inverse insertions exchange a misplaced edge for the correct edge
+// in one chunk. Only label this when both piece identities and destinations
+// are independently verified. Highlight the incoming edge first, not four tiles.
+function videoMiddleSwapCue(snapshot,ch){
+ if(!snapshot.realCube||snapshot.n!==3||ch?.id!=='middle'||ch.end<=ch.index)return null;
+ const edge=videoMiddleEdgeCue(snapshot,ch);
+ if(!edge)return null;
+ const a=fromFacelets(snapshot.states[ch.index]),b=fromFacelets(snapshot.states[ch.end]);
+ const gained=TEACH_BELT.filter(j=>!teachAt(a,'e',[j])&&teachAt(b,'e',[j]));
+ const freed=TEACH_BELT.filter(j=>!teachAt(a,'e',[j])&&TEACH_BELT.includes(a.ep.indexOf(j))&&TEACH_DOWN.includes(b.ep.indexOf(j)));
+ if(gained.length!==1||freed.length!==1||TEACH_BELT.some(j=>teachAt(a,'e',[j])&&!teachAt(b,'e',[j])))return null;
+ if(edge.target.join('')!==ec[gained[0]]||a.ep.indexOf(freed[0])!==gained[0]||freed[0]===gained[0])return null;
+ return {...edge,direction:null,anchor:null,swap:true,outgoing:[...ec[freed[0]]]};
+}
 function videoMiddleEntry(snapshot,part,index){
  if(index!==part?.first||part.stage!=='middle')return null;
  if(['middle-release','middle-inverse'].includes(part.code))return videoMiddleReleaseCue(snapshot,{id:'middle',index,end:part.end});
  if(part.code==='middle-direct')return videoMiddleDirectCue(snapshot,{id:'middle',index,end:part.end});
+ if(part.code==='middle-swap')return videoMiddleSwapCue(snapshot,{id:'middle',index,end:part.end});
  if(!['middle-left','middle-right'].includes(part.code))return null;
  const edge=videoMiddleEdgeCue(snapshot,{id:'middle',index,end:part.end});
  return edge?.direction&&part.code==='middle-'+edge.direction?edge:null;
@@ -2385,6 +2400,11 @@ function teachStudyParts(snapshot){
       code='middle-direct';name='Chèn cạnh · Khớp hai tâm';
       when='Cạnh '+edge.target.map(c=>LABELS[c].toLowerCase()).join('–')+' ở tầng vàng, chưa khớp tâm bên. Nhìn hai ô được đánh dấu.';
       goal='Sau đủ tám nước, hai màu của viên cạnh khớp hai tâm bên.';
+     }else if(undo&&videoMiddleSwapCue(snapshot,{id:'middle',index:first,end})){
+      const swap=videoMiddleSwapCue(snapshot,{id:'middle',index:first,end}),colors=tiles=>tiles.map(c=>LABELS[c].toLowerCase()).join('–');
+      code='middle-swap';name='Đổi cạnh · Ghép và đưa ra';
+      when='Cạnh '+colors(swap.target)+' ở tầng vàng sẽ thay cạnh '+colors(swap.outgoing)+' đang sai khe.';
+      goal='Cạnh '+colors(swap.target)+' vào đúng khe; cạnh '+colors(swap.outgoing)+' xuống tầng vàng.';
      }else{
       const release=videoMiddleReleaseCue(snapshot,{id:'middle',index:first,end});
       if(release){
@@ -2526,7 +2546,7 @@ const VIDEO_REVIEW_COLORS={U:'T',R:'Đ',F:'L',D:'V',L:'C',B:'B'};
 function videoReviewMiddleFaces(p){
  const edge=p.studyEdge;
  if(edge?.release)return [...new Set([...edge.stickers.map(k=>k.face),'D',...edge.target])].join('');
- if(edge?.direct)return [...new Set([...edge.stickers.map(k=>k.face),...edge.target])].join('');
+ if(edge?.direct||edge?.swap)return [...new Set([...edge.stickers.map(k=>k.face),...edge.target])].join('');
  if(!edge?.direction||!edge.anchor||!edge.target.includes(edge.anchor)||edge.stickers.length!==2)return null;
  return ['D',edge.anchor,edge.target.find(f=>f!==edge.anchor)].join('');
 }
@@ -2534,6 +2554,7 @@ function videoReviewMiddleHint(p){
  const edge=p.studyEdge;
  if(!videoReviewMiddleFaces(p))return '';
  if(edge.release)return 'Hai ô được đánh dấu là một viên cạnh chưa đúng khe. Lượt này chỉ đưa cạnh xuống tầng vàng, chưa ghép.';
+ if(edge.swap)return 'Hai ô được đánh dấu là cạnh sẽ ghép vào đúng khe. Cạnh '+edge.outgoing.map(c=>LABELS[c].toLowerCase()).join('–')+' được đưa xuống tầng vàng trong cùng cụm.';
  if(edge.direct)return 'Hai ô được đánh dấu là một viên cạnh ở tầng vàng. Cuối cụm, ghép về hai tâm '+edge.target.map(c=>LABELS[c].toLowerCase()).join('–')+'.';
  return 'Khe '+(edge.direction==='left'?'trái':'phải')+' khi nhìn thẳng mặt có tâm '+LABELS[edge.anchor].toLowerCase()+'. Hai ô được đánh dấu thuộc cùng một viên cạnh.';
 }
@@ -2755,8 +2776,8 @@ function videoTeachPlan(snapshot){
    const tag=part?.stage+':'+part?.code+(snapshot.realCube&&(part?.pllT||part?.pllMotion)?':'+part.first:'');
    const studyEdge=videoMiddleEntry(snapshot,part,i);
    const repeatStudy=snapshot.realCube&&part?.first===i&&spokenStudy.has(tag);
-   const details=part?{studyPart:part,studyEdge,...((repeatStudy||studyEdge?.direct||part.code==='middle-release')&&studyEdge?{middleObserve:2.5}:{}),...(repeatStudy&&part.studyCorner?{cornerObserve:2.5}:{})}:{};
-   if(part?.code&&part.first===i&&!spokenStudy.has(tag)){spokenStudy.add(tag);if(!['middle-direct','middle-release'].includes(part.code))put('study-'+part.code,i,'guide',part.name,details);}
+   const details=part?{studyPart:part,studyEdge,...((repeatStudy||studyEdge?.direct||studyEdge?.swap||part.code==='middle-release')&&studyEdge?{middleObserve:2.5}:{}),...(repeatStudy&&part.studyCorner?{cornerObserve:2.5}:{})}:{};
+   if(part?.code&&part.first===i&&!spokenStudy.has(tag)){spokenStudy.add(tag);if(!['middle-direct','middle-release','middle-swap'].includes(part.code))put('study-'+part.code,i,'guide',part.name,details);}
    const v=i===0?'first':i===moves.length-1?'last':['plain','next','flow'][(seed+i)%3];
    put('move-'+moves[i].replace("'","-prime")+'-'+v,i,'move','Bước '+(i+1)+' / '+moves.length,details);
   }
@@ -2986,6 +3007,7 @@ function videoMiddleObserve(frame){return !!frame.scene.middleObserve&&frame.rea
 function videoCornerObserve(frame){return !!frame.scene.cornerObserve&&frame.ready&&frame.local<frame.scene.voiceAt;}
 function videoCaptionFor(frame,showResult=true,detail='full',realFollow=false){
  if(videoCornerObserve(frame)){const cue=frame.scene.studyPart.studyCorner;return 'Tìm góc '+cue.target.map(c=>LABELS[c].toLowerCase()).join('–')+(cue.release?' chưa đúng ở tầng trắng. Chưa xoay.':' và khe 3 màu. Chưa xoay.');}
+ if(videoMiddleObserve(frame)&&frame.scene.studyEdge?.swap){const cue=frame.scene.studyEdge;return 'Ghép '+cue.target.map(c=>LABELS[c].toLowerCase()).join('–')+'; đưa '+cue.outgoing.map(c=>LABELS[c].toLowerCase()).join('–')+' ra tầng vàng. Chưa xoay.';}
  if(videoMiddleObserve(frame))return frame.scene.studyEdge?.release?'Tìm cạnh '+frame.scene.studyEdge.target.map(c=>LABELS[c].toLowerCase()).join('–')+' chưa đúng khe. Chưa xoay.':frame.scene.studyEdge?.direct?'Tìm cạnh '+frame.scene.studyEdge.target.map(c=>LABELS[c].toLowerCase()).join('–')+' ở tầng vàng. Chưa xoay.':'Quan sát viên cạnh mới và khe cần ghép. Chưa xoay.';
  const result=showResult?videoResultFrame(frame):null;if(result)return result.text;
  if(showResult&&videoPhraseCue(frame)?.rest)return 'Nghỉ một nhịp. Giữ nguyên cách cầm.';
@@ -4857,6 +4879,9 @@ function vtDraw(canvas,time,project=vt,recording=false){
  canvas.dataset.middleDirection=middle?.direction||'';
  canvas.dataset.middleDirect=studyEdge?.direct?'yes':'';
  canvas.dataset.middleDirectSlots=studyEdge?.direct?studyEdge.stickers.map(k=>k.face+k.slot).join(','):'';
+ canvas.dataset.middleSwap=studyEdge?.swap?'yes':'';
+ canvas.dataset.middleSwapSlots=studyEdge?.swap?studyEdge.stickers.map(k=>k.face+k.slot).join(','):'';
+ canvas.dataset.middleSwapOutgoing=studyEdge?.swap?studyEdge.outgoing.join(''):'';
  canvas.dataset.middleRelease=studyEdge?.release?'yes':'';
  canvas.dataset.middleReleaseSlots=studyEdge?.release?studyEdge.stickers.map(k=>k.face+k.slot).join(','):'';
  canvas.dataset.middleAnchor=middle?.anchor||'';
@@ -4977,8 +5002,8 @@ function vtDraw(canvas,time,project=vt,recording=false){
    if(row.match)vtText(c,'✓',x+130,779,16,'#bcf8d7','800','center');
   }
  }
- else if(middle?.direct||middle?.release){
-  vtText(c,middle.release?'CẠNH CẦN ĐƯA RA TẦNG VÀNG':'HAI Ô CÙNG MỘT VIÊN CẠNH · SO VỚI KHỐI THẬT',62,741,16,'#d5e9f5','800');
+ else if(middle?.direct||middle?.release||middle?.swap){
+  vtText(c,middle.release?'CẠNH CẦN ĐƯA RA TẦNG VÀNG':middle.swap?'CẠNH ĐÚNG THAY CẠNH SAI KHE':'HAI Ô CÙNG MỘT VIÊN CẠNH · SO VỚI KHỐI THẬT',62,741,16,'#d5e9f5','800');
   middle.stickers.forEach((st,j)=>{
    const x=62+j*178,y=750,off=FACES.indexOf(st.face)*9;
    for(let k=0;k<9;k++){
