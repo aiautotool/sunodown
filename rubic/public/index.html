@@ -2427,6 +2427,12 @@ function videoFormulaHintClip(timeline,part){
  if(!part?.code)return null;
  return timeline.scenes.find(s=>s.kind==='guide'&&s.key==='study-'+part.code&&s.studyPart?.stage===part.stage)||null;
 }
+// In follow-camera mode a move can start with a camera-only transition.
+// A paused recognition entry must show the settled, highlighted before-state.
+function videoFormulaObservationStart(scene){
+ return scene.kind==='move'&&(scene.middleObserve||scene.cornerObserve)&&scene.viewDuration>0
+  ?scene.start+scene.viewDuration+.0001:scene.start;
+}
 // Review actual study chunks; never call a setup turn a formula.
 const VIDEO_FORMULA_REVIEW='rubic-formula-review-v1';
 function videoStudyReview(snapshot,timeline){
@@ -2438,7 +2444,7 @@ function videoStudyReview(snapshot,timeline){
   visited.add(p.first);
   const key=JSON.stringify([p.code,p.moves,p.when,p.goal]),old=same.get(key);
   if(old){old.count++;continue}
-  const row={...p,start:scene.start,state:scene.before,count:1,...(scene.studyEdge?{studyEdge:scene.studyEdge}:{})};
+  const row={...p,start:videoFormulaObservationStart(scene),state:scene.before,count:1,...(scene.studyEdge?{studyEdge:scene.studyEdge}:{})};
   rows.push(row);same.set(key,row);
  }
  return rows;
@@ -2454,7 +2460,7 @@ function videoFormulaJumps(snapshot,timeline){
   if(s.kind==='guide'&&s.key==='study-'+part.code)guides.set(part.first,s.start);
   if(s.kind!=='move')continue;
   const title=part.name+(part.stage==='fish-setup'?' · tạo mẫu':'')+' · nước '+(part.first+1);
-  rows.push({value:'formula:'+part.first,start:guides.get(part.first)??s.start,title});
+  rows.push({value:'formula:'+part.first,start:guides.get(part.first)??videoFormulaObservationStart(s),title});
  }
  return rows;
 }
@@ -2977,6 +2983,10 @@ function videoVoiceRestoreTime(previous,next,time){
  const occurrence=previous.scenes.slice(0,at).filter(matches).length;
  const target=next.scenes.filter(matches)[occurrence];
  if(!target)return Math.min(time,next.total);
+ if((scene.middleObserve||scene.cornerObserve)&&(target.middleObserve||target.cornerObserve)&&
+    local>=scene.viewDuration&&local<scene.voiceAt){
+  return Math.min(target.start+target.voiceAt-.0001,videoFormulaObservationStart(target)+local-scene.viewDuration);
+ }
  const points=s=>s.kind==='move'?[0,s.viewDuration,s.turnStart,s.turnStart+s.turnDuration,s.end-s.start]:[0,s.end-s.start];
  const from=points(scene),to=points(target);
  for(let i=1;i<from.length;i++){
@@ -6358,7 +6368,7 @@ function vtHandle(b){
  else if(a==='formula-back'&&vt.snapshot.formulaStudy){
   const part=videoAt(vt.timeline,vtTime).scene.studyPart;
   const entry=part&&vt.timeline.scenes.find(s=>s.studyPart?.first===part.first);
-  if(entry){vtPause();vtSeek(entry.start)}
+  if(entry){vtPause();vtSeek(videoFormulaObservationStart(entry))}
  }
  else if(a==='review-jump')vtStudyReviewJump(Number(b.dataset.reviewFirst));
  else if(a==='review-return')vtStudyReviewBack();
