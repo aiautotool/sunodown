@@ -2350,7 +2350,7 @@ function teachStudyParts(snapshot){
     const edge=(j-3)%8<4;
     code=edge?'pll-u':'pll-t';name=edge?'Hoán vị ba cạnh':'Hoán vị chữ T';
     if(edge)pllMotion=videoPllStudyMotion(before,after);else pllT=videoPllTStudyPairs(before,after);
-    when=pllMotion?'Nhìn hàng bên: cạnh ở mặt '+LABELS[pllMotion.fixed.from].toLowerCase()+' đứng yên trong cụm này. Ba cạnh còn lại đi theo mũi tên.':pllT?'Cụm này đổi hai góc '+pllT.cornerDetail.toLowerCase()+' và hai cạnh ở tâm '+pllT.edgeDetail.toLowerCase()+'.':'Mặt vàng đã kín nhưng màu ở bên hông chưa khớp tâm.';
+    when=pllMotion?'Nhìn hàng bên: cạnh ở mặt có tâm '+LABELS[pllMotion.fixed.from].toLowerCase()+' đứng yên trong cụm này. Ba cạnh còn lại đi theo mũi tên.':pllT?'Cụm này đổi hai góc '+pllT.cornerDetail.toLowerCase()+' và hai cạnh ở tâm '+pllT.edgeDetail.toLowerCase()+'.':'Mặt vàng đã kín nhưng màu ở bên hông chưa khớp tâm.';
     goal=edge?'Xem ba cạnh đổi chỗ, không đổi hướng mặt vàng.':'Xem cặp góc và cặp cạnh được đổi vị trí.';
    }
    if(!name){name='Nước chuẩn bị';when='Đưa khối về đúng mẫu tiếp theo.';goal='Không gán tên công thức khi chưa khớp mẫu.';}
@@ -2655,9 +2655,9 @@ function videoTeachPlan(snapshot){
   for(let i=ch.index;i<ch.end;i++){
    if(ch.cueOffset!==undefined&&i===ch.index+ch.cueOffset)guide('yellow-cross-form',i,{viewFace:'D',shapeFace:'D',patternMark:'cross',focus:'edge',group:ch.formula});
    const part=study.find(x=>x.first<=i&&i<x.end);
-   // Each real T application can exchange different pieces. Give the learner
-   // a full recognition beat for the new pair, not just the next turn.
-   const tag=part?.stage+':'+part?.code+(snapshot.realCube&&part?.pllT?':'+part.first:'');
+   // A repeated real PLL application can move different pieces. Give the
+   // learner a separate recognition beat for the current permutation.
+   const tag=part?.stage+':'+part?.code+(snapshot.realCube&&(part?.pllT||part?.pllMotion)?':'+part.first:'');
    const studyEdge=videoMiddleEntry(snapshot,part,i);
    const details=part?{studyPart:part,studyEdge}:{};
    if(part?.code&&part.first===i&&!spokenStudy.has(tag)){spokenStudy.add(tag);put('study-'+part.code,i,'guide',part.name,details);}
