@@ -2558,6 +2558,14 @@ function videoReviewMiddleHint(p){
  if(edge.direct)return 'Hai ô được đánh dấu là một viên cạnh ở tầng vàng. Cuối cụm, ghép về hai tâm '+edge.target.map(c=>LABELS[c].toLowerCase()).join('–')+'.';
  return 'Khe '+(edge.direction==='left'?'trái':'phải')+' khi nhìn thẳng mặt có tâm '+LABELS[edge.anchor].toLowerCase()+'. Hai ô được đánh dấu thuộc cùng một viên cạnh.';
 }
+// Stack the two destination colors vertically: full Vietnamese names
+// stay readable in portrait 432p exports without touching the other swatch.
+function videoMiddleGoalRows(edge){
+ const colors=edge.release?['D']:edge.target;
+ return {title:edge.release?'ĐÍCH TẠM':'ĐÍCH · HAI TÂM',rows:colors.map((face,j)=>({
+  face,label:edge.release?'Tầng vàng · chưa ghép':LABELS[face],x:430,y:770+j*21,labelX:456,labelY:779+j*21,fontSize:edge.release?16:18
+ }))};
+}
 function videoMiddlePoseHint(edge){
  if(!edge)return '';
  if(edge.release)return 'Giữ trắng ở trên. Lần này chỉ đưa cạnh ra tầng vàng; chưa ghép vào khe.';
@@ -5022,12 +5030,11 @@ function vtDraw(canvas,time,project=vt,recording=false){
    vtText(c,'MẶT '+st.face,x+61,767,16,'#adcedb','800');
    vtText(c,LABELS[s.before[off+4]],x+61,789,17,'#f4f9ff','700');
   });
-  if(middle.release){
-   vtText(c,'ĐÍCH TẠM',430,760,16,'#adcedb','800');
-   vtRound(c,430,775,18,18,4,COLORS.D);vtText(c,'Tầng vàng · chưa ghép',453,784,16,'#f4f9ff','700');
-  }else{
-   vtText(c,'ĐÍCH · HAI TÂM',430,760,16,'#adcedb','800');
-   middle.target.forEach((k,j)=>{vtRound(c,430+j*110,775,18,18,4,COLORS[k]);vtText(c,LABELS[k],453+j*110,784,16,'#f4f9ff','700');});
+  const goal=videoMiddleGoalRows(middle);
+  vtText(c,goal.title,430,758,16,'#adcedb','800');
+  for(const row of goal.rows){
+   vtRound(c,row.x,row.y,18,18,4,COLORS[row.face]);
+   vtText(c,row.label,row.labelX,row.labelY,row.fontSize,'#f4f9ff','700');
   }
  }
  else if(middle){
