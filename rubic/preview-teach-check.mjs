@@ -760,6 +760,27 @@ try{
 
  if(await evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')"))await clickTrusted('#vtToggle');
  await resultSeek(fishCard.time);
+ {
+ // Wide real-cube player uses a dedicated control column, leaving room for
+ // the actual cube and formula card without changing the lesson position.
+ const wideLayout=()=>evaluate(`(()=>{const rect=s=>document.querySelector(s).getBoundingClientRect(),v=rect('#videoCanvas'),s=rect('.vt-stage'),c=rect('.vt-controls'),p=rect('#vtToggle'),f=rect('#vtFormulaLesson');return {screen:[innerWidth,innerHeight],video:v.height,stageRight:s.right,controlsLeft:c.left,controlsRight:c.right,playHeight:p.height,playBottom:p.bottom,cardBottom:f.bottom,stageBottom:s.bottom,cardWidth:f.width,step:document.querySelector('#vtStep').textContent,time:+document.querySelector('#vtSeek').value}})()`);
+ const wideBefore=await formulaCard();
+ const wideCaptionsOriginally=await evaluate("!document.querySelector('#vtCaptionPanel').hidden");
+ if(wideCaptionsOriginally)await clickTrusted('#vtCaptionToggle');
+ for(const [w,h,min] of [[1363,936,500],[1024,768,300]]){
+  await viewport(w,h);
+  const a=await wideLayout();
+  assert(a.screen.join()===w+','+h&&a.video>=min&&a.stageRight<=a.controlsLeft&&a.controlsRight<=w&&a.playHeight>=44&&a.playBottom<=h&&a.cardBottom<=a.stageBottom+1&&a.cardWidth<=720&&a.step===wideBefore.step&&a.time===wideBefore.time,'wide real cube and reachable controls beside formula: '+JSON.stringify(a));
+ }
+ await viewport(1363,936);
+ await clickTrusted('#vtCaptionToggle');
+ const wideCaption=await wideLayout();
+ assert(wideCaption.video>=420&&wideCaption.stageRight<=wideCaption.controlsLeft&&wideCaption.cardBottom<=wideCaption.stageBottom+1&&wideCaption.step===wideBefore.step&&wideCaption.time===wideBefore.time,'wide captions preserve readable cube and exact cursor: '+JSON.stringify(wideCaption));
+ await clickTrusted('#vtCaptionToggle');
+ assert((await wideLayout()).video>=500,'wide canvas restores its space after captions are closed');
+ if(wideCaptionsOriginally)await clickTrusted('#vtCaptionToggle');
+ console.log('Wide real-cube video: 1363×936 and 1024×768, separate control column, formula and captions, exact cursor retained.');
+ }
  await viewport(320,568);
  const hintState=()=>evaluate("(()=>{const b=document.querySelector('#vtFormulaHint'),t=document.querySelector('#vtFormulaHintText');return {on:b.getAttribute('aria-pressed')==='true',show:!t.hidden,words:t.textContent,step:document.querySelector('#vtStep').textContent,pos:+document.querySelector('#vtSeek').value,h:b.getBoundingClientRect().height,audio:window.rubicHintAudio.at(-1)}})()");
  const preHint=await hintState();
