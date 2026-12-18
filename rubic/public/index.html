@@ -2558,6 +2558,14 @@ function videoReviewMiddleHint(p){
  if(edge.direct)return 'Hai ô được đánh dấu là một viên cạnh ở tầng vàng. Cuối cụm, ghép về hai tâm '+edge.target.map(c=>LABELS[c].toLowerCase()).join('–')+'.';
  return 'Khe '+(edge.direction==='left'?'trái':'phải')+' khi nhìn thẳng mặt có tâm '+LABELS[edge.anchor].toLowerCase()+'. Hai ô được đánh dấu thuộc cùng một viên cạnh.';
 }
+function videoMiddlePoseHint(edge){
+ if(!edge)return '';
+ if(edge.release)return 'Giữ trắng ở trên. Lần này chỉ đưa cạnh ra tầng vàng; chưa ghép vào khe.';
+ if(edge.swap)return 'Giữ trắng ở trên. Ghép '+edge.target.map(c=>LABELS[c].toLowerCase()).join('–')+'; đưa '+edge.outgoing.map(c=>LABELS[c].toLowerCase()).join('–')+' xuống tầng vàng.';
+ if(edge.direct)return 'Giữ trắng ở trên. Đối chiếu hai ô và hai tâm đích: '+edge.target.map(c=>LABELS[c].toLowerCase()).join('–')+'.';
+ if(!edge.anchor||!edge.direction)return '';
+ return 'Giữ trắng ở trên, nhìn thẳng tâm '+LABELS[edge.anchor].toLowerCase()+'. Khe nằm bên '+(edge.direction==='left'?'trái':'phải')+' của tâm đó.';
+}
 function videoReviewCornerFaces(p){
  const cue=p.studyCorner;
  return cue?[...new Set(['U',...cue.stickers.map(s=>s.face),...(cue.release?['D']:cue.target)])].join(''):null;
@@ -5343,7 +5351,7 @@ function vtFormulaUI(frame){
  const entry=videoFormulaEntryCue(frame),pose=$('#vtFormulaPose');
  const edge=videoMiddleEntryFrame(frame),pll=videoPllStudyFrame(frame),pllT=videoPllTStudyFrame(frame);
  const pllText=pll?'Theo các tâm bên: '+[...pll.cycle.map(p=>p.from),pll.cycle[0].from].map(f=>LABELS[f].toLowerCase()).join(' → ')+'. Cạnh ở mặt '+LABELS[pll.fixed.from].toLowerCase()+' đứng yên.':'';
- const poseText=pllT?'Nhìn thẳng mặt vàng: trên lưới là tâm '+LABELS[pllT.above].toLowerCase()+', bên phải là tâm '+LABELS[pllT.right].toLowerCase()+'. Hai mũi tên chỉ vị trí đổi chỗ.':entry?'Đối chiếu mặt vàng: trên lưới là tâm '+LABELS[entry.above].toLowerCase()+', bên phải là tâm '+LABELS[entry.right].toLowerCase()+'.':edge?.release?'Giữ trắng ở trên. Lần này chỉ đưa cạnh ra tầng vàng; chưa ghép vào khe.':edge?.direct?'Giữ trắng ở trên. Đối chiếu hai ô và hai tâm đích: '+edge.target.map(c=>LABELS[c].toLowerCase()).join('–')+'.':edge?'Giữ trắng ở trên, nhìn thẳng tâm '+LABELS[edge.anchor].toLowerCase()+'. Khe nằm bên '+(edge.direction==='left'?'trái':'phải')+' của tâm đó.':pllText;
+ const poseText=pllT?'Nhìn thẳng mặt vàng: trên lưới là tâm '+LABELS[pllT.above].toLowerCase()+', bên phải là tâm '+LABELS[pllT.right].toLowerCase()+'. Hai mũi tên chỉ vị trí đổi chỗ.':entry?'Đối chiếu mặt vàng: trên lưới là tâm '+LABELS[entry.above].toLowerCase()+', bên phải là tâm '+LABELS[entry.right].toLowerCase()+'.':edge?videoMiddlePoseHint(edge):pllText;
  if(pose.textContent!==poseText)pose.textContent=poseText;
  pose.hidden=!poseText;
  box.hidden=!part;
