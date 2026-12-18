@@ -916,6 +916,24 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
  console.log('Real inverse middle exchange: '+checks+' verified in all four slots, '+other+' other actions unchanged; 6 settled recognition timelines');
 }
 
+{
+ // Long Vietnamese color names are never placed directly before another
+ // swatch. Both recognition rows occupy separate vertical bands in the
+ // same 640x88 panel, even in the compact 432x768 export.
+ let count=0;
+ for(const a of FACES)for(const b of [...FACES].filter(f=>f!==a)){
+  const goal=videoMiddleGoalRows({target:[a,b]});
+  assert(goal.title==='ĐÍCH · HAI TÂM'&&goal.rows.map(r=>r.face).join('')===a+b&&goal.rows[0].label===LABELS[a]&&goal.rows[1].label===LABELS[b],'all six full color names in exact target order');
+  assert(goal.rows.every(r=>r.x===430&&r.labelX===456&&r.labelX>=r.x+18+8&&r.labelY===r.y+9&&r.fontSize===18&&r.y>=770&&r.y+18<=813),'larger destination labels and patches stay inside panel with gap');
+  assert(goal.rows[0].y+18<goal.rows[1].y&&goal.rows[0].labelY+goal.rows[0].fontSize<=goal.rows[1].labelY,'color rows do not overlap');
+  count++;
+ }
+ const release=videoMiddleGoalRows({release:true,target:['F','L']});
+ assert(release.rows.length===1&&release.title==='ĐÍCH TẠM'&&release.rows[0].face==='D'&&release.rows[0].label==='Tầng vàng · chưa ghép','pure extraction still means temporary yellow layer, not insertion');
+ assert(videoMiddleGoalRows({swap:true,target:['B','R'],outgoing:['F','L']}).rows.map(r=>r.label).join('|')==='Xanh dương|Đỏ','the real exchange fixture labels do not swap identities');
+ console.log('Middle destination display: '+count+' ordered color pairs with vertical separation; release remains distinct');
+}
+
 let worksheetChecks=0;
 for(const c of lessonCases){
  const route=teachBeginner(c);
