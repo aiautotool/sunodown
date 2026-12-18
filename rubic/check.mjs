@@ -802,6 +802,44 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
  console.log('Real unaligned middle edge: '+checks+' exact actions, all four positions, no false side or extraction voice');
 }
 
+{
+ const starts=[
+  'UUUUUUUUURRRRRRDBDFFFFFFRFFDLLDDLDLLLLLBLDBRFBBBBBDBDR',
+  'UUUUUUUUURRRRRRDLFFFFFFFDBRBDFBDFDRLLLLLLDBLLBBBBBDDDR',
+  'UUUUUUUUURRRRRRLLFFFFDFFDDBRRDBDDFFLLLLDLBDLBBBBBBFDLR',
+  'UUUUUULUURRRRRRRRBUFFDFFLFFFDDDDDBFRLLFLLLDBDBBBBBBDLL',
+  'BUUUUUUUURRRRRRDBBFFFFFFFFRDDFDDLLDRULLDLLBLLBBLBBBDRD'
+ ];
+ // Only the input layouts that decode as valid test cubes are used; the first
+ // two have real direct insertions, last two real release then insertion.
+ const checked=new Set();let followChecks=0,fixedChecks=0;
+ for(const start of starts.filter(s=>s.length===54)){
+  const c=fromFacelets(start),route=teachBeginner(c);
+  if(!route.moves.length)continue;
+  for(const story of [0,1,2]){
+   const snap={...videoSnapshot(3,start,route.moves),chapters:route.chapters,formulaStudy:true,realCube:true,story};
+   const fixed=videoTimeline(snap,{},true),follow=videoTimeline(snap,{},false);
+   for(const t of [fixed,follow]){
+    const jumps=videoFormulaJumps(snap,t),rows=videoStudyReview(snap,t);
+    for(const j of jumps){
+     const frame=videoAt(t,j.start),s=frame.scene;
+     if(!(s.middleObserve||s.cornerObserve))continue;
+     assert(frame.ready&&!frame.aligning&&frame.step===s.index&&frame.progress===0&&s.index===s.studyPart.first&&s.before===snap.states[s.index]&&frame.local<s.voiceAt,'formula navigation stops on the settled original layout before voice or turn');
+     if(s.middleObserve)assert(videoMiddleObserve(frame)&&videoMiddleEntryFrame(frame),'both source edge marks visible on hold');else assert(videoCornerObserve(frame),'corner marks can be drawn on hold');
+     assert(j.start===videoFormulaObservationStart(s)&&videoFormulaBoundary(jumps,j.start-.001,j.start+.001)===j&&!videoFormulaBoundary(jumps,j.start,j.start+.001),'autostop only once at the settled entry');
+     const row=rows.find(x=>x.first===s.index);if(row)assert(row.start===j.start&&row.state===s.before,'offline card seeks the same settled observation frame');
+     const other=t===fixed?follow:fixed,restored=videoAt(other,videoVoiceRestoreTime(t,other,j.start));
+     assert(restored.step===frame.step&&restored.ready&&!restored.aligning&&restored.local<restored.scene.voiceAt,'camera switch while observing preserves visible marks and move');
+     assert(s.voiceAt-s.viewDuration===2.5,'observation remains 2.5 seconds before voice');
+     checked.add(s.studyPart.code);if(t===fixed)fixedChecks++;else if(s.viewDuration>0)followChecks++;
+    }
+   }
+  }
+ }
+ assert(fixedChecks>=12&&followChecks>=6&&checked.has('middle-direct')&&checked.has('corner'),'direct and repeated corner hold cases with camera-only transitions covered');
+ console.log('Settled formula pause: '+fixedChecks+' fixed and '+followChecks+' follow-camera transitions; no move/audio skipped');
+}
+
 let worksheetChecks=0;
 for(const c of lessonCases){
  const route=teachBeginner(c);
