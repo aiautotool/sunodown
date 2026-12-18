@@ -721,6 +721,21 @@ for (const [j,moves] of TEACH_MIDDLE.slice(3,11).entries()){
  assert(!videoTimeline(snapshot).scenes.some(s=>s.index===18&&s.key==='study-middle-right'),'no insertion voice or colors appear at an ejection');
 }
 assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
+{
+ const start='FFFUUUUUUBBURRRDFFRRRDFFLLLBBBDDDDDDDFFLLLBBULLLBBURRR',route=teachBeginner(fromFacelets(start));
+ const s={...videoSnapshot(3,start,route.moves),chapters:route.chapters,formulaStudy:true,realCube:true};
+ const part=teachStudyParts(s).find(p=>p.code==='corner'),cue=part.studyCorner;
+ assert(part.first===2&&part.end===6&&cue.target.join('')==='ULB'&&part.when.includes('trắng–cam–xanh dương'),'real corner insertion teaches exact three colors');
+ assert(JSON.stringify(cue.stickers)===JSON.stringify([{face:'D',slot:6,color:'L'},{face:'B',slot:8,color:'B'},{face:'L',slot:6,color:'U'}]),'exact physical corner stickers, not example face');
+ assert(teachAt(fromFacelets(s.states[part.end]),'c',[2])&&!teachAt(fromFacelets(s.states[part.first]),'c',[2]),'real corner becomes correctly inserted');
+ const row=videoStudyReview(s,videoTimeline(s)).find(p=>p.first===2);
+ assert(videoReviewCornerFaces(row)==='UDBL'&&row.state===s.states[2],'worksheet includes target top and all actual three marked faces');
+ const text=videoStudyWorksheet([row]),color=videoStudyColorSheet([row]);
+ assert((text.match(/\\[[TĐLVCB]\\]/g)||[]).length===3&&(color.match(/data-corner-mark="1"/g)||[]).length===3&&color.includes('data-corner-hint'),'both worksheet forms mark exactly three real stickers');
+ assert(teachStudyParts({...s,realCube:false}).every(p=>!p.studyCorner),'sample unchanged');
+ console.log('White corner review: exact three real stickers and four pertinent faces; sample unchanged');
+}
+
 let worksheetChecks=0;
 for(const c of lessonCases){
  const route=teachBeginner(c);
