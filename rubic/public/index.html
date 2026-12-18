@@ -4600,6 +4600,19 @@ function vtDrawPllT(c,pairs){
  draw(58,pairs.corners,'#ffb7cc','ĐỔI 2 GÓC',pairs.cornerDetail||'Hai góc cạnh mặt trước');
  draw(374,pairs.edges,'#81efe6','ĐỔI 2 CẠNH',pairs.edgeDetail||'Cạnh trước ↔ cạnh sau');
 }
+function vtDrawCornerStudy(c,corner,state){
+ vtText(c,'BA Ô CÙNG MỘT VIÊN GÓC · SO VỚI KHỐI THẬT',62,741,16,'#d5e9f5','800');
+ corner.stickers.forEach((st,j)=>{
+  const x=62+j*199,y=750,off=FACES.indexOf(st.face)*9;
+  for(let k=0;k<9;k++){
+   const a=x+k%3*18,b=y+Math.floor(k/3)*18;
+   if(k===st.slot)vtRound(c,a-2,b-2,20,20,3,'#fff2cb');
+   vtRound(c,a,b,15,15,3,COLORS[state[off+k]]);
+  }
+  vtText(c,'MẶT '+st.face,x+61,767,16,'#adcedb','800');
+  vtText(c,LABELS[state[off+4]],x+61,789,17,'#f4f9ff','700');
+ });
+}
 function vtDrawPllStudy(c,motion){
  const chip=(p,x,y,fixed)=>{
   vtRound(c,x,y,145,37,9,fixed?'#27454e':'#223d52');
@@ -4662,6 +4675,10 @@ function vtDraw(canvas,time,project=vt,recording=false){
  const marks=n===3&&s.shapeFace&&!m&&quizBeat?.phase!=='question'?videoPatternMarks(s.before,s.shapeFace,s.patternMark):[];
  const markColor={center:'#edf8ff',edge:'#85edff',corner:'#ffd27c'};
  const studyEdge=!comparing&&!project.errorTrial?videoMiddleEntryFrame(frame):null;
+ const studyCorner=!comparing&&!project.errorTrial&&!quizzing&&!aligning&&studyPart?.first===s.index&&
+  (s.kind==='move'?frame.ready:s.kind==='guide'&&s.key==='study-corner')?studyPart.studyCorner:null;
+ canvas.dataset.cornerStudy=studyCorner?.target.join('')||'';
+ canvas.dataset.cornerStudySlots=studyCorner?.stickers.map(k=>k.face+k.slot).join(',')||'';
  const middle=studyEdge||(s.middleEdge&&!aligning&&!comparing?s.middleEdge:null);
  canvas.dataset.middleEntry=studyEdge?VIDEO_MIDDLE_ENTRY:'';
  const middleGuess=quizBeat?.phase==='question'&&!aligning&&!comparing?s.middleGuess:null;
@@ -4896,6 +4913,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
   vtText(c,LABELS[a]+' + '+LABELS[b],215,783,25,'#f3f8fc','800');
   if(studyEdge)vtText(c,'Giữ trắng ở trên',656,747,15,'#ffe0a3','800','right');
  }
+ else if(studyCorner){vtDrawCornerStudy(c,studyCorner,s.before);}
  else if(whiteCorners){
   const complete=whiteCorners.matching===4;
   vtText(c,'GÓC TRẮNG · SO CẢ 3 MÀU',61,747,18,'#f2f8fc','800');
