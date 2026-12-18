@@ -736,6 +736,23 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
  console.log('White corner review: exact three real stickers and four pertinent faces; sample unchanged');
 }
 
+{
+ const start='BUUUUUFUURRRRRRDBFDFFDFFFFLLDBDDLBDDDLLFLLLBUBBRBBLRRU',route=teachBeginner(fromFacelets(start));
+ const s={...videoSnapshot(3,start,route.moves),chapters:route.chapters,formulaStudy:true,realCube:true};
+ const parts=teachStudyParts(s).filter(p=>p.code==='corner');
+ assert(parts.length===2&&parts[0].first===0&&parts[1].first===4&&parts[1].studyCorner.target.join('')==='UFL','two distinct physical corner insertions');
+ for(let story=0;story<3;story++)for(const fixed of [true,false]){
+  const timeline=videoTimeline({...s,story},{},fixed),move=timeline.scenes.find(x=>x.kind==='move'&&x.index===4);
+  assert(timeline.scenes.filter(x=>x.key==='study-corner').length===1,'repeat only concise visual cue');
+  assert(timeline.scenes.filter(x=>x.cornerObserve).length===1&&move.cornerObserve===2.5&&Math.abs(move.voiceAt-move.viewDuration-2.5)<.0001,'second actual corner gets 2.5s after alignment');
+  const look=videoAt(timeline,move.start+move.viewDuration+1),ready=videoAt(timeline,move.start+move.voiceAt+.01),turn=videoAt(timeline,move.start+move.turnStart+.1);
+  assert(videoCornerObserve(look)&&look.progress===0&&videoCaptionFor(look).includes('trắng–xanh lá–cam')&&videoCaptionFor(look).includes('Chưa xoay'),'exact color cue before voice and turn');
+  assert(!videoCornerObserve(ready)&&ready.ready&&!videoCornerObserve(turn)&&turn.progress>0,'no observation during voice or turn');
+  assert(!videoTimeline({...s,story,realCube:false},{},fixed).scenes.some(x=>x.cornerObserve),'sample pacing unaffected');
+ }
+ console.log('Repeated physical corner: new exact three-color recognition, 2.5s before voice, sample unchanged');
+}
+
 let worksheetChecks=0;
 for(const c of lessonCases){
  const route=teachBeginner(c);
