@@ -2304,6 +2304,18 @@ function videoWhiteCornerInsert(before,after){
  if(!target.every(c=>stickers.some(s=>s.color===c)))return null;
  return {stickers,target};
 }
+// A different use of the same four-turn sequence releases a misplaced
+// white corner from the top layer. Teach that intermediate goal explicitly.
+function videoWhiteCornerRelease(before,after){
+ const a=fromFacelets(before),b=fromFacelets(after);
+ if(TEACH_UP.some(j=>teachAt(a,'c',[j])!==teachAt(b,'c',[j])))return null;
+ const freed=TEACH_UP.filter(j=>!teachAt(a,'c',[j])&&TEACH_UP.includes(a.cp.indexOf(j))&&TEACH_DOWN.includes(b.cp.indexOf(j)));
+ if(freed.length!==1)return null;
+ const piece=freed[0],at=a.cp.indexOf(piece),target=[...cc[piece]];
+ const stickers=cf[at].map(i=>({face:FACES[Math.floor(i/9)],slot:i%9,color:before[i]}));
+ if(!target.every(c=>stickers.some(s=>s.color===c)))return null;
+ return {stickers,target,release:true};
+}
 function teachStudyParts(snapshot){
  if(snapshot.n!==3||!snapshot.chapters?.length)return [];
  const same=(a,b)=>a.length===b.length&&a.every((m,i)=>m===b[i]);
@@ -2322,8 +2334,10 @@ function teachStudyParts(snapshot){
     name='Căn tầng vàng';when='Chỉ xoay tầng vàng để đưa mẫu về đúng hướng như hình.';goal='Nước căn hướng không thuộc công thức tiếp theo.';
    }else if(ch.id==='white-layer'&&member(TEACH_CORNER,seq)){
     code='corner';name='Góc trắng · Bốn nhịp';when='Tìm khe có ba tâm cùng ba màu với viên góc cần xử lý.';goal='Cuối cụm, kiểm tra màu trắng và hai màu bên.';
-    studyCorner=snapshot.realCube?videoWhiteCornerInsert(before,after):null;
-    if(studyCorner)when='Góc '+studyCorner.target.map(c=>LABELS[c].toLowerCase()).join('–')+'. Tìm khe giữa ba tâm cùng màu.';
+    studyCorner=snapshot.realCube?(videoWhiteCornerInsert(before,after)||videoWhiteCornerRelease(before,after)):null;
+    if(studyCorner?.release){
+     name='Bốn nhịp · Đưa góc ra';when='Góc '+studyCorner.target.map(c=>LABELS[c].toLowerCase()).join('–')+' chưa đúng ở tầng trắng. Đưa viên này xuống tầng vàng.';goal='Viên góc ra tầng vàng để căn lại; chưa ghép vào khe.';
+    }else if(studyCorner)when='Góc '+studyCorner.target.map(c=>LABELS[c].toLowerCase()).join('–')+'. Tìm khe giữa ba tâm cùng màu.';
    }else if(ch.id==='middle'){
     const dir=TEACH_MIDDLE.slice(3,11).findIndex(x=>same(x,seq));
     const undo=dir<0&&member(TEACH_MIDDLE.slice(11),seq);
@@ -2474,10 +2488,10 @@ function videoReviewMiddleHint(p){
 }
 function videoReviewCornerFaces(p){
  const cue=p.studyCorner;
- return cue?[...new Set(['U',...cue.stickers.map(s=>s.face),...cue.target])].join(''):null;
+ return cue?[...new Set(['U',...cue.stickers.map(s=>s.face),...(cue.release?['D']:cue.target)])].join(''):null;
 }
 function videoReviewCornerHint(p){
- return p.studyCorner?'Ba ô được đánh dấu thuộc cùng một viên góc. Ghép về khe giữa ba tâm '+p.studyCorner.target.map(c=>LABELS[c].toLowerCase()).join('–')+'.':'';
+ return p.studyCorner?(p.studyCorner.release?'Ba ô được đánh dấu thuộc cùng một viên góc chưa đúng. Lượt này chỉ đưa góc xuống tầng vàng, chưa ghép.':'Ba ô được đánh dấu thuộc cùng một viên góc. Ghép về khe giữa ba tâm '+p.studyCorner.target.map(c=>LABELS[c].toLowerCase()).join('–')+'.'):'';
 }
 function videoReviewSticker(p,f,i){return p.studyEdge?.stickers.some(k=>k.face===f&&k.slot===i)||p.studyCorner?.stickers.some(k=>k.face===f&&k.slot===i);}
 function videoStudyWorksheet(rows){
@@ -2920,7 +2934,7 @@ function videoRealTurnRest(frame,enabled){
 function videoMiddleObserve(frame){return !!frame.scene.middleObserve&&frame.ready&&frame.local<frame.scene.voiceAt;}
 function videoCornerObserve(frame){return !!frame.scene.cornerObserve&&frame.ready&&frame.local<frame.scene.voiceAt;}
 function videoCaptionFor(frame,showResult=true,detail='full',realFollow=false){
- if(videoCornerObserve(frame))return 'Tìm góc '+frame.scene.studyPart.studyCorner.target.map(c=>LABELS[c].toLowerCase()).join('–')+' và khe 3 màu. Chưa xoay.';
+ if(videoCornerObserve(frame)){const cue=frame.scene.studyPart.studyCorner;return 'Tìm góc '+cue.target.map(c=>LABELS[c].toLowerCase()).join('–')+(cue.release?' chưa đúng ở tầng trắng. Chưa xoay.':' và khe 3 màu. Chưa xoay.');}
  if(videoMiddleObserve(frame))return 'Quan sát viên cạnh mới và khe cần ghép. Chưa xoay.';
  const result=showResult?videoResultFrame(frame):null;if(result)return result.text;
  if(showResult&&videoPhraseCue(frame)?.rest)return 'Nghỉ một nhịp. Giữ nguyên cách cầm.';
@@ -4604,7 +4618,7 @@ function vtDrawPllT(c,pairs){
  draw(374,pairs.edges,'#81efe6','ĐỔI 2 CẠNH',pairs.edgeDetail||'Cạnh trước ↔ cạnh sau');
 }
 function vtDrawCornerStudy(c,corner,state){
- vtText(c,'BA Ô CÙNG MỘT VIÊN GÓC · SO VỚI KHỐI THẬT',62,741,16,'#d5e9f5','800');
+ vtText(c,corner.release?'GÓC CẦN ĐƯA XUỐNG TẦNG VÀNG':'BA Ô CÙNG MỘT VIÊN GÓC · SO VỚI KHỐI THẬT',62,741,16,'#d5e9f5','800');
  corner.stickers.forEach((st,j)=>{
   const x=62+j*199,y=750,off=FACES.indexOf(st.face)*9;
   for(let k=0;k<9;k++){
@@ -4682,6 +4696,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  const studyCorner=!comparing&&!project.errorTrial&&!quizzing&&!aligning&&studyPart?.first===s.index&&
   (s.kind==='move'?frame.ready:s.kind==='guide'&&s.key==='study-corner')?studyPart.studyCorner:null;
  canvas.dataset.cornerStudy=studyCorner?.target.join('')||'';
+ canvas.dataset.cornerStudyAction=studyCorner?(studyCorner.release?'release':'insert'):'';
  canvas.dataset.cornerStudySlots=studyCorner?.stickers.map(k=>k.face+k.slot).join(',')||'';
  const middle=studyEdge||(s.middleEdge&&!aligning&&!comparing?s.middleEdge:null);
  canvas.dataset.middleEntry=studyEdge?VIDEO_MIDDLE_ENTRY:'';
