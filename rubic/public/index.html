@@ -2283,8 +2283,22 @@ function videoMiddleEdgeCue(snapshot,ch){
  return null;
 }
 const VIDEO_MIDDLE_ENTRY='rubic-middle-entry-v1';
+// A verified insertion can begin before the side sticker matches its center.
+// Teach the exact source edge and target centers without guessing left/right.
+function videoMiddleDirectCue(snapshot,ch){
+ const edge=videoMiddleEdgeCue(snapshot,ch);
+ if(!edge||edge.anchor||edge.direction||edge.stickers.length!==2)return null;
+ const a=fromFacelets(snapshot.states[ch.index]),b=fromFacelets(snapshot.states[ch.end]);
+ const gained=TEACH_BELT.filter(j=>!teachAt(a,'e',[j])&&teachAt(b,'e',[j]));
+ if(gained.length!==1||TEACH_BELT.some(j=>teachAt(a,'e',[j])&&!teachAt(b,'e',[j])))return null;
+ if(TEACH_BELT.some(j=>TEACH_BELT.includes(a.ep.indexOf(j))&&TEACH_DOWN.includes(b.ep.indexOf(j))))return null;
+ if(edge.target.join('')!==ec[gained[0]]||edge.stickers.some(k=>k.face!=='D'&&k.color===k.face))return null;
+ return {...edge,direct:true};
+}
 function videoMiddleEntry(snapshot,part,index){
- if(index!==part?.first||part.stage!=='middle'||!['middle-left','middle-right'].includes(part.code))return null;
+ if(index!==part?.first||part.stage!=='middle')return null;
+ if(part.code==='middle-direct')return videoMiddleDirectCue(snapshot,{id:'middle',index,end:part.end});
+ if(!['middle-left','middle-right'].includes(part.code))return null;
  const edge=videoMiddleEdgeCue(snapshot,{id:'middle',index,end:part.end});
  return edge?.direction&&part.code==='middle-'+edge.direction?edge:null;
 }
@@ -2351,6 +2365,10 @@ function teachStudyParts(snapshot){
       name='Chèn cạnh sang '+(direction==='left'?'trái':'phải');
       when='Cạnh '+edge.target.map(c=>LABELS[c].toLowerCase()).join('–')+'. Canh với tâm '+LABELS[edge.anchor].toLowerCase()+' trước.';
       goal='Hai mặt của viên cạnh cần khớp hai tâm bên.';
+     }else if((dir>=0||undo)&&snapshot.realCube&&videoMiddleDirectCue(snapshot,{id:'middle',index:first,end})){
+      code='middle-direct';name='Chèn cạnh · Khớp hai tâm';
+      when='Cạnh '+edge.target.map(c=>LABELS[c].toLowerCase()).join('–')+' ở tầng vàng, chưa khớp tâm bên. Nhìn hai ô được đánh dấu.';
+      goal='Sau đủ tám nước, hai màu của viên cạnh khớp hai tâm bên.';
      }else{
       const a=fromFacelets(before),b=fromFacelets(after);
       const frees=TEACH_BELT.some(at=>TEACH_BELT.includes(a.ep[at])&&TEACH_DOWN.includes(b.ep.indexOf(a.ep[at])));
@@ -2478,12 +2496,14 @@ const VIDEO_REVIEW_FILE='rubic-the-on-cong-thuc.txt';
 const VIDEO_REVIEW_COLORS={U:'T',R:'Đ',F:'L',D:'V',L:'C',B:'B'};
 function videoReviewMiddleFaces(p){
  const edge=p.studyEdge;
+ if(edge?.direct)return [...new Set([...edge.stickers.map(k=>k.face),...edge.target])].join('');
  if(!edge?.direction||!edge.anchor||!edge.target.includes(edge.anchor)||edge.stickers.length!==2)return null;
  return ['D',edge.anchor,edge.target.find(f=>f!==edge.anchor)].join('');
 }
 function videoReviewMiddleHint(p){
  const edge=p.studyEdge;
  if(!videoReviewMiddleFaces(p))return '';
+ if(edge.direct)return 'Hai ô được đánh dấu là một viên cạnh ở tầng vàng. Cuối cụm, ghép về hai tâm '+edge.target.map(c=>LABELS[c].toLowerCase()).join('–')+'.';
  return 'Khe '+(edge.direction==='left'?'trái':'phải')+' khi nhìn thẳng mặt có tâm '+LABELS[edge.anchor].toLowerCase()+'. Hai ô được đánh dấu thuộc cùng một viên cạnh.';
 }
 function videoReviewCornerFaces(p){
@@ -2704,8 +2724,8 @@ function videoTeachPlan(snapshot){
    const tag=part?.stage+':'+part?.code+(snapshot.realCube&&(part?.pllT||part?.pllMotion)?':'+part.first:'');
    const studyEdge=videoMiddleEntry(snapshot,part,i);
    const repeatStudy=snapshot.realCube&&part?.first===i&&spokenStudy.has(tag);
-   const details=part?{studyPart:part,studyEdge,...(repeatStudy&&studyEdge?{middleObserve:2.5}:{}),...(repeatStudy&&part.studyCorner?{cornerObserve:2.5}:{})}:{};
-   if(part?.code&&part.first===i&&!spokenStudy.has(tag)){spokenStudy.add(tag);put('study-'+part.code,i,'guide',part.name,details);}
+   const details=part?{studyPart:part,studyEdge,...((repeatStudy||studyEdge?.direct)&&studyEdge?{middleObserve:2.5}:{}),...(repeatStudy&&part.studyCorner?{cornerObserve:2.5}:{})}:{};
+   if(part?.code&&part.first===i&&!spokenStudy.has(tag)){spokenStudy.add(tag);if(part.code!=='middle-direct')put('study-'+part.code,i,'guide',part.name,details);}
    const v=i===0?'first':i===moves.length-1?'last':['plain','next','flow'][(seed+i)%3];
    put('move-'+moves[i].replace("'","-prime")+'-'+v,i,'move','Bước '+(i+1)+' / '+moves.length,details);
   }
@@ -2935,7 +2955,7 @@ function videoMiddleObserve(frame){return !!frame.scene.middleObserve&&frame.rea
 function videoCornerObserve(frame){return !!frame.scene.cornerObserve&&frame.ready&&frame.local<frame.scene.voiceAt;}
 function videoCaptionFor(frame,showResult=true,detail='full',realFollow=false){
  if(videoCornerObserve(frame)){const cue=frame.scene.studyPart.studyCorner;return 'Tìm góc '+cue.target.map(c=>LABELS[c].toLowerCase()).join('–')+(cue.release?' chưa đúng ở tầng trắng. Chưa xoay.':' và khe 3 màu. Chưa xoay.');}
- if(videoMiddleObserve(frame))return 'Quan sát viên cạnh mới và khe cần ghép. Chưa xoay.';
+ if(videoMiddleObserve(frame))return frame.scene.studyEdge?.direct?'Tìm cạnh '+frame.scene.studyEdge.target.map(c=>LABELS[c].toLowerCase()).join('–')+' ở tầng vàng. Chưa xoay.':'Quan sát viên cạnh mới và khe cần ghép. Chưa xoay.';
  const result=showResult?videoResultFrame(frame):null;if(result)return result.text;
  if(showResult&&videoPhraseCue(frame)?.rest)return 'Nghỉ một nhịp. Giữ nguyên cách cầm.';
  if(videoRealTurnRest(frame,realFollow&&showResult))return 'Mẫu đã xoay '+notation(frame.scene.m)+'. Giữ nguyên cách cầm.';
@@ -4800,6 +4820,8 @@ function vtDraw(canvas,time,project=vt,recording=false){
  canvas.dataset.middleOutlined=middle?middleMarks.join(','):'';
  canvas.dataset.middleQuestionOutlined=middleGuess?middleMarks.join(','):'';
  canvas.dataset.middleDirection=middle?.direction||'';
+ canvas.dataset.middleDirect=studyEdge?.direct?'yes':'';
+ canvas.dataset.middleDirectSlots=studyEdge?.direct?studyEdge.stickers.map(k=>k.face+k.slot).join(','):'';
  canvas.dataset.middleAnchor=middle?.anchor||'';
  if(comparing){
   c.save();c.lineJoin='round';
@@ -4917,6 +4939,21 @@ function vtDraw(canvas,time,project=vt,recording=false){
    });
    if(row.match)vtText(c,'✓',x+130,779,16,'#bcf8d7','800','center');
   }
+ }
+ else if(middle?.direct){
+  vtText(c,'HAI Ô CÙNG MỘT VIÊN CẠNH · SO VỚI KHỐI THẬT',62,741,16,'#d5e9f5','800');
+  middle.stickers.forEach((st,j)=>{
+   const x=62+j*178,y=750,off=FACES.indexOf(st.face)*9;
+   for(let k=0;k<9;k++){
+    const a=x+k%3*18,b=y+Math.floor(k/3)*18;
+    if(k===st.slot)vtRound(c,a-2,b-2,20,20,3,'#fff2cb');
+    vtRound(c,a,b,15,15,3,COLORS[s.before[off+k]]);
+   }
+   vtText(c,'MẶT '+st.face,x+61,767,16,'#adcedb','800');
+   vtText(c,LABELS[s.before[off+4]],x+61,789,17,'#f4f9ff','700');
+  });
+  vtText(c,'ĐÍCH · HAI TÂM',430,760,16,'#adcedb','800');
+  middle.target.forEach((k,j)=>{vtRound(c,430+j*110,775,18,18,4,COLORS[k]);vtText(c,LABELS[k],453+j*110,784,16,'#f4f9ff','700');});
  }
  else if(middle){
   vtText(c,'CẠNH CẦN GHÉP',63,747,15,'#b0cad7','800');
@@ -5239,7 +5276,7 @@ function vtFormulaUI(frame){
  const entry=videoFormulaEntryCue(frame),pose=$('#vtFormulaPose');
  const edge=videoMiddleEntryFrame(frame),pll=videoPllStudyFrame(frame),pllT=videoPllTStudyFrame(frame);
  const pllText=pll?'Theo các tâm bên: '+[...pll.cycle.map(p=>p.from),pll.cycle[0].from].map(f=>LABELS[f].toLowerCase()).join(' → ')+'. Cạnh ở mặt '+LABELS[pll.fixed.from].toLowerCase()+' đứng yên.':'';
- const poseText=pllT?'Nhìn thẳng mặt vàng: trên lưới là tâm '+LABELS[pllT.above].toLowerCase()+', bên phải là tâm '+LABELS[pllT.right].toLowerCase()+'. Hai mũi tên chỉ vị trí đổi chỗ.':entry?'Đối chiếu mặt vàng: trên lưới là tâm '+LABELS[entry.above].toLowerCase()+', bên phải là tâm '+LABELS[entry.right].toLowerCase()+'.':edge?'Giữ trắng ở trên, nhìn thẳng tâm '+LABELS[edge.anchor].toLowerCase()+'. Khe nằm bên '+(edge.direction==='left'?'trái':'phải')+' của tâm đó.':pllText;
+ const poseText=pllT?'Nhìn thẳng mặt vàng: trên lưới là tâm '+LABELS[pllT.above].toLowerCase()+', bên phải là tâm '+LABELS[pllT.right].toLowerCase()+'. Hai mũi tên chỉ vị trí đổi chỗ.':entry?'Đối chiếu mặt vàng: trên lưới là tâm '+LABELS[entry.above].toLowerCase()+', bên phải là tâm '+LABELS[entry.right].toLowerCase()+'.':edge?.direct?'Giữ trắng ở trên. Đối chiếu hai ô và hai tâm đích: '+edge.target.map(c=>LABELS[c].toLowerCase()).join('–')+'.':edge?'Giữ trắng ở trên, nhìn thẳng tâm '+LABELS[edge.anchor].toLowerCase()+'. Khe nằm bên '+(edge.direction==='left'?'trái':'phải')+' của tâm đó.':pllText;
  if(pose.textContent!==poseText)pose.textContent=poseText;
  pose.hidden=!poseText;
  box.hidden=!part;
