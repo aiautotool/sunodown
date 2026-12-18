@@ -768,6 +768,40 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
  console.log('Real white corner: distinguish release to yellow layer from insertion of same piece');
 }
 
+{
+ const start='UUUUUUUUURRRRRRBDRFFFFFFFRDDDLDDLDFFLLLLLDBBLBBBBBBDLR',route=teachBeginner(fromFacelets(start));
+ const s={...videoSnapshot(3,start,route.moves),chapters:route.chapters,formulaStudy:true,realCube:true};
+ const p=teachStudyParts(s)[0],before=fromFacelets(s.states[p.first]),after=fromFacelets(s.states[p.end]),edge=videoMiddleEntry(s,p,p.first);
+ assert(p.code==='middle-direct'&&p.first===0&&p.end===8&&edge?.direct&&edge.target.join('')==='FL','recognize actual unaligned insertion instead of a preparatory action');
+ assert(edge.stickers.map(k=>k.face+k.slot+k.color).join(',')==='D7F,B7L'&&!edge.direction&&!edge.anchor,'exact two source stickers, no guessed side');
+ assert(!teachAt(before,'e',[ec.indexOf('FL')])&&teachAt(after,'e',[ec.indexOf('FL')])&&TEACH_BELT.every(j=>!teachAt(before,'e',[j])||teachAt(after,'e',[j])),'direct insertion solves actual edge without losing a solved edge');
+ const tl=videoTimeline(s,{},true),sc=tl.scenes.find(x=>x.kind==='move'&&x.index===0),frame=videoAt(tl,sc.start+sc.viewDuration+.01);
+ assert(sc.middleObserve===2.5&&sc.voiceAt-sc.viewDuration===2.5&&videoMiddleObserve(frame)&&videoMiddleEntryFrame(frame)?.direct&&videoCaptionFor(frame).includes('xanh lá–cam'),'quiet observation before the first real move voice');
+ assert(!tl.scenes.some(x=>x.key==='study-middle-direct')&&!videoFormulaHintClip(tl,p),'do not play unrelated left/right or extraction recording');
+ assert(videoFormulaJumps(s,tl).some(j=>j.value==='formula:0'&&j.start===sc.start),'seek directly to observation, including first formula');
+ const row=videoStudyReview(s,tl)[0],sheet=videoStudyColorSheet([row]),txt=videoStudyWorksheet([row]);
+ assert(videoReviewMiddleFaces(row)==='DBFL'&&videoReviewMiddleHint(row).includes('ghép về hai tâm')&&(sheet.match(/data-edge-mark="1"/g)||[]).length===2&&(txt.match(/\[[TĐLVCB]\]/g)||[]).length===2,'exact source marks and target center views in both offline formats');
+ const sample={...s,realCube:false};assert(!teachStudyParts(sample).some(x=>x.code==='middle-direct')&&!videoTimeline(sample).scenes.some(x=>x.studyEdge?.direct),'sample timing and labels unchanged');
+ let seed=0x8acd2491,checks=0,slots=new Set();
+ const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed};
+ for(let i=0;i<96;i++){
+  let prev='',seq=[];for(let j=0;j<5+(i%8)*3;j++){let n;do{n=NAMES[rnd()%NAMES.length]}while(n[0]===prev);prev=n[0];seq.push(n)}
+  const c=apply(solved(),seq),t=teachBeginner(c),snap={...videoSnapshot(3,toFacelets(c),t.moves),chapters:t.chapters,formulaStudy:true,realCube:true},parts=teachStudyParts(snap),time=videoTimeline(snap);
+  for(const x of parts.filter(x=>x.stage==='middle'&&x.moves.length===8)){
+   const a=fromFacelets(snap.states[x.first]),b=fromFacelets(snap.states[x.end]),gained=TEACH_BELT.filter(j=>!teachAt(a,'e',[j])&&teachAt(b,'e',[j])),lost=TEACH_BELT.filter(j=>teachAt(a,'e',[j])&&!teachAt(b,'e',[j])),freed=TEACH_BELT.filter(j=>TEACH_BELT.includes(a.ep.indexOf(j))&&TEACH_DOWN.includes(b.ep.indexOf(j)));
+   const one=gained[0],at=gained.length===1?a.ep.indexOf(one):-1;
+   const expect=gained.length===1&&!lost.length&&!freed.length&&TEACH_DOWN.includes(at)&&ef[at].every(k=>Math.floor(k/9)===FACES.indexOf('D')||snap.states[x.first][k]!==FACES[Math.floor(k/9)]);
+   assert((x.code==='middle-direct')===expect,'direct insertion recognition matches independent physical edge state');
+   if(!expect)continue;const cue=videoMiddleEntry(snap,x,x.first),first=time.scenes.find(q=>q.kind==='move'&&q.index===x.first);
+   assert(cue?.direct&&cue.target.join('')===ec[one]&&cue.stickers.map(k=>FACES.indexOf(k.face)*9+k.slot).sort().join()===ef[at].slice().sort().join()&&cue.stickers.every(k=>snap.states[x.first][FACES.indexOf(k.face)*9+k.slot]===k.color),'exact real edge before the direct action');
+   assert(first.middleObserve===2.5&&first.studyEdge?.direct&&!videoFormulaHintClip(time,x),'every direct insertion has visual observation and only real move narration');
+   slots.add(at);checks++;
+  }
+ }
+ assert(checks>=90&&slots.size===4,'real direct insertions cover all four yellow-layer edges');
+ console.log('Real unaligned middle edge: '+checks+' exact actions, all four positions, no false side or extraction voice');
+}
+
 let worksheetChecks=0;
 for(const c of lessonCases){
  const route=teachBeginner(c);
