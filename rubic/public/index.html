@@ -4668,7 +4668,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  canvas.dataset.errorPhase=s.errorMode||'';
  canvas.dataset.errorMatches=errorPairs&&s.errorMode!=='question'?String(errorPairs.filter(p=>p.match).length):'';
 
- if(recording||!comparing&&!project.errorTrial&&(!s.orient||project.orientationOptions||project.practice)){ vtText(c,quizzing?'Tự kiểm tra nhịp':resultCue?'So trước và sau':phrase?.rest||followRest?'Nghỉ một nhịp':title,360,147,36,'#f5fbff','800','center');vtText(c,quizzing?'Khối ở tư thế đầu cụm':resultCue?'Đã xoay xong cụm':phrase?.rest||followRest?'Giữ nguyên cách cầm':beat?beat.hand:lessonCue?lessonCue.label:aligning?'Đổi góc để thấy mặt '+VIDEO_FACE_LABEL[s.viewFace]:m?'Xoay '+(m.includes('w')?'hai lớp mặt ':'mặt ')+({U:'trên',R:'phải',F:'trước',D:'dưới',L:'trái',B:'sau'}[m[0]]):s.kind==='intro'?(s.startingLabel||'Lời giải đã kiểm chứng'):s.kind==='guide'?(s.recap?'Thử nhắc lại tên công thức':'Hướng dẫn theo trạng thái thực tế'):s.yellowCrossResult?'Chỉ kiểm tra 4 cạnh quanh tâm':s.crossConfirmed?'Kiểm tra cạnh với tâm bên':s.before===nxSolved(n)?'Khối đã về trạng thái chuẩn':'Đã hoàn tất các nước của đoạn này',360,195,25,'#9dc6cf','600','center'); }
+ if(recording||!comparing&&!project.errorTrial&&(!s.orient||project.orientationOptions||project.practice)){ vtText(c,quizzing?'Tự kiểm tra nhịp':middleObserve?'Quan sát cạnh mới':resultCue?'So trước và sau':phrase?.rest||followRest?'Nghỉ một nhịp':title,360,147,36,'#f5fbff','800','center');vtText(c,quizzing?'Khối ở tư thế đầu cụm':middleObserve?'Tìm đúng màu và khe':resultCue?'Đã xoay xong cụm':phrase?.rest||followRest?'Giữ nguyên cách cầm':beat?beat.hand:lessonCue?lessonCue.label:aligning?'Đổi góc để thấy mặt '+VIDEO_FACE_LABEL[s.viewFace]:m?'Xoay '+(m.includes('w')?'hai lớp mặt ':'mặt ')+({U:'trên',R:'phải',F:'trước',D:'dưới',L:'trái',B:'sau'}[m[0]]):s.kind==='intro'?(s.startingLabel||'Lời giải đã kiểm chứng'):s.kind==='guide'?(s.recap?'Thử nhắc lại tên công thức':'Hướng dẫn theo trạng thái thực tế'):s.yellowCrossResult?'Chỉ kiểm tra 4 cạnh quanh tâm':s.crossConfirmed?'Kiểm tra cạnh với tâm bên':s.before===nxSolved(n)?'Khối đã về trạng thái chuẩn':'Đã hoàn tất các nước của đoạn này',360,195,25,'#9dc6cf','600','center'); }
  // Subtle studio lighting and contact shadow keep the cube visually grounded.
  const glow=c.createRadialGradient(340,420,35,360,455,340);glow.addColorStop(0,'rgba(107,191,220,.17)');glow.addColorStop(.65,'rgba(64,118,151,.06)');glow.addColorStop(1,'rgba(10,20,34,0)');c.fillStyle=glow;c.fillRect(16,214,688,496);
  c.save();c.translate(360,661);c.scale(1,.135);const shade=c.createRadialGradient(0,0,16,0,0,218);shade.addColorStop(0,'rgba(0,0,0,.65)');shade.addColorStop(.55,'rgba(0,0,0,.30)');shade.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=shade;c.beginPath();c.arc(0,0,218,0,Math.PI*2);c.fill();c.restore();
@@ -4754,7 +4754,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
   c.restore();
  }
  canvas.dataset.fixedView=String(!!s.fixed);canvas.dataset.fixedInset='';canvas.dataset.fixedArrow='';
- if(s.fixed&&m&&!aligning&&!comparing)vtFixedMove(c,n,s,m,pose,frame,canvas);
+ if(s.fixed&&m&&!aligning&&!comparing&&!middleObserve)vtFixedMove(c,n,s,m,pose,frame,canvas);
  if(marks.length&&!aligning){
   c.save();c.lineJoin='round';
   for(const mark of marks){
