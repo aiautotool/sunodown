@@ -241,6 +241,16 @@
 .video-player[data-simple-view=on] #vtStatus{margin:0;font-size:11px;line-height:1.25}
 .video-player[data-simple-view=on] #vtDownloadFallback{display:none!important}
 @media(min-width:760px) and (max-height:650px){.video-player[data-simple-view=on] .vt-controls{max-height:100%}}
+/* Wide screens can keep the actual Rubik and its formula visible without
+   giving half the height to the control list. Scope to the real-cube player:
+   no change to portrait phones, short landscape phones, or sample lessons. */
+@media(min-width:1000px) and (min-height:651px) and (orientation:landscape){
+ .video-player[data-real-cube="true"]{grid-template-columns:minmax(0,1fr) minmax(340px,min(40%,440px));grid-template-rows:auto minmax(0,1fr);gap:12px}
+ .video-player[data-real-cube="true"] .vt-top{grid-column:1/-1}
+ .video-player[data-real-cube="true"] .vt-stage{grid-column:1;grid-row:2;grid-template-rows:minmax(180px,1fr) auto auto;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .video-player[data-real-cube="true"] .vt-controls{grid-column:2;grid-row:2;align-self:start;max-height:100%;min-width:0}
+ .video-player[data-real-cube="true"] .vt-formula-lesson{width:min(100%,720px);justify-self:center}
+}
 /* Physical-cube video on short landscape phones: reserve a full left
    picture pane and scroll controls independently instead of collapsing it
    behind long formula cards and practice controls. */
