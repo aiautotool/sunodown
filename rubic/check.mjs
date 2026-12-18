@@ -876,6 +876,45 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
  console.log('Real middle edge release: '+checks+' verified pure rejections from wrong slots; '+rejected+' other actions unchanged');
 }
 
+{
+ const start='UUUUUUUUURRRRRFFRRFFFFFFDRLRBDDDDBDFLLLLLDDLBBBBLBBDBL';
+ const t=teachBeginner(fromFacelets(start)),snap={...videoSnapshot(3,start,t.moves),chapters:t.chapters,realCube:true,formulaStudy:true};
+ const part=teachStudyParts(snap)[0],cue=videoMiddleEntry(snap,part,0);
+ assert(part.code==='middle-swap'&&part.end===8&&cue?.swap&&!cue.release&&!cue.direct&&!cue.direction&&cue.target.join('')==='BR'&&cue.outgoing.join('')==='FL'&&cue.stickers.map(k=>k.face+k.slot+k.color).join(',')==='D1B,F7R','inverse exchange recognizes the correct incoming edge and the distinct freed edge');
+ assert(part.when.includes('xanh dương–đỏ')&&part.goal.includes('xanh lá–cam xuống tầng vàng'),'explicit roles are named, rather than merely extracting');
+ const before=fromFacelets(start),after=fromFacelets(snap.states[8]),g=ec.indexOf('BR'),f=ec.indexOf('FL');
+ assert(aTrue(before,after,g,f),'exact physical exchange');
+ function aTrue(a,b,g,f){return TEACH_DOWN.includes(a.ep.indexOf(g))&&a.ep.indexOf(f)===g&&teachAt(b,'e',[g])&&TEACH_DOWN.includes(b.ep.indexOf(f))&&TEACH_BELT.every(j=>!teachAt(a,'e',[j])||teachAt(b,'e',[j]));}
+ let observed=0;
+ for(const story of [0,1,2])for(const fixed of [true,false]){
+  const s={...snap,story},tl=videoTimeline(s,{},fixed),j=videoFormulaJumps(s,tl)[0],frame=videoAt(tl,j.start),row=videoStudyReview(s,tl)[0],move=frame.scene;
+  assert(frame.ready&&!frame.aligning&&frame.step===0&&move.middleObserve===2.5&&move.studyEdge.swap&&videoMiddleEntryFrame(frame)?.swap&&videoCaptionFor(frame).includes('xanh lá–cam ra tầng vàng'),'both grips stop on exact marked incoming edge and outgoing-color explanation');
+  assert(!videoFormulaHintClip(tl,part)&&!tl.scenes.some(x=>x.key==='study-middle-swap')&&!videoMiddleEntryFrame(videoAt(tl,move.start+move.turnStart+.1)),'no invented recording or stale cue after rotation');
+  assert(row.studyEdge.swap&&row.start===j.start&&row.state===start&&videoReviewMiddleFaces(row)==='DFBR'&&videoReviewMiddleHint(row).includes('xanh lá–cam')&&(videoStudyColorSheet([row]).match(/data-edge-mark="1"/g)||[]).length===2,'color worksheet has exactly two incoming tiles, plus named outgoing edge');
+  observed++;
+ }
+ assert(!teachStudyParts({...snap,realCube:false}).some(p=>p.code==='middle-swap')&&!videoMiddleSwapCue({...snap,realCube:false},{id:'middle',index:0,end:8}),'sample lessons stay unchanged');
+ let seed=0x8acd2491,checks=0,slots=new Set(),other=0;
+ const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed};
+ const inspect=c=>{
+  const t=teachBeginner(c);if(!t.moves.length)return;const s={...videoSnapshot(3,toFacelets(c),t.moves),chapters:t.chapters,realCube:true,formulaStudy:true};
+  for(const p of teachStudyParts(s).filter(p=>p.stage==='middle'&&p.moves.length===8)){
+   const a=fromFacelets(s.states[p.first]),b=fromFacelets(s.states[p.end]),g=TEACH_BELT.filter(j=>!teachAt(a,'e',[j])&&teachAt(b,'e',[j])),f=TEACH_BELT.filter(j=>!teachAt(a,'e',[j])&&TEACH_BELT.includes(a.ep.indexOf(j))&&TEACH_DOWN.includes(b.ep.indexOf(j)));
+   const inv=TEACH_MIDDLE.slice(11).some(seq=>seq.join(' ')===p.moves.join(' '))&&!TEACH_MIDDLE.slice(3,11).some(seq=>seq.join(' ')===p.moves.join(' '));
+   const expected=inv&&g.length===1&&f.length===1&&aTrue(a,b,g[0],f[0]);
+   const cue=videoMiddleEntry(s,p,p.first);
+   assert(Boolean(cue?.swap)===expected,'only verified inverse exchange may receive this cue');
+   if(!expected){other++;continue}
+   assert(cue.target.join('')===ec[g[0]]&&cue.outgoing.join('')===ec[f[0]]&&cue.stickers.map(k=>FACES.indexOf(k.face)*9+k.slot).sort().join()===ef[a.ep.indexOf(g[0])].slice().sort().join()&&cue.stickers.every(k=>s.states[p.first][FACES.indexOf(k.face)*9+k.slot]===k.color),'every exchange marks the exact two incoming stickers');
+   slots.add(g[0]);checks++;
+  }
+ };
+ for(let i=0;i<96;i++){let prev='',seq=[];for(let j=0;j<5+(i%8)*3;j++){let n;do{n=NAMES[rnd()%NAMES.length]}while(n[0]===prev);prev=n[0];seq.push(n)}inspect(apply(solved(),seq))}
+ for(const x of TEACH_MIDDLE.slice(3))for(const y of [[],...TEACH_MIDDLE.slice(3)])inspect(apply(solved(),[...x,...y]));
+ assert(checks===56&&slots.size===4&&other>700&&observed===6,'all four target slots and 56 exchanges verified; other actions unchanged');
+ console.log('Real inverse middle exchange: '+checks+' verified in all four slots, '+other+' other actions unchanged; 6 settled recognition timelines');
+}
+
 let worksheetChecks=0;
 for(const c of lessonCases){
  const route=teachBeginner(c);
