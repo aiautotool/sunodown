@@ -5792,7 +5792,7 @@ function vtToggleFixedView(){
  if(!vt||vt.snapshot.n!==3||vtLoading||vtExport||vtCapture?.finishing)return;
  const prior=vt.timeline,at=vtTime,frame=videoAt(prior,at),finished=at>=prior.total,wasPractice=!!vt.practice;
  const formulaStop=vt.formulaHold?.value,chapterStop=vt.chapterHold;
- const comparison=vt.snapshot.realCube&&vt.practice?.phase==='compare'?vt.practice:null;
+ const comparison=vt.snapshot.realCube&&['wait','compare'].includes(vt.practice?.phase)?vt.practice:null;
  vtStopPlaybackCapture();vtPause();
  if(vtDownload){URL.revokeObjectURL(vtDownload.url);vtDownload=null}
  vt.fixed=!vt.fixed;
@@ -5805,7 +5805,7 @@ function vtToggleFixedView(){
  // A turn may already be done while its rest frame is visible. Map the
  // phase within that scene, not merely its start, or it will play twice.
  const compareScene=comparison&&vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===comparison.scene.index&&s.m===comparison.scene.m&&s.before===comparison.scene.before&&s.after===comparison.scene.after);
- const time=compareScene?videoPracticeWindow(compareScene).after:same&&!wasPractice?videoVoiceRestoreTime(prior,vt.timeline,at):same?.start??next?.start??0;
+ const time=compareScene?videoPracticeWindow(compareScene)[comparison.phase==='wait'?'before':'after']:same&&!wasPractice?videoVoiceRestoreTime(prior,vt.timeline,at):same?.start??next?.start??0;
  vtSeek(finished?vt.timeline.total:formula?.start??chapter?.start??time);
  if(finished)vt.lessonEnded=true;
  else if(formula)vt.formulaHold=formula;
@@ -5818,7 +5818,7 @@ function vtToggleFixedView(){
 function vtRotateStory(){
  if(!vt?.snapshot.chapters||vt.snapshot.errorLesson||vt.snapshot.yellowOrientation||vt.snapshot.whiteCornerError||vt.snapshot.whiteTwist||vt.snapshot.pllH||vt.snapshot.pllU||vt.snapshot.pllT||vt.snapshot.daisy||vt.snapshot.rhythm||vtExport||vtLoading)return;
  const frame=videoAt(vt.timeline,vtTime),step=frame.step,finished=vt.lessonEnded||vtTime>=vt.timeline.total,formulaStop=vt.formulaHold?.value,chapterStop=vt.chapterHold;
- const comparison=vt.snapshot.realCube&&vt.practice?.phase==='compare'?vt.practice:null;
+ const comparison=vt.snapshot.realCube&&['wait','compare'].includes(vt.practice?.phase)?vt.practice:null;
  const keepRest=videoRealTurnRest(frame,vt.snapshot.realCube&&!vt.practice&&!vt.chapterReplay&&!vt.formulaClip);
  vtStopPlaybackCapture();vtPause();vtAudioStop();
  if(vtDownload){URL.revokeObjectURL(vtDownload.url);vtDownload=null}
@@ -5833,10 +5833,10 @@ function vtRotateStory(){
  const done=keepRest&&vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===frame.scene.index&&s.m===frame.scene.m&&s.before===frame.scene.before&&s.after===frame.scene.after);
  const rest=done?Math.min(done.end-.001,done.start+done.turnStart+done.turnDuration+(frame.local-frame.scene.turnStart-frame.scene.turnDuration)):null;
  vtTime=finished?vt.timeline.total:stop?stop.start:rest??(step===vt.snapshot.moves.length?(vt.timeline.scenes.find(s=>s.kind==='outro')?.start??vt.timeline.total):step||frame.scene.kind==='move'?(next?.start??0):0);
- // Keep the comparison visible during loading and if the new narration is unavailable.
+ // Keep the before-turn pause or comparison visible during loading and voice retry.
  const compared=comparison&&vt.timeline.scenes.find(s=>s.kind==='move'&&s.index===comparison.scene.index&&s.m===comparison.scene.m&&s.before===comparison.scene.before&&s.after===comparison.scene.after);
  vt.practice=compared?{...comparison,scene:compared}:null;
- if(compared)vtTime=videoPracticeWindow(compared).after;
+ if(compared)vtTime=videoPracticeWindow(compared)[comparison.phase==='wait'?'before':'after'];
  vt.lessonEnded=finished;vt.savedStudyStep=null;vt.reviewReturn=null;vt.chapterHold=null;vt.formulaHold=null;vt.formulaClip=null;vt.chapterReplay=null;vt.chapterReplayed=null;vt.themeReplay=false;vtEpoch++;vtLoading=true;vtAudioReady=false;vtMessage='Đang chuẩn bị cách kể mới…';
  vtRender();vtLoadAudio(vtEpoch,{story:true,timeline:vt.timeline,time:vtTime,formulaStop,chapterStop,practice:vt.practice});
 }
