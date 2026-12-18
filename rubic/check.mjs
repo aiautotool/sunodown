@@ -782,9 +782,23 @@ for(const c of lessonCases){
   for(const p of review){
    const note=p.moves.map(m=>m.replace("'",'′')).join(' ');
    assert(quiz.includes(p.when)&&!quiz.split('\\n').includes(note)&&answer.includes(p.name)&&answer.split('\\n').includes(note),'no written move string in the recall part; exact answer available');
-   const o=FACES.indexOf(p.code.startsWith('pll')?'F':p.code==='corner'?'U':'D')*9;
-   const firstRow=p.state.slice(o,o+3).split('').map(c=>VIDEO_REVIEW_COLORS[c]).join(' ');
-   assert(quiz.includes('\\n  '+firstRow+'\\n'),'use actual starting stickers, not a generic diagram');
+   const actualEdge=videoMiddleEntry(snapshot,p,p.first);
+   if(actualEdge){
+    assert(JSON.stringify(p.studyEdge)===JSON.stringify(actualEdge),'review uses exact physical edge at this formula occurrence');
+    const faces=['D',actualEdge.anchor,actualEdge.target.find(f=>f!==actualEdge.anchor)];
+    assert(videoReviewMiddleFaces(p)===faces.join(''),'review shows only relevant three faces');
+    for(const face of faces){
+     const o=FACES.indexOf(face)*9;
+     const center=f=>LABELS[p.state[FACES.indexOf(f)*9+4]];
+     const tiles=p.state.slice(o,o+9).split('').map((c,i)=>actualEdge.stickers.some(k=>k.face===face&&k.slot===i)?'['+VIDEO_REVIEW_COLORS[c]+']':VIDEO_REVIEW_COLORS[c]);
+     const expected=['Mặt '+face+' ('+center(face)+') · phía trên lưới: '+center(GUIDED_TOP[face])+' · bên phải: '+center(GUIDED_RIGHT[face]),...range(3).map(r=>'  '+tiles.slice(r*3,r*3+3).join(' '))].join('\\n');
+     assert(quiz.includes(expected),'review marks the two real starting stickers without changing other colors');
+    }
+   }else{
+    const o=FACES.indexOf(p.code.startsWith('pll')?'F':p.code==='corner'?'U':'D')*9;
+    const firstRow=p.state.slice(o,o+3).split('').map(c=>VIDEO_REVIEW_COLORS[c]).join(' ');
+    assert(quiz.includes('\\n  '+firstRow+'\\n'),'use actual starting stickers, not a generic diagram');
+   }
   }
   worksheetChecks++;
  }
