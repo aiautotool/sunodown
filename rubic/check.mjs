@@ -882,6 +882,7 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
  const part=teachStudyParts(snap)[0],cue=videoMiddleEntry(snap,part,0);
  assert(part.code==='middle-swap'&&part.end===8&&cue?.swap&&!cue.release&&!cue.direct&&!cue.direction&&cue.target.join('')==='BR'&&cue.outgoing.join('')==='FL'&&cue.stickers.map(k=>k.face+k.slot+k.color).join(',')==='D1B,F7R','inverse exchange recognizes the correct incoming edge and the distinct freed edge');
  assert(part.when.includes('xanh dương–đỏ')&&part.goal.includes('xanh lá–cam xuống tầng vàng'),'explicit roles are named, rather than merely extracting');
+ assert(videoMiddlePoseHint(cue).includes('Ghép xanh dương–đỏ; đưa xanh lá–cam xuống tầng vàng.')&&videoMiddlePoseHint({})===''&&!videoMiddlePoseHint(cue).includes('trái'),'real panel handles exchange without an invalid anchor or direction');
  const before=fromFacelets(start),after=fromFacelets(snap.states[8]),g=ec.indexOf('BR'),f=ec.indexOf('FL');
  assert(aTrue(before,after,g,f),'exact physical exchange');
  function aTrue(a,b,g,f){return TEACH_DOWN.includes(a.ep.indexOf(g))&&a.ep.indexOf(f)===g&&teachAt(b,'e',[g])&&TEACH_DOWN.includes(b.ep.indexOf(f))&&TEACH_BELT.every(j=>!teachAt(a,'e',[j])||teachAt(b,'e',[j]));}
