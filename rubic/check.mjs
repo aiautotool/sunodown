@@ -840,6 +840,42 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
  console.log('Settled formula pause: '+fixedChecks+' fixed and '+followChecks+' follow-camera transitions; no move/audio skipped');
 }
 
+{
+ const examples=[
+  ['UUUUUUUUURRRFRRFFDFFFBFRBFLLLDLDDBDRLLLLLDRDDBBBBBBFRD','middle-release','FR','F5R,R3F'],
+  ['UUUUUUUUURRRBRFRLBFFFFFRDLFRBDRDFFBDLLLDLRLDBBBBDBLLDD','middle-inverse','BR','F5R,R3B']
+ ];
+ for(const [start,code,target,marks] of examples){
+  const c=fromFacelets(start),t=teachBeginner(c),snap={...videoSnapshot(3,start,t.moves),chapters:t.chapters,formulaStudy:true,realCube:true},part=teachStudyParts(snap)[0],cue=videoMiddleEntry(snap,part,0),tl=videoTimeline(snap,{},true);
+  assert(part.code===code&&part.end===8&&cue?.release&&cue.target.join('')===target&&cue.stickers.map(k=>k.face+k.slot+k.color).join(',')===marks,'only the actual misplaced middle edge is marked');
+  assert(!cue.direction&&!cue.anchor&&part.goal.includes('chưa ghép')&&part.when.includes('chưa đúng khe'),'do not claim a left/right insertion or solved edge');
+  const before=fromFacelets(snap.states[0]),after=fromFacelets(snap.states[8]),piece=ec.indexOf(target);
+  assert(TEACH_BELT.includes(before.ep.indexOf(piece))&&TEACH_DOWN.includes(after.ep.indexOf(piece))&&!teachAt(after,'e',[piece])&&TEACH_BELT.every(j=>teachAt(before,'e',[j])===teachAt(after,'e',[j])),'physical output exactly frees one wrong edge, with solved edges untouched');
+  const move=tl.scenes.find(s=>s.index===0&&s.kind==='move'),guide=tl.scenes.find(s=>s.studyPart===move.studyPart&&s.kind==='guide'),row=videoStudyReview(snap,tl)[0],j=videoFormulaJumps(snap,tl)[0];
+  assert(move.studyEdge.release&&videoMiddleEntryFrame(videoAt(tl,move.start+.01))?.release&&!videoMiddleEntryFrame(videoAt(tl,move.start+move.turnStart+.1)),'release marks only during recognition');
+  if(code==='middle-release')assert(!guide&&!videoFormulaHintClip(tl,part)&&move.middleObserve===2.5&&videoCaptionFor(videoAt(tl,j.start)).includes('chưa đúng khe'),'generic extraction has quiet observation rather than false inverse voice');
+  else assert(guide?.key==='study-middle-inverse'&&videoMiddleEntryFrame(videoAt(tl,guide.start+.01))?.release,'inverse uses its verified real audio and exact marks');
+  assert(row.studyEdge.release&&videoReviewMiddleFaces(row).includes('D')&&videoReviewMiddleHint(row).includes('chưa ghép')&&(videoStudyColorSheet([row]).match(/data-edge-mark="1"/g)||[]).length===2&&(videoStudyWorksheet([row]).match(/\[[TĐLVCB]\]/g)||[]).length===2,'both offline cards mark the two source tiles and show yellow destination layer');
+  assert(!teachStudyParts({...snap,realCube:false}).some(p=>p.code==='middle-release')&&!videoMiddleReleaseCue({...snap,realCube:false},{id:'middle',index:0,end:8}),'sample lessons unchanged');
+ }
+ let seed=0x8acd2491,checks=0,rejected=0,slots=new Set();
+ const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed};
+ for(let i=0;i<96;i++){
+  let prev='',seq=[];for(let j=0;j<5+(i%8)*3;j++){let n;do{n=NAMES[rnd()%NAMES.length]}while(n[0]===prev);prev=n[0];seq.push(n)}
+  const c=apply(solved(),seq),t=teachBeginner(c),snap={...videoSnapshot(3,toFacelets(c),t.moves),chapters:t.chapters,formulaStudy:true,realCube:true};
+  for(const p of teachStudyParts(snap).filter(p=>p.stage==='middle'&&p.moves.length===8)){
+   const a=fromFacelets(snap.states[p.first]),b=fromFacelets(snap.states[p.end]),freed=TEACH_BELT.filter(j=>TEACH_BELT.includes(a.ep.indexOf(j))&&TEACH_DOWN.includes(b.ep.indexOf(j)));
+   const expect=freed.length===1&&!teachAt(a,'e',[freed[0]])&&TEACH_BELT.every(j=>teachAt(a,'e',[j])===teachAt(b,'e',[j])),cue=videoMiddleEntry(snap,p,p.first);
+   assert(Boolean(cue?.release)===expect,'no false claim of pure release when another piece solves or a solved edge is moved');
+   if(!expect){rejected++;continue}
+   const piece=freed[0],at=a.ep.indexOf(piece);assert(cue.target.join('')===ec[piece]&&cue.stickers.map(k=>FACES.indexOf(k.face)*9+k.slot).sort().join()===ef[at].slice().sort().join()&&cue.stickers.every(k=>snap.states[p.first][FACES.indexOf(k.face)*9+k.slot]===k.color),'exact two real source tiles');
+   checks++;slots.add(at);
+  }
+ }
+ assert(checks===50&&slots.size===4&&rejected>200,'all four middle positions and 50 pure extractions; ambiguous actions unchanged');
+ console.log('Real middle edge release: '+checks+' verified pure rejections from wrong slots; '+rejected+' other actions unchanged');
+}
+
 let worksheetChecks=0;
 for(const c of lessonCases){
  const route=teachBeginner(c);
