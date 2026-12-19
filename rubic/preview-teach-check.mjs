@@ -1535,7 +1535,8 @@ try{
    await until(()=>evaluate("document.querySelector('.game-counter')?.textContent==='2/2'"));
   }
   assert(await evaluate("!document.querySelector('[data-real-solve-rest]')&&JSON.parse(localStorage.getItem("+JSON.stringify(key)+")).colors==="+JSON.stringify(colors)),'completed cube hides control and preserves entered colors '+n);
-  await clickTrusted('nav [data-action=home]');
+  await clickTrusted('.game-top [data-action=home]');
+  await until(()=>evaluate("location.hash==='#home'&&!!document.querySelector('[data-puzzle-size=\"3\"]')"));
  }
  await evaluate("localStorage.setItem('rubic-real-video-rest-v1','1400')");
  console.log('Shared wait across real 2×2, 4×4, 5×5: persisted long preference, real 2×2 auto timing, manual 4×4/5×5 turns and unchanged drafts.');
