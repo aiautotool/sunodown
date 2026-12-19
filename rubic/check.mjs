@@ -934,6 +934,38 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
  console.log('Middle destination display: '+count+' ordered color pairs with vertical separation; release remains distinct');
 }
 
+{
+ let ordinary=0,results=0,phrases=0,half=0,wide=0;
+ const inspect=snap=>{
+  const tl=videoTimeline(snap,{},true);
+  for(const s of tl.scenes.filter(s=>s.kind==='move')){
+   const endTurn=s.start+s.turnStart+s.turnDuration,finish=s.end-(s.phrasePause||0);
+   assert(videoRealRestRemaining(videoAt(tl,endTurn-.05),true)===null,'no learner countdown until the layer completes');
+   const a=videoAt(tl,endTurn+.05),b=videoAt(tl,endTurn+.4),c=videoAt(tl,finish-.03);
+   if(s.formulaResult){
+    assert(videoRealRestRemaining(a,true)===null&&videoCaptionFor(a,true,'full',true)===s.formulaResult.text,'result comparison takes priority over the follow-along bar');results++;continue;
+   }
+   const rem=[a,b,c].map(f=>videoRealRestRemaining(f,true));
+   assert(rem.every(x=>x!==null)&&rem[0]>.9&&rem[1]<rem[0]&&rem[2]<.05&&rem[2]>0&&a.step===s.index+1&&c.step===a.step,'countdown decreases only on the same completed turn, from full to empty');
+   assert(Math.abs((finish-endTurn)-1.4)<1e-6,'the original 1.4-second physical rest is unchanged');
+   assert(videoRealRestRemaining(a,false)===null&&videoCaptionFor(a,true,'full',true).includes('Bạn xoay theo')&&videoCaptionFor(a,true,'full',true).includes(notation(s.m))&&!videoCaptionFor(a,false,'full',true).includes('Bạn xoay theo'),'caption names exact finished move, hidden recall does not expose this cue');
+   if(s.phrasePause){const ph=videoAt(tl,s.end-.05);assert(videoRealRestRemaining(ph,true)===null&&videoPhraseCue(ph).rest&&videoCaptionFor(ph,true,'full',true).startsWith('Nghỉ một nhịp'),'formula phrase boundary retains its own rest instruction');phrases++}
+   assert(videoRealRestRemaining(videoAt(tl,s.end+.001),true)===null,'bar clears before the next scene');
+   ordinary++;if(s.m.endsWith('2'))half++;if(s.m.includes('w'))wide++;
+  }
+ };
+ for(const n of PUZZLE_SIZES){
+  const seq=n>=4?['Rw','Dw2','F2',"U'"]:['R','F2',"U'"];
+  const start=nxApply(n,nxSolved(n),nxInverse(seq)),snap={...videoSnapshot(n,start,seq),realCube:true};
+  inspect(snap);
+ }
+ for(const cube of lessonCases.slice(0,12)){
+  const route=teachBeginner(cube);if(!route.moves.length)continue;
+  for(const story of [0,1,2])inspect({...videoSnapshot(3,toFacelets(cube),route.moves),chapters:route.chapters,formulaStudy:true,realCube:true,story});
+ }
+ assert(ordinary>100&&results>0&&phrases>0&&half>0&&wide===4,'test real formula/result/phrase and all four sizes, including half and wide moves');
+ console.log('Real follow-along rest: '+ordinary+' exact countdowns, '+results+' result holds and '+phrases+' formula phrase holds remain distinct.');
+}
 let worksheetChecks=0;
 for(const c of lessonCases){
  const route=teachBeginner(c);
