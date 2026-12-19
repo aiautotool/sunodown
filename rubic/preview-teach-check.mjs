@@ -782,6 +782,33 @@ try{
  console.log('Wide real-cube video: 1363×936 and 1024×768, separate control column, formula and captions, exact cursor retained.');
  }
  await viewport(320,568);
+ {
+  // A tall formula used to shrink the actual cube view to a 104px strip.
+  // Verify the enlarged picture and the deliberate scroll-return behavior,
+  // while preserving all controls and the paused formula cursor.
+  const phoneStudy=()=>evaluate(`(()=>{const s=document.querySelector('.vt-stage'),c=document.querySelector('.vt-controls'),can=document.querySelector('#videoCanvas'),p=document.querySelector('#vtToggle'),r=can.getBoundingClientRect(),sr=s.getBoundingClientRect(),cr=c.getBoundingClientRect(),pr=p.getBoundingClientRect();return {screen:[innerWidth,innerHeight],canvas:r.height,canvasTop:r.top,canvasBottom:r.bottom,stageTop:sr.top,stageBottom:sr.bottom,controlsTop:cr.top,playBottom:pr.bottom,playHeight:pr.height,scroll:s.scrollTop,scrollRange:s.scrollHeight-s.clientHeight,step:document.querySelector('#vtStep').textContent,time:+document.querySelector('#vtSeek').value}})()`);
+  for(const [w,h] of [[390,600],[320,568]]){
+   await viewport(w,h);
+   await setChapter(jumps[1][0]);
+   const f=await phoneStudy();
+   assert(f.screen.join()===w+','+h&&f.canvas>=200&&f.canvasTop>=f.stageTop-1&&f.canvasBottom<=f.stageBottom+1&&f.stageBottom<=f.controlsTop&&f.playHeight>=44&&f.playBottom<=h&&f.scrollRange>0&&f.step===fishCard.step&&f.time===fishCard.time,'small real phone reserves an actual 200px+ picture and independent control area: '+JSON.stringify(f));
+   await evaluate("document.querySelector('.vt-stage').scrollTop=document.querySelector('.vt-stage').scrollHeight");
+   assert((await phoneStudy()).scroll>0,'formula details remain scrollable');
+   await setChapter(jumps[1][0]);
+   const recognition=await phoneStudy();
+   assert(recognition.scroll===0&&recognition.step===f.step&&recognition.time===f.time,'explicit formula selection brings the picture back without seeking another move');
+  }
+  await evaluate("document.querySelector('.vt-stage').scrollTop=document.querySelector('.vt-stage').scrollHeight");
+  await clickTrusted('#vtFormulaBack');
+  assert((await phoneStudy()).scroll===0&&(await phoneStudy()).time===fishCard.time,'formula back returns to visible original recognition');
+  await evaluate("document.querySelector('.vt-stage').scrollTop=document.querySelector('.vt-stage').scrollHeight");
+  await clickTrusted('#vtToggle');
+  await until(()=>evaluate("document.querySelector('#vtToggle').textContent.includes('Tạm dừng')&&document.querySelector('.vt-stage').scrollTop===0"),3000);
+  assert((await phoneStudy()).step===fishCard.step,'play brings the current physical cube back without skipping a turn');
+  await clickTrusted('#vtToggle');
+  await setChapter(jumps[1][0]);
+  console.log('Short real-cube portrait: 390×600 and 320×568 reserve '+(await phoneStudy()).canvas.toFixed(1)+'px at the narrowest; formula scroll, Play, picker and replay retain the correct cursor.');
+ }
  const hintState=()=>evaluate("(()=>{const b=document.querySelector('#vtFormulaHint'),t=document.querySelector('#vtFormulaHintText');return {on:b.getAttribute('aria-pressed')==='true',show:!t.hidden,words:t.textContent,step:document.querySelector('#vtStep').textContent,pos:+document.querySelector('#vtSeek').value,h:b.getBoundingClientRect().height,audio:window.rubicHintAudio.at(-1)}})()");
  const preHint=await hintState();
  assert(await evaluate("(()=>{const s=document.querySelector('.vt-stage'),c=document.querySelector('.vt-controls'),card=document.querySelector('#vtFormulaLesson');return s.getBoundingClientRect().bottom<=c.getBoundingClientRect().top&&getComputedStyle(s).overflowY==='auto'&&s.contains(card)&&s.scrollHeight>s.clientHeight})()"),'short player keeps the tall formula card in a separate scroll area, clear of controls');
