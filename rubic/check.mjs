@@ -1019,10 +1019,15 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
   assert(cue.move===notation(example[at-1])&&cue.description.endsWith(notation(example[at])+'.')&&cue.title.includes('Đến lượt bạn')&&cue.title.includes('tâm ')===(n%2===1),'exact just-finished physical turn and proper next preview');
   assert(!realSolveHoldCue(example,at,false,true,at,n)&&!realSolveHoldCue(example,at,true,false,at,n)&&!realSolveHoldCue(example,at,true,true,at-1,n),'no hold for sample, manual or stale cursor');
  }
- assert(!realSolveHoldCue(example,0,true,true,0)&&!realSolveHoldCue(example,example.length,true,true,example.length),'no phantom hold before start or solved');
+ assert(!realSolveHoldCue(example,0,true,true,0)&&!realSolveHoldCue(example,example.length+1,true,true,example.length+1),'no phantom hold before start or beyond solved');
+ for(const n of PUZZLE_SIZES)for(const last of (n>=4?['R',"D'",'F2','Rw2']:['R',"D'",'F2'])){
+  const seq=['U',last],at=seq.length,cue=realSolveHoldCue(seq,at,true,true,at,n);
+  assert(cue.move===notation(last)&&cue.description==='Nước cuối! Xoay theo hình rồi đối chiếu.'&&!cue.description.includes('Tiếp theo')&&cue.title.includes('Đến lượt bạn'),'exact final-turn cue for all real sizes');
+  assert(!realSolveHoldCue(seq,at,true,false,at,n)&&!realSolveHoldCue(seq,at,false,true,at,n)&&!realSolveHoldCue(seq,at,true,true,at-1,n),'no final hold on manual, non-real, or stale cursor');
+ }
  const wideCue=realSolveHoldCue(['Rw2',"Dw'"],1,true,true,1,4);
  assert(wideCue.move==='Rw2'&&wideCue.description.includes('Dw′')&&!wideCue.title.includes('tâm'),'wide and half-turn exact notation on even cube');
- console.log('Physical auto-play cue: completed move only, next preview, proper center label, no manual/sample/stale/final cue.');
+ console.log('Physical auto-play cue: completed move only, next preview, proper center label, no manual/sample/stale cue; real final turn waits.');
  for(const duration of [1400,3000]){
   const start=1234,until=start+duration;
   for(const fraction of [0,.1,.5,.91,1,1.5]){

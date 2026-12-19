@@ -1520,6 +1520,26 @@ try{
  assert(Date.now()-shortFinished>=2100&&Date.now()-shortFinished<3700,'actual short wait remains shorter');
  await clickTrusted(solvePlay);
  console.log('Shared physical wait: measured 3s versus 1.4s solver pause, both directions of video handoff, exact original colors.');
+ // The last physical turn is held for the learner just like every other turn.
+ await clickTrusted(solveRest);
+ const lastMove=(await readPhysicalCue()).move;
+ await clickTrusted(solvePlay);
+ await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='3/3'"),10000);
+ const finalStart=Date.now(),finalCue=await readPhysicalCue(),finalBar=await readWaitBar(),solvedColors='UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB';
+ assert(finalCue.hold===lastMove&&finalCue.move===lastMove&&finalCue.active===lastMove&&finalCue.desc.includes('Nước cuối!')&&finalBar?.duration==='3000ms'&&await quickState()===solvedColors,'final turn, countdown and solved cube agree: '+JSON.stringify(finalCue));
+ assert(await evaluate("!document.querySelector('.game-dock [data-action=play]').disabled&&document.querySelector('.game-dock [data-action=next]').disabled"),'can stop final countdown; cannot perform a phantom next turn');
+ await sleep(2550);
+ assert((await readPhysicalCue()).hold===lastMove&&(await readWaitBar()).value<.3,'last turn still visible in its closing second');
+ await until(()=>evaluate("!document.querySelector('[data-real-solve-hold]')&&document.querySelector('.game-move').textContent==='✓'"),6000);
+ assert(Date.now()-finalStart>=2730&&await readWaitBar()===null&&(await readPhysicalCue()).step==='3/3'&&await quickState()===solvedColors,'shows victory only after real dwell; exact same solved cube');
+ await clickTrusted('.game-dock [data-action=prev]');
+ await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='2/3'"));
+ await clickTrusted('.game-dock [data-action=next]');
+ await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='3/3'"));
+ assert(!(await readPhysicalCue()).hold&&await readWaitBar()===null&&await quickState()===solvedColors,'manual final move remains instant completion');
+ await evaluate("localStorage.setItem('rubic-real-video-rest-v1','1400')");
+ console.log('Final real 3×3 turn: exact last move and solved colors held for three seconds; no phantom turn; manual final remains immediate.');
+
 
  await evaluate("location.hash='home'");
  for(const n of [2,4,5]){
@@ -1558,6 +1578,14 @@ try{
    assert(await evaluate("document.querySelector('.game-counter').textContent==='1/2'"),'2x2 auto solver honors three-second wait');
    await until(()=>evaluate("document.querySelector('.game-counter')?.textContent==='2/2'"),7000);
    assert(Date.now()-nxFirstAt>=3750,'2x2 long wait includes actual turn');
+   const nxFinalAt=Date.now(),nxFinal=await readPhysicalCue();
+   assert(nxFinal.hold==="R′"&&nxFinal.move==="R′"&&nxFinal.active==="R′"&&nxFinal.desc.includes('Nước cuối!')&&(await readWaitBar()).duration==='3000ms','2x2 final turn and countdown use the actual last move');
+   assert(await evaluate("!document.querySelector('[data-nx-action=play]').disabled&&document.querySelector('[data-nx-action=step]').disabled"),'final dwell can be stopped but no extra rotation');
+   await sleep(2550);
+   assert((await readPhysicalCue()).hold==="R′"&&(await readWaitBar()).value<.3,'2x2 final hold remains visible until its own deadline');
+   await until(()=>evaluate("!document.querySelector('[data-real-solve-hold]')&&document.querySelector('.game-move').textContent==='✓'"),6000);
+   assert(Date.now()-nxFinalAt>=2730,'2x2 waits after final move before completion');
+
   }else{
    await clickTrusted('[data-nx-action=step]');
    await until(()=>evaluate("document.querySelector('.game-counter')?.textContent==='1/2'"));
