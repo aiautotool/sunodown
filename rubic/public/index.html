@@ -3130,6 +3130,15 @@ function videoAt(timeline,time){
  const ready=scene.kind==='move'&&!aligning&&local<scene.turnStart;
  return {scene,local,aligning,ready,progress:scene.kind==='move'?Math.max(0,Math.min(1,(local-scene.turnStart)/scene.turnDuration)):0,step:scene.kind==='move'?scene.index+(local>=scene.turnStart+scene.turnDuration?1:0):scene.index};
 }
+// A short foreground hiccup on one still can leave a held picture in the
+// recording, but must never remove a rotation, quiz, or the start of a voice cue.
+function videoPlaybackGapSafe(timeline,from,to,voiceKey,detail){
+ if(to<=from||to-from>1.15)return false;
+ const a=videoAt(timeline,from),b=videoAt(timeline,to),s=a.scene;
+ if(s!==b.scene||a.aligning||b.aligning||s.quiz||s.quizAnswer)return false;
+ if(a.local<s.voiceAt||videoVoiceScene(s,detail)&&voiceKey!==s.key+':'+s.index+':'+s.kind)return false;
+ return s.kind!=='move'||b.local<s.turnStart||a.local>=s.turnStart+s.turnDuration;
+}
 function videoVoiceRestoreTime(previous,next,time){
  if(time>=previous.total-.000001)return next.total;
  if(time<=0)return 0;
@@ -5958,12 +5967,12 @@ function vtReplayChapter(){
 }
 function vtTick(now){
  if(!vtPlaying||!vt)return;
- const delta=Math.max(0,(now-vtStamp)/1000);
- if(delta>.40&&vtCapture){
-  // Keep the normal video clock, but never offer a file with missing rendered motion.
+ const delta=Math.max(0,(now-vtStamp)/1000),proposed=Math.min(vt.timeline.total,vtTime+delta*vtRate);
+ if(delta>.40&&vtCapture&&(document.hidden||delta>1.15||!videoPlaybackGapSafe(vt.timeline,vtTime,proposed,vtKey,vt.voiceDetail))){
+  // Keep the playback clock; only save a recording if it still shows every turn.
   vtStopPlaybackCapture();vtMessage='Lượt phát bị gián đoạn. Có thể dùng nút Xuất video.';
  }
- const proposed=Math.min(vt.timeline.total,vtTime+delta*vtRate),stop=videoPracticeStop(vt.practice,proposed);
+ const stop=videoPracticeStop(vt.practice,proposed);
  vtStamp=now;
  if(vt.practice?.repeat){
   const p=vt.practice,result=videoPracticeRepeatTick(p.scene,p.repeat,vtTime,now,delta);

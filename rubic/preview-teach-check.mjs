@@ -1777,6 +1777,29 @@ try{
  assert(await evaluate("document.querySelector('#vtVoiceRetry').hidden&&!document.querySelector('#vtExport').disabled&&Math.abs(+document.querySelector('#vtSeek').value-+document.querySelector('#vtSeek').max)<.000001&&document.querySelector('#vtStep').textContent==="+JSON.stringify(silentMove)+"&&document.querySelector('#vtToggle').textContent.includes('Phát')"),'retry restores audible export and remains paused on the same final cube');
  assert(mp3Responses.some(r=>r.status===200&&r.mimeType==='audio/mpeg'),'retry downloaded real voice, not a mock');
  console.log('Voice retry: real MP3 recovered after a simulated network failure, same paused end frame and audio export enabled.');
+ // Simulate one main-thread hitch during a settled introduction. Unlike a
+ // dropped turn, this must leave a complete, directly downloadable recording.
+ const watchUrl=new URL(target.href);watchUrl.searchParams.set('watchGapQA','yes');watchUrl.hash='video-lessons';
+ await send('Page.navigate',{url:watchUrl.href});
+ await until(()=>evaluate("!!document.querySelector('[data-classic-id=right-hand-four]')"));
+ await evaluate(`(()=>{
+  const raf=window.requestAnimationFrame;
+  window.rubicWatchGap=0;
+  window.requestAnimationFrame=function(cb){
+   const time=+document.querySelector('#vtSeek')?.value;
+   const status=document.querySelector('#vtCaptureStatus')?.textContent||'';
+   if(cb.name==='vtTick'&&!window.rubicWatchGap&&time>.35&&time<1.05&&status.includes('Đang ghi')){
+    window.rubicWatchGap++;
+    const leave=performance.now()+640;while(performance.now()<leave){}
+   }
+   return raf.call(this,cb);
+  };
+ })()`);
+ await clickTrusted('[data-classic-id=right-hand-four]');
+ await until(()=>evaluate("window.rubicWatchGap===1"),20000);
+ await until(()=>evaluate("!document.querySelector('#vtDownloadBar')?.hidden&&document.querySelector('#vtDownload')?.href.startsWith('blob:')"),40000);
+ assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 4/4'&&document.querySelector('#vtDownloadBar').textContent.includes('Đã ghi khi xem')"),'one static hitch keeps full captured playback without rendering again');
+ console.log('Watch-to-download: a 640ms still-frame hitch retains all four turns and the direct download.');
  const fallbackUrl=new URL(target.href);fallbackUrl.searchParams.set('captureUnavailableQA','yes');fallbackUrl.hash='video-lessons';
  await send('Page.navigate',{url:fallbackUrl.href});
  await until(()=>evaluate("!!document.querySelector('[data-error-id=white-check-a]')"));

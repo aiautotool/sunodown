@@ -69,6 +69,19 @@ console.log('White corner challenge: same physical cube, hidden answer, fixed ti
  assert(videoPruneVoiceCache(reuse,new Set(['second']),8)===8&&reuse.size===2,'keep recently decoded clips when the warm cache fits');
  assert(VIDEO_VOICE_CACHE_LIMIT===16*1024*1024,'default decoded cache budget');
 }
+{
+ const intro={kind:'intro',key:'open',index:0,start:0,end:2,length:2,viewDuration:0,voiceAt:0};
+ const move={kind:'move',key:'move',index:0,start:2,end:7,length:5,viewDuration:0,voiceAt:0,turnStart:2,turnDuration:1.05};
+ const outro={...intro,kind:'outro',key:'close',index:1,start:7,end:9};
+ const tl={scenes:[intro,move,outro],total:9},safe=(a,b,k)=>videoPlaybackGapSafe(tl,a,b,k,'full');
+ assert(safe(.3,.95,'open:0:intro')&&safe(2.2,2.9,'move:0:move')&&safe(5.2,5.9,'move:0:move'),'allow short already voiced stills before and after turns');
+ assert(!safe(.3,.95,'')&&!safe(1.7,2.3,'open:0:intro')&&!safe(.3,1.6,'open:0:intro'),'missing speech, new scene and long freeze all invalidate');
+ assert(!safe(3.8,4.45,'move:0:move')&&!safe(4.3,5,'move:0:move')&&!safe(4.8,5.5,'move:0:move'),'never skip entry, motion or completion of a turn');
+ assert(!videoPlaybackGapSafe({...tl,scenes:[{...intro,quiz:3},move,outro]},.3,.95,'open:0:intro','full')&&
+  !videoPlaybackGapSafe({...tl,scenes:[{...intro,quizAnswer:{answer:'A'}},move,outro]},.3,.95,'open:0:intro','full')&&
+  !videoPlaybackGapSafe({...tl,scenes:[{...intro,viewDuration:1},move,outro]},.3,.95,'open:0:intro','full'),'keep quiz and camera transitions intact');
+}
+console.log('Playback capture: tolerate brief stable frames, reject missed voice, rotations, quiz and camera changes.');
 console.log('Voice cache: decoded PCM is bounded between lessons without dropping active audio.');
 console.log('Voice bank: compatibility requires the exact full roster of reviewed bytes, independent of UI revision.');
 {
