@@ -61,7 +61,7 @@ try{
   const links=new WeakMap(),original=AudioNode.prototype.connect;
   AudioNode.prototype.connect=function(dest,...args){const list=links.get(this)||[];list.push(dest);links.set(this,list);return original.call(this,dest,...args)};
   const start=AudioBufferSourceNode.prototype.start;
-  AudioBufferSourceNode.prototype.start=function(...args){const outputs=(links.get(this)||[]).flatMap(k=>(links.get(k)||[]).map(n=>n.constructor.name));window.rubicHintAudio.push({outputs,argc:args.length,seconds:this.buffer?.duration||0});return start.apply(this,args)};
+  AudioBufferSourceNode.prototype.start=function(...args){const outputs=(links.get(this)||[]).flatMap(k=>(links.get(k)||[]).map(n=>n.constructor.name));window.rubicHintAudio.push({outputs,argc:args.length,loop:this.loop,seconds:this.buffer?.duration||0});return start.apply(this,args)};
  })()`});
  await send('Page.navigate',{url:target.href});
  if(process.env.RUBIC_EXPECTED_RELEASE)await until(()=>evaluate("document.querySelector('meta[name=rubic-release]')?.content==="+JSON.stringify(process.env.RUBIC_EXPECTED_RELEASE)),25000);
@@ -885,7 +885,7 @@ try{
  await viewport(390,600);
  const recallCaptions=await evaluate("!document.querySelector('#vtCaptionPanel').hidden");
  if(!recallCaptions)await clickTrusted('#vtCaptionToggle');
- const recallAudio=()=>evaluate("window.rubicHintAudio.filter(node=>node.argc===2).length");
+ const recallAudio=()=>evaluate("window.rubicHintAudio.filter(node=>node.argc===2&&!node.loop).length");
  const recallUI=()=>evaluate(`(()=>{const q=s=>document.querySelector(s);return {caption:q('#vtCaptionLine').textContent,hint:q('#vtFormulaHint').hidden,voice:q('#videoCanvas').dataset.videoVoiceScene}})()`);
  await clickTrusted('#vtFormulaRecall');
  let hiddenFormula=await formulaCard();
