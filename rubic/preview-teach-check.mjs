@@ -809,6 +809,20 @@ try{
   await setChapter(jumps[1][0]);
   console.log('Short real-cube portrait: 390×600 and 320×568 reserve '+(await phoneStudy()).canvas.toFixed(1)+'px at the narrowest; formula scroll, Play, picker and replay retain the correct cursor.');
  }
+ {
+  // Real video can wait longer without slowing its narration or layer turns.
+  // Switching at a formula boundary must keep the exact input pose.
+  const pace=()=>evaluate(`(()=>{const b=document.querySelector('#vtRealRest'),a=document.querySelector('#vtSeek'),d=document.querySelector('#videoCanvas').dataset;return {label:b.textContent,long:b.getAttribute('aria-pressed'),total:+a.max,pos:+a.value,step:document.querySelector('#vtStep').textContent,entry:d.formulaEntryTiles,height:b.getBoundingClientRect().height,voice:document.querySelector('#vtVoiceDetail').getAttribute('aria-pressed'),speed:document.querySelector('#vtSpeed').textContent}})()`);
+  const normal=await pace();
+  assert(normal.long==='false'&&normal.label.includes('1,4')&&normal.height>=44&&normal.step===fishCard.step,'real video defaults to the existing 1.4-second rest');
+  await clickTrusted('#vtRealRest');
+  const slower=await pace();
+  assert(slower.long==='true'&&slower.label.includes('3 giây')&&Math.abs(slower.total-normal.total-13*1.6)<.03&&slower.step===normal.step&&slower.entry===normal.entry&&slower.voice===normal.voice&&slower.speed===normal.speed&&await evaluate("localStorage.getItem('rubic-real-video-rest-v1')==='3000'"),'longer rest extends only waiting, preserving exact fish pose and speaking mode: '+JSON.stringify(slower));
+  await clickTrusted('#vtRealRest');
+  const restored=await pace();
+  assert(restored.long==='false'&&Math.abs(restored.total-normal.total)<.02&&Math.abs(restored.pos-normal.pos)<.03&&restored.step===normal.step&&restored.entry===normal.entry&&await evaluate("localStorage.getItem('rubic-real-video-rest-v1')==='1400'"),'switching back restores exact paused formula and saved preference');
+  console.log('Real-cube pace: 1.4→3→1.4 seconds on 320px phone; exact 13-turn duration delta, pose/voice/speed held.');
+ }
  const hintState=()=>evaluate("(()=>{const b=document.querySelector('#vtFormulaHint'),t=document.querySelector('#vtFormulaHintText');return {on:b.getAttribute('aria-pressed')==='true',show:!t.hidden,words:t.textContent,step:document.querySelector('#vtStep').textContent,pos:+document.querySelector('#vtSeek').value,h:b.getBoundingClientRect().height,audio:window.rubicHintAudio.at(-1)}})()");
  const preHint=await hintState();
  assert(await evaluate("(()=>{const s=document.querySelector('.vt-stage'),c=document.querySelector('.vt-controls'),card=document.querySelector('#vtFormulaLesson');return s.getBoundingClientRect().bottom<=c.getBoundingClientRect().top&&getComputedStyle(s).overflowY==='auto'&&s.contains(card)&&s.scrollHeight>s.clientHeight})()"),'short player keeps the tall formula card in a separate scroll area, clear of controls');
