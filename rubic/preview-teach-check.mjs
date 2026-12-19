@@ -1461,6 +1461,40 @@ try{
  await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='0/3'"));
  assert(await quickState()===alignedGrid,'previous returns to the exact original cube');
  console.log('Rotated entry grid: exact green before/after and grip, dismiss, apply only one face, undo, real three-move solve.');
+ const solveRest='[data-real-solve-rest]',solvePlay='.game-dock [data-action=play]';
+ const readSolveRest=()=>evaluate(`(()=>{const b=document.querySelector('${solveRest}');return {label:b?.textContent,active:b?.getAttribute('aria-pressed'),disabled:b?.disabled,count:document.querySelector('#solveCount')?.textContent,width:b?.getBoundingClientRect().width,parent:b?.parentElement.getBoundingClientRect().width,colors:document.querySelector('#quickCube')?.dataset.facelets}})()`);
+ assert((await readSolveRest()).label==='Chờ xoay: 1,4 giây','physical step solver starts with existing short wait');
+ await clickTrusted(solveRest);
+ assert((await readSolveRest()).active==='true'&&(await readSolveRest()).colors===alignedGrid&&await evaluate("localStorage.getItem('rubic-real-video-rest-v1')==='3000'"),'change wait without rotating or recoloring');
+ await clickTrusted(solvePlay);
+ await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='1/3'"),10000);
+ const firstFinished=Date.now();
+ assert((await readSolveRest()).disabled,'wait cannot change during autoplay');
+ await sleep(2750);
+ assert((await readSolveRest()).count==='1/3','three-second pause prevents a premature next turn');
+ await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='2/3'"),7000);
+ assert(Date.now()-firstFinished>=3750,'actual long interval includes animation and three-second wait');
+ await clickTrusted(solvePlay);
+ await clickTrusted('.game-dock [data-action=prev]');
+ await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='1/3'"));
+ await clickTrusted('[data-vt=open]');
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Hải Đăng')"),30000);
+ assert(await evaluate("document.querySelector('#vtRealRest').getAttribute('aria-pressed')==='true'"),'long wait survives handoff to narrated video');
+ await clickTrusted('#vtRealRest');
+ await clickTrusted('[data-vt=back]');
+ await until(()=>evaluate("!!document.querySelector('[data-real-solve-rest]')"));
+ assert((await readSolveRest()).active==='false'&&(await readSolveRest()).count==='1/3','video choice transfers back with exact cursor');
+ await clickTrusted('.game-dock [data-action=prev]');
+ await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='0/3'"));
+ assert(await quickState()===alignedGrid&&await evaluate("JSON.parse(localStorage.getItem('rubic-manual-colors-v1-3')).colors==="+JSON.stringify(alignedGrid)),'original face colors remain intact');
+ await clickTrusted(solvePlay);
+ await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='1/3'"),10000);
+ const shortFinished=Date.now();
+ await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='2/3'"),7000);
+ assert(Date.now()-shortFinished>=2100&&Date.now()-shortFinished<3700,'actual short wait remains shorter');
+ await clickTrusted(solvePlay);
+ console.log('Shared physical wait: measured 3s versus 1.4s solver pause, both directions of video handoff, exact original colors.');
+
  await evaluate("location.hash='home'");
  for(const n of [2,4,5]){
   if(await evaluate("!!document.querySelector('.home-more:not([open])')"))await clickTrusted('.home-more summary');
@@ -1473,6 +1507,39 @@ try{
   await clickTrusted('nav [data-action=home]');
  }
  console.log('2×2, 4×4 and 5×5 color entry: correct grid and no camera.');
+ const multiRestFixtures={2:'UUFFUBRRRRFDDBDBFDLLLLUB',4:'UUUUUUUUDDDDDDDDFFBBRRRRRRRRRRRRRRRRFFBBFFBBFFBBDDUUDDUUDDUUDDUUFFBBLLLLLLLLLLLLLLLLFFBBFFBBFFBB',5:'UUUUUUUUUUUUUUUDDDDDDDDDDFFBBBRRRRRRRRRRRRRRRRRRRRRRRRRFFFBBFFFBBFFFBBFFFBBDDDUUDDDUUDDDUUDDDUUDDDUUFFFBBLLLLLLLLLLLLLLLLLLLLLLLLLFFBBBFFBBBFFBBBFFBBB'};
+ await evaluate("localStorage.setItem('rubic-real-video-rest-v1','3000')");
+ for(const n of [2,4,5]){
+  const colors=multiRestFixtures[n],key='rubic-manual-colors-v1-'+n,fixtureUrl=new URL(target.href);
+  await evaluate("localStorage.setItem('rubic-puzzle-size',"+JSON.stringify(String(n))+");localStorage.setItem("+JSON.stringify(key)+",JSON.stringify({colors:"+JSON.stringify(colors)+",face:'F'}))");
+  fixtureUrl.searchParams.set('realRestNx',String(n));fixtureUrl.hash='scan';
+  await send('Page.navigate',{url:fixtureUrl.href});await until(()=>evaluate("document.querySelectorAll('[data-paint-cell]').length==="+n*n));
+  await clickTrusted('[data-action=validate]');
+  await until(()=>evaluate("document.querySelector('.game-counter')?.textContent==='0/2'"),30000);
+  assert(await evaluate("document.querySelector('[data-real-solve-rest]').getAttribute('aria-pressed')==='true'"),'shared persisted wait on '+n);
+  await clickTrusted('[data-real-solve-rest]');
+  assert(await evaluate("document.querySelector('[data-real-solve-rest]').getAttribute('aria-pressed')==='false'"),'short wait selectable on '+n);
+  await clickTrusted('[data-real-solve-rest]');
+  if(n===2){
+   await clickTrusted('[data-nx-action=play]');
+   await until(()=>evaluate("document.querySelector('.game-counter')?.textContent==='1/2'"),10000);
+   const nxFirstAt=Date.now();
+   await sleep(2750);
+   assert(await evaluate("document.querySelector('.game-counter').textContent==='1/2'"),'2x2 auto solver honors three-second wait');
+   await until(()=>evaluate("document.querySelector('.game-counter')?.textContent==='2/2'"),7000);
+   assert(Date.now()-nxFirstAt>=3750,'2x2 long wait includes actual turn');
+  }else{
+   await clickTrusted('[data-nx-action=step]');
+   await until(()=>evaluate("document.querySelector('.game-counter')?.textContent==='1/2'"));
+   await clickTrusted('[data-nx-action=step]');
+   await until(()=>evaluate("document.querySelector('.game-counter')?.textContent==='2/2'"));
+  }
+  assert(await evaluate("!document.querySelector('[data-real-solve-rest]')&&JSON.parse(localStorage.getItem("+JSON.stringify(key)+")).colors==="+JSON.stringify(colors)),'completed cube hides control and preserves entered colors '+n);
+  await clickTrusted('nav [data-action=home]');
+ }
+ await evaluate("localStorage.setItem('rubic-real-video-rest-v1','1400')");
+ console.log('Shared wait across real 2×2, 4×4, 5×5: persisted long preference, real 2×2 auto timing, manual 4×4/5×5 turns and unchanged drafts.');
+
  await clickTrusted('[data-puzzle-size="3"]');
  await until(()=>evaluate("location.hash==='#home'"));
  await evaluate("location.hash='video-lessons/right-hand-four'");

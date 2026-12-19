@@ -1010,6 +1010,9 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
   assert(videoTimeline(snap).total===videoTimeline({...snap,realRestMs:3000}).total,'sample timing unaffected');
  }
  for(const c of lessonCases.slice(0,10)){const r=teachBeginner(c);if(!r.moves.length)continue;for(const story of [0,1,2])inspect({...videoSnapshot(3,toFacelets(c),r.moves),chapters:r.chapters,formulaStudy:true,story})}
+ assert(['3000','1400','9999',null,3000,''].map(realRestPreference).join(',')==='3000,1400,1400,1400,1400,1400','strict persisted real-cube pace'); 
+ assert(saveRealRestMs(3000)===3000&&readRealRestMs()===3000&&realRestToggleText(3000)==='Chờ xoay: 3 giây'&&realSolveRestButton(false).includes('aria-pressed="true"'),'solver and video share one preference even without storage');
+ assert(saveRealRestMs(1400)===1400&&readRealRestMs()===1400&&realRestToggleText(1400)==='Chờ xoay: 1,4 giây'&&realSolveRestButton(true).includes('disabled'),'short wait and disabled control while moving');
  assert(videoRealRestMs({realCube:true,realRestMs:3000})===3000&&videoRealRestMs({realCube:true,realRestMs:99999})===1400&&videoRealRestMs({realRestMs:3000})===1400,'safe two-value preference only for physical cube');
  assert(turns>100&&phases===turns*5&&extraHolds>0,'all sizes and both grip modes, real formula holds');
  console.log('Adjustable real rest: '+turns+' verified turns, '+phases+' preserved phases and '+extraHolds+' result/phrase holds; voice and rotation unchanged.');
