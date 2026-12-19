@@ -727,6 +727,13 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
  const part=teachStudyParts(s).find(p=>p.code==='corner'),cue=part.studyCorner;
  assert(part.first===2&&part.end===6&&cue.target.join('')==='ULB'&&part.when.includes('trắng–cam–xanh dương'),'real corner insertion teaches exact three colors');
  assert(JSON.stringify(cue.stickers)===JSON.stringify([{face:'D',slot:6,color:'L'},{face:'B',slot:8,color:'B'},{face:'L',slot:6,color:'U'}]),'exact physical corner stickers, not example face');
+ assert(cue.destination.map(k=>k.face+k.slot+':'+k.color).join(',')==='U0:U,L0:L,B2:B','destination exact back-left top corner, not source');
+ assert(cue.destination.every(k=>s.states[part.end][FACES.indexOf(k.face)*9+k.slot]===k.color),'real after-state must match marked target');
+ for(const fixed of [false,true]){
+  const t=videoTimeline(s,{},fixed),m=t.scenes.find(x=>x.kind==='move'&&x.index===part.first);
+  assert(videoCornerStudyFrame(videoAt(t,m.start+m.viewDuration+.01))?.destination.length===3,'mark target before turn');
+  assert(!videoCornerStudyFrame(videoAt(t,m.start+m.turnStart+.01)),'no target over turning cube');
+ }
  assert(teachAt(fromFacelets(s.states[part.end]),'c',[2])&&!teachAt(fromFacelets(s.states[part.first]),'c',[2]),'real corner becomes correctly inserted');
  const row=videoStudyReview(s,videoTimeline(s)).find(p=>p.first===2);
  assert(videoReviewCornerFaces(row)==='UDBL'&&row.state===s.states[2],'worksheet includes target top and all actual three marked faces');
@@ -757,7 +764,7 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
  const start='UUUUUULUURRRRRRRRBUFFDFFLFFFDDDDDBFRLLFLLLDBDBBBBBBDLL',route=teachBeginner(fromFacelets(start));
  const s={...videoSnapshot(3,start,route.moves),chapters:route.chapters,formulaStudy:true,realCube:true};
  const parts=teachStudyParts(s).filter(p=>p.code==='corner'),first=parts[0],next=parts[1],cue=first.studyCorner;
- assert(parts.length===2&&first.first===0&&first.end===4&&cue?.release&&cue.target.join('')==='UFL','first four-turn action really releases a misplaced corner');
+ assert(parts.length===2&&first.first===0&&first.end===4&&cue?.release&&!cue.destination&&cue.target.join('')==='UFL','first four-turn action really releases a misplaced corner');
  assert(cue.stickers.map(k=>k.face+k.slot).sort().join(',')==='F0,L2,U6'&&cue.stickers.every(k=>s.states[0][FACES.indexOf(k.face)*9+k.slot]===k.color),'mark exact source corner, not destination');
  assert(TEACH_DOWN.includes(fromFacelets(s.states[4]).cp.indexOf(1))&&!teachAt(fromFacelets(s.states[4]),'c',[1])&&next.studyCorner?.target.join('')==='UFL'&&!next.studyCorner.release,'second action inserts; first only releases');
  assert(first.name.includes('Đưa góc ra')&&first.goal.includes('chưa ghép')&&first.when.includes('xuống tầng vàng')&&next.when.includes('Tìm khe'),'distinguish purposes of identical turn formula');

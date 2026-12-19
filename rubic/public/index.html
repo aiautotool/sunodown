@@ -2362,7 +2362,8 @@ function videoWhiteCornerInsert(before,after){
  if(!TEACH_DOWN.includes(at))return null;
  const stickers=cf[at].map(i=>({face:FACES[Math.floor(i/9)],slot:i%9,color:before[i]}));
  if(!target.every(c=>stickers.some(s=>s.color===c)))return null;
- return {stickers,target};
+ const destination=cf[piece].map(i=>({face:FACES[Math.floor(i/9)],slot:i%9,color:after[i]}));
+ return {stickers,target,destination};
 }
 // A different use of the same four-turn sequence releases a misplaced
 // white corner from the top layer. Teach that intermediate goal explicitly.
@@ -3079,6 +3080,11 @@ function videoRealRestRemaining(frame,enabled){
  return end>start&&frame.local<=end?Math.max(0,Math.min(1,(end-frame.local)/(end-start))):null;
 }
 function videoMiddleObserve(frame){return !!frame.scene.middleObserve&&frame.ready&&frame.local<frame.scene.voiceAt;}
+function videoCornerStudyFrame(frame){
+ const s=frame.scene,p=s.studyPart;
+ return !frame.aligning&&p?.first===s.index&&
+  (s.kind==='move'?frame.ready:s.kind==='guide'&&s.key==='study-corner')?p.studyCorner||null:null;
+}
 function videoCornerObserve(frame){return !!frame.scene.cornerObserve&&frame.ready&&frame.local<frame.scene.voiceAt;}
 function videoCaptionFor(frame,showResult=true,detail='full',realFollow=false){
  if(videoCornerObserve(frame)){const cue=frame.scene.studyPart.studyCorner;return 'Tìm góc '+cue.target.map(c=>LABELS[c].toLowerCase()).join('–')+(cue.release?' chưa đúng ở tầng trắng. Chưa xoay.':' và khe 3 màu. Chưa xoay.');}
@@ -4861,11 +4867,12 @@ function vtDraw(canvas,time,project=vt,recording=false){
  const marks=n===3&&s.shapeFace&&!m&&quizBeat?.phase!=='question'?videoPatternMarks(s.before,s.shapeFace,s.patternMark):[];
  const markColor={center:'#edf8ff',edge:'#85edff',corner:'#ffd27c'};
  const studyEdge=!comparing&&!project.errorTrial?videoMiddleEntryFrame(frame):null;
- const studyCorner=!comparing&&!project.errorTrial&&!quizzing&&!aligning&&studyPart?.first===s.index&&
-  (s.kind==='move'?frame.ready:s.kind==='guide'&&s.key==='study-corner')?studyPart.studyCorner:null;
+ const cornerCue=!comparing&&!project.errorTrial&&!quizzing?videoCornerStudyFrame(frame):null;
+ const studyCorner=cornerCue&&studyHidden?{...cornerCue,destination:null}:cornerCue;
  canvas.dataset.cornerStudy=studyCorner?.target.join('')||'';
  canvas.dataset.cornerStudyAction=studyCorner?(studyCorner.release?'release':'insert'):'';
  canvas.dataset.cornerStudySlots=studyCorner?.stickers.map(k=>k.face+k.slot).join(',')||'';
+ canvas.dataset.cornerTargetSlots=studyCorner?.destination?.map(k=>k.face+k.slot).join(',')||'';
  const middle=studyEdge||(s.middleEdge&&!aligning&&!comparing?s.middleEdge:null);
  canvas.dataset.middleEntry=studyEdge?VIDEO_MIDDLE_ENTRY:'';
  const middleGuess=quizBeat?.phase==='question'&&!aligning&&!comparing?s.middleGuess:null;
@@ -4951,6 +4958,22 @@ function vtDraw(canvas,time,project=vt,recording=false){
  }
  canvas.dataset.whiteTwistSideMarks=twistSideMarks.join(',');
  canvas.dataset.whiteCornerOutlined=whiteCornerMarks.join(',');
+ const cornerTraces=[];
+ if(studyCorner){
+  c.save();c.lineJoin='round';
+  for(const [marks,dashed] of [[studyCorner.stickers,false],[studyCorner.destination||[],true]]){
+   for(const mark of marks){
+    const trace=videoStickerTrace(mark.face,mark.slot,pose.camera,360,433,349*1.36);
+    if(!trace)continue;
+    cornerTraces.push((dashed?'khe:':'vien:')+mark.face+mark.slot);
+    vtRoundedPoly(c,trace,.17);
+    c.setLineDash([]);c.strokeStyle='#102438';c.lineWidth=10;c.stroke();
+    c.setLineDash(dashed?[8,5]:[]);c.strokeStyle=dashed?'#70ffec':'#ffe08a';c.lineWidth=5;c.stroke();
+   }
+  }
+  c.restore();
+ }
+ canvas.dataset.cornerTraces=cornerTraces.join(',');
  const middleMarks=[];
  if(middle||middleGuess){
   c.save();c.lineJoin='round';
@@ -5202,6 +5225,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  else if(hPairs)vtText(c,hPairs.map(p=>p.map(key=>LABELS[key]).join(' ↔ ')).join('   ·   '),360,823,17,'#ffe2a6','700','center');
  if(uCycle)vtText(c,uCycle.map(k=>LABELS[k]).join('  →  '),360,823,19,'#ffe2a6','800','center');
  if(actualTPairs)vtText(c,'Mặt vàng · Trên lưới: '+LABELS[actualTPairs.above]+' · Phải: '+LABELS[actualTPairs.right],360,823,17,'#e5f6ff','700','center');
+ else if(studyCorner?.destination)vtText(c,'VIỀN VÀNG: VIÊN GÓC  ·  NÉT ĐỨT XANH: KHE ĐÍCH',360,823,17,'#e7fbf8','800','center');
  else if(observe)vtText(c,cornerObserve?'NHÌN KỸ VIÊN GÓC MỚI · CHƯA XOAY':'NHÌN KỸ VIÊN CẠNH MỚI · CHƯA XOAY',360,823,17,'#ffe0a3','800','center');
  else if(!aligning&&m&&!resultCue&&!quizzing&&!phrase?.rest&&!followRest)vtText(c,layerCue?'Chỉ xoay tầng đang viền sáng':pose.guide,360,823,17,layerCue?accent:'#b9d3df','600','center');
  vtRound(c,40,839,640,273,22,'#172d40');
@@ -5443,7 +5467,9 @@ function vtFormulaUI(frame){
  const entry=videoFormulaEntryCue(frame),pose=$('#vtFormulaPose');
  const edge=videoMiddleEntryFrame(frame),pll=videoPllStudyFrame(frame),pllT=videoPllTStudyFrame(frame);
  const pllText=pll?'Theo các tâm bên: '+[...pll.cycle.map(p=>p.from),pll.cycle[0].from].map(f=>LABELS[f].toLowerCase()).join(' → ')+'. Cạnh ở mặt '+LABELS[pll.fixed.from].toLowerCase()+' đứng yên.':'';
- const poseText=pllT?'Nhìn thẳng mặt vàng: trên lưới là tâm '+LABELS[pllT.above].toLowerCase()+', bên phải là tâm '+LABELS[pllT.right].toLowerCase()+'. Hai mũi tên chỉ vị trí đổi chỗ.':entry?'Đối chiếu mặt vàng: trên lưới là tâm '+LABELS[entry.above].toLowerCase()+', bên phải là tâm '+LABELS[entry.right].toLowerCase()+'.':edge?videoMiddlePoseHint(edge):pllText;
+ const corner=!hidden&&videoCornerStudyFrame(frame);
+ const cornerText=corner?.destination?'Khe đích ở tầng trắng, giữa các tâm '+corner.target.map(k=>LABELS[k].toLowerCase()).join(' · ')+'. Nét đứt xanh chỉ khe thấy được.':'';
+ const poseText=cornerText||(pllT?'Nhìn thẳng mặt vàng: trên lưới là tâm '+LABELS[pllT.above].toLowerCase()+', bên phải là tâm '+LABELS[pllT.right].toLowerCase()+'. Hai mũi tên chỉ vị trí đổi chỗ.':entry?'Đối chiếu mặt vàng: trên lưới là tâm '+LABELS[entry.above].toLowerCase()+', bên phải là tâm '+LABELS[entry.right].toLowerCase()+'.':edge?videoMiddlePoseHint(edge):pllText);
  if(pose.textContent!==poseText)pose.textContent=poseText;
  pose.hidden=!poseText;
  box.hidden=!part;
