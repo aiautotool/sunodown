@@ -1471,15 +1471,33 @@ try{
  const firstFinished=Date.now();
  const readPhysicalCue=()=>evaluate(`(()=>{const i=document.querySelector('.game-instruction');return {hold:i.dataset.realSolveHold??'',move:i.querySelector('.game-move').textContent,title:i.querySelector('strong').textContent,desc:i.querySelector('p').textContent,active:document.querySelector('.game-strip .current')?.textContent,step:document.querySelector('#solveCount,.game-counter').textContent}})()`);
  const firstCue=await readPhysicalCue();
+ const readWaitBar=()=>evaluate(`(()=>{const b=document.querySelector('.real-solve-wait-fill');if(!b)return null;return {value:new DOMMatrix(getComputedStyle(b).transform).m11,duration:b.style.getPropertyValue('--wait-ms'),from:+b.style.getPropertyValue('--wait-from'),height:b.parentElement.getBoundingClientRect().height,body:document.querySelector('.game-instruction').getBoundingClientRect().height,counting:b.hasAttribute('data-counting')}})()`);
+ const firstBar=await readWaitBar();
+ assert(firstBar&&firstBar.counting&&firstBar.value>.80&&firstBar.height===4&&firstBar.duration==='3000ms','visible countdown begins at the same long dwell: '+JSON.stringify(firstBar));
+
  assert(firstCue.hold===firstCue.move&&firstCue.move===firstCue.active&&firstCue.title.includes('Đến lượt bạn · tâm')&&firstCue.step==='1/3'&&firstCue.desc.includes('Tiếp theo:'),'the exact just-finished physical move and matching formula chip stay visible during wait: '+JSON.stringify(firstCue));
  assert((await readSolveRest()).disabled,'wait cannot change during autoplay');
- await sleep(2750);
+ await sleep(1100);
+ const middleBar=await readWaitBar();
+ assert(middleBar.value<.75&&middleBar.value>.3&&middleBar.body===firstBar.body,'bar shrinks without moving cube/instruction layout');
+ // A redraw while waiting must use the remaining deadline, not restart at 3 seconds.
+ await clickTrusted('[data-action=game-menu]');
+ const afterMenuBar=await readWaitBar();
+ assert(afterMenuBar.from<=middleBar.value+.06&&afterMenuBar.value<=middleBar.value+.06&&parseFloat(afterMenuBar.duration)<2100,'menu redraw preserves absolute elapsed wait: '+JSON.stringify([middleBar,afterMenuBar]));
+ await clickTrusted('.game-menu [data-action=game-menu]');
+ const afterCloseBar=await readWaitBar();
+ assert(afterCloseBar.from<=afterMenuBar.from+.01&&afterCloseBar.value<=middleBar.value+.06,'closing menu never restarts countdown');
+ const elapsedAfterMenu=Date.now()-firstFinished;
+ await sleep(Math.max(0,2600-elapsedAfterMenu));
+ const lateBar=await readWaitBar();
+ assert(lateBar&&lateBar.value<.25,'long wait reached visible final quarter');
  assert((await readSolveRest()).count==='1/3','three-second pause prevents a premature next turn');
  assert(JSON.stringify(await readPhysicalCue())===JSON.stringify(firstCue),'just-finished cue does not change during the three-second wait');
  await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='2/3'"),7000);
  assert(Date.now()-firstFinished>=3750,'actual long interval includes animation and three-second wait');
  await clickTrusted(solvePlay);
  const stoppedCue=await readPhysicalCue();
+ assert(await readWaitBar()===null,'stopping removes countdown immediately');
  assert(!stoppedCue.hold&&stoppedCue.move===stoppedCue.active&&stoppedCue.step==='2/3'&&!stoppedCue.title.includes('Đến lượt bạn'),'pause clears waiting cue immediately and shows the next formula move');
  await clickTrusted('.game-dock [data-action=prev]');
  await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='1/3'"));
@@ -1496,6 +1514,8 @@ try{
  await clickTrusted(solvePlay);
  await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='1/3'"),10000);
  const shortFinished=Date.now();
+ const shortBar=await readWaitBar();
+ assert(shortBar&&shortBar.duration==='1400ms'&&shortBar.value>.7,'short wait uses same 1.4-second visual timer');
  await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='2/3'"),7000);
  assert(Date.now()-shortFinished>=2100&&Date.now()-shortFinished<3700,'actual short wait remains shorter');
  await clickTrusted(solvePlay);
@@ -1530,9 +1550,11 @@ try{
    await clickTrusted('[data-nx-action=play]');
    await until(()=>evaluate("document.querySelector('.game-counter')?.textContent==='1/2'"),10000);
    const nxFirstAt=Date.now(),nxCue=await readPhysicalCue();
+   assert((await readWaitBar()).duration==='3000ms','2x2 shares actual countdown duration');
    assert(nxCue.hold==="U′"&&nxCue.active==="U′"&&nxCue.move==="U′"&&nxCue.title==='Đến lượt bạn'&&nxCue.desc.includes('R′'),'2x2 follow along identifies the completed turn without claiming a fixed center: '+JSON.stringify(nxCue));
    await sleep(2750);
    assert(JSON.stringify(await readPhysicalCue())===JSON.stringify(nxCue),'2x2 cue stays on the completed move through wait');
+   assert((await readWaitBar()).value<.2,'2x2 countdown tracks the end of its real wait');
    assert(await evaluate("document.querySelector('.game-counter').textContent==='1/2'"),'2x2 auto solver honors three-second wait');
    await until(()=>evaluate("document.querySelector('.game-counter')?.textContent==='2/2'"),7000);
    assert(Date.now()-nxFirstAt>=3750,'2x2 long wait includes actual turn');
@@ -1545,6 +1567,7 @@ try{
   }
   assert(await evaluate("!document.querySelector('[data-real-solve-rest]')&&JSON.parse(localStorage.getItem("+JSON.stringify(key)+")).colors==="+JSON.stringify(colors)),'completed cube hides control and preserves entered colors '+n);
   assert(!(await readPhysicalCue()).hold,'completion has no residual follow-along cue '+n);
+  assert(await readWaitBar()===null,'completion has no residual countdown '+n);
   await clickTrusted('.game-top [data-action=home]');
   await until(()=>evaluate("location.hash==='#home'&&!!document.querySelector('[data-puzzle-size=\"3\"]')"));
  }

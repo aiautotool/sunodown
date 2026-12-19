@@ -1023,6 +1023,19 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
  const wideCue=realSolveHoldCue(['Rw2',"Dw'"],1,true,true,1,4);
  assert(wideCue.move==='Rw2'&&wideCue.description.includes('Dw′')&&!wideCue.title.includes('tâm'),'wide and half-turn exact notation on even cube');
  console.log('Physical auto-play cue: completed move only, next preview, proper center label, no manual/sample/stale/final cue.');
+ for(const duration of [1400,3000]){
+  const start=1234,until=start+duration;
+  for(const fraction of [0,.1,.5,.91,1,1.5]){
+   const p=realSolveWaitProgress(start+duration*fraction,until,duration);
+   assert(Math.abs(p.fraction-Math.max(0,1-fraction))<1e-9&&p.remaining>=0&&p.remaining<=duration,'countdown uses exact same absolute deadline and clamps at zero');
+  }
+  assert(realSolveWaitProgress(start-100,until,duration).fraction===1,'never overfills during early rendering');
+ }
+ assert(realSolveWaitProgress(0,0,0).fraction===1&&realSolveHoldBar().includes('aria-hidden="true"')&&!realSolveHoldBar().includes('data-counting'),'static full visual bar before timer starts');
+ realSolveHoldAt=1;realSolveHoldDuration=3000;realSolveHoldUntil=9999;
+ assert(clearRealSolveHold()&&realSolveHoldAt===null&&realSolveHoldUntil===0&&realSolveHoldDuration===0,'pause clears both marker and absolute countdown');
+ console.log('Physical countdown: short/long absolute remaining fraction, redraw-safe and clamped, stop clears every timer marker.');
+
  assert(videoRealRestMs({realCube:true,realRestMs:3000})===3000&&videoRealRestMs({realCube:true,realRestMs:99999})===1400&&videoRealRestMs({realRestMs:3000})===1400,'safe two-value preference only for physical cube');
  assert(turns>100&&phases===turns*5&&extraHolds>0,'all sizes and both grip modes, real formula holds');
  console.log('Adjustable real rest: '+turns+' verified turns, '+phases+' preserved phases and '+extraHolds+' result/phrase holds; voice and rotation unchanged.');

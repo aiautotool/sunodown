@@ -307,7 +307,7 @@
 }
 
 .game-progress .real-solve-rest{font-size:11px;white-space:nowrap;padding:4px 8px;min-height:32px;color:var(--cyan);background:#102b39;border:1px solid #335a65;border-radius:9px}.game-progress .real-solve-rest[aria-pressed=true]{border-color:var(--cyan)}
-.game-instruction[data-real-solve-hold]{border-color:var(--cyan);background:#173540}.game-instruction[data-real-solve-hold] strong{color:var(--cyan)}
+.game-instruction[data-real-solve-hold]{position:relative;overflow:hidden;border-color:var(--cyan);background:#173540}.real-solve-wait-track{position:absolute;left:0;right:0;bottom:0;height:4px;background:#294858;pointer-events:none;overflow:hidden}.real-solve-wait-fill{display:block;width:100%;height:100%;background:var(--cyan);transform-origin:left;transform:scaleX(var(--wait-from,1))}.real-solve-wait-fill[data-counting]{animation:real-solve-wait-count var(--wait-ms,0ms) linear forwards}@keyframes real-solve-wait-count{from{transform:scaleX(var(--wait-from,1))}to{transform:scaleX(0)}}@media(prefers-reduced-motion:reduce){.real-solve-wait-fill[data-counting]{animation:none}}.game-instruction[data-real-solve-hold] strong{color:var(--cyan)}
 </style><title>RUBIC — Học giải Rubik 3×3</title></head><body><header><a class="brand" href="#home"><span class="logo">◈</span> RUBIC<span class="dot">.</span></a><div class="header-tools"><span class="pill academy-brand-pill">VOICE · V4.1</span><button class="music-control" data-action="music-toggle" aria-label="Nhạc nền">♫</button></div></header><main id="app"></main><nav id="nav" aria-label="Menu chính"></nav><div id="toast" role="status" aria-live="polite"></div><script type="module">const FACES='URFDLB';
 const COLORS={U:'#f4f5fa',R:'#f34b58',F:'#25c77e',D:'#f9d34f',L:'#ff963c',B:'#427df5'};
 const LABELS={U:'Trắng',R:'Đỏ',F:'Xanh lá',D:'Vàng',L:'Cam',B:'Xanh dương'};
@@ -3010,13 +3010,32 @@ function readRealRestMs(){if(!realRestMemoryOnly)try{realRestChoice=realRestPref
 function saveRealRestMs(ms){realRestChoice=realRestPreference(String(ms));try{localStorage.setItem(VIDEO_REAL_REST_KEY,String(realRestChoice));realRestMemoryOnly=false;}catch{realRestMemoryOnly=true;}return realRestChoice;}
 function realRestToggleText(ms){return 'Chờ xoay: '+(ms===VIDEO_REAL_REST_LONG_MS?'3':'1,4')+' giây';}
 // A follow-along cue names the turn that has finished, not the next turn.
-let realSolveHoldAt=null;
+let realSolveHoldAt=null,realSolveHoldUntil=0,realSolveHoldDuration=0;
 function realSolveHoldCue(seq,at,real,auto,holdAt,n=3){
  if(!real||!auto||holdAt!==at||at<=0||at>=seq.length)return null;
  const move=seq[at-1],color=n%2?LABELS[move[0]]:'';
  return {move:notation(move),title:'Đến lượt bạn'+(color?' · tâm '+color.toLowerCase():''),description:'Xoay theo hình. Tiếp theo: '+notation(seq[at])+'.'};
 }
-function clearRealSolveHold(){const had=realSolveHoldAt!==null;realSolveHoldAt=null;return had;}
+function clearRealSolveHold(){const had=realSolveHoldAt!==null;realSolveHoldAt=null;realSolveHoldUntil=0;realSolveHoldDuration=0;return had;}
+function realSolveWaitProgress(now,until,duration){
+ if(!until||!duration)return {fraction:1,remaining:0};
+ const remaining=Math.max(0,Math.min(duration,until-now));
+ return {fraction:remaining/duration,remaining};
+}
+function realSolveHoldBar(){
+ const {fraction,remaining}=realSolveWaitProgress(performance.now(),realSolveHoldUntil,realSolveHoldDuration);
+ return '<span class="real-solve-wait-track" aria-hidden="true"><i class="real-solve-wait-fill" style="--wait-from:'+fraction+';--wait-ms:'+remaining+'ms" '+(remaining>0?'data-counting':'')+'></i></span>';
+}
+function waitRealSolveRest(ms){
+ // Use the exact same duration for the visual bar and the autoplay timer.
+ // A redraw during the wait derives the remaining fraction from this deadline.
+ if(realSolveHoldAt!==null){
+  realSolveHoldDuration=ms;realSolveHoldUntil=performance.now()+ms;
+  const fill=document.querySelector('.game-instruction[data-real-solve-hold] .real-solve-wait-fill');
+  if(fill){fill.style.setProperty('--wait-from','1');fill.style.setProperty('--wait-ms',ms+'ms');fill.setAttribute('data-counting','');}
+ }
+ return new Promise(r=>setTimeout(r,ms));
+}
 function realSolveRestButton(disabled){const ms=readRealRestMs();return '<button class="real-solve-rest" data-real-solve-rest aria-pressed="'+(ms===VIDEO_REAL_REST_LONG_MS)+'" '+(disabled?'disabled':'')+'>'+realRestToggleText(ms)+'</button>';}
 function videoRealRestMs(snapshot){return snapshot?.realCube&&snapshot.realRestMs===VIDEO_REAL_REST_LONG_MS?VIDEO_REAL_REST_LONG_MS:REAL_TURN_REST_MS;}
 function videoTimeline(snapshot,durations={},fixed=false){
@@ -4171,7 +4190,7 @@ function solvePage(){
  return '<section class="game-shell" aria-label="Màn hình giải Rubik"><div class="game-top"><button data-action="home" aria-label="Về trang chủ">‹</button><div class="game-top-title"><strong>Giải Rubik</strong><small>RUBIC · Hướng dẫn từng bước</small></div><span class="game-counter" id="solveCount">'+cursor+'/'+count+'</span><button data-action="voice" aria-label="'+(voice?'Tắt':'Bật')+' giọng nói" aria-pressed="'+voice+'">'+(voice?'🔊':'🔇')+'</button><button data-action="game-menu" aria-label="Công cụ" aria-expanded="'+gameMenu+'">•••</button></div>'
  +'<div class="game-menu" '+(gameMenu?'':'hidden')+'><strong>Công cụ</strong>'+buttons([['Nhập khối 3D','scan'],['Nhập / chỉnh màu','edit'],['Xáo trộn','shuffle'],['Đặt lại góc nhìn','reset-view'],['Về bước đầu','restart-solution'],['Tính lại lời giải','calculate'],[verifyStream?'Tắt Camera Tutor':'Bật Camera Tutor','verify'],['Đóng','game-menu']])+'</div>'
  +'<div class="game-stage '+(verifyStream?'with-camera':'')+'">'+scene('quick')+(verifyStream?verifyPanel():'')+'</div>'
- +'<div class="game-instruction"'+(hold?' data-real-solve-hold="'+esc(hold.move)+'"':'')+'><div class="game-move">'+esc(hold?.move??info.move)+'</div><div><strong>'+esc(hold?.title??turnTitle)+'</strong><p id="solveStatus">'+esc(hold?.description??info.description)+'</p></div></div>'
+ +'<div class="game-instruction"'+(hold?' data-real-solve-hold="'+esc(hold.move)+'"':'')+'>'+(hold?realSolveHoldBar():'')+'<div class="game-move">'+esc(hold?.move??info.move)+'</div><div><strong>'+esc(hold?.title??turnTitle)+'</strong><p id="solveStatus">'+esc(hold?.description??info.description)+'</p></div></div>'
  +(!alreadySolved?'<div class="game-progress"><div class="row"><span class="muted">Công thức · '+(count?cursor+' / '+count:'chưa tính')+'</span>'+(realCubeSolve&&!busy&&cursor<count?realSolveRestButton(playing):'<small>'+(count?Math.round(cursor/count*100):0)+'%</small>')+'</div><div class="bar"><i style="width:'+(count?cursor/count*100:0)+'%"></i></div><div class="game-strip" aria-label="Danh sách công thức">'+solution.map((m,i)=>'<button class="move '+(i===(hold?cursor-1:cursor)?'current':i<cursor?'past':'')+'" data-jump="'+i+'" '+(i===(hold?cursor-1:cursor)?'aria-current="step"':'')+'>'+notation(m)+'</button>').join('')+'</div></div>':'')
  +(!busy&&(count||!isSolved(cube))?'<div class="video-entry'+(count?'':' single')+'"><button class="video-open" data-vt="teach">▶ Học theo công thức</button>'+(count?'<button class="video-open quick-video" data-vt="open">Video giải nhanh</button>':'')+'</div>':'')+'<div class="game-dock">'+(alreadySolved?'<button class="primary game-calculate" data-action="scan">Nhập màu Rubik</button>':!count?'<button class="primary game-calculate" data-action="'+(busy?'stop':'calculate')+'"><b>'+(busy?'■':'ϟ')+'</b>'+(busy?'Dừng tính':'Tính lời giải')+'</button>':'<button data-action="prev" '+(info.prev?'':'disabled')+' aria-label="Bước trước"><b>←</b>Trước</button><button data-action="play" '+(!info.next?'disabled':'')+' aria-label="'+(playing?'Tạm dừng':'Tự chạy')+'"><b>'+(playing?'Ⅱ':'▶')+'</b>'+(playing?'Dừng':'Tự chạy')+'</button><button class="game-next" data-action="next" '+(info.next?'':'disabled')+' aria-label="Bước tiếp theo"><b>→</b>Tiếp</button>')+'</div></section>';
 }
@@ -4336,7 +4355,7 @@ function nxGame(){
 function nxFree(){return '<section class="game-shell free-game nx-game"><div class="game-top"><button data-nx-action="catalog">‹</button><div class="game-top-title"><strong>Rubik '+nxSizeLabel()+'</strong><small>Chơi tự do</small></div><button data-nx-action="view">◎</button></div><div class="game-stage nx-stage">'+scene()+'</div><div class="training-target"><div><strong>'+(nxState===nxSolved(puzzleSize)?'✓ Khối hoàn chỉnh':'Tự xoay')+'</strong><p>'+(puzzleSize>=4?'w = xoay hai lớp ngoài.':'Xoay các mặt theo ký hiệu.')+'</p></div></div>'+nxControls()+'<div class="game-dock training-dock"><button data-nx-action="shuffle">Xáo trộn</button><button data-nx-action="reset">Khối chuẩn</button><button class="game-next" data-action="solve">Giải →</button></div></section>'}
 function nxSolvePage(){
  const m=nxSolution[nxCursor],count=nxSolution.length,done=count>0&&nxCursor===count,alreadySolved=!nxBusy&&!count&&nxState===nxSolved(puzzleSize),hold=realSolveHoldCue(nxSolution,nxCursor,realCubeSolve&&!nxBusy,nxPlaying,realSolveHoldAt,puzzleSize);
- return '<section class="game-shell nx-solver"><div class="game-top"><button data-action="home">‹</button><div class="game-top-title"><strong>Giải Rubik '+nxSizeLabel()+'</strong><small>'+ (puzzleSize===2?'Solver góc 2×2':'Giải sau ghép tâm & cạnh / giới hạn')+'</small></div><span class="game-counter">'+nxCursor+'/'+count+'</span></div><div class="game-stage nx-stage">'+scene()+'</div><div class="game-instruction"'+(hold?' data-real-solve-hold="'+esc(hold.move)+'"':'')+'><div class="game-move">'+(hold?esc(hold.move):m?notation(m):done||alreadySolved?'✓':nxSizeLabel())+'</div><div><strong>'+(hold?esc(hold.title):done?'Hoàn thành!':m?'Phép xoay tiếp theo':alreadySolved?'Rubik đang hoàn chỉnh':'Sẵn sàng giải')+'</strong><p>'+esc(hold?hold.description:m?(m.includes('w')?'Xoay hai lớp mặt '+m[0]+(m.endsWith('2')?' 180°.':m.endsWith("'")?' 90° ngược chiều kim đồng hồ.':' 90° theo chiều kim đồng hồ.'):desc(m)):alreadySolved?'Không cần xoay thêm.':nxMessage||(puzzleSize===2?'Nhập màu khối thật để tính lời giải.':'Hỗ trợ khối đã ghép tâm/cạnh không parity, xáo trong app hoặc tối đa 4 bước từ khối chuẩn.'))+'</p></div></div><div class="game-progress"><div class="game-strip">'+nxSolution.map((m,i)=>'<span class="move '+(i===(hold?nxCursor-1:nxCursor)?'current':i<nxCursor?'past':'')+'">'+notation(m)+'</span>').join('')+'</div><div class="actions">'+(realCubeSolve&&!nxBusy&&nxCursor<count?realSolveRestButton(nxPlaying):'')+'<button data-nx-action="shuffle">Xáo trộn</button><button data-action="edit">Sửa màu khối này</button>'+(!alreadySolved?'<button data-action="scan">Mở bản nhập</button>':'')+'</div></div>'+(count?'<button class="video-open" data-vt="open">▶ Xem video hướng dẫn</button>':'')+'<div class="game-dock">'+(count?'<button data-nx-action="prev" '+(!nxCursor?'disabled':'')+'>← Trước</button><button data-nx-action="play" '+(done?'disabled':'')+'>'+(nxPlaying?'Dừng':'Tự chạy')+'</button><button class="game-next" data-nx-action="step" '+(done?'disabled':'')+'>Tiếp →</button>':alreadySolved?'<button class="primary game-calculate" data-action="scan">Nhập màu Rubik</button>':'<button class="primary game-calculate" data-nx-action="calculate">'+(nxBusy?'Đang tính…':'Tính lời giải')+'</button>')+'</div></section>';
+ return '<section class="game-shell nx-solver"><div class="game-top"><button data-action="home">‹</button><div class="game-top-title"><strong>Giải Rubik '+nxSizeLabel()+'</strong><small>'+ (puzzleSize===2?'Solver góc 2×2':'Giải sau ghép tâm & cạnh / giới hạn')+'</small></div><span class="game-counter">'+nxCursor+'/'+count+'</span></div><div class="game-stage nx-stage">'+scene()+'</div><div class="game-instruction"'+(hold?' data-real-solve-hold="'+esc(hold.move)+'"':'')+'>'+(hold?realSolveHoldBar():'')+'<div class="game-move">'+(hold?esc(hold.move):m?notation(m):done||alreadySolved?'✓':nxSizeLabel())+'</div><div><strong>'+(hold?esc(hold.title):done?'Hoàn thành!':m?'Phép xoay tiếp theo':alreadySolved?'Rubik đang hoàn chỉnh':'Sẵn sàng giải')+'</strong><p>'+esc(hold?hold.description:m?(m.includes('w')?'Xoay hai lớp mặt '+m[0]+(m.endsWith('2')?' 180°.':m.endsWith("'")?' 90° ngược chiều kim đồng hồ.':' 90° theo chiều kim đồng hồ.'):desc(m)):alreadySolved?'Không cần xoay thêm.':nxMessage||(puzzleSize===2?'Nhập màu khối thật để tính lời giải.':'Hỗ trợ khối đã ghép tâm/cạnh không parity, xáo trong app hoặc tối đa 4 bước từ khối chuẩn.'))+'</p></div></div><div class="game-progress"><div class="game-strip">'+nxSolution.map((m,i)=>'<span class="move '+(i===(hold?nxCursor-1:nxCursor)?'current':i<nxCursor?'past':'')+'">'+notation(m)+'</span>').join('')+'</div><div class="actions">'+(realCubeSolve&&!nxBusy&&nxCursor<count?realSolveRestButton(nxPlaying):'')+'<button data-nx-action="shuffle">Xáo trộn</button><button data-action="edit">Sửa màu khối này</button>'+(!alreadySolved?'<button data-action="scan">Mở bản nhập</button>':'')+'</div></div>'+(count?'<button class="video-open" data-vt="open">▶ Xem video hướng dẫn</button>':'')+'<div class="game-dock">'+(count?'<button data-nx-action="prev" '+(!nxCursor?'disabled':'')+'>← Trước</button><button data-nx-action="play" '+(done?'disabled':'')+'>'+(nxPlaying?'Dừng':'Tự chạy')+'</button><button class="game-next" data-nx-action="step" '+(done?'disabled':'')+'>Tiếp →</button>':alreadySolved?'<button class="primary game-calculate" data-action="scan">Nhập màu Rubik</button>':'<button class="primary game-calculate" data-nx-action="calculate">'+(nxBusy?'Đang tính…':'Tính lời giải')+'</button>')+'</div></section>';
 }
 function nxCalculate(){
  if(nxBusy||nxMoving)return;nxPlaying=false;nxBusy=true;nxMessage='Đang tính…';nxRender('solve');
@@ -4417,7 +4436,7 @@ async function nxPlay(){
  if(nxMoving||nxCursor>=nxSolution.length)return;const playback=++nxPlayback;clearRealSolveHold();nxPlaying=true;nxRender('solve');
  while(playback===nxPlayback&&nxPlaying&&current==='solve'&&nxCursor<nxSolution.length){
   if(!await nxSolveStep()||!nxPlaying)break;
-  await new Promise(r=>setTimeout(r,realCubeSolve?readRealRestMs():160));
+  await (realCubeSolve?waitRealSolveRest(readRealRestMs()):new Promise(r=>setTimeout(r,160)));
  }
  if(playback===nxPlayback){nxPlaying=false;if(current==='solve'&&!nxMoving)nxRender('solve');}
 }
@@ -7003,7 +7022,7 @@ async function handle(a){if(a==='music-toggle'){setMusic(!soundPrefs.music);retu
  }catch(e){$('#validation').textContent=e.message;$('#validation').classList.add('error')}break;case 'shuffle':stopVerify();realCubeSolve=false;cube=apply(solved(),scramble());resetSolution();render();break;case 'reset-cube':realCubeSolve=false;cube=solved();resetSolution();render();break;case 'calculate':stopVerify();calculate();break;case 'stop':pendingBack=false;stopVerify();cancelSolve();render();break;case 'prev':playing=false;await previousStep();break;case 'lesson-prev':await previousStep(true);break;case 'next':stopVerify();playing=false;await nextStep();break;case 'play':stopVerify();if(playing){playing=false;clearRealSolveHold();render();return}if(!solution.length||cursor>=solution.length)return;{const playback=++solvePlayback;clearRealSolveHold();playing=true;render();
  while(playback===solvePlayback&&playing&&current==='solve'&&cursor<solution.length){
   if(!await nextStep()||!playing||cursor>=solution.length)break;
-  await new Promise(r=>setTimeout(r,realCubeSolve?readRealRestMs():200));
+  await (realCubeSolve?waitRealSolveRest(readRealRestMs()):new Promise(r=>setTimeout(r,200)));
  }
  if(playback===solvePlayback){playing=false;if(current==='solve'&&!animating)render();}
  }break;case 'lesson-reset':cursor=0;quiz=false;render();break;case 'lesson-next':if(cursor===practice.length){toast('Đã xem hết. Hãy kiểm tra trí nhớ.');return}await nextStep(true);break;case 'quiz':quiz=true;cursor=0;quizPos=0;render();break}}
