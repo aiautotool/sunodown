@@ -966,6 +966,44 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
  assert(ordinary>100&&results>0&&phrases>0&&half>0&&wide===4,'test real formula/result/phrase and all four sizes, including half and wide moves');
  console.log('Real follow-along rest: '+ordinary+' exact countdowns, '+results+' result holds and '+phrases+' formula phrase holds remain distinct.');
 }
+{
+ let turns=0,phases=0,extraHolds=0;
+ const inspect=base=>{
+  const normal={...base,realCube:true},slow={...normal,realRestMs:3000};
+  for(const fixed of [true,false]){
+   const a=videoTimeline(normal,{},fixed),b=videoTimeline(slow,{},fixed);
+   assert(a.scenes.length===b.scenes.length&&Math.abs(b.total-a.total-normal.moves.length*1.6)<1e-7,'longer dwell changes total by exactly 1.6 seconds per turn');
+   for(let i=0;i<a.scenes.length;i++){
+    const x=a.scenes[i],y=b.scenes[i],move=x.kind==='move';
+    assert(x.key===y.key&&x.before===y.before&&x.after===y.after&&x.turnStart===y.turnStart&&x.turnDuration===y.turnDuration&&x.audio===y.audio&&x.voiceAt===y.voiceAt&&x.viewDuration===y.viewDuration,'color, turns, camera and voice stay identical on the new timeline');
+    if(!move){assert(x.length===y.length,'guides unchanged');continue;}
+    assert(Math.abs(y.length-x.length-1.6)<1e-8,'only post-turn dwell lengthens');turns++;
+    const endTurn=x.turnStart+x.turnDuration;
+    for(const local of [(x.viewDuration||0)+.01,x.turnStart-.02,x.turnStart+x.turnDuration/2,endTurn+.05,endTurn+.7]){
+     const f=videoAt(a,x.start+local),g=videoAt(b,videoRestPaceRestoreTime(a,b,x.start+local));
+     assert(g.scene===y&&f.step===g.step&&Math.abs(f.progress-g.progress)<1e-7&&Math.abs(f.local-g.local)<1e-7,'changing pace preserves current move phase, elapsed audio or dwell and exact cube');phases++;
+    }
+    const longRest=y.start+y.turnStart+y.turnDuration+2.5,shortTime=videoRestPaceRestoreTime(b,a,longRest),short=videoAt(a,shortTime);
+    assert(short.scene===x&&short.step===x.index+1&&short.progress===1&&shortTime<x.end,'shortening a late rest holds completed move, not next turn');
+    if(x.formulaResult||x.phrasePause){
+     const oldLast=x.end-.12,newLast=videoRestPaceRestoreTime(a,b,oldLast);
+     assert(Math.abs(b.scenes[i].end-newLast-.12)<1e-7&&videoAt(b,newLast).step===x.index+1,'extra result or phrase hold preserves exact end-relative position');extraHolds++;
+    }
+   }
+   assert(videoRestPaceRestoreTime(a,b,a.total)===b.total&&videoRestPaceRestoreTime(a,b,0)===0,'finished and start positions retained');
+  }
+ };
+ for(const n of PUZZLE_SIZES){
+  const seq=n>=4?['Rw','Dw2','F2',"U'"]:['R','F2',"U'"];
+  const start=nxApply(n,nxSolved(n),nxInverse(seq)),snap=videoSnapshot(n,start,seq);
+  inspect(snap);
+  assert(videoTimeline(snap).total===videoTimeline({...snap,realRestMs:3000}).total,'sample timing unaffected');
+ }
+ for(const c of lessonCases.slice(0,10)){const r=teachBeginner(c);if(!r.moves.length)continue;for(const story of [0,1,2])inspect({...videoSnapshot(3,toFacelets(c),r.moves),chapters:r.chapters,formulaStudy:true,story})}
+ assert(videoRealRestMs({realCube:true,realRestMs:3000})===3000&&videoRealRestMs({realCube:true,realRestMs:99999})===1400&&videoRealRestMs({realRestMs:3000})===1400,'safe two-value preference only for physical cube');
+ assert(turns>100&&phases===turns*5&&extraHolds>0,'all sizes and both grip modes, real formula holds');
+ console.log('Adjustable real rest: '+turns+' verified turns, '+phases+' preserved phases and '+extraHolds+' result/phrase holds; voice and rotation unchanged.');
+}
 let worksheetChecks=0;
 for(const c of lessonCases){
  const route=teachBeginner(c);
