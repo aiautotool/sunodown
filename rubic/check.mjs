@@ -59,6 +59,17 @@ console.log('White corner challenge: same physical cube, hidden answer, fixed ti
  assert(!await videoVoiceBankMatches(roster,expected,null),'no SubtleCrypto fails closed');
  assert(await videoVoiceSha256(new TextEncoder().encode('not the voice'))!==a,'modified audio bytes cannot match');
 }
+{
+ const audio=(length,numberOfChannels=1)=>({length,numberOfChannels});
+ const cache=new Map([['old',audio(2)],['needed',audio(2,2)],['warm',audio(2)],['new',audio(1)]]);
+ assert(videoPruneVoiceCache(cache,new Set(['needed']),20)===20&&[...cache.keys()].join()==='needed,new','count decoded bytes and evict oldest non-active clips');
+ assert(videoPruneVoiceCache(cache,new Set(['needed']),4)===16&&cache.has('needed')&&!cache.has('new'),'large active lesson can exceed budget without losing narration');
+ assert(videoPruneVoiceCache(cache,new Set(),4)===0&&!cache.size,'after leaving lesson unused PCM can be released');
+ const reuse=new Map([['first',audio(1)],['second',audio(1)]]);
+ assert(videoPruneVoiceCache(reuse,new Set(['second']),8)===8&&reuse.size===2,'keep recently decoded clips when the warm cache fits');
+ assert(VIDEO_VOICE_CACHE_LIMIT===16*1024*1024,'default decoded cache budget');
+}
+console.log('Voice cache: decoded PCM is bounded between lessons without dropping active audio.');
 console.log('Voice bank: compatibility requires the exact full roster of reviewed bytes, independent of UI revision.');
 {
  const build=(status,retryAfter='')=>new Response('stub',{status,headers:retryAfter?{'Retry-After':retryAfter}:{}});

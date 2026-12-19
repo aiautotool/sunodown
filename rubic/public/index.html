@@ -4553,7 +4553,7 @@ function vtPause(completed=false){
  vtUI();
  if(completed)vtFinishPlaybackCapture();
 }
-function vtDispose(){vtEpoch++;vtStopPlaybackCapture();vtPause();vtLoading=false;if(vtExport)vtCancelExport();if(vtDownload){URL.revokeObjectURL(vtDownload.url);vtDownload=null}vt=null;resumeSound()}
+function vtDispose(){vtEpoch++;vtStopPlaybackCapture();vtPause();vtLoading=false;if(vtExport)vtCancelExport();if(vtDownload){URL.revokeObjectURL(vtDownload.url);vtDownload=null}vt=null;videoPruneVoiceCache(vtBuffers,new Set());resumeSound()}
 function vtRound(ctx,x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill()}
 function vtText(ctx,text,x,y,size,color='#edf5fc',weight='600',align='left'){ctx.font=weight+' '+size+'px system-ui,sans-serif';ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(text,x,y)}
 function vtWrap(ctx,text,x,y,w,size,lineHeight,maxLines=6,color='#deebf3'){
@@ -6081,13 +6081,33 @@ async function videoVoiceFetch(url,timeout,live,request=globalThis.fetch){
 async function videoVoiceBounded(work,ms){
  let timer;try{return await Promise.race([work,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Audio operation timed out')),ms)})]);}finally{clearTimeout(timer)}
 }
+// AudioBuffer PCM is larger than the downloaded MP3. Keep a small warm cache
+// between lessons without dropping anything the current lesson or its export needs.
+const VIDEO_VOICE_CACHE_LIMIT=16*1024*1024;
+function videoPruneVoiceCache(cache,required,budget=VIDEO_VOICE_CACHE_LIMIT){
+ const bytes=buffer=>buffer.length*buffer.numberOfChannels*Float32Array.BYTES_PER_ELEMENT;
+ let total=0;
+ for(const buffer of cache.values())total+=bytes(buffer);
+ for(const [key,buffer] of cache){
+  if(total<=budget)break;
+  if(required.has(key))continue;
+  cache.delete(key);
+  total-=bytes(buffer);
+ }
+ return total;
+}
 async function vtLoadAudio(epoch,retry=null){
  vtLoading=true;vtMessage=retry?.story?'Đang chuẩn bị cách kể mới…':retry?'Đang tải lại giọng đọc…':'Đang chuẩn bị giọng MC…';vtUI();
  try{
   const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('Thiết bị không hỗ trợ Web Audio');
   if(!vtCtx)vtCtx=new Audio();vtEnsureMonitor();await videoVoiceBounded(vtCtx.resume(),5000);
   if(epoch!==vtEpoch||!vt)return;
-  const keys=[...new Set(videoTimeline(vt.snapshot).scenes.map(s=>s.key))];
+  const required=new Set(videoTimeline(vt.snapshot).scenes.map(s=>s.key)),keys=[...required];
+  for(const key of keys){
+   const buffer=vtBuffers.get(key);
+   if(buffer){vtBuffers.delete(key);vtBuffers.set(key,buffer);}
+  }
+  videoPruneVoiceCache(vtBuffers,required);
   const previewHost=/^rubic-v41-preview\.[a-z0-9-]+\.workers\.dev$/.test(location.hostname);
   const voicePreview=previewHost&&document.querySelector('meta[name=rubic-voice-preview]')?.content==='hai-dang';
   const release=document.querySelector('meta[name=rubic-release]')?.content||'v4';
@@ -6121,7 +6141,7 @@ async function vtLoadAudio(epoch,retry=null){
    if(compatible&&await videoVoiceSha256(bytes)!==manifest.clips[key].audio_sha256)throw Error('Audio bytes do not match the reviewed voice');
    if(!live())return;
    const clip=await videoVoiceBounded(vtCtx.decodeAudioData(bytes),12000);
-   if(live())vtBuffers.set(key,clip);
+   if(live()){vtBuffers.set(key,clip);videoPruneVoiceCache(vtBuffers,required);}
   });
   if(!live())return;
   if(soundPrefs.music)await videoVoiceBounded(vtBuildMusic(),8000).catch(()=>{});if(epoch!==vtEpoch||!vt)return;
