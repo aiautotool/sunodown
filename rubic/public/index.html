@@ -2352,6 +2352,15 @@ function videoMiddleEntryFrame(frame){
  const s=frame.scene;
  return !frame.aligning&&(s.kind==='move'?frame.ready:s.kind==='guide'&&s.key==='study-'+s.studyPart?.code)?s.studyEdge??null:null;
 }
+// Only outline an actual two-sticker destination for a verified real
+// insertion or swap. Pure extractions have no permanent target.
+function videoMiddleTargetSlots(snapshot,frame,edge){
+ const p=frame.scene.studyPart;
+ if(!snapshot.realCube||!p||!edge||edge.release||edge.stickers.length!==2)return [];
+ const j=ec.indexOf(edge.target.join('')),after=snapshot.states[p.end];
+ if(!TEACH_BELT.includes(j)||!after||!ef[j].every((i,k)=>after[i]===edge.target[k]))return [];
+ return ef[j].map(i=>({face:FACES[Math.floor(i/9)],slot:i%9}));
+}
 // The teaching solver returns exact chosen actions. Do not re-segment by
 // guessing substrings of a fast solution: each card must match its actual state.
 function videoWhiteCornerInsert(before,after){
@@ -5012,6 +5021,22 @@ function vtDraw(canvas,time,project=vt,recording=false){
   }
   c.restore();
  }
+ const middleTarget=!quizzing&&!studyHidden?videoMiddleTargetSlots(project.snapshot,frame,studyEdge):[];
+ const targetVisible=[];
+ if(middleTarget.length){
+  c.save();c.lineJoin='round';
+  for(const mark of middleTarget){
+   const trace=videoStickerTrace(mark.face,mark.slot,pose.camera,360,433,349*1.36);
+   if(!trace)continue;
+   targetVisible.push(mark.face+mark.slot);
+   vtRoundedPoly(c,trace,.17);
+   c.setLineDash([]);c.strokeStyle='#102438';c.lineWidth=10;c.stroke();
+   c.setLineDash([8,5]);c.strokeStyle='#70ffec';c.lineWidth=5;c.stroke();
+  }
+  c.restore();
+ }
+ canvas.dataset.middleDestination=middleTarget.map(k=>k.face+k.slot).join(',');
+ canvas.dataset.middleDestinationVisible=targetVisible.join(',');
  canvas.dataset.middleEdge=middle?.stickers.map(m=>m.color).join('')||'';
  canvas.dataset.middleTarget=middle?.target.join('')||'';
  canvas.dataset.middleOutlined=middle?middleMarks.join(','):'';
@@ -5251,6 +5276,7 @@ function vtDraw(canvas,time,project=vt,recording=false){
  else if(hPairs)vtText(c,hPairs.map(p=>p.map(key=>LABELS[key]).join(' ↔ ')).join('   ·   '),360,823,17,'#ffe2a6','700','center');
  if(uCycle)vtText(c,uCycle.map(k=>LABELS[k]).join('  →  '),360,823,19,'#ffe2a6','800','center');
  if(actualTPairs)vtText(c,'Mặt vàng · Trên lưới: '+LABELS[actualTPairs.above]+' · Phải: '+LABELS[actualTPairs.right],360,823,17,'#e5f6ff','700','center');
+ else if(targetVisible.length)vtText(c,'VIỀN SÁNG: VIÊN CẠNH  ·  NÉT ĐỨT XANH: KHE ĐÍCH',360,823,17,'#e7fbf8','800','center');
  else if(studyCorner?.destination)vtText(c,'VIỀN VÀNG: VIÊN GÓC  ·  NÉT ĐỨT XANH: KHE ĐÍCH',360,823,17,'#e7fbf8','800','center');
  else if(observe)vtText(c,cornerObserve?'NHÌN KỸ VIÊN GÓC MỚI · CHƯA XOAY':'NHÌN KỸ VIÊN CẠNH MỚI · CHƯA XOAY',360,823,17,'#ffe0a3','800','center');
  else if(!aligning&&m&&!resultCue&&!quizzing&&!phrase?.rest&&!followRest)vtText(c,layerCue?'Chỉ xoay tầng đang viền sáng':pose.guide,360,823,17,layerCue?accent:'#b9d3df','600','center');
@@ -5495,8 +5521,10 @@ function vtFormulaUI(frame){
  const pllText=pll?'Theo các tâm bên: '+[...pll.cycle.map(p=>p.from),pll.cycle[0].from].map(f=>LABELS[f].toLowerCase()).join(' → ')+'. Cạnh ở mặt '+LABELS[pll.fixed.from].toLowerCase()+' đứng yên.':'';
  const corner=!hidden&&videoCornerStudyFrame(frame);
  const cornerInset=corner&&videoCornerTargetInset(corner,frame.scene.before,videoPose(frame).camera);
+ const middleTarget=!hidden?videoMiddleTargetSlots(vt.snapshot,frame,edge):[];
+ const middleMark=middleTarget.some(k=>videoStickerTrace(k.face,k.slot,videoPose(frame).camera,360,433,349*1.36))?' Nét đứt xanh chỉ khe đích.':'';
  const cornerText=corner?.destination?'Khe đích ở tầng trắng, giữa các tâm '+corner.target.map(k=>LABELS[k].toLowerCase()).join(' · ')+(cornerInset?'. Xem ô nhỏ mặt trắng: nét đứt xanh chỉ khe khuất.':'. Nét đứt xanh chỉ khe thấy được.'):'';
- const poseText=cornerText||(pllT?'Nhìn thẳng mặt vàng: trên lưới là tâm '+LABELS[pllT.above].toLowerCase()+', bên phải là tâm '+LABELS[pllT.right].toLowerCase()+'. Hai mũi tên chỉ vị trí đổi chỗ.':entry?'Đối chiếu mặt vàng: trên lưới là tâm '+LABELS[entry.above].toLowerCase()+', bên phải là tâm '+LABELS[entry.right].toLowerCase()+'.':edge?videoMiddlePoseHint(edge):pllText);
+ const poseText=cornerText||(pllT?'Nhìn thẳng mặt vàng: trên lưới là tâm '+LABELS[pllT.above].toLowerCase()+', bên phải là tâm '+LABELS[pllT.right].toLowerCase()+'. Hai mũi tên chỉ vị trí đổi chỗ.':entry?'Đối chiếu mặt vàng: trên lưới là tâm '+LABELS[entry.above].toLowerCase()+', bên phải là tâm '+LABELS[entry.right].toLowerCase()+'.':edge?videoMiddlePoseHint(edge)+middleMark:pllText);
  if(pose.textContent!==poseText)pose.textContent=poseText;
  pose.hidden=!poseText;
  box.hidden=!part;
