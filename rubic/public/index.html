@@ -3085,6 +3085,14 @@ function videoCornerStudyFrame(frame){
  return !frame.aligning&&p?.first===s.index&&
   (s.kind==='move'?frame.ready:s.kind==='guide'&&s.key==='study-corner')?p.studyCorner||null:null;
 }
+// The target is always a white-layer corner. If the view hides all three
+// faces of that slot, show its real location on a small white-face diagram.
+function videoCornerTargetInset(corner,state,cam){
+ const dest=corner?.destination;
+ if(!dest?.length||dest.some(k=>videoStickerTrace(k.face,k.slot,cam,360,433,349*1.36)))return null;
+ const top=dest.find(k=>k.face==='U'),tiles=state.slice(0,9);
+ return top&&tiles.length===9?{slot:top.slot,tiles}:null;
+}
 function videoCornerObserve(frame){return !!frame.scene.cornerObserve&&frame.ready&&frame.local<frame.scene.voiceAt;}
 function videoCaptionFor(frame,showResult=true,detail='full',realFollow=false){
  if(videoCornerObserve(frame)){const cue=frame.scene.studyPart.studyCorner;return 'Tìm góc '+cue.target.map(c=>LABELS[c].toLowerCase()).join('–')+(cue.release?' chưa đúng ở tầng trắng. Chưa xoay.':' và khe 3 màu. Chưa xoay.');}
@@ -4790,6 +4798,20 @@ function vtDrawPllT(c,pairs){
  draw(58,pairs.corners,'#ffb7cc','ĐỔI 2 GÓC',pairs.cornerDetail||'Hai góc cạnh mặt trước');
  draw(374,pairs.edges,'#81efe6','ĐỔI 2 CẠNH',pairs.edgeDetail||'Cạnh trước ↔ cạnh sau');
 }
+function vtDrawCornerTargetInset(c,inset){
+ const x=52,y=255,unit=29;
+ vtRound(c,41,225,111,144,10,'#112e43');
+ vtText(c,'KHE KHUẤT',96,241,16,'#c8fff6','850','center');
+ for(let i=0;i<9;i++){
+  const a=x+i%3*unit,b=y+Math.floor(i/3)*unit;
+  vtRound(c,a,b,25,25,4,COLORS[inset.tiles[i]]);
+  if(i===inset.slot){
+   c.save();c.setLineDash([4,3]);c.strokeStyle='#12363f';c.lineWidth=7;c.strokeRect(a-2,b-2,29,29);
+   c.strokeStyle='#70ffec';c.lineWidth=3.5;c.strokeRect(a-2,b-2,29,29);c.restore();
+  }
+ }
+ vtText(c,'MẶT TRẮNG',96,354,14,'#e5f6ff','800','center');
+}
 function vtDrawCornerStudy(c,corner,state){
  vtText(c,corner.release?'GÓC CẦN ĐƯA XUỐNG TẦNG VÀNG':'BA Ô CÙNG MỘT VIÊN GÓC · SO VỚI KHỐI THẬT',62,741,16,'#d5e9f5','800');
  corner.stickers.forEach((st,j)=>{
@@ -4974,6 +4996,10 @@ function vtDraw(canvas,time,project=vt,recording=false){
   c.restore();
  }
  canvas.dataset.cornerTraces=cornerTraces.join(',');
+ const cornerInset=videoCornerTargetInset(studyCorner,s.before,pose.camera);
+ canvas.dataset.cornerTargetInset=cornerInset?'U'+cornerInset.slot:'';
+ canvas.dataset.cornerTargetInsetTiles=cornerInset?.tiles||'';
+ if(cornerInset)vtDrawCornerTargetInset(c,cornerInset);
  const middleMarks=[];
  if(middle||middleGuess){
   c.save();c.lineJoin='round';
@@ -5468,7 +5494,8 @@ function vtFormulaUI(frame){
  const edge=videoMiddleEntryFrame(frame),pll=videoPllStudyFrame(frame),pllT=videoPllTStudyFrame(frame);
  const pllText=pll?'Theo các tâm bên: '+[...pll.cycle.map(p=>p.from),pll.cycle[0].from].map(f=>LABELS[f].toLowerCase()).join(' → ')+'. Cạnh ở mặt '+LABELS[pll.fixed.from].toLowerCase()+' đứng yên.':'';
  const corner=!hidden&&videoCornerStudyFrame(frame);
- const cornerText=corner?.destination?'Khe đích ở tầng trắng, giữa các tâm '+corner.target.map(k=>LABELS[k].toLowerCase()).join(' · ')+'. Nét đứt xanh chỉ khe thấy được.':'';
+ const cornerInset=corner&&videoCornerTargetInset(corner,frame.scene.before,videoPose(frame).camera);
+ const cornerText=corner?.destination?'Khe đích ở tầng trắng, giữa các tâm '+corner.target.map(k=>LABELS[k].toLowerCase()).join(' · ')+(cornerInset?'. Xem ô nhỏ mặt trắng: nét đứt xanh chỉ khe khuất.':'. Nét đứt xanh chỉ khe thấy được.'):'';
  const poseText=cornerText||(pllT?'Nhìn thẳng mặt vàng: trên lưới là tâm '+LABELS[pllT.above].toLowerCase()+', bên phải là tâm '+LABELS[pllT.right].toLowerCase()+'. Hai mũi tên chỉ vị trí đổi chỗ.':entry?'Đối chiếu mặt vàng: trên lưới là tâm '+LABELS[entry.above].toLowerCase()+', bên phải là tâm '+LABELS[entry.right].toLowerCase()+'.':edge?videoMiddlePoseHint(edge):pllText);
  if(pose.textContent!==poseText)pose.textContent=poseText;
  pose.hidden=!poseText;

@@ -728,6 +728,10 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
  assert(part.first===2&&part.end===6&&cue.target.join('')==='ULB'&&part.when.includes('trắng–cam–xanh dương'),'real corner insertion teaches exact three colors');
  assert(JSON.stringify(cue.stickers)===JSON.stringify([{face:'D',slot:6,color:'L'},{face:'B',slot:8,color:'B'},{face:'L',slot:6,color:'U'}]),'exact physical corner stickers, not example face');
  assert(cue.destination.map(k=>k.face+k.slot+':'+k.color).join(',')==='U0:U,L0:L,B2:B','destination exact back-left top corner, not source');
+ const inlet=videoCornerTargetInset(cue,s.states[part.first],videoCamera(2));
+ assert(inlet?.slot===0&&inlet.tiles===s.states[part.first].slice(0,9),'hidden back-left corner shown at exact white grid position');
+ assert(!videoCornerTargetInset(cue,s.states[part.first],videoCamera(0)),'no inset when top corner visible');
+ assert(!videoCornerTargetInset({...cue,destination:null},s.states[part.first],videoCamera(2)),'no reveal in recall or release');
  assert(cue.destination.every(k=>s.states[part.end][FACES.indexOf(k.face)*9+k.slot]===k.color),'real after-state must match marked target');
  for(const fixed of [false,true]){
   const t=videoTimeline(s,{},fixed),m=t.scenes.find(x=>x.kind==='move'&&x.index===part.first);
