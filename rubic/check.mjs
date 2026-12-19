@@ -943,7 +943,12 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
    assert(videoRealRestRemaining(videoAt(tl,endTurn-.05),true)===null,'no learner countdown until the layer completes');
    const a=videoAt(tl,endTurn+.05),b=videoAt(tl,endTurn+.4),c=videoAt(tl,finish-.03);
    if(s.formulaResult){
-    assert(videoRealRestRemaining(a,true)===null&&videoCaptionFor(a,true,'full',true)===s.formulaResult.text,'result comparison takes priority over the follow-along bar');results++;continue;
+    const compare=videoAt(tl,finish-.2),waitEnd=finish-1.35;
+    assert(videoResultFrame(a)===s.formulaResult&&videoResultFrame(compare)===s.formulaResult,'same exact boards remain visible throughout the post-turn rest and comparison');
+    assert(videoRealRestRemaining(a,true)>.9&&videoRealRestRemaining(b,true)<videoRealRestRemaining(a,true)&&videoRealRestRemaining(videoAt(tl,waitEnd-.03),true)<.05,'result countdown uses only the physical wait');
+    assert(videoRealRestRemaining(compare,true)===null&&videoCaptionFor(compare,true,'full',true)===s.formulaResult.text&&videoCaptionFor(a,true,'full',true).includes('Bạn xoay theo, rồi so hai hình')&&videoCaptionFor(a,true,'full',true).includes(notation(s.m)),'result caption first invites the exact turn then checks the new pattern');
+    assert(videoRealRestRemaining(a,false)===null&&videoCaptionFor(a,true,'full',false)===s.formulaResult.text&&!videoCaptionFor(a,false,'full',true).includes('Bạn xoay theo'),'sample and hidden-recall behavior unchanged');
+    results++;continue;
    }
    const rem=[a,b,c].map(f=>videoRealRestRemaining(f,true));
    assert(rem.every(x=>x!==null)&&rem[0]>.9&&rem[1]<rem[0]&&rem[2]<.05&&rem[2]>0&&a.step===s.index+1&&c.step===a.step,'countdown decreases only on the same completed turn, from full to empty');
@@ -985,6 +990,11 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
     }
     const longRest=y.start+y.turnStart+y.turnDuration+2.5,shortTime=videoRestPaceRestoreTime(b,a,longRest),short=videoAt(a,shortTime);
     assert(short.scene===x&&short.step===x.index+1&&short.progress===1&&shortTime<x.end,'shortening a late rest holds completed move, not next turn');
+    if(x.formulaResult){
+     const late=videoAt(b,longRest),early=videoAt(a,x.start+endTurn+.05),comparison=videoAt(b,y.end-.1);
+     assert(videoRealRestRemaining(early,true)>.9&&videoRealRestRemaining(late,true)>.15&&videoRealRestRemaining(late,true)<.19&&videoRealRestRemaining(comparison,true)===null,'3 second formula wait then independent comparison');
+     assert(videoResultFrame(early)===x.formulaResult&&videoResultFrame(late)===y.formulaResult&&videoResultFrame(comparison)===y.formulaResult,'both exact comparison grids preserved at either speed');
+    }
     if(x.formulaResult||x.phrasePause){
      const oldLast=x.end-.12,newLast=videoRestPaceRestoreTime(a,b,oldLast);
      assert(Math.abs(b.scenes[i].end-newLast-.12)<1e-7&&videoAt(b,newLast).step===x.index+1,'extra result or phrase hold preserves exact end-relative position');extraHolds++;
