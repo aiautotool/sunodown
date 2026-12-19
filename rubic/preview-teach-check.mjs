@@ -46,6 +46,7 @@ try{
   window.rubicWakeTrace=[];let visibility=null;
   const read=Object.getOwnPropertyDescriptor(Document.prototype,'visibilityState').get;
   Object.defineProperty(document,'visibilityState',{configurable:true,get(){return visibility??read.call(document)}});
+  Object.defineProperty(document,'hidden',{configurable:true,get(){return (visibility??read.call(document))==='hidden'}});
   window.rubicSetVisible=show=>{visibility=show?'visible':'hidden';document.dispatchEvent(new Event('visibilitychange'))};
   Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{async request(kind){
    window.rubicWakeTrace.push(kind);const token=new EventTarget();
@@ -1800,6 +1801,25 @@ try{
  await until(()=>evaluate("!document.querySelector('#vtDownloadBar')?.hidden&&document.querySelector('#vtDownload')?.href.startsWith('blob:')"),40000);
  assert(await evaluate("document.querySelector('#vtStep').textContent==='Bước 4/4'&&document.querySelector('#vtDownloadBar').textContent.includes('Đã ghi khi xem')"),'one static hitch keeps full captured playback without rendering again');
  console.log('Watch-to-download: a 640ms still-frame hitch retains all four turns and the direct download.');
+ // A tab change can occur without any requestAnimationFrame while hidden.
+ // The visibility event must pause the learner on the same frame and
+ // invalidate only the interrupted watch capture, never the whole lesson.
+ const tabPauseUrl=new URL(target.href);tabPauseUrl.searchParams.set('captureTabPauseQA','yes');tabPauseUrl.hash='video-lessons';
+ await send('Page.navigate',{url:tabPauseUrl.href});
+ await until(()=>evaluate("!!document.querySelector('[data-classic-id=right-hand-four]')"));
+ await clickTrusted('[data-classic-id=right-hand-four]');
+ await until(()=>evaluate("document.querySelector('#vtCaptureStatus')?.textContent.includes('Đang ghi')&&+document.querySelector('#vtSeek').value>.35"),20000);
+ const tabStop=await evaluate("(()=>{const t=+document.querySelector('#vtSeek').value;rubicSetVisible(false);return t})()");
+ await sleep(640);
+ await evaluate("rubicSetVisible(true)");
+ assert(await evaluate("+document.querySelector('#vtSeek').value==="+tabStop+"&&document.querySelector('#vtToggle').textContent.includes('Phát')&&document.querySelector('#vtStatus').textContent.includes('rời tab')&&document.querySelector('#vtDownloadBar').hidden"),'tab change preserves the exact playhead and does not offer a partial capture');
+ await clickTrusted('#vtToggle');
+ await until(()=>evaluate("+document.querySelector('#vtSeek').value>"+(tabStop+.35)));
+ assert(await evaluate("!document.querySelector('#vtCaptureStatus').textContent.includes('Đang ghi')"),'resuming the lesson does not restart capture midstream');
+ await evaluate("(()=>{const s=document.querySelector('#vtSeek');s.value=+s.max;s.dispatchEvent(new Event('input',{bubbles:true}))})()");
+ await until(()=>evaluate("!document.querySelector('#vtDownloadFallback').hidden&&!document.querySelector('#vtDownloadFallbackButton').disabled"));
+ assert(await evaluate("document.querySelector('#vtDownloadBar').hidden"),'the completed lesson offers whole-video export, not the interrupted capture');
+ console.log('Leaving the tab pauses on the exact video frame, drops an interrupted capture, and keeps full export available.');
  const fallbackUrl=new URL(target.href);fallbackUrl.searchParams.set('captureUnavailableQA','yes');fallbackUrl.hash='video-lessons';
  await send('Page.navigate',{url:fallbackUrl.href});
  await until(()=>evaluate("!!document.querySelector('[data-error-id=white-check-a]')"));

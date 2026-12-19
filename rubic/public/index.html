@@ -7168,9 +7168,18 @@ async function handle(a){if(a==='music-toggle'){setMusic(!soundPrefs.music);retu
  }
  if(playback===solvePlayback){playing=false;clearRealSolveHold();if(current==='solve'&&!animating)render();}
  }break;case 'lesson-reset':cursor=0;quiz=false;render();break;case 'lesson-next':if(cursor===practice.length){toast('Đã xem hết. Hãy kiểm tra trí nhớ.');return}await nextStep(true);break;case 'quiz':quiz=true;cursor=0;quizPos=0;render();break}}
-// Do not start the next real-cube turn when the learner cannot see it.
+// Do not advance a lesson or the real-cube solver in a hidden tab.
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden||!realCubeSolve||current!=='solve')return;
+ if(!document.hidden)return;
+ if(current==='video'&&vtPlaying){
+  if(vtCapture&&!vtCapture.finishing){
+   vtStopPlaybackCapture();
+   vtMessage='Đã tạm dừng vì bạn rời tab. Bấm Phát để tiếp tục hoặc Xuất video để lưu cả bài.';
+  }
+  vtPause();
+  return;
+ }
+ if(!realCubeSolve||current!=='solve')return;
  if(puzzleSize===3&&playing){
   playing=false;clearRealSolveHold();
   if('speechSynthesis'in window)speechSynthesis.cancel();
