@@ -120,6 +120,9 @@
    their own column instead of letting the controls draw across the card. */
 @media(max-width:759px) and (max-height:700px) and (orientation:portrait){
  .vt-stage:has(#vtFormulaLesson:not([hidden])){grid-template-rows:minmax(104px,1fr) auto auto;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:8px;scrollbar-width:thin}
+ /* For a physical cube, seeing the current turn is the priority. The
+    learner can still scroll down to formula details without covering Play. */
+ .video-player[data-real-cube="true"] .vt-stage:has(#vtFormulaLesson:not([hidden])){grid-template-rows:minmax(clamp(180px,38dvh,240px),1fr) auto auto}
 }
 @media(max-width:359px) and (orientation:portrait){
  .vt-top{gap:5px}
@@ -5806,6 +5809,13 @@ function vtTick(now){
  }
  vtTrackStudy();vtPlaySound();vtUI();vtFrame=requestAnimationFrame(vtTick);
 }
+// Reading the formula on a short phone may scroll the cube off screen.
+ // A deliberate play/recognition jump returns the picture, without seeking
+ // again or stealing focus from the control the learner pressed.
+function vtRevealRealPicture(){
+ if(!vt?.snapshot.realCube||!matchMedia('(max-width:759px) and (max-height:700px) and (orientation:portrait)').matches)return;
+ const stage=$('.vt-stage');if(stage?.scrollTop>0)stage.scrollTop=0;
+}
 function vtPlay(){
  if(!vt||vtLoading||vtExport||vtPlaying)return;
  if(vtCapture?.finishing||vt.errorTrial)return;
@@ -5813,7 +5823,7 @@ function vtPlay(){
  if(vt.practice&&['wait','compare'].includes(vt.practice.phase)){vtPracticeAction();return}
  if(vtTime>=vt.timeline.total){vtTime=0;vt.lessonEnded=false;if(vt.practice)vtPracticeApproach()}
  vt.chapterHold=null;vt.formulaHold=null;vt.chapterReplayed=null;
- vtCtx?.resume().catch(()=>{});vtPlaying=true;vtKey='';cancelAnimationFrame(vtFrame);vtUI();
+ vtCtx?.resume().catch(()=>{});vtPlaying=true;vtKey='';cancelAnimationFrame(vtFrame);vtUI();vtRevealRealPicture();
  if(vtCapture?.recorder.state==='paused'){
   try{vtCapture.recorder.resume()}catch{vtStopPlaybackCapture()}
  }else if(vtTime===0)vtStartPlaybackCapture();
@@ -6146,10 +6156,10 @@ function vtRender(){
   if(vtLoading||vtExport||vtCapture?.finishing)return;
   if(value.startsWith('formula:')){
    const jump=videoFormulaJumps(vt.snapshot,vt.timeline).find(p=>p.value===value);
-   if(jump){vtPause();vtSeek(jump.start)}
+   if(jump){vtPause();vtSeek(jump.start);vtRevealRealPicture()}
   }else{
    const chapter=vt.timeline.scenes.find(s=>s.chapter===value);
-   if(chapter)vtSeek(chapter.start);
+   if(chapter){vtSeek(chapter.start);vtRevealRealPicture()}
   }
  });vtUI();
 }
@@ -6450,7 +6460,7 @@ function vtHandle(b){
  else if(a==='formula-back'&&vt.snapshot.formulaStudy){
   const part=videoAt(vt.timeline,vtTime).scene.studyPart;
   const entry=part&&vt.timeline.scenes.find(s=>s.studyPart?.first===part.first);
-  if(entry){vtPause();vtSeek(videoFormulaObservationStart(entry))}
+  if(entry){vtPause();vtSeek(videoFormulaObservationStart(entry));vtRevealRealPicture()}
  }
  else if(a==='review-jump')vtStudyReviewJump(Number(b.dataset.reviewFirst));
  else if(a==='review-return')vtStudyReviewBack();
