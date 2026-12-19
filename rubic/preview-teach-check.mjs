@@ -752,6 +752,32 @@ try{
  }
  const followAlongHold=nextSceneStart-afterTurnEnd;
  assert(followAlongHold>=2.68&&followAlongHold<=2.83,'1.4s follow-along rest plus formula result hold: '+followAlongHold);
+ // Preserve both exact comparison boards while the beginner follows F′.
+ const compareWait=()=>evaluate(`(()=>{const c=document.querySelector('#videoCanvas'),g=c.getContext('2d'),d=c.dataset;return {rest:d.realTurnRestRemaining,result:d.formulaResultTiles,pixels:[500,620].map(x=>Array.from(g.getImageData(x,821,1,1).data).slice(0,3).join(',')),caption:document.querySelector('#vtCaptionLine').textContent,step:document.querySelector('#vtStep').textContent}})()`);
+ const captionWasOpen=await evaluate("!document.querySelector('#vtCaptionPanel').hidden");
+ if(!captionWasOpen)await clickTrusted('#vtCaptionToggle');
+ await resultSeek(afterTurnEnd+.16);
+ const earlyWait=await compareWait();
+ await resultSeek(afterTurnEnd+.95);
+ const lateWait=await compareWait();
+ assert(+earlyWait.rest>.8&&+lateWait.rest>.2&&+lateWait.rest<.4&&earlyWait.result===crossAfter.tiles&&lateWait.result===crossAfter.tiles&&earlyWait.step===crossAfter.step&&lateWait.step===crossAfter.step,'final-turn countdown preserves exact before/after boards: '+JSON.stringify([earlyWait,lateWait]));
+ assert(earlyWait.pixels[1]!==lateWait.pixels[1]&&earlyWait.caption.includes('Bạn xoay theo, rồi so hai hình'),'actual bar visibly shrinks while caption names the last turn: '+JSON.stringify(earlyWait));
+ await resultSeek(afterTurnEnd+1.6);
+ const checkPattern=await compareWait();
+ assert(checkPattern.rest===''&&checkPattern.result===crossAfter.tiles&&checkPattern.caption.includes('Đủ 4 cạnh vàng'),'clear wait while retaining result comparison and its caption');
+ await resultSeek(afterTurnEnd+.16);
+ const oldRestTime=+(await evaluate("document.querySelector('#vtSeek').value"));
+ await clickTrusted('#vtRealRest');
+ const newRestTime=+(await evaluate("document.querySelector('#vtSeek').value"));
+ assert(Math.abs(newRestTime-oldRestTime-8)<.05,'first five physical waits shift the sixth move by 8 seconds');
+ await resultSeek(newRestTime+2.0);
+ const longRest=await compareWait();
+ assert(+longRest.rest>.2&&+longRest.rest<.4&&longRest.result===crossAfter.tiles&&longRest.step===crossAfter.step,'longer last-turn wait still has exact result boards');
+ await resultSeek(newRestTime+3.2);
+ assert((await compareWait()).rest===''&&(await compareWait()).result===crossAfter.tiles,'three-second wait ends before the extra comparison');
+ await clickTrusted('#vtRealRest');
+ if(!captionWasOpen)await clickTrusted('#vtCaptionToggle');
+ console.log('Final formula turn: exact two comparison boards and visible 1.4/3s countdown coexist; caption switches to result after wait.');
  await resultSeek(beforeTurnEnd-.2);
  const crossMoving=await readResult();
  assert(!crossMoving.marker&&crossMoving.step==='Bước 5/13','no completed result while the sixth rotation is still moving');
