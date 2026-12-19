@@ -1013,6 +1013,16 @@ assert(videoStudyWorksheet([])==='','empty review does not create a worksheet');
  assert(['3000','1400','9999',null,3000,''].map(realRestPreference).join(',')==='3000,1400,1400,1400,1400,1400','strict persisted real-cube pace'); 
  assert(saveRealRestMs(3000)===3000&&readRealRestMs()===3000&&realRestToggleText(3000)==='Chờ xoay: 3 giây'&&realSolveRestButton(false).includes('aria-pressed="true"'),'solver and video share one preference even without storage');
  assert(saveRealRestMs(1400)===1400&&readRealRestMs()===1400&&realRestToggleText(1400)==='Chờ xoay: 1,4 giây'&&realSolveRestButton(true).includes('disabled'),'short wait and disabled control while moving');
+ const example=['R',"U'",'F2','D'];
+ for(const n of PUZZLE_SIZES)for(let at=1;at<example.length;at++){
+  const cue=realSolveHoldCue(example,at,true,true,at,n);
+  assert(cue.move===notation(example[at-1])&&cue.description.endsWith(notation(example[at])+'.')&&cue.title.includes('Đến lượt bạn')&&cue.title.includes('tâm ')===(n%2===1),'exact just-finished physical turn and proper next preview');
+  assert(!realSolveHoldCue(example,at,false,true,at,n)&&!realSolveHoldCue(example,at,true,false,at,n)&&!realSolveHoldCue(example,at,true,true,at-1,n),'no hold for sample, manual or stale cursor');
+ }
+ assert(!realSolveHoldCue(example,0,true,true,0)&&!realSolveHoldCue(example,example.length,true,true,example.length),'no phantom hold before start or solved');
+ const wideCue=realSolveHoldCue(['Rw2',"Dw'"],1,true,true,1,4);
+ assert(wideCue.move==='Rw2'&&wideCue.description.includes('Dw′')&&!wideCue.title.includes('tâm'),'wide and half-turn exact notation on even cube');
+ console.log('Physical auto-play cue: completed move only, next preview, proper center label, no manual/sample/stale/final cue.');
  assert(videoRealRestMs({realCube:true,realRestMs:3000})===3000&&videoRealRestMs({realCube:true,realRestMs:99999})===1400&&videoRealRestMs({realRestMs:3000})===1400,'safe two-value preference only for physical cube');
  assert(turns>100&&phases===turns*5&&extraHolds>0,'all sizes and both grip modes, real formula holds');
  console.log('Adjustable real rest: '+turns+' verified turns, '+phases+' preserved phases and '+extraHolds+' result/phrase holds; voice and rotation unchanged.');

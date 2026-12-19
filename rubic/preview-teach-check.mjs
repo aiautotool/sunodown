@@ -1469,12 +1469,18 @@ try{
  await clickTrusted(solvePlay);
  await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='1/3'"),10000);
  const firstFinished=Date.now();
+ const readPhysicalCue=()=>evaluate(`(()=>{const i=document.querySelector('.game-instruction');return {hold:i.dataset.realSolveHold??'',move:i.querySelector('.game-move').textContent,title:i.querySelector('strong').textContent,desc:i.querySelector('p').textContent,active:document.querySelector('.game-strip .current')?.textContent,step:document.querySelector('#solveCount,.game-counter').textContent}})()`);
+ const firstCue=await readPhysicalCue();
+ assert(firstCue.hold===firstCue.move&&firstCue.move===firstCue.active&&firstCue.title.includes('Đến lượt bạn · tâm')&&firstCue.step==='1/3'&&firstCue.desc.includes('Tiếp theo:'),'the exact just-finished physical move and matching formula chip stay visible during wait: '+JSON.stringify(firstCue));
  assert((await readSolveRest()).disabled,'wait cannot change during autoplay');
  await sleep(2750);
  assert((await readSolveRest()).count==='1/3','three-second pause prevents a premature next turn');
+ assert(JSON.stringify(await readPhysicalCue())===JSON.stringify(firstCue),'just-finished cue does not change during the three-second wait');
  await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='2/3'"),7000);
  assert(Date.now()-firstFinished>=3750,'actual long interval includes animation and three-second wait');
  await clickTrusted(solvePlay);
+ const stoppedCue=await readPhysicalCue();
+ assert(!stoppedCue.hold&&stoppedCue.move===stoppedCue.active&&stoppedCue.step==='2/3'&&!stoppedCue.title.includes('Đến lượt bạn'),'pause clears waiting cue immediately and shows the next formula move');
  await clickTrusted('.game-dock [data-action=prev]');
  await until(()=>evaluate("document.querySelector('#solveCount')?.textContent==='1/3'"));
  await clickTrusted('[data-vt=open]');
@@ -1523,18 +1529,22 @@ try{
   if(n===2){
    await clickTrusted('[data-nx-action=play]');
    await until(()=>evaluate("document.querySelector('.game-counter')?.textContent==='1/2'"),10000);
-   const nxFirstAt=Date.now();
+   const nxFirstAt=Date.now(),nxCue=await readPhysicalCue();
+   assert(nxCue.hold==="U′"&&nxCue.active==="U′"&&nxCue.move==="U′"&&nxCue.title==='Đến lượt bạn'&&nxCue.desc.includes('R′'),'2x2 follow along identifies the completed turn without claiming a fixed center: '+JSON.stringify(nxCue));
    await sleep(2750);
+   assert(JSON.stringify(await readPhysicalCue())===JSON.stringify(nxCue),'2x2 cue stays on the completed move through wait');
    assert(await evaluate("document.querySelector('.game-counter').textContent==='1/2'"),'2x2 auto solver honors three-second wait');
    await until(()=>evaluate("document.querySelector('.game-counter')?.textContent==='2/2'"),7000);
    assert(Date.now()-nxFirstAt>=3750,'2x2 long wait includes actual turn');
   }else{
    await clickTrusted('[data-nx-action=step]');
    await until(()=>evaluate("document.querySelector('.game-counter')?.textContent==='1/2'"));
+   assert(!(await readPhysicalCue()).hold,'manual 4x4/5x5 never introduces autoplay wait cue');
    await clickTrusted('[data-nx-action=step]');
    await until(()=>evaluate("document.querySelector('.game-counter')?.textContent==='2/2'"));
   }
   assert(await evaluate("!document.querySelector('[data-real-solve-rest]')&&JSON.parse(localStorage.getItem("+JSON.stringify(key)+")).colors==="+JSON.stringify(colors)),'completed cube hides control and preserves entered colors '+n);
+  assert(!(await readPhysicalCue()).hold,'completion has no residual follow-along cue '+n);
   await clickTrusted('.game-top [data-action=home]');
   await until(()=>evaluate("location.hash==='#home'&&!!document.querySelector('[data-puzzle-size=\"3\"]')"));
  }
