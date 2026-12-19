@@ -58,6 +58,11 @@ try{
 
  await send('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{
   window.rubicHintAudio=[];
+  const fill=CanvasRenderingContext2D.prototype.fillText;
+  CanvasRenderingContext2D.prototype.fillText=function(value,x,y,...args){
+   if(this.canvas.id==='videoCanvas'&&y===769&&window.rubicRecallInk)window.rubicRecallInk.push(String(value));
+   return fill.call(this,value,x,y,...args);
+  };
   const links=new WeakMap(),original=AudioNode.prototype.connect;
   AudioNode.prototype.connect=function(dest,...args){const list=links.get(this)||[];list.push(dest);links.set(this,list);return original.call(this,dest,...args)};
   const start=AudioBufferSourceNode.prototype.start;
@@ -897,6 +902,21 @@ try{
  await until(async()=>(await formulaCard()).time>hiddenFormula.time+.65);
  await clickTrusted('#vtToggle');
  assert(await recallAudio()===0&&(await recallUI()).caption===hiddenUI.caption,'playing the hidden guide does not speak or print its answer');
+ await resultSeek(fishCard.time);
+ await clickTrusted('[data-vt=next]');
+ await clickTrusted('[data-vt=next]');
+ const secondSune=await formulaCard();
+ await evaluate("window.rubicRecallInk=[]");
+ // The independent Follow Face mode can spend 1.25s on a camera-only transition.
+ await resultSeek(secondSune.time+1.3);
+ const hiddenInk=await evaluate("window.rubicRecallInk.splice(0)");
+ assert(hiddenInk.includes('Tự nhẩm nước này')&&!hiddenInk.some(x=>/^[URFDLB][2′]?$|90°|180°/.test(x)),'moving canvas hides the printed notation and direction: '+JSON.stringify(hiddenInk));
+ const inkCursor=await formulaCard();
+ await clickTrusted('#vtFormulaRecall');
+ const shownInk=await evaluate("window.rubicRecallInk.splice(0)");
+ assert(shownInk.includes('D')&&shownInk.includes('90° · Theo chiều')&&(await formulaCard()).time===inkCursor.time,'explicit reveal restores the actual second Sune move on the same frame: '+JSON.stringify(shownInk));
+ await evaluate("window.rubicRecallInk=null");
+ await clickTrusted('#vtFormulaRecall');
  await resultSeek(fishCard.time);
  await clickTrusted('#vtFormulaRecall');
  assert((await formulaCard()).shown===fishCard.shown&&!(await recallUI()).hint&&(await recallUI()).caption!==hiddenUI.caption,'reveal gives back the same sequence, mnemonic and caption');
