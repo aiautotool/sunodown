@@ -6019,7 +6019,7 @@ function vtRevealRealPicture(){
  const stage=$('.vt-stage');if(stage?.scrollTop>0)stage.scrollTop=0;
 }
 function vtPlay(){
- if(!vt||vtLoading||vtExport||vtPlaying)return;
+ if(!vt||document.hidden||vtLoading||vtExport||vtPlaying)return;
  if(vtCapture?.finishing||vt.errorTrial)return;
  vt.lineTrial=null;vt.formulaQuiz=null;vtStopFormulaHint();
  if(vt.practice&&['wait','compare'].includes(vt.practice.phase)){vtPracticeAction();return}
@@ -6164,7 +6164,7 @@ async function vtLoadAudio(epoch,retry=null){
    if(scene)vtTime=videoPracticeWindow(scene)[p.phase==='compare'?'after':'before'];
   }
   vtMessage=voicePreview||releasedVoice?'Giọng AI Hải Đăng':'Giọng MC tiếng Việt';
-  vtMessage+=retry?.story?' · Đã đổi cách kể, giữ nguyên vị trí.':retry?.practice&&vt.practice?' · Đã tải lại, giữ nguyên nước đang tập.':retry?' · Đã tải lại. Bấm phát để nghe tiếp.':vt.quickHandoff?'':voicePreview?' · bản thử · tự động phát':' · tự động phát';
+  vtMessage+=retry?.story?' · Đã đổi cách kể, giữ nguyên vị trí.':retry?.practice&&vt.practice?' · Đã tải lại, giữ nguyên nước đang tập.':retry?' · Đã tải lại. Bấm phát để nghe tiếp.':vt.quickHandoff?'':vt.holdWhenReady||document.hidden?' · Bấm Phát để bắt đầu.':voicePreview?' · bản thử · tự động phát':' · tự động phát';
   if(retry?.story)vtTrackStudy();
  }catch(e){if(epoch!==vtEpoch||!vt)return;vtAudioReady=false;vt.voiceFailed=true;vtMessage=e?.voiceVersionChanged?'Bản giọng đã đổi. Tải lại trang Rubic rồi mở lại video để nghe.':'Chưa tải được giọng đọc. Bạn vẫn có thể xem hình và phụ đề.'}
  finally{if(epoch===vtEpoch&&vt){
@@ -6203,7 +6203,9 @@ async function vtLoadAudio(epoch,retry=null){
   }
   const chapterStop=videoChapterHoldScene(vt.timeline,retry?.chapterStop);
   if(chapterStop&&!vt.formulaHold){vtTime=chapterStop.start;vt.chapterHold=chapterStop;}
-  vtLoading=false;if(retry||homeMark||mark&&vt.ownStudy||handoffTime!==null)vtUI();else vtPlay()
+  const holdWhenReady=vt.holdWhenReady||document.hidden;
+  vtLoading=false;vt.holdWhenReady=false;
+  if(holdWhenReady||retry||homeMark||mark&&vt.ownStudy||handoffTime!==null)vtUI();else vtPlay()
  }}
 }
 function videoQuickHandoffTime(timeline,snapshot,mark){
@@ -7171,6 +7173,7 @@ async function handle(a){if(a==='music-toggle'){setMusic(!soundPrefs.music);retu
 // Do not advance a lesson or the real-cube solver in a hidden tab.
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden)return;
+ if(current==='video'&&vtLoading&&vt)vt.holdWhenReady=true;
  if(current==='video'&&vtPlaying){
   if(vtCapture&&!vtCapture.finishing){
    vtStopPlaybackCapture();

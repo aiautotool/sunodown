@@ -1820,6 +1820,29 @@ try{
  await until(()=>evaluate("!document.querySelector('#vtDownloadFallback').hidden&&!document.querySelector('#vtDownloadFallbackButton').disabled"));
  assert(await evaluate("document.querySelector('#vtDownloadBar').hidden"),'the completed lesson offers whole-video export, not the interrupted capture');
  console.log('Leaving the tab pauses on the exact video frame, drops an interrupted capture, and keeps full export available.');
+ // Holding the first voice request lets the tab leave and return before
+ // audio is ready. Keep the opening frame instead of starting behind them.
+ const loadPauseUrl=new URL(target.href);loadPauseUrl.searchParams.set('voiceLoadTabQA','yes');loadPauseUrl.hash='video-lessons';
+ await send('Page.navigate',{url:loadPauseUrl.href});
+ await until(()=>evaluate("!!document.querySelector('[data-classic-id=right-hand-four]')"));
+ await evaluate(`(()=>{
+  const fetchOriginal=window.fetch;let gated=false;
+  window.fetch=function(url,...args){
+   if(!gated&&String(url).includes('/manifest.json?')){
+    gated=true;
+    return new Promise(resolve=>{window.rubicReleaseVoiceLoad=()=>resolve(fetchOriginal.call(this,url,...args));});
+   }
+   return fetchOriginal.call(this,url,...args);
+  };
+ })()`);
+ await clickTrusted('[data-classic-id=right-hand-four]');
+ await until(()=>evaluate("typeof window.rubicReleaseVoiceLoad==='function'"));
+ await evaluate("(()=>{rubicSetVisible(false);rubicSetVisible(true);rubicReleaseVoiceLoad();})()");
+ await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Bấm Phát để bắt đầu')"),30000);
+ assert(await evaluate("+document.querySelector('#vtSeek').value===0&&document.querySelector('#vtToggle').textContent.includes('Phát')&&document.querySelector('#vtStep').textContent==='Bước 0/4'&&!document.querySelector('#vtCaptureStatus').textContent.includes('Đang ghi')"),'returning before audio completes leaves the lesson at the first frame with no premature capture');
+ await clickTrusted('#vtToggle');
+ await until(()=>evaluate("+document.querySelector('#vtSeek').value>.25&&document.querySelector('#vtCaptureStatus').textContent.includes('Đang ghi')"));
+ console.log('Leaving while audio loads holds the first frame; Play starts real narration and capture on return.');
  const fallbackUrl=new URL(target.href);fallbackUrl.searchParams.set('captureUnavailableQA','yes');fallbackUrl.hash='video-lessons';
  await send('Page.navigate',{url:fallbackUrl.href});
  await until(()=>evaluate("!!document.querySelector('[data-error-id=white-check-a]')"));
