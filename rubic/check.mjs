@@ -29,6 +29,24 @@ return ok;
 `)();
 if(cameraRestore!==14)throw Error('Missing guide-camera reload cases');
 console.log('Voice reload: guide camera stays in the same phase and at the same in-motion angle');
+const quizPoseStart=source.indexOf('const VIDEO_QUIZ_REVEAL_SECONDS=');
+const quizRestoreProbe=new Function(source.slice(quizPoseStart,source.indexOf('function videoPatternMarks',quizPoseStart))+source.slice(cameraRestoreStart,source.indexOf('// Only dwell changed:',cameraRestoreStart))+`
+const pair=(start,length,answer)=>({total:start+length,scenes:[{kind:'guide',key:'quiz',index:0,start,end:start+length,length,viewDuration:1.25,...(answer?{quizAnswer:{answer:'3/4'}}:{quiz:3,quizCard:{answer:'3/4'}})}]});
+let checked=0;
+for(const showing of [false,true])for(const [from,to] of [[pair(2,10,showing),pair(8,6,showing)],[pair(8,6,showing),pair(2,10,showing)]]){
+ const fs=from.scenes[0];
+ const times=showing?[.1,1.2499,1.5,2.0999,2.1001,2.65]:[.3,1.2499,fs.length-3.0001,fs.length-2.9999,fs.length-1.9999,fs.length-.9999,fs.length-.15];
+ for(const l of times){
+  const orig=videoQuizPresentation(fs,l),got=videoAt(to,videoVoiceRestoreTime(from,to,fs.start+l)),value=videoQuizPresentation(got.scene,got.local);
+  if(orig?.countdown!==value?.countdown||orig?.shownAnswer!==value?.shownAnswer||orig?.phase!==value?.phase)throw Error('Voice reload changed the displayed quiz cue at '+l);
+  checked++;
+ }
+}
+return checked;
+`)();
+if(quizRestoreProbe!==26)throw Error('Missing quiz reload timing coverage');
+console.log('Voice reload: quiet quiz countdown and answer visible interval stay intact in both duration directions');
+
 
 const practiceUIStart=source.indexOf('function vtPracticeUI(){');
 const practiceUIProbe=new Function(source.slice(practiceUIStart,source.indexOf('function vtPracticeApproach(){',practiceUIStart))+"let vt,vtTime=0,vtPlaying=false,vtExport=null,vtCapture=null,vtLoading=false,guide,ui={};\nconst document={activeElement:null},notation=m=>m.replace(\"'\",'′');\nfunction $(key){\n if(!ui[key])ui[key]={dataset:{},querySelector:k=>$(key+' '+k),querySelectorAll:()=>[],setAttribute(){},removeAttribute(){}};\n return ui[key];\n}\nconst desc=m=>'Xoay '+notation(m)+' theo chiều kim đồng hồ.';\nconst videoPracticeTurnHint=s=>'Nhìn thẳng mặt '+notation(s.m)+'. Xoay ¼ vòng ngược chiều kim đồng hồ.';\nconst vtPracticeFaceGuideUI=(s,show)=>guide=show;\nlet hiddenCases=0,leaks=0,normalCases=0,reveals=0;\nfor(const f of 'URFDLB')for(const suffix of ['',\"'\",\"2\"])for(const realCube of [false,true]){\n const scene={index:3,m:f+suffix,start:0};\n for(const mode of ['recall','quiz'])for(const phase of ['wait','reveal','compare','loop','approach']){\n  ui={};vt={snapshot:{moves:Array(8),realCube},practice:{scene,phase},formulaHidden:mode==='recall',formulaQuiz:mode==='quiz'};\n  vtPracticeUI();\n  const label=$('#vtPracticeLabel').textContent,hint=$('#vtPracticeHint').textContent,faceTip=guide;\n  hiddenCases++;\n  if(label!=='Nước 4/8'||faceTip||/chiều kim|Nhìn thẳng mặt/.test(hint)||phase==='wait'&&!hint.includes('Tự nhẩm'))leaks++;\n  vt.formulaHidden=false;vt.formulaQuiz=false;vtPracticeUI();\n  if($('#vtPracticeLabel').textContent.endsWith(' · '+notation(scene.m))&&guide===(phase==='wait'))reveals++;\n }\n ui={};vt={snapshot:{moves:Array(8),realCube},practice:{scene,phase:'wait'}};vtPracticeUI();\n if(!$('#vtPracticeLabel').textContent.endsWith(' · '+notation(scene.m))||!$('#vtPracticeHint').textContent.includes('chiều kim')||!guide)throw Error('Ordinary practice regressed');\n normalCases++;\n}\nreturn {hiddenCases,leaks,reveals,normalCases};\n")();

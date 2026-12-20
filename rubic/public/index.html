@@ -2250,12 +2250,13 @@ function videoQuizCard(facelets,face,kind,variant){
  const label=edges.length===0?'Chấm':edges[0]+edges[1]===8?'Vạch':'Chữ L';
  return {kind:'shape',choices:['Chấm','Chữ L','Vạch'],answer:label,label:label+' vàng'};
 }
+const VIDEO_QUIZ_REVEAL_SECONDS=2.1;
 function videoQuizPresentation(scene,local){
  if(scene.quiz&&scene.quizCard){
   const countdown=local>=scene.length-scene.quiz?Math.min(scene.quiz,Math.max(1,Math.ceil(scene.length-local))):0;
   return {phase:'question',card:scene.quizCard,countdown,shownAnswer:''};
  }
- if(scene.quizAnswer&&local>=0&&local<2.1)return {phase:'reveal',card:scene.quizAnswer,countdown:0,shownAnswer:scene.quizAnswer.answer};
+ if(scene.quizAnswer&&local>=0&&local<VIDEO_QUIZ_REVEAL_SECONDS)return {phase:'reveal',card:scene.quizAnswer,countdown:0,shownAnswer:scene.quizAnswer.answer};
  return null;
 }
 function videoPatternMarks(state,face,mode){
@@ -3172,7 +3173,14 @@ function videoVoiceRestoreTime(previous,next,time){
  }
  // Narration can change the scene length, but the camera animation is fixed.
  // Preserve its progress in guide scenes just as in moves.
- const points=s=>s.kind==='move'?[0,s.viewDuration,s.turnStart,s.turnStart+s.turnDuration,s.end-s.start]:[0,s.viewDuration||0,s.end-s.start];
+ const points=s=>{
+  const end=s.end-s.start,view=s.viewDuration||0;
+  if(s.kind==='move')return [0,view,s.turnStart,s.turnStart+s.turnDuration,end];
+  // Keep the quiet thinking time and the answer display tied to their
+  // own boundaries, not stretched with a newly loaded voice clip.
+  const quizBoundary=s.quizCard&&s.quiz?end-s.quiz:s.quizAnswer?Math.min(VIDEO_QUIZ_REVEAL_SECONDS,end):end;
+  return [0,view,Math.max(view,quizBoundary),end];
+ };
  const from=points(scene),to=points(target);
  for(let i=1;i<from.length;i++){
   const duration=from[i]-from[i-1];
