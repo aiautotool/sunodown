@@ -1838,7 +1838,13 @@ try{
  await clickTrusted('[data-classic-id=right-hand-four]');
  await until(()=>evaluate("typeof window.rubicReleaseVoiceLoad==='function'"));
  await evaluate("(()=>{rubicSetVisible(false);rubicSetVisible(true);rubicReleaseVoiceLoad();})()");
- await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Bấm Phát để bắt đầu')"),30000);
+ try{
+  await until(()=>evaluate("document.querySelector('#vtStatus')?.textContent.includes('Bấm Phát để bắt đầu')"),30000);
+ }catch(e){
+  const state=await evaluate(`(()=>{const q=s=>document.querySelector(s);return {status:q('#vtStatus')?.textContent,step:q('#vtStep')?.textContent,time:q('#vtSeek')?.value,button:q('#vtToggle')?.textContent,hidden:document.hidden,ready:document.readyState,route:location.hash,voiceFailure:!q('#vtVoiceRetry')?.hidden}})()`).catch(()=>({unavailable:true}));
+  console.error('Voice-load tab check state:',JSON.stringify(state));
+  throw e;
+ }
  assert(await evaluate("+document.querySelector('#vtSeek').value===0&&document.querySelector('#vtToggle').textContent.includes('Phát')&&document.querySelector('#vtStep').textContent==='Bước 0/4'&&!document.querySelector('#vtCaptureStatus').textContent.includes('Đang ghi')"),'returning before audio completes leaves the lesson at the first frame with no premature capture');
  await clickTrusted('#vtToggle');
  await until(()=>evaluate("+document.querySelector('#vtSeek').value>.25&&document.querySelector('#vtCaptureStatus').textContent.includes('Đang ghi')"));

@@ -7225,7 +7225,9 @@ async function handle(a){if(a==='music-toggle'){setMusic(!soundPrefs.music);retu
 // Do not advance a lesson or the real-cube solver in a hidden tab.
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden)return;
- if(current==='video'&&vtLoading&&vt)vt.holdWhenReady=true;
+ // The player exists before the hash-change render switches current to video.
+ // Remember a hidden event during that startup window as well.
+ if(vtLoading&&vt)vt.holdWhenReady=true;
  if(current==='video'&&vtPlaying){
   if(vtCapture&&!vtCapture.finishing){
    vtStopPlaybackCapture();
