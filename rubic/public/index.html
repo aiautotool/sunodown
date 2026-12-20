@@ -6657,14 +6657,20 @@ async function vtExportRealtime(profile){
  if(!vt||vtExport||!vtAudioReady)return;vtPause();
  const mime=vtMime();if(!mime||!HTMLCanvasElement.prototype.captureStream){vtMessage='Trình duyệt này chưa hỗ trợ xuất video trực tiếp.';vtUI();return}
  const project=vt,canvas=document.createElement('canvas');canvas.width=profile.width;canvas.height=profile.height;
- let ctx,stream,record;
+ let ctx,stream,record,job;
  try{
-  const Audio=window.AudioContext||window.webkitAudioContext;ctx=new Audio();await ctx.resume();if(vt!==project){await ctx.close();return}
+  const Audio=window.AudioContext||window.webkitAudioContext;ctx=new Audio();await ctx.resume();
+  // While audio wakes another click can start an export, or the tab can hide.
+  // Never start a recorder that would replace that job or miss the opening.
+  if(vt!==project||vtExport||vtDownload||document.hidden){
+   if(vt===project&&!vtExport&&!vtDownload&&document.hidden){vtMessage='Quay lại tab Rubic rồi bấm Xuất video.';vtUI()}
+   await ctx.close().catch(()=>{});return;
+  }
   const dest=ctx.createMediaStreamDestination(),master=ctx.createGain();master.gain.value=.85;master.connect(dest);
   vtExportSurfaceKey='';vtDraw(canvas,0,project,true);stream=canvas.captureStream(0);let track=stream.getVideoTracks()[0];if(typeof track?.requestFrame!=='function'){track?.stop();stream=canvas.captureStream(30);track=stream.getVideoTracks()[0]}
   const capture=()=>track?.requestFrame?.();dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
   record=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:profile.bitrate,audioBitsPerSecond:96000});
-  const job={ctx,stream,record,canvas,project,profile,time:0,parts:[],cancelled:false,raf:0};vtExport=job;record.ondataavailable=e=>{if(e.data.size)job.parts.push(e.data)};
+  job={ctx,stream,record,canvas,project,profile,time:0,parts:[],cancelled:false,raf:0};vtExport=job;record.ondataavailable=e=>{if(e.data.size)job.parts.push(e.data)};
   function cleanup(clear=true){cancelAnimationFrame(job.raf);stream.getTracks().forEach(t=>t.stop());ctx.close().catch(()=>{});if(clear&&vtExport===job)vtExport=null}
   record.onerror=()=>{job.cancelled=true;cleanup();vtMessage='Xuất video thất bại.';vtUI()};
   record.onstop=async()=>{cleanup(false);if(vtExport!==job)return;if(vt!==project){vtExport=null;return}if(job.cancelled){vtExport=null;vtMessage='Đã hủy xuất video.';vtUI();return}
@@ -6681,7 +6687,14 @@ async function vtExportRealtime(profile){
   if(soundPrefs.music&&vtMusicBuffer){const src=ctx.createBufferSource();src.buffer=vtMusicBuffer;src.loop=true;src.connect(master);src.start(start);src.stop(start+project.timeline.total)}
   record.start(500);capture();vtMessage='Đang dựng video có tiếng. Giữ màn hình mở.';vtUI();
   const tick=()=>{if(job.cancelled)return;job.time=Math.max(0,Math.min(project.timeline.total,ctx.currentTime-start));vtDraw(canvas,job.time,project,true);capture();vtExportProgress(job);if(ctx.currentTime>=start+project.timeline.total+.16){record.stop();return}job.raf=requestAnimationFrame(tick)};job.raf=requestAnimationFrame(tick);
- }catch(e){if(record?.state==='recording')record.stop();stream?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{});vtExport=null;vtMessage='Không xuất được video: '+e.message;vtUI()}
+ }catch(e){
+  if(job)job.cancelled=true;
+  if(record?.state==='recording')record.stop();
+  stream?.getTracks().forEach(t=>t.stop());ctx?.close().catch(()=>{});
+  if(vt!==project||vtDownload||vtExport&&vtExport!==job)return;
+  if(vtExport===job)vtExport=null;
+  vtMessage='Không xuất được video: '+e.message;vtUI();
+ }
 }
 function vtCancelExport(){const j=vtExport;if(!j)return;j.cancelled=true;if(j.offline){vtMessage='Đang hủy xuất video…';vtUI();return}cancelAnimationFrame(j.raf);if(j.record.state!=='inactive')j.record.stop();else{j.stream.getTracks().forEach(t=>t.stop());j.ctx.close().catch(()=>{});vtExport=null;vtMessage='Đã hủy xuất video.'}vtUI()}
 function vtHandle(b){

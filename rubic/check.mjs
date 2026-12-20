@@ -14,6 +14,45 @@ try {
 console.log('Rubic HTML module syntax OK');
 
 const source=script[1];
+const exportStart=source.indexOf('async function vtExportRealtime(profile){');
+const h=source,i=exportStart;
+const read=new Function(h.slice(i,h.indexOf('function vtCancelExport()',i))+`
+let vt,vtExport,vtDownload,vtMessage,vtExportSurfaceKey,live,closed,started,queued,docStatus;
+const profile={width:432,height:768,bitrate:600000};
+const vitals=()=>({closed,started,owners:queued.length,docStatus,vtMessage});
+let drawing=0;
+const window={AudioContext:class {
+ constructor(){this.currentTime=0}
+ resume(){return new Promise((resolve,reject)=>queued.push(Object.assign(resolve,{reject})))}
+ close(){closed++;return Promise.resolve()}
+ createMediaStreamDestination(){return {stream:{getAudioTracks:()=>[{}]}}}
+ createGain(){return {gain:{},connect(){}}}
+}},vtMime=()=> 'video/webm',HTMLCanvasElement=function(){};
+const tracks={requestFrame(){},stop(){}};
+HTMLCanvasElement.prototype.captureStream=()=>({});
+const canvas=()=>({captureStream:()=>({addTrack(){},getVideoTracks:()=>[tracks],getTracks:()=>[tracks]})});
+const document={get hidden(){return docStatus},createElement:()=>canvas()};
+const MediaRecorder=class{constructor(){this.state='inactive'}start(){started++;this.state='recording'}};
+const vtAudioReady=true,vtPause=()=>{},vtUI=()=>{},vtDraw=()=>drawing++,soundPrefs={},vtMusicBuffer=null,requestAnimationFrame=()=>0;
+function init(){vt={timeline:{scenes:[],total:10}};vtExport=null;vtDownload=null;vtMessage='';closed=0;started=0;queued=[];docStatus=false;}
+return async()=>{
+ init();let p=vtExportRealtime(profile);docStatus=true;queued[0]();await p;const hidden=vitals();
+ init();p=vtExportRealtime(profile);const p2=vtExportRealtime(profile);queued[0]();queued[1]();await Promise.all([p,p2]);const overlap=vitals();
+ init();p=vtExportRealtime(profile);const p3=vtExportRealtime(profile);queued[1]();await p3;const owner=vtExport;queued[0].reject(Error('Old audio request failed'));await p;const rejected={...vitals(),sameJob:owner&&owner===vtExport};
+ init();p=vtExportRealtime(profile);vtDownload={url:'blob:saved'};queued[0]();await p;const downloaded=vitals();
+ init();p=vtExportRealtime(profile);vt={};queued[0]();await p;const disposed=vitals();
+ init();p=vtExportRealtime(profile);queued[0]();await p;const normal=vitals();
+ return {hidden,overlap,rejected,downloaded,disposed,normal};
+};
+`);
+const race=await read()();
+if(race.hidden.started||race.hidden.closed!==1||!race.hidden.vtMessage.includes('Quay lại tab')||
+ race.overlap.started!==1||race.overlap.closed!==1||
+ !race.rejected.sameJob||race.rejected.started!==1||race.rejected.closed!==1||
+ race.downloaded.started||race.downloaded.closed!==1||race.disposed.started||race.disposed.closed!==1||
+ race.normal.started!==1||race.normal.closed)throw Error('Realtime export startup should only start the current visible export: '+JSON.stringify(race));
+console.log('Realtime export startup: hidden tab, competing clicks, late rejection, existing download, disposal and normal start tested.');
+
 const core=source.slice(0,source.indexOf('const $=s=>document.querySelector(s)'));
 const gameHelper=source.slice(source.indexOf('function gameStepInfo('),source.indexOf('function solvePage(){'));
 const studyHelper=source.slice(source.indexOf('const VIDEO_STUDY_KEY='),source.indexOf('function videoStudyPanel(){'));
