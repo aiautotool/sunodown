@@ -1890,6 +1890,15 @@ console.log('Narration queue: eight slots, a slow clip never blocks queued clips
  assert(videoSearchMatch('Ua',videoSearchTokens('Hoán vị Ua · Ba cạnh'))&&!videoSearchMatch('Ua',videoSearchTokens('Qua trái hoặc Ub')),'short formula labels match a complete token, not a word suffix');
  assert(videoSearchMatch('Anti-Sun',videoSearchTokens('Cá vàng đối xứng · Anti-Sune')),'prefix for longer names and hyphen-insensitive notation');
  const form=videoSearchNotation(" ( F L D L′ ) D’ F' ");
+ for(const query of ["FLDL′D′F′","(FLD)L'D’F‘","fLdL′d′F'", "FL D L' D' F'"]){
+  assert(videoSearchNotation(query)?.join(' ')===form.join(' '),'pasted notation retains primes: '+query);
+  assert(videoSearchMoveMatch(videoSearchNotation(query),videoClassicSnapshot('yellow-cross-line').moves),'pasted notation finds yellow line');
+ }
+ assert(videoSearchNotation('F2UUR2')?.join(' ')==='F2 U U R2','compact half-turns remain distinct');
+ assert(videoSearchNotation('URF')?.join(' ')==='U R F','unmarked uppercase compact moves');
+ for(const q of ['full','rub','Ua','PLL','F2′U','R3U','R U 2','R U!','F-L-D']){
+  assert(videoSearchNotation(q)===null,'not a valid supported formula: '+q);
+ }
  assert(same(form,["F","L","D","L'","D'","F'"]),'accept grouped notation and common prime characters');
  assert(videoSearchNotation('Ua')===null&&videoSearchNotation('Anti-Sun')===null&&videoSearchNotation('dau cong vang')===null,'named searches unchanged');
  assert(videoSearchMoveMatch(form,videoClassicSnapshot('yellow-cross-line').moves),'matches actual played sequence');

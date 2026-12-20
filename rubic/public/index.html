@@ -3439,9 +3439,16 @@ function videoSearchMatch(query,words){
 }
 // Match the moves the lesson plays, never the scramble used to build its sample.
 function videoSearchNotation(value){
- const normalized=String(value||'').trim().toUpperCase().replace(/[’′]/g,"'").replace(/[()]/g,' ');
- const tokens=normalized.trim().split(/\s+/);
- return (tokens.length>1||/['2]/.test(normalized))&&tokens.every(m=>/^[URFDLB](?:2|')?$/.test(m))?tokens:null;
+ const source=String(value||'').trim().replace(/[’′‘]/g,"'").replace(/[()]/g,' ').trim();
+ if(!source)return null;
+ const chunks=source.split(/\s+/),moves=[];
+ for(const chunk of chunks){
+  if(!/^(?:[URFDLB](?:2|')?)+$/i.test(chunk))return null;
+  // Unmarked compact lowercase text might be a lesson search, not notation.
+  if(chunk.length>1&&!/['2]/.test(chunk)&&chunk!==chunk.toUpperCase())return null;
+  moves.push(...chunk.toUpperCase().match(/[URFDLB](?:2|')?/g));
+ }
+ return chunks.length>1||/['2]/.test(source)||moves.length>=3?moves:null;
 }
 function videoSearchMoveMatch(needle,moves){
  return moves.some((_,i)=>needle.every((move,j)=>moves[i+j]===move));
