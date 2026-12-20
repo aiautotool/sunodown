@@ -5872,6 +5872,7 @@ function vtPracticeUI(){
  const practice=vt.practice,phase=practice?.phase||'off',scene=practice?.scene;
  toggle.disabled=vtLoading||!!vtExport||!!vtCapture?.finishing;
  toggle.setAttribute('aria-pressed',String(!!practice));
+ const conceal=!!(vt.formulaHidden||vt.formulaQuiz);
  const panel=$('#vtPractice'),compareSide=practice?.compareSide||'after',repeat=practice?.repeat;
  const warning=$('#vtPracticeSaveWarning');warning.hidden=!vt.practiceSavePending;
  if(!warning.hidden){warning.querySelector('button').disabled=vtLoading||!!vtExport;const message='Chưa lưu được mốc nước '+(vt.practiceSavePending.step+1)+'. Thử lưu lại trước khi đóng trang.';if(warning.querySelector('p').textContent!==message)warning.querySelector('p').textContent=message;}
@@ -5894,12 +5895,12 @@ function vtPracticeUI(){
  const label=$('#vtPracticeLabel'),instruction=$('#vtPracticeHint'),again=$('#vtPracticeAgain');
  action.hidden=!!vtExport||!(['wait','compare'].includes(phase)||skipIntro||resumeTurn||focusedTransition);again.hidden=!!vtExport||phase!=='compare';action.disabled=vtLoading;again.disabled=vtLoading;
  if(focusedTransition)action.setAttribute('aria-disabled','true');else action.removeAttribute('aria-disabled');
- vtPracticeFaceGuideUI(scene,phase==='wait'&&!vtExport&&!vt.formulaHidden&&!vt.formulaQuiz);
+ vtPracticeFaceGuideUI(scene,phase==='wait'&&!vtExport&&!conceal);
  const compare=$('#vtPracticeCompare');compare.hidden=!!vtExport||phase!=='compare';
  if(!compare.hidden)compare.querySelectorAll('[data-compare-side]').forEach(b=>{b.disabled=vtLoading;b.setAttribute('aria-pressed',String(b.dataset.compareSide===compareSide));});
  if(!practice)return;
- label.textContent=scene?'Nước '+(scene.index+1)+'/'+vt.snapshot.moves.length+' · '+notation(scene.m):'Kết bài';
- instruction.textContent=repeat?'Lần '+round+'/3 · '+(repeat.stage==='ready'?'Nhìn tầng chuẩn bị xoay.':repeat.stage==='settled'?'Quan sát vị trí mới.':'Theo dõi nước xoay chậm.') :phase==='wait'?(vt.snapshot.realCube?videoPracticeTurnHint(scene):desc(scene.m).trim()+' Hãy xoay khối thật, rồi xem mẫu.'):phase==='compare'?(vt.snapshot.realCube?(compareSide==='before'?'Đây là hình trước xoay. Viền vàng chỉ ô đổi màu.':'So khối thật với hình sau xoay. Viền vàng chỉ ô đổi màu.'):'Cùng góc nhìn. Viền vàng chỉ ô đổi màu.'):phase==='reveal'?'Quan sát tầng đổi chỗ trên cùng một khối Rubik.':phase==='done'?'Không còn nước xoay nào.':'Giữ khối thật theo góc nhìn của video. Video sẽ dừng trước nước xoay.';
+ label.textContent=scene?'Nước '+(scene.index+1)+'/'+vt.snapshot.moves.length+(conceal?'':' · '+notation(scene.m)):'Kết bài';
+ instruction.textContent=repeat?'Lần '+round+'/3 · '+(repeat.stage==='ready'?'Nhìn tầng chuẩn bị xoay.':repeat.stage==='settled'?'Quan sát vị trí mới.':'Theo dõi nước xoay chậm.') :phase==='wait'?(conceal?'Tự nhẩm nước này rồi bấm Xem nước này để đối chiếu.':vt.snapshot.realCube?videoPracticeTurnHint(scene):desc(scene.m).trim()+' Hãy xoay khối thật, rồi xem mẫu.'):phase==='compare'?(vt.snapshot.realCube?(compareSide==='before'?'Đây là hình trước xoay. Viền vàng chỉ ô đổi màu.':'So khối thật với hình sau xoay. Viền vàng chỉ ô đổi màu.'):'Cùng góc nhìn. Viền vàng chỉ ô đổi màu.'):phase==='reveal'?'Quan sát tầng đổi chỗ trên cùng một khối Rubik.':phase==='done'?'Không còn nước xoay nào.':'Giữ khối thật theo góc nhìn của video. Video sẽ dừng trước nước xoay.';
  if(!action.hidden)action.textContent=skipIntro?'Đến nước này':resumeTurn?'Tiếp tục nước này':focusedTransition?(phase==='approach'?'Đang đọc hướng dẫn…':'Đang xoay mẫu…'):phase==='wait'?'Xem nước này':scene.index+1<vt.snapshot.moves.length?'Nước tiếp theo':'Xem kết bài';
 }
 function vtPracticeApproach(){
