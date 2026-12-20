@@ -1037,24 +1037,25 @@ function guidedTurnFace(colors){return [6,3,0,7,4,1,8,5,2].map(i=>colors[i]).joi
 function guidedNeedsWhiteGrid(face,colors){
  return face==='U'&&typeof colors==='string'&&/^[U?]{9}$/.test(colors)&&knownCount(colors)>=8;
 }
-// A nearly uniform frame is not evidence of nine stickers. Require narrow
-// darker separators at the same positions across rows / columns of the ROI.
-function guidedGridSeams(side,luma){
- if(side<48)return false;
- const step=side/3,drift=[-.12,-.09,-.06,-.03,0,.03,.06,.09,.12],along=[-.105,-.053,0,.053,.105];
+// A light surface alone does not prove there are stickers. Look for
+// narrow dark separators on both axes, with evidence across each divider.
+function guidedGridSeams(side,luma,n=3){
+ if(side<48||side/n<10)return false;
+ const step=side/n,drift=[-.12,-.09,-.06,-.03,0,.03,.06,.09,.12],along=[-.105,-.053,0,.053,.105];
  const median=xs=>xs.sort((a,b)=>a-b)[Math.floor(xs.length/2)];
- const axis=swap=>[1,2].reduce((score,k)=>{
+ const centers=range(n).map(i=>i+.5);
+ const axis=swap=>range(n-1).map(i=>i+1).reduce((score,k)=>{
   const divider=k*step;
   const line=(p,q)=>median(along.map(off=>swap?luma(q+off*step,p):luma(p,q+off*step)));
-  const evidence=drift.some(delta=>[.5,1.5,2.5].filter(j=>{
+  const evidence=drift.some(delta=>centers.filter(j=>{
    const q=j*step,dark=line(divider+delta*step,q);
    const a=line(divider-.23*step,q),b=line(divider+.23*step,q);
    return Number.isFinite(dark)&&Math.min(a,b)-dark>=10;
-  }).length>=2);
+  }).length>=Math.ceil(n*2/3));
   return score+Number(evidence);
  },0);
  const vertical=axis(false),horizontal=axis(true);
- return vertical>=1&&horizontal>=1&&vertical+horizontal>=3;
+ return vertical>=1&&horizontal>=1&&vertical+horizontal>=Math.ceil((n-1)*1.5);
 }
 function guidedWhiteCanvasHasGrid(canvas){
  const w=canvas.width,h=canvas.height,side=Math.round(Math.min(w,h)*.58);
@@ -6873,6 +6874,15 @@ function paintScanShot(s){
    cum=0;while(hi>0&&(cum+=h[hi])<tail)hi--;return hi-lo};
   if(hist.every(h=>spread(h)<18)){s.status.textContent='Chưa thấy các ô Rubik. Đưa mặt khối vào lưới rồi thử lại.';return}
   colors=nxGridColors(frame,c.width,c.height,d.n);
+  if(colors.includes('U')&&/^[U?]+$/.test(colors)){
+   const left=(c.width-box)/2,top=(c.height-box)/2,luma=(x,y)=>{
+    const i=(Math.round(top+y)*c.width+Math.round(left+x))*4;
+    return .21*frame[i]+.72*frame[i+1]+.07*frame[i+2];
+   };
+   if(!guidedGridSeams(box,luma,d.n)){
+    s.status.textContent='Chưa thấy đường chia ô trên mặt trắng. Căn sát lưới và đổi ánh sáng, hoặc đóng để tô tay.';return;
+   }
+  }
  }catch{s.status.textContent='Chưa đọc được hình. Giữ khối yên rồi thử lại.';return}
  const center=d.n%2?Math.floor(d.n*d.n/2):-1;
  if(center>=0&&colors[center]!=='?'&&colors[center]!==s.face){

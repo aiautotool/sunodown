@@ -1362,6 +1362,18 @@ console.log('Guided camera: temporal vote, no bad center, no overwrites, exact o
  assert(guidedGridSeams(side,(x,y)=>seams(x,y)?168:234),'white stickers with visible seams accepted');
  assert(guidedGridSeams(side,(x,y)=>(seams(x,y,4)?198:226)+.06*x-.04*y),'slightly offset seams and warm shadows remain visible');
 }
+{
+ for(const n of [2,3,4,5]){
+  const side=174,step=side/n,lines=range(n-1).map(i=>(i+1)*step);
+  assert(!guidedGridSeams(side,(x,y)=>214+.27*x+.11*y,n),'a shadow gradient is not a white cube '+n);
+  assert(!guidedGridSeams(side,(x,y)=>x<side*.46?184:227,n),'a wide shadow edge is not a white cube '+n);
+  assert(!guidedGridSeams(side,(x,y)=>Math.abs(x-side*.5)<3?170:220+.22*y,n),'one line is not a white cube '+n);
+  for(const [dx,dy] of [[0,0],[2,-2],[-2,2]]){
+   const luma=(x,y)=>lines.some(v=>Math.abs(x-v-dx)<2||Math.abs(y-v-dy)<2)?122+.03*x:223+.045*x+.03*y;
+   assert(guidedGridSeams(side,luma,n),'a white cube with real separators is accepted '+n+'/'+dx);
+  }
+ }
+}
 console.log('Guided white grid: reject a wall or flat glare, preserve actual white cube and mixed faces');
 
 {
