@@ -14,6 +14,22 @@ try {
 console.log('Rubic HTML module syntax OK');
 
 const source=script[1];
+const cameraRestoreStart=source.indexOf('function videoAt(timeline,time){');
+const cameraRestore=new Function(source.slice(cameraRestoreStart,source.indexOf('// Only dwell changed:',cameraRestoreStart))+`
+const build=(start,length,viewDuration)=>({scenes:[{kind:'guide',key:'test',index:0,start,end:start+length,length,viewDuration}],total:start+length});
+const a=build(4,8,1.25),b=build(10,4,1.25),still=build(16,5,0);
+let ok=0;
+for(const [from,to] of [[a,b],[b,a]])for(const secs of [.1,.6,1.21,1.25,1.26,2,3.5]){
+ const x=videoAt(from,from.scenes[0].start+secs),y=videoAt(to,videoVoiceRestoreTime(from,to,from.scenes[0].start+secs));
+ if(x.aligning!==y.aligning||x.aligning&&Math.abs(y.local-secs)>1e-9||x.step!==y.step)throw Error('Voice reload changed a guide camera phase at '+secs);
+ ok++;
+}
+if(!Number.isFinite(videoVoiceRestoreTime(still,still,16.5)))throw Error('Fixed view camera retiming must keep finite position');
+return ok;
+`)();
+if(cameraRestore!==14)throw Error('Missing guide-camera reload cases');
+console.log('Voice reload: guide camera stays in the same phase and at the same in-motion angle');
+
 const practiceUIStart=source.indexOf('function vtPracticeUI(){');
 const practiceUIProbe=new Function(source.slice(practiceUIStart,source.indexOf('function vtPracticeApproach(){',practiceUIStart))+"let vt,vtTime=0,vtPlaying=false,vtExport=null,vtCapture=null,vtLoading=false,guide,ui={};\nconst document={activeElement:null},notation=m=>m.replace(\"'\",'′');\nfunction $(key){\n if(!ui[key])ui[key]={dataset:{},querySelector:k=>$(key+' '+k),querySelectorAll:()=>[],setAttribute(){},removeAttribute(){}};\n return ui[key];\n}\nconst desc=m=>'Xoay '+notation(m)+' theo chiều kim đồng hồ.';\nconst videoPracticeTurnHint=s=>'Nhìn thẳng mặt '+notation(s.m)+'. Xoay ¼ vòng ngược chiều kim đồng hồ.';\nconst vtPracticeFaceGuideUI=(s,show)=>guide=show;\nlet hiddenCases=0,leaks=0,normalCases=0,reveals=0;\nfor(const f of 'URFDLB')for(const suffix of ['',\"'\",\"2\"])for(const realCube of [false,true]){\n const scene={index:3,m:f+suffix,start:0};\n for(const mode of ['recall','quiz'])for(const phase of ['wait','reveal','compare','loop','approach']){\n  ui={};vt={snapshot:{moves:Array(8),realCube},practice:{scene,phase},formulaHidden:mode==='recall',formulaQuiz:mode==='quiz'};\n  vtPracticeUI();\n  const label=$('#vtPracticeLabel').textContent,hint=$('#vtPracticeHint').textContent,faceTip=guide;\n  hiddenCases++;\n  if(label!=='Nước 4/8'||faceTip||/chiều kim|Nhìn thẳng mặt/.test(hint)||phase==='wait'&&!hint.includes('Tự nhẩm'))leaks++;\n  vt.formulaHidden=false;vt.formulaQuiz=false;vtPracticeUI();\n  if($('#vtPracticeLabel').textContent.endsWith(' · '+notation(scene.m))&&guide===(phase==='wait'))reveals++;\n }\n ui={};vt={snapshot:{moves:Array(8),realCube},practice:{scene,phase:'wait'}};vtPracticeUI();\n if(!$('#vtPracticeLabel').textContent.endsWith(' · '+notation(scene.m))||!$('#vtPracticeHint').textContent.includes('chiều kim')||!guide)throw Error('Ordinary practice regressed');\n normalCases++;\n}\nreturn {hiddenCases,leaks,reveals,normalCases};\n")();
 if(practiceUIProbe.leaks||practiceUIProbe.reveals!==practiceUIProbe.hiddenCases||practiceUIProbe.normalCases!==36)throw Error('Practice recall must conceal, then restore, each move: '+JSON.stringify(practiceUIProbe));

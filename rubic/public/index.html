@@ -3170,7 +3170,9 @@ function videoVoiceRestoreTime(previous,next,time){
     local>=scene.viewDuration&&local<scene.voiceAt){
   return Math.min(target.start+target.voiceAt-.0001,videoFormulaObservationStart(target)+local-scene.viewDuration);
  }
- const points=s=>s.kind==='move'?[0,s.viewDuration,s.turnStart,s.turnStart+s.turnDuration,s.end-s.start]:[0,s.end-s.start];
+ // Narration can change the scene length, but the camera animation is fixed.
+ // Preserve its progress in guide scenes just as in moves.
+ const points=s=>s.kind==='move'?[0,s.viewDuration,s.turnStart,s.turnStart+s.turnDuration,s.end-s.start]:[0,s.viewDuration||0,s.end-s.start];
  const from=points(scene),to=points(target);
  for(let i=1;i<from.length;i++){
   const duration=from[i]-from[i-1];
