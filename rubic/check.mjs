@@ -1374,6 +1374,20 @@ console.log('Guided camera: temporal vote, no bad center, no overwrites, exact o
   }
  }
 }
+{
+ const side=174,half=side/2;
+ for(const n of [2,3,4,5])for(const angle of [-8,-6,-4,-2,0,2,4,6,8]){
+  const step=side/n,lines=range(n-1).map(i=>(i+1)*step),r=-angle*Math.PI/180,cos=Math.cos(r),sin=Math.sin(r);
+  const rotate=(x,y)=>[half+(x-half)*cos-(y-half)*sin,half+(x-half)*sin+(y-half)*cos];
+  const white=(x,y)=>{
+   const [u,v]=rotate(x,y);
+   return lines.some(k=>Math.abs(k-u)<2||Math.abs(k-v)<2)?124+.03*x:227+.045*x+.025*y;
+  };
+  assert(paintWhiteGridSeams(side,white,n),'hand-held white grid '+n+'/'+angle);
+  assert(!paintWhiteGridSeams(side,(x,y)=>Math.abs(rotate(x,y)[0]-half)<2?132:224+.06*y,n),'one tilted line is not a white cube '+n+'/'+angle);
+  assert(!paintWhiteGridSeams(side,(x,y)=>rotate(x,y)[0]<side*.46?184:227,n),'rotated shadow edge is not a white cube '+n+'/'+angle);
+ }
+}
 console.log('Guided white grid: reject a wall or flat glare, preserve actual white cube and mixed faces');
 
 {

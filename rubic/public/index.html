@@ -1057,6 +1057,17 @@ function guidedGridSeams(side,luma,n=3){
  const vertical=axis(false),horizontal=axis(true);
  return vertical>=1&&horizontal>=1&&vertical+horizontal>=Math.ceil((n-1)*1.5);
 }
+// Keep the same two-axis grid evidence when the hand-held face rolls slightly.
+function paintWhiteGridSeams(side,luma,n){
+ const half=side/2;
+ return guidedGridSeams(side,luma,n)||[2,-2,4,-4,6,-6,8,-8].some(angle=>{
+  const r=angle*Math.PI/180,cos=Math.cos(r),sin=Math.sin(r);
+  return guidedGridSeams(side,(x,y)=>{
+   const dx=x-half,dy=y-half;
+   return luma(half+dx*cos-dy*sin,half+dx*sin+dy*cos);
+  },n);
+ });
+}
 function guidedWhiteCanvasHasGrid(canvas){
  const w=canvas.width,h=canvas.height,side=Math.round(Math.min(w,h)*.58);
  if(side<48)return false;
@@ -6879,7 +6890,7 @@ function paintScanShot(s){
     const i=(Math.round(top+y)*c.width+Math.round(left+x))*4;
     return .21*frame[i]+.72*frame[i+1]+.07*frame[i+2];
    };
-   if(!guidedGridSeams(box,luma,d.n)){
+   if(!paintWhiteGridSeams(box,luma,d.n)){
     s.status.textContent='Chưa thấy đường chia ô trên mặt trắng. Căn sát lưới và đổi ánh sáng, hoặc đóng để tô tay.';return;
    }
   }
