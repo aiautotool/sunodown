@@ -998,11 +998,15 @@ function scanCubeProjection(yaw,pitch,size=360,n=3){
  // Identical lens math to the video Canvas renderer, so projected hit targets
  // sit on the actual raised cap even with a rotated 2–5 layer cube.
  const project=v=>{const f=size*RUBIC_SHAPE.inputScale*1.55/(6-dot(v,cam.z));return [origin+dot(v,cam.x)*f,origin+dot(v,cam.y)*f]};
- return [...FACES].filter(face=>dot(normals[face],cam.z)>.105).sort((u,v)=>dot(normals[u],cam.z)-dot(normals[v],cam.z)).map(face=>{
+ // A face is visible only if the perspective eye is outside its plane.
+ // The pick faces share the same edges so a steeper panel cannot cover a
+ // clickable strip of the neighboring face near a corner.
+ const shell=(n-1+.988)/n;
+ return [...FACES].filter(face=>dot(normals[face],cam.z)>shell/6).sort((u,v)=>dot(normals[u],cam.z)-dot(normals[v],cam.z)).map(face=>{
   const center=normals[face],left=nxPosition(3,face,3).map((v,i)=>(v-2*center[i])/2),right=left.map(x=>-x),down=nxPosition(3,face,7).map((v,i)=>(v-2*center[i])/2);
-  const at=(x,y)=>project(center.map((v,i)=>v*(n-1+.988)/n+right[i]*x+down[i]*y));
+  const at=(x,y)=>project(center.map((v,i)=>v*shell+right[i]*x+down[i]*y));
   const box=(x,y,k)=>[[x-k,y-k],[x+k,y-k],[x+k,y+k],[x-k,y+k]].map(([u,v])=>at(u,v));
-  return {face,points:box(0,0,1),center:at(0,0),tiles:range(n*n).map(i=>box((i%n-(n-1)/2)*2/n,(Math.floor(i/n)-(n-1)/2)*2/n,RUBIC_SHAPE.cap/n))};
+  return {face,points:box(0,0,shell),center:at(0,0),tiles:range(n*n).map(i=>box((i%n-(n-1)/2)*2/n,(Math.floor(i/n)-(n-1)/2)*2/n,RUBIC_SHAPE.cap/n))};
  });
 }
 function scanCubeHit(faces,x,y){

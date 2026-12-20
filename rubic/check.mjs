@@ -1373,6 +1373,18 @@ console.log('Guided white grid: reject a wall or flat glare, preserve actual whi
  assert(scanCubeHit(scanCubeProjection(0,0),180,180)==='F'&&scanCubeHit(scanCubeProjection(180,0),180,180)==='B','turning 180 degrees selects the opposing physical face');
  assert(scanCubeHit(scanCubeProjection(34,-34),0,0)===null,'outside the cube never selects a face');
 }
+// Thin, visible side panels must still win when tapping their sticker caps.
+{
+ for(const n of [2,3,4,5])for(const size of [280,360,520])for(const [yaw,pitch,face] of [[-145,-73,'L'],[-145,73,'L'],[145,-73,'R'],[145,73,'R']]){
+  const faces=scanCubeProjection(yaw,pitch,size,n),panel=faces.find(p=>p.face===face);
+  assert(panel&&panel.tiles.length===n*n,'thin, visible side remains selectable');
+  for(const points of panel.tiles){
+   const xy=[0,1].map(k=>points.reduce((v,p)=>v+p[k],0)/points.length);
+   assert(scanCubeHit(faces,...xy)===face,'tap a real cap on the thin face, not its more visible neighbor');
+  }
+ }
+ assert(scanCubeProjection(7,0).length===1,'do not project the back-facing side merely from its orientation');
+}
 console.log('Scan cube picker geometry: visible face hit-testing, full tilt and all sides');
 {
  const redAudit=guidedColorAudit(scanDraft({R:'RRRRRRRRR'}),'B','R???B????');
