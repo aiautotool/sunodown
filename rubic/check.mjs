@@ -1161,6 +1161,15 @@ for(const c of lessonCases){
    assert(options.length===3&&new Set(options).size===3&&options.includes(answer)&&options.some(n=>n[0]!==answer[0])&&options.every(n=>NAMES.includes(n)),'three valid distinct options, exactly one correct turn and at least one wrong face');
   }
   assert(!videoFormulaQuizOptions(quiz.moves,quiz.moves.length).length&&!videoFormulaQuizModel(study,{...part,code:''}),'do not quiz a setup turn or after finishing');
+  for(const [i,answer] of quiz.moves.entries()){
+   const orders=new Set();
+   for(const r of [.05,.45,.85])for(const s of [.2,.8]){
+    const draws=[r,s],options=videoFormulaQuizOptions(quiz.moves,i,()=>draws.shift());
+    assert(!draws.length&&new Set(options).size===3&&options.includes(answer),'draw two choices and retain the answer');
+    orders.add(options.join(' '));
+   }
+   assert(orders.size===6,'all six orders possible; no repeating answer-position pattern');
+  }
 
   const beforeTurn=videoAt(studyTimeline,sc.start+sc.turnStart+.10),afterTurn=videoAt(studyTimeline,end+.05);
   assert(!videoResultFrame(beforeTurn)&&videoResultFrame(afterTurn)===result&&sc.end-end>=1.2,'result stays hidden until the final turn and holds long enough to compare');

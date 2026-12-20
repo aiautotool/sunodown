@@ -879,7 +879,7 @@ try{
  const chooseQuiz=move=>clickTrusted('#vtFormulaQuizChoices button[data-pick='+JSON.stringify(move)+']');
  await chooseQuiz(quizStart.picks.find(m=>m!==answers[0]));
  let wrongFormulaQuiz=await formulaQuizState();
- assert(wrongFormulaQuiz.at===0&&wrongFormulaQuiz.cube===quizStart.cube&&wrongFormulaQuiz.msg.includes('Thử lại')&&wrongFormulaQuiz.time===quizStart.time,'wrong turn never advances or seeks: '+JSON.stringify(wrongFormulaQuiz));
+ assert(wrongFormulaQuiz.at===0&&wrongFormulaQuiz.cube===quizStart.cube&&wrongFormulaQuiz.msg.includes('Thử lại')&&wrongFormulaQuiz.time===quizStart.time&&wrongFormulaQuiz.picks.join(' ')===quizStart.picks.join(' '),'wrong turn never advances, seeks, or reshuffles the visible choices: '+JSON.stringify(wrongFormulaQuiz));
  for(const [i,move] of answers.entries()){
   await chooseQuiz(move);
   assert((await formulaQuizState()).at===i+1,'exactly one correct turn advances a single nhịp '+(i+1));

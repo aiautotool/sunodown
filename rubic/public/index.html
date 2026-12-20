@@ -2989,12 +2989,15 @@ function videoFormulaQuizModel(snapshot,part){
  const outcome=videoFormulaResult(snapshot,part);
  return outcome?{first:part.first,tiles:outcome.before.tiles,marks:outcome.before.marks,moves:part.moves}:null;
 }
-function videoFormulaQuizOptions(moves,i){
+function videoFormulaQuizOptions(moves,i,random=Math.random){
  const right=moves[i];if(!right)return [];
  const face=right[0],other=[...moves.slice(i+1),...moves].find(m=>m[0]!==face)||[...'URFDLB'].find(f=>f!==face);
  const wrong=right===face?face+"'":face;
- const pool=[right,wrong,other],seed=moves.reduce((n,m)=>n+m.charCodeAt(0)+m.length,0);
- return [0,1,2].map(k=>pool[(k+i+seed)%3]);
+ const pool=[right,wrong,other];
+ for(let j=pool.length-1;j>0;j--){
+  const k=Math.floor(random()*(j+1));[pool[j],pool[k]]=[pool[k],pool[j]];
+ }
+ return pool;
 }
 function videoResultFrame(frame){
  return frame.scene.formulaResult&&frame.progress>=1?frame.scene.formulaResult:null;
@@ -5499,11 +5502,11 @@ function vtFormulaQuizToggle(){
  const part=videoAt(vt.timeline,vtTime).scene.studyPart,model=videoFormulaQuizModel(vt.snapshot,part);
  if(!model)return;
  vtPause();
- vt.formulaQuiz={...model,index:0,feedback:''};vtUI();
+ vt.formulaQuiz={...model,options:model.moves.map((_,i)=>videoFormulaQuizOptions(model.moves,i)),index:0,feedback:''};vtUI();
 }
 function vtFormulaQuizPick(turn){
  const q=vt?.formulaQuiz;if(!q||vtExport||q.index>=q.moves.length)return;
- if(!videoFormulaQuizOptions(q.moves,q.index).includes(turn))return;
+ if(!q.options[q.index].includes(turn))return;
  if(turn===q.moves[q.index]){q.index++;q.feedback='ok'}else q.feedback='wrong';
  vtUI();
 }
@@ -5528,7 +5531,7 @@ function vtFormulaQuizUI(part){
   board.innerHTML=[...q.tiles].map((c,i)=>'<span '+(q.marks.includes(i)?'data-mark ':'')+'style="background:'+COLORS[c]+'"></span>').join('');
  }
  panel.quiz=q;panel.dataset.index=String(q.index);panel.dataset.feedback=q.feedback;
- const done=q.index===q.moves.length,options=videoFormulaQuizOptions(q.moves,q.index);
+ const done=q.index===q.moves.length,options=q.options[q.index]||[];
  $('#vtFormulaQuizCount').textContent=done?'Đúng '+q.index+'/'+q.moves.length+' nhịp':'Nhịp '+(q.index+1)+' / '+q.moves.length;
  $('#vtFormulaQuizFeedback').textContent=done?'Đã nhớ đúng cả cụm. Thoát tự kiểm tra để xem tiếp.':q.feedback==='wrong'?'Nhịp này chưa khớp. Thử lại nhé.':q.feedback==='ok'?'Đúng. Chọn nhịp tiếp theo.':'Nhìn mặt vàng lúc bắt đầu, rồi chọn từng nước.';
  $('#vtFormulaQuizChoices').hidden=done;
