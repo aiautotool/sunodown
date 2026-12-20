@@ -18,8 +18,35 @@ const core=source.slice(0,source.indexOf('const $=s=>document.querySelector(s)')
 const gameHelper=source.slice(source.indexOf('function gameStepInfo('),source.indexOf('function solvePage(){'));
 const studyHelper=source.slice(source.indexOf('const VIDEO_STUDY_KEY='),source.indexOf('function videoStudyPanel(){'));
 const voiceBankHelper=source.slice(source.indexOf('async function videoVoiceSha256('),source.indexOf('async function vtLoadAudio('));
+const replayTickHelper=source.slice(source.indexOf('function vtTick(now){'),source.indexOf('// Reading the formula on a short phone'));
 const suite=`
 const assert=(x,m)=>{if(!x)throw Error(m)};
+{
+ let vt,vtPlaying,vtTime,vtStamp,vtFrame,finalPause,homeMark,forgot;
+ const vtRate=1,vtCapture=null;
+ const vtPause=finished=>{finalPause=finished===true;vtPlaying=false};
+ const vtTrackStudy=()=>{},vtPlaySound=()=>{},vtUI=()=>{},requestAnimationFrame=()=>1;
+ const setHomeVideoStudy=mark=>{homeMark=mark};
+ const readVideoStudy=()=>null;
+ const forgetOwnVideoStudy=start=>{forgot=start};
+ ${replayTickHelper}
+ for(const mode of ['home','own']){
+  const base=mode==='home'?videoHomeCrossSnapshot():videoClassicSnapshot('white-layer');
+  const timeline=videoTimeline(base,{},true),last=timeline.scenes.filter(x=>x.chapter).at(-1);
+  const replay={from:last.start,to:timeline.total,next:null};
+  vt={snapshot:base,timeline,lessonId:'white-cross',beginner:mode==='home',classic:mode==='home',ownStudy:mode==='own',chapterReplay:replay,lessonEnded:false};
+  vtPlaying=true;vtStamp=0;vtTime=timeline.total-.04;finalPause=false;homeMark=null;forgot=null;
+  vtTick(80);
+  assert(!vtPlaying&&finalPause&&vtTime===timeline.total&&vt.lessonEnded&&vt.chapterReplayed===replay,'last chapter replay reaches normal completion');
+  if(mode==='home')assert(homeMark?.done&&homeMark.layout===base.states.at(-1),'home replay offers next lesson with correct layout');
+  else assert(forgot===base.start,'real-cube replay clears only the finished cube checkpoint');
+  const boundary=timeline.scenes[1],earlier={from:0,to:boundary.start,next:boundary};
+  vt.chapterReplay=earlier;vt.lessonEnded=false;vtPlaying=true;homeMark=null;forgot=null;finalPause=false;vtTime=boundary.start-.04;vtStamp=0;
+  vtTick(80);
+  assert(!vtPlaying&&!vt.lessonEnded&&!finalPause&&vt.chapterHold===boundary&&vtTime===boundary.start&&!homeMark&&!forgot,'nonfinal replay stays paused without finishing lesson');
+ }
+}
+console.log('Last chapter replay unlocks completion tools; earlier replay still stops at the next chapter.');
 {
  const cross=videoHomeCrossSnapshot(),corner=videoClassicSnapshot('white-layer'),library=videoClassicSnapshot('white-cross');
  const bridge=cross.states.at(-1),whiteStory={...corner,story:0};

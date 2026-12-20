@@ -5988,7 +5988,10 @@ function vtTick(now){
  }
  const rehearsal=vt.chapterReplay;
  if(rehearsal&&proposed>=rehearsal.to){
-  vtTime=rehearsal.to;vt.chapterReplay=null;vt.chapterReplayed=rehearsal;vt.chapterHold=rehearsal.next;vtPause();return;
+  vtTime=rehearsal.to;vt.chapterReplay=null;vt.chapterReplayed=rehearsal;vt.chapterHold=rehearsal.next;
+  // A replay of the last chapter reaches the same ending as normal playback.
+  // Complete the lesson so review cards and the next lesson are available.
+  if(rehearsal.next){vtPause();return;}
  }
  if(!rehearsal&&!formulaClip&&vt.pauseAtFormula&&!vt.practice){
   if(vt.formulaStopTimeline!==vt.timeline){vt.formulaStopTimeline=vt.timeline;vt.formulaStops=videoFormulaJumps(vt.snapshot,vt.timeline)}
