@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:youtube_player_iframe/youtube_player_iframe.dart';
+import 'video.dart';
+import 'learning_layout.dart';
 import 'api.dart';
 import 'domain.dart';
 import 'study.dart';
@@ -45,7 +46,7 @@ class _HomeState extends State<Home>{
           const SizedBox(height:20),heading('Bắt đầu học','Mở bài mẫu có video và lời, không cần nhập gì.'),tile(Lesson.springDawn),tile(Lesson.demo),if(lessons.isNotEmpty)tile(lessons.first)
         ]else if(page==1)...[heading('Bài hát của bạn','Học theo những bài bạn yêu thích.'),FilledButton.icon(onPressed:add,icon:const Icon(Icons.add),label:const Text('Thêm bài hát')),tile(Lesson.springDawn),tile(Lesson.demo),...lessons.map(tile)]
         else ...[heading('Ôn tập','Từ đã lưu sẽ được lên lịch ôn lại.'),if(due.isEmpty)const Card(child:Padding(padding:EdgeInsets.all(20),child:Text('Chưa có từ đến hạn. Lưu từ trong bài học.'))),...due.map((c)=>ReviewTile(key:ValueKey('${c.vocab.zh}:${c.vocab.vi}'),card:c,onRate:(good)async{final i=cards.indexOf(c);if(i<0)return;setState(()=>cards[i]=c.rate(good,DateTime.now()));await persist();}))],
-        const SizedBox(height:20),const Center(child:Text('eMusic 0.2.0 · Flutter · Bản thử nghiệm',style:TextStyle(fontSize:12,color:Colors.black54)))
+        const SizedBox(height:20),const Center(child:Text('eMusic 0.2.1 · Flutter · Bản thử nghiệm',style:TextStyle(fontSize:12,color:Colors.black54)))
       ]),bottomNavigationBar:NavigationBar(selectedIndex:page,onDestinationSelected:(v)=>setState(()=>page=v),destinations:const[NavigationDestination(icon:Icon(Icons.home_outlined),label:'Hôm nay'),NavigationDestination(icon:Icon(Icons.library_music_outlined),label:'Bài hát'),NavigationDestination(icon:Icon(Icons.repeat),label:'Ôn tập')]));
   }
 }
@@ -96,19 +97,21 @@ class _ImportPageState extends State<ImportPage>{
 }
 class LessonScreen extends StatefulWidget{
   final Lesson lesson;final SharedPreferences prefs;final Future<void> Function(Vocab) onSave;
-  const LessonScreen({super.key,required this.lesson,required this.prefs,required this.onSave});
+  final VideoSession? videoSession;
+  const LessonScreen({super.key,required this.lesson,required this.prefs,required this.onSave,this.videoSession});
   @override State<LessonScreen> createState()=>_LessonScreenState();
 }
 class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver{
   final tts=FlutterTts();
-  YoutubePlayerController? player;
+  VideoSession? player;
+  VideoSnapshot videoStatus=const VideoSnapshot();
   Timer? timer;
   late Timeline timeline;
   Set<String> mastered={};
   int index=0, clockMs=0;
   Cue? segment;
   bool repeating=false, pinyin=true, translation=true, polling=false, commanding=false, follow=true,
-      listening=false, revealed=false, clockReady=false, foreground=true;
+      listening=false, revealed=false, clockReady=false, foreground=true, showTutor=false;
   String get timingKey=>'timing:${widget.lesson.id}';
   String get masteredKey=>'mastered:${widget.lesson.id}';
   @override void initState(){
@@ -117,68 +120,85 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
     timeline=Timeline.fromLesson(widget.lesson,saved:widget.prefs.getString(timingKey));
     mastered=(widget.prefs.getStringList(masteredKey)??[]).where((v){final n=int.tryParse(v);return n!=null&&n>=0&&n<widget.lesson.lines.length;}).toSet();
     if(widget.lesson.videoId!=null){
-      player=YoutubePlayerController.fromVideoId(videoId:widget.lesson.videoId!,autoPlay:false,params:const YoutubePlayerParams(showControls:true,showFullscreenButton:true));
+      player=widget.videoSession??createVideoSession(widget.lesson.videoId!);
       timer=Timer.periodic(const Duration(milliseconds:350),(_)=>tick());
     }
   }
   void message(String value){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(value)));}
-  Future<void> playerAction(Future<void> Function() action) async {
-    if(commanding||player==null)return;
+  Future<bool> playerAction(Future<void> Function() action) async {
+    if(commanding||player==null)return false;
     setState(()=>commanding=true);
-    try{await action().timeout(const Duration(seconds:4));}
-    catch(_){message('Video chưa sẵn sàng. Hãy bấm phát trên YouTube hoặc mở link video.');}
+    try{await action().timeout(const Duration(seconds:4));return true;}
+    catch(_){message('Hãy bấm Play trực tiếp trên video YouTube để bắt đầu.');return false;}
     finally{if(mounted)setState(()=>commanding=false);}
   }
   Future<void> tick()async{
     if(polling||commanding||!mounted||!foreground||player==null)return;
     polling=true;
     try{
-      final t=((await player!.currentTime.timeout(const Duration(seconds:2)))*1000).round();
+      final snap=await player!.snapshot().timeout(const Duration(seconds:2));
       if(!mounted||commanding||!foreground)return;
-      if(!clockReady||t~/100!=clockMs~/100)setState((){clockMs=t;clockReady=true;});
+      final moved=snap.timeMs~/100!=clockMs~/100;
+      final changed=snap.playing!=videoStatus.playing||snap.ready!=videoStatus.ready||snap.buffering!=videoStatus.buffering||snap.error!=videoStatus.error||snap.durationMs!=videoStatus.durationMs;
+      if(moved||changed||(!clockReady&&snap.ready))setState((){clockMs=snap.timeMs;clockReady=snap.ready;videoStatus=snap;});
+      if(!snap.ready||(!snap.playing&&!snap.buffering))return;
+      final t=snap.timeMs;
       final cue=segment;
       if(cue!=null&&cue.hasRange&&t>=cue.endMs!){
         if(repeating){
-          await playerAction(()async{await player!.seekTo(seconds:cue.startMs!/1000,allowSeekAhead:true);await player!.playVideo();});
+          final ok=await playerAction(()async{await player!.seek(cue.startMs!);await player!.play();});
+          if(!ok&&mounted)setState(()=>segment=null);
         }else{
           setState(()=>segment=null);
-          await playerAction(()=>player!.pauseVideo());
+          await playerAction(()=>player!.pause());
         }
         return;
       }
       final i=timeline.activeAt(t);
-      if(follow&&segment==null&&i!=null&&i!=index)await select(i,seek:false);
-    }catch(_){/* Manual lesson navigation remains available if the embed cannot load. */}
+      if(follow&&segment==null&&i!=null&&i!=index)await select(i,manual:false);
+    }catch(_){/* Native player may still be loading; controls remain usable. */}
     finally{polling=false;}
   }
   @override void didChangeAppLifecycleState(AppLifecycleState state){
-    foreground=state==AppLifecycleState.resumed;
-    if(!foreground){segment=null;repeating=false;player?.pauseVideo();tts.stop();}
+    // Flutter web can report inactive when focus enters an iframe. This is not a hidden page.
+    foreground=state==AppLifecycleState.resumed||state==AppLifecycleState.inactive;
+    if(!foreground){segment=null;repeating=false;player?.pause().catchError((_){ });tts.stop();}
   }
   @override void dispose(){WidgetsBinding.instance.removeObserver(this);timer?.cancel();player?.close();tts.stop();super.dispose();}
-  Future<void> select(int i,{bool seek=true})async{
+  Future<void> select(int i,{bool manual=true})async{
     if(!mounted||i<0||i>=widget.lesson.lines.length)return;
-    final start=timeline.cues[i].startMs;
-    setState((){index=i;revealed=false;if(seek){segment=null;repeating=false;follow=start!=null;}});
-    if(seek&&player!=null&&start!=null){
-      await playerAction(()=>player!.seekTo(seconds:start/1000,allowSeekAhead:true));
-    }
+    // Browsing the lesson is not seeking the song. Only explicit replay/jump does that.
+    setState((){index=i;revealed=false;showTutor=false;if(manual){segment=null;repeating=false;follow=false;}});
     await widget.prefs.setInt('cursor:${widget.lesson.id}',i);
+  }
+  Future<void> togglePlayback()async{
+    if(player==null||commanding)return;
+    final wasPlaying=videoStatus.playing;
+    setState((){segment=null;repeating=false;});
+    if(wasPlaying){await playerAction(()=>player!.pause());}
+    else{unawaited(tts.stop());await playerAction(()=>player!.play());}
   }
   Future<void> playSegment(bool loop)async{
     final cue=timeline.effective(index);
-    if(!cue.hasRange||player==null)return;
-    if(commanding)return;
+    if(!cue.hasRange||player==null||commanding)return;
     setState((){segment=cue;repeating=loop;follow=true;});
-    await playerAction(()async{await tts.stop();await player!.seekTo(seconds:cue.startMs!/1000,allowSeekAhead:true);await player!.playVideo();});
+    unawaited(tts.stop());
+    final ok=await playerAction(()async{await player!.seek(cue.startMs!);await player!.play();});
+    if(!ok&&mounted)setState((){segment=null;repeating=false;});
   }
   Future<void> stopSegment()async{
     setState((){segment=null;repeating=false;follow=false;});
-    await playerAction(()=>player!.pauseVideo());
+    await playerAction(()=>player!.pause());
+  }
+  Future<void> jumpToLine()async{
+    final start=timeline.cues[index].startMs;
+    if(start==null||player==null)return;
+    setState((){segment=null;repeating=false;follow=true;});
+    await playerAction(()=>player!.seek(start));
   }
   Future<void> speak(String text)async{
     try{
-      if(player!=null){setState((){segment=null;repeating=false;});await playerAction(()=>player!.pauseVideo());}
+      if(player!=null){setState((){segment=null;repeating=false;});await playerAction(()=>player!.pause());}
       await tts.stop();
       if(await tts.isLanguageAvailable('zh-CN')!=true)throw Exception('Thiết bị chưa có giọng Mandarin.');
       await tts.setLanguage('zh-CN');await tts.setSpeechRate(.42);await tts.speak(text);
@@ -246,18 +266,13 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   @override Widget build(BuildContext context){
     final l=widget.lesson.lines[index],cue=timeline.effective(index);
     final showText=!listening||revealed;
-    return Scaffold(appBar:AppBar(title:Text(widget.lesson.title,overflow:TextOverflow.ellipsis),actions:[IconButton(tooltip:'Toàn bộ lời',onPressed:allLines,icon:const Icon(Icons.list_alt))]),body:panel([
-      if(player!=null)...[
-        YoutubePlayer(controller:player!,aspectRatio:16/9),
-        Row(children:[Icon(Icons.schedule,color:mint,size:16),const SizedBox(width:6),Expanded(child:Text(clockReady?'Video: ${Cue.display(clockMs)}s · ${cue.startMs==null?'Chưa có mốc':'${Cue.display(cue.startMs)}–${Cue.display(cue.endMs)}s'}':'Đang chờ trình phát YouTube',style:const TextStyle(fontSize:12,color:Colors.black54))),FilterChip(label:const Text('Tự theo lời'),selected:follow,onSelected:(v)=>setState(()=>follow=v))]),
-        Wrap(spacing:6,runSpacing:4,children:[
-          OutlinedButton.icon(onPressed:timingDialog,icon:const Icon(Icons.edit_outlined),label:const Text('Chỉnh mốc')),
-          OutlinedButton(onPressed:commanding||!clockReady?null:()=>capture(false),child:const Text('Đánh đầu')),
-          OutlinedButton(onPressed:commanding||!clockReady?null:()=>capture(true),child:const Text('Đánh cuối')),
-          TextButton.icon(onPressed:()async{await Clipboard.setData(ClipboardData(text:'https://www.youtube.com/watch?v=${widget.lesson.videoId}'));message('Đã sao chép link YouTube.');},icon:const Icon(Icons.copy),label:const Text('Link YouTube')),
-        ]),
-        if(widget.lesson.id==Lesson.springDawn.id)const Text('Thơ: Mạnh Hạo Nhiên · Video: TingTing Sing 婷婷唱古文',style:TextStyle(color:Colors.black54,fontSize:12)),
-      ]else const Text('Bài mẫu câu tự soạn',style:TextStyle(color:Colors.black54)),
+    final content=<Widget>[
+      if(player==null)const Text('Bài mẫu câu tự soạn',style:TextStyle(color:Colors.black54)),
+      if(player!=null)Wrap(spacing:6,runSpacing:4,crossAxisAlignment:WrapCrossAlignment.center,children:[
+        FilterChip(label:const Text('Tự theo lời'),selected:follow,onSelected:(v)=>setState(()=>follow=v)),
+        Text(cue.startMs==null?'Lời chưa có timestamp · chuyển câu thủ công':'${Cue.display(cue.startMs)}–${Cue.display(cue.endMs)}s',style:const TextStyle(fontSize:12,color:Colors.black54)),
+        if(cue.startMs!=null)TextButton(onPressed:commanding?null:jumpToLine,child:const Text('Tới mốc câu')),
+      ]),
       const SizedBox(height:12),
       Row(children:[Expanded(child:Text('CÂU ${index+1} / ${widget.lesson.lines.length}',style:const TextStyle(color:mint,fontWeight:FontWeight.w700))),Text('Đã thuộc ${mastered.length}/${widget.lesson.lines.length}')]),
       LinearProgressIndicator(value:mastered.length/widget.lesson.lines.length),
@@ -281,14 +296,24 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
         FilledButton.icon(onPressed:()=>speak(l.source.text),icon:const Icon(Icons.volume_up),label:const Text('Nghe mẫu')),
         OutlinedButton.icon(onPressed:player!=null&&cue.hasRange&&!commanding?()=>playSegment(false):null,icon:const Icon(Icons.replay),label:const Text('Nghe lại câu')),
         if(player!=null)OutlinedButton.icon(onPressed:commanding?null:segment!=null?stopSegment:cue.hasRange?()=>playSegment(true):null,icon:Icon(segment!=null?Icons.stop:Icons.repeat),label:Text(segment!=null?'Dừng đoạn':'Lặp câu')),
-        if(showText)OutlinedButton.icon(onPressed:()=>openPractice(TutorPage(line:l)),icon:const Icon(Icons.auto_awesome),label:const Text('Hỏi AI')),
+        if(showText)OutlinedButton.icon(onPressed:()=>setState((){showTutor=!showTutor;if(showTutor)follow=false;}),icon:const Icon(Icons.auto_awesome),label:const Text('Hỏi AI')),
       ]),
+      if(showText&&showTutor)InlineTutor(key:ValueKey('tutor:$index'),line:l),
       if(player!=null&&!cue.hasRange)const Text('Đặt mốc đầu/cuối để luyện lặp câu theo video.',style:TextStyle(fontSize:12,color:Colors.black54)),
       if(showText)...[
         const SizedBox(height:14),
         FilledButton.tonalIcon(onPressed:mark,icon:Icon(mastered.contains(index.toString())?Icons.check_circle:Icons.check_circle_outline),label:Text(mastered.contains(index.toString())?'Đã thuộc câu này':'Đánh dấu đã thuộc')),
       ],
       Row(children:[Expanded(child:OutlinedButton(onPressed:index>0&&!commanding?()=>select(index-1):null,child:const Text('Câu trước'))),const SizedBox(width:10),Expanded(child:FilledButton(onPressed:index<widget.lesson.lines.length-1&&!commanding?()=>select(index+1):null,child:const Text('Câu tiếp')))]),
+      if(player!=null)ExpansionTile(
+        title:const Text('Đồng bộ lời theo video'),
+        subtitle:Text('${timeline.cues.where((c)=>c.startMs!=null).length}/${timeline.cues.length} câu có mốc'),
+        children:[Padding(padding:const EdgeInsets.all(8),child:Wrap(spacing:6,runSpacing:4,children:[
+          OutlinedButton.icon(onPressed:timingDialog,icon:const Icon(Icons.edit_outlined),label:const Text('Chỉnh mốc')),
+          OutlinedButton(onPressed:commanding||!clockReady?null:()=>capture(false),child:const Text('Đánh đầu')),
+          OutlinedButton(onPressed:commanding||!clockReady?null:()=>capture(true),child:const Text('Đánh cuối')),
+        ]))],
+      ),
       if(showText)...[
         const SizedBox(height:20),const Text('Từ vựng',style:TextStyle(fontWeight:FontWeight.w800,fontSize:22)),
         ...l.words.map((w)=>Card(child:ListTile(title:Text(w.zh,style:const TextStyle(fontSize:23,color:mint,fontWeight:FontWeight.w700)),subtitle:Text('${w.pinyin} · ${w.vi}'),trailing:Row(mainAxisSize:MainAxisSize.min,children:[
@@ -299,17 +324,44 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
         Card(child:Padding(padding:const EdgeInsets.all(18),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(l.grammar),const SizedBox(height:12),Text(l.example,style:const TextStyle(color:mint))]))),
       ],
       OutlinedButton.icon(onPressed:()=>openPractice(QuizPage(lesson:widget.lesson)),icon:const Icon(Icons.quiz_outlined),label:const Text('Luyện tập: nghe, từ vựng, điền chữ')),
+      if(widget.lesson.id==Lesson.springDawn.id)const Text('Thơ: Mạnh Hạo Nhiên · Video: TingTing Sing 婷婷唱古文',style:TextStyle(color:Colors.black54,fontSize:12)),
       if(widget.lesson.id==Lesson.springDawn.id)TextButton.icon(onPressed:()async{await Clipboard.setData(const ClipboardData(text:'https://emusic.aiautotool.com/?demo=spring-dawn'));message('Đã sao chép link bài học.');},icon:const Icon(Icons.share_outlined),label:const Text('Chia sẻ bài demo')),
-    ]));
+    ];
+    return Scaffold(appBar:AppBar(title:Text(widget.lesson.title,overflow:TextOverflow.ellipsis),actions:[IconButton(tooltip:'Toàn bộ lời',onPressed:allLines,icon:const Icon(Icons.list_alt))]),
+      body:player==null?panel(content):LearningLayout(
+        player:(aspect)=>player!.surface(aspect),
+        controls:Padding(padding:const EdgeInsets.symmetric(horizontal:8,vertical:4),child:Column(mainAxisSize:MainAxisSize.min,children:[
+          Row(children:[
+            IconButton(tooltip:videoStatus.playing?'Tạm dừng nhạc':'Phát nhạc YouTube',onPressed:commanding||!videoStatus.ready?null:togglePlayback,icon:Icon(videoStatus.playing?Icons.pause_circle_filled:Icons.play_circle_fill,color:mint,size:34)),
+            Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text(videoStatus.playing?'Đang phát YouTube':videoStatus.buffering?'Đang đệm video':videoStatus.ready?'Bấm Play để nghe và học':'Đang kết nối YouTube',style:const TextStyle(fontWeight:FontWeight.w700,fontSize:13)),
+              Text('${Cue.display(clockReady?clockMs:null)}s · ${videoStatus.durationMs>0?Cue.display(videoStatus.durationMs):'—'}s',style:const TextStyle(color:Colors.black54,fontSize:11)),
+            ])),
+            IconButton(tooltip:'Sao chép link YouTube',onPressed:()async{await Clipboard.setData(ClipboardData(text:'https://www.youtube.com/watch?v=${widget.lesson.videoId}'));message('Đã sao chép link YouTube.');},icon:const Icon(Icons.copy)),
+          ]),
+          if(videoStatus.error!=null)Text(videoStatus.error!,style:const TextStyle(color:Colors.red,fontSize:12),maxLines:2,overflow:TextOverflow.ellipsis)
+        ])),
+        children:content,
+      ));
   }
 }
 class ReviewTile extends StatefulWidget{final ReviewCard card;final void Function(bool) onRate;const ReviewTile({super.key,required this.card,required this.onRate});@override State<ReviewTile> createState()=>_ReviewTileState();}
 class _ReviewTileState extends State<ReviewTile>{bool shown=false;@override Widget build(BuildContext context)=>Card(child:Padding(padding:const EdgeInsets.all(18),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(widget.card.vocab.zh,style:const TextStyle(fontSize:30,fontWeight:FontWeight.w700)),if(shown)...[Text(widget.card.vocab.pinyin),Text(widget.card.vocab.vi),Row(children:[Expanded(child:OutlinedButton(onPressed:()=>widget.onRate(false),child:const Text('Cần ôn lại'))),const SizedBox(width:8),Expanded(child:FilledButton(onPressed:()=>widget.onRate(true),child:const Text('Đã nhớ')))])]else TextButton(onPressed:()=>setState(()=>shown=true),child:const Text('Hiện nghĩa'))])));}
-class TutorPage extends StatefulWidget{final LessonLine line;const TutorPage({super.key,required this.line});@override State<TutorPage> createState()=>_TutorPageState();}
-class _TutorPageState extends State<TutorPage>{
+class InlineTutor extends StatefulWidget{
+  final LessonLine line;const InlineTutor({super.key,required this.line});
+  @override State<InlineTutor> createState()=>_InlineTutorState();
+}
+class _InlineTutorState extends State<InlineTutor>{
   final q=TextEditingController();String answer='';bool busy=false;@override void dispose(){q.dispose();super.dispose();}
   Future<void> ask()async{if(q.text.trim().isEmpty||busy)return;setState((){busy=true;answer='';});try{final r=await MusicApi().tutor(widget.line,q.text.trim());if(mounted)setState(()=>answer=r);}catch(e){if(mounted)setState(()=>answer='AI chưa sẵn sàng: $e');}finally{if(mounted)setState(()=>busy=false);}}
-  @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Giáo viên AI')),body:panel([heading('Hiểu sâu hơn',widget.line.source.text),TextField(controller:q,maxLength:500,decoration:const InputDecoration(labelText:'Bạn muốn hỏi gì?')),Wrap(spacing:8,children:['Giải thích ngữ pháp','Cho ví dụ giao tiếp','Tại sao dùng từ này?'].map((v)=>ActionChip(label:Text(v),onPressed:()=>q.text=v)).toList()),FilledButton(onPressed:busy?null:ask,child:Text(busy?'Đang trả lời…':'Hỏi giáo viên')),if(answer.isNotEmpty)Card(child:Padding(padding:const EdgeInsets.all(20),child:SelectableText(answer)))]));
+  @override Widget build(BuildContext context)=>Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+    const Text('Giáo viên AI',style:TextStyle(fontSize:19,fontWeight:FontWeight.bold)),
+    Text('Hỏi về câu này: ${widget.line.source.text}'),
+    const SizedBox(height:8),TextField(controller:q,maxLength:500,decoration:const InputDecoration(labelText:'Bạn muốn hỏi gì?')),
+    Wrap(spacing:6,children:['Giải thích ngữ pháp','Cho ví dụ giao tiếp','Tại sao dùng từ này?'].map((v)=>ActionChip(label:Text(v),onPressed:()=>q.text=v)).toList()),
+    FilledButton(onPressed:busy?null:ask,child:Text(busy?'Đang trả lời…':'Hỏi giáo viên')),
+    if(answer.isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:SelectableText(answer))
+  ])));
 }
 class QuizPage extends StatefulWidget{final Lesson lesson;const QuizPage({super.key,required this.lesson});@override State<QuizPage> createState()=>_QuizPageState();}
 class _QuizPageState extends State<QuizPage>{

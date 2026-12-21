@@ -1,6 +1,6 @@
 # eMusic — học tiếng Trung qua bài hát
 
-Flutter shared source cho Web, iOS, Android. Dự án độc lập trong SunoDown, Worker **emusic-learning**, domain được chọn **emusic.aiautotool.com**. Phiên bản 0.2.0 (MVP thử nghiệm, không phải toàn bộ BRD).
+Flutter shared source cho Web, iOS, Android. Dự án độc lập trong SunoDown, Worker **emusic-learning**, domain được chọn **emusic.aiautotool.com**. Phiên bản 0.2.1 (MVP thử nghiệm, không phải toàn bộ BRD).
 
 ## Chạy
 Cài Flutter 3.35.7, Node 22; vào emusic rồi chạy:
@@ -20,6 +20,12 @@ Worker isolated config: backend/wrangler.jsonc. CI emusic.yml chỉ chạy trên
 - Video chính thức của TingTing Sing: https://www.youtube.com/watch?v=PNUYlC6MuxI
 - Lời thơ của Mạnh Hạo Nhiên (đời Đường), bản dịch và bài giải thích tiếng Việt do eMusic soạn; không sao chép bản ghi âm. YouTube nhúng trực tiếp. Chưa có timestamp đo sẵn; dùng trình chỉnh mốc theo thời gian thực của video, lưu cục bộ.
 - Mở trực tiếp trên trang chủ hoặc dùng nút điền sẵn link, tên và lời ở trang nhập để thử tạo bài mới bằng AI. Bản học có sẵn không tốn lượt AI.
+
+## Sửa phát nhạc 0.2.1
+- Web dùng iframe YouTube trực tiếp, IFrame Player API chính thức, origin/referrer thực của domain. Hiển thị trạng thái phát, buffering, lỗi chính thức (bao gồm video bị chặn nhúng). Không tải media.
+- Video cố định trên mobile, cạnh bài học trên màn hình rộng; vùng nội dung cuộn độc lập. Không dừng khi iframe nhận focus (inactive); vẫn dừng khi app thực sự ẩn.
+- Chọn câu/vocab không tự tua bài nhạc, nút tới mốc/loop riêng; hỏi gia sư AI ngay cạnh video không dừng nhạc. Đồng bộ lời chỉ khi có timestamp hợp lệ, không giả lập thời gian; nguồn demo chưa có mốc xác minh.
+- Phát phụ thuộc quyền nhúng YouTube, kết nối mạng và chính sách trình duyệt; thao tác Play trực tiếp trên iframe nếu trình duyệt chặn scripted playback. Native giữ plugin IFrame; chưa nghiệm thu thiết bị thực.
 
 ## Nâng cấp 0.2.0
 - Studio học theo lời: chế độ học và luyện nghe ẩn lời, xem toàn bộ câu, đánh dấu đã thuộc, tiến độ riêng từng bài.
