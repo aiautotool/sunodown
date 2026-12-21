@@ -21,11 +21,20 @@ try {
     throw Error('Timed out: '+JSON.stringify(result));
   };
   console.log('DIRECT_IFRAME',id);
-  await waitFor(s=>s.ready,30000);
-  // Play using the actual visible YouTube control, not a forged media request.
-  const playButton=page.frameLocator('iframe[id^="emusic-youtube-"]').first().locator('button.ytp-large-play-button');
-  await playButton.click({timeout:20000});
-  const started=await waitFor(s=>s.playing&&s.timeMs>=1000,45000);
+  const ready=await waitFor(s=>s.ready,30000);
+  console.log('READY_STATE',JSON.stringify(ready));
+  // Tap the visible eMusic Play control just under the fixed video surface.
+  // This is a real user gesture; eMusic calls the documented IFrame API.
+  const initialBounds=await frame.boundingBox();
+  if(!initialBounds)throw Error('Video surface is not visible');
+  await page.mouse.click(initialBounds.x+30,initialBounds.y+initialBounds.height+29);
+  let started;
+  try { started=await waitFor(s=>s.playing&&s.timeMs>=1000,45000); }
+  catch(e) {
+    console.log('LAST_PLAYER_STATE',JSON.stringify(await snap()));
+    try {console.log('YOUTUBE_FRAME_TEXT',(await page.frameLocator('iframe[id^="emusic-youtube-"]').first().locator('body').innerText({timeout:4000})).slice(0,600));}catch{}
+    throw e;
+  }
   console.log('PLAYBACK_STARTED',JSON.stringify(started));
   const bounds=await frame.boundingBox();
   // Scroll the learning pane, leaving the player visible on the left.
