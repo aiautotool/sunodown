@@ -1,0 +1,35 @@
+name: eMusic — Live Playback QA
+on:
+  push:
+    branches: [feature/emusic-v1]
+    paths: ['.github/workflows/emusic-playback-qa.yml','.github/scripts/emusic-playback-qa.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  playback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test tooling
+        run: |
+          mkdir -p "$RUNNER_TEMP/emusic-playback"
+          cp .github/scripts/emusic-playback-qa.mjs "$RUNNER_TEMP/emusic-playback/"
+          cd "$RUNNER_TEMP/emusic-playback"
+          npm install --no-save playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Wait for deployed player version
+        run: |
+          for i in $(seq 1 45); do
+            if curl -fsS --max-time 12 https://emusic.aiautotool.com/api/v1/health | grep -q '"version":"0.2.1"'; then exit 0; fi
+            sleep 8
+          done
+          exit 1
+      - name: Check real playback and independent scrolling
+        run: |
+          cd "$RUNNER_TEMP/emusic-playback"
+          node emusic-playback-qa.mjs
