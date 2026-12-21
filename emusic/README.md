@@ -11,7 +11,7 @@ flutter test
 node --test backend/worker.test.mjs
 flutter build web --release
 ```
-Bootstrap tạo các target android/ios/web trên cùng source, không clone app riêng. Test điện thoại thật cần SDK Android/Xcode. Android QA: flutter build apk --debug. iOS QA với Mac: flutter build ios --simulator --debug. AAB/IPA phát hành cần ký và tài khoản store; không tự phát hành.
+Bootstrap tải font Noto Sans và Noto Sans SC (SIL OFL, kèm giấy phép) từ Google Fonts chính thức để đảm bảo chữ Hán/Pinyin trên cả ba nền tảng. Bootstrap tạo các target android/ios/web trên cùng source, không clone app riêng. Test điện thoại thật cần SDK Android/Xcode. Android QA: flutter build apk --debug. iOS QA với Mac: flutter build ios --simulator --debug. AAB/IPA phát hành cần ký và tài khoản store; không tự phát hành.
 
 Worker isolated config: backend/wrangler.jsonc. CI emusic.yml chỉ chạy trên feature/emusic-v1 khi code emusic/workflow thay đổi. Token Cloudflare lấy từ GitHub secrets sẵn có, cần quyền Workers Scripts, D1 và custom domain zone. Script provision chỉ tạo/tái sử dụng emusic-learning-db, không đụng DB các ứng dụng khác. Nếu thiếu D1 thì AI bị tắt an toàn; demo vẫn học được. Không commit secrets, không tự tải media YouTube.
 

@@ -17,3 +17,13 @@ dev_dependencies:
   flutter_lints: 5.0.0
 flutter:
   uses-material-design: true
+  fonts:
+    - family: NotoSans
+      fonts:
+        - asset: assets/fonts/NotoSans.ttf
+    - family: NotoSansSC
+      fonts:
+        - asset: assets/fonts/NotoSansSC.ttf
+  assets:
+    - assets/fonts/OFL-NotoSans.txt
+    - assets/fonts/OFL-NotoSansSC.txt
