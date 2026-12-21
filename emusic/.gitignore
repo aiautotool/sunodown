@@ -1,0 +1,11 @@
+.dart_tool/
+build/
+.flutter-plugins*
+.pub-cache/
+.wrangler/
+backend/wrangler.generated.json
+android/.gradle/
+android/local.properties
+ios/Pods/
+ios/.symlinks/
+backend/wrangler.preview.json

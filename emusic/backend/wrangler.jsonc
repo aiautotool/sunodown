@@ -1,0 +1,17 @@
+{
+  "name": "emusic-learning",
+  "account_id": "2de679b502c90e736abad750fd0415f7",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-21",
+  "workers_dev": true,
+  "assets": {
+    "directory": "../build/web",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "routes": [{"pattern":"emusic.aiautotool.com", "custom_domain":true}],
+  "ai": {"binding":"AI"},
+  "vars":{"DAILY_IP_LIMIT":"24","DAILY_GLOBAL_LIMIT":"300"},
+  "triggers":{"crons":["0 3 * * *"]}
+}

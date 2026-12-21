@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS usage_daily (
+  day TEXT NOT NULL,
+  scope TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY(day, scope)
+);
