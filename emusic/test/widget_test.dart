@@ -7,6 +7,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('home and text-only demo load', (tester) async {
+    tester.view.physicalSize = const Size(1000, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('flutter_tts'), (_) async => 1);
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -22,6 +26,16 @@ void main() {
     expect(find.text('我想和你一起看星星。'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Nghe mẫu'), 100);
     expect(find.text('Nghe mẫu'), findsOneWidget);
+    await tester.tap(find.text('Luyện nghe'));
+    await tester.pumpAndSettle();
+    expect(find.text('我想和你一起看星星。'), findsNothing);
+    await tester.tap(find.text('Hiện lời'));
+    await tester.pumpAndSettle();
+    expect(find.text('我想和你一起看星星。'), findsOneWidget);
+    await tester.ensureVisible(find.text('Đánh dấu đã thuộc'));
+    await tester.tap(find.text('Đánh dấu đã thuộc'));
+    await tester.pumpAndSettle();
+    expect(prefs.getStringList('mastered:demo'),['0']);
   });
   testWidgets('import demo fills all fields but does not assume user consent', (tester) async {
     tester.view.physicalSize = const Size(1000, 1400);

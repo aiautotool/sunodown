@@ -1,6 +1,6 @@
 # eMusic — học tiếng Trung qua bài hát
 
-Flutter shared source cho Web, iOS, Android. Dự án độc lập trong SunoDown, Worker **emusic-learning**, domain được chọn **emusic.aiautotool.com**. Phiên bản 0.1.1 (MVP thử nghiệm, không phải toàn bộ BRD).
+Flutter shared source cho Web, iOS, Android. Dự án độc lập trong SunoDown, Worker **emusic-learning**, domain được chọn **emusic.aiautotool.com**. Phiên bản 0.2.0 (MVP thử nghiệm, không phải toàn bộ BRD).
 
 ## Chạy
 Cài Flutter 3.35.7, Node 22; vào emusic rồi chạy:
@@ -18,8 +18,15 @@ Worker isolated config: backend/wrangler.jsonc. CI emusic.yml chỉ chạy trên
 ## Demo video có sẵn
 - Bài **春晓 — Xuân hiểu**: https://emusic.aiautotool.com/?demo=spring-dawn
 - Video chính thức của TingTing Sing: https://www.youtube.com/watch?v=PNUYlC6MuxI
-- Lời thơ của Mạnh Hạo Nhiên (đời Đường), bản dịch và bài giải thích tiếng Việt do eMusic soạn; không sao chép bản ghi âm. YouTube nhúng trực tiếp. Chưa có timestamp đo thực tế, điều hướng từng câu thủ công.
+- Lời thơ của Mạnh Hạo Nhiên (đời Đường), bản dịch và bài giải thích tiếng Việt do eMusic soạn; không sao chép bản ghi âm. YouTube nhúng trực tiếp. Chưa có timestamp đo sẵn; dùng trình chỉnh mốc theo thời gian thực của video, lưu cục bộ.
 - Mở trực tiếp trên trang chủ hoặc dùng nút điền sẵn link, tên và lời ở trang nhập để thử tạo bài mới bằng AI. Bản học có sẵn không tốn lượt AI.
+
+## Nâng cấp 0.2.0
+- Studio học theo lời: chế độ học và luyện nghe ẩn lời, xem toàn bộ câu, đánh dấu đã thuộc, tiến độ riêng từng bài.
+- Chỉnh timestamp thủ công bằng số giây hoặc nút đánh đầu/cuối lấy clock YouTube. Mốc phải đúng thứ tự; điểm cuối tự lấy từ mốc đầu câu tiếp theo nếu bỏ trống. Bật/tắt bám lời, nghe một lần hoặc lặp đoạn. Mốc chỉnh không thay đổi lời và lưu riêng trên thiết bị.
+- Quiz sinh offline từ từ vựng đã phân tích, trộn chọn nghĩa, nghe chọn chữ Hán (TTS), điền chữ.
+- Checkpoint khi AI hoàn thành từng lô 3 câu: bản nháp lưu cục bộ, tiếp tục từ lô còn lại khi input/level không đổi; xác nhận quyền lại khi mở, có nút dừng và xóa bản nháp.
+- Source dùng chung ba nền tảng. Không tự đo timestamp, không trích xuất YouTube; cần thiết bị hỗ trợ giọng Mandarin và YouTube để luyện nghe thực tế.
 
 ## Hiện có
 - Bài mẫu Mandarin tự soạn, nhập URL và lời được phép (TXT/LRC/SRT/VTT dạng dán text), phân tích AI theo lô nhỏ; nguồn/timing không được AI sửa.
@@ -29,4 +36,4 @@ Worker isolated config: backend/wrangler.jsonc. CI emusic.yml chỉ chạy trên
 - Worker AI có giới hạn input, xác nhận quyền, xác thực cấu trúc, quota D1/IP/global, xóa quota cũ.
 
 ## Chưa có / cần nghiệm thu
-Chưa có OAuth, tài khoản/cloud sync, queue bền vững, thu mic và chấm nói, kho lời có giấy phép, HSK chuẩn hóa, chuyển giản/phồn, upload tệp, editor timing, thanh toán, quản trị, bản app store. AI phân tích có thể sai; cần bộ đánh giá Mandarin. Chưa nghiệm thu tính năng YouTube trên thiết bị thật (lưu ý Referer/153). Không tải âm thanh/video/phụ đề YouTube bất kỳ. Người dùng chỉ cung cấp lời được phép; quyền người dùng phải bao gồm phân tích AI và lưu riêng. Không lưu lời ở backend D1; AI request gửi Cloudflare để xử lý, không công khai. Local storage không lưu bí mật. Worker mới riêng và không thay đổi deployment SunoDown.
+Chưa có OAuth, tài khoản/cloud sync, queue bền vững, thu mic và chấm nói, kho lời có giấy phép, HSK chuẩn hóa, chuyển giản/phồn, upload tệp, thanh toán, quản trị, bản app store. AI phân tích có thể sai; cần bộ đánh giá Mandarin. Chưa nghiệm thu tính năng YouTube trên thiết bị thật (lưu ý Referer/153). Không tải âm thanh/video/phụ đề YouTube bất kỳ. Người dùng chỉ cung cấp lời được phép; quyền người dùng phải bao gồm phân tích AI và lưu riêng. Không lưu lời ở backend D1; AI request gửi Cloudflare để xử lý, không công khai. Local storage không lưu bí mật. Worker mới riêng và không thay đổi deployment SunoDown.

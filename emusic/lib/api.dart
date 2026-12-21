@@ -14,9 +14,13 @@ class MusicApi {
     return value;
   }
 
-  Future<List<LessonLine>> analyze(List<SourceLine> sources, String level, void Function(int done) onProgress) async {
-    final all = <LessonLine>[];
-    for (var i = 0; i < sources.length; i += 3) {
+  Future<List<LessonLine>> analyze(List<SourceLine> sources, String level, void Function(int done) onProgress, {
+    List<LessonLine> completed = const [], Future<void> Function(List<LessonLine>)? onChunk,
+    bool Function()? shouldContinue,
+  }) async {
+    final all = List<LessonLine>.of(completed);
+    for (var i = all.length; i < sources.length; i += 3) {
+      if (shouldContinue?.call() == false) throw StateError('Đã dừng phân tích.');
       final chunk = sources.skip(i).take(3).toList();
       final data = await _post('analyze', {'lines': chunk.map((e) => e.text).toList(), 'level': level, 'rightsConfirmed': true});
       final items = data['lines'] as List;
@@ -25,6 +29,7 @@ class MusicApi {
         final item = Map<String, dynamic>.from(items[n] as Map);
         all.add(LessonLine.fromJson({...item, 'source': chunk[n].toJson()}));
       }
+      await onChunk?.call(List<LessonLine>.of(all));
       onProgress(all.length);
     }
     return all;
