@@ -15,7 +15,7 @@ class NativeVideoSession implements VideoSession {
   });
   @override Future<VideoSnapshot> snapshot() async {
     final v=_value;
-    if(v==null||!v.isReady)return const VideoSnapshot();
+    if(v==null)return const VideoSnapshot();
     if(v.hasError)return VideoSnapshot(error:'YouTube: ${v.error.name}');
     final seconds=await controller.currentTime;
     return VideoSnapshot(ready:true,playing:v.playerState==PlayerState.playing,buffering:v.playerState==PlayerState.buffering,
