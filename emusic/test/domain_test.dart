@@ -9,6 +9,15 @@ void main() {
     expect(youtubeId('https://youtube.com.evil.test/watch?v=abcdefghijk'), isNull);
     expect(youtubeId('https://youtube.com@evil.test/watch?v=abcdefghijk'), isNull);
   });
+  test('video demo has validated public link and direct-link resolver', () {
+    final demo = Lesson.springDawn;
+    expect(youtubeId(Lesson.springDawnUrl), demo.videoId);
+    expect(demo.lines.length, 4);
+    expect(demo.lines.every((l) => l.source.startMs == null && l.words.isNotEmpty), isTrue);
+    expect(Lesson.demoFromUri(Uri.parse('https://emusic.aiautotool.com/?demo=spring-dawn')), demo);
+    expect(Lesson.demoFromUri(Uri.parse('https://emusic.aiautotool.com/?demo=unknown')), isNull);
+    expect(Lesson.fromJson(demo.toJson()).videoId, demo.videoId);
+  });
   test('plain source never gets invented time', () {
     expect(parseSource('我想学习。').single.startMs, isNull);
   });

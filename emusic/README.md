@@ -1,6 +1,6 @@
 # eMusic — học tiếng Trung qua bài hát
 
-Flutter shared source cho Web, iOS, Android. Dự án độc lập trong SunoDown, Worker **emusic-learning**, domain được chọn **emusic.aiautotool.com**. Phiên bản 0.1.0 (MVP thử nghiệm, không phải toàn bộ BRD).
+Flutter shared source cho Web, iOS, Android. Dự án độc lập trong SunoDown, Worker **emusic-learning**, domain được chọn **emusic.aiautotool.com**. Phiên bản 0.1.1 (MVP thử nghiệm, không phải toàn bộ BRD).
 
 ## Chạy
 Cài Flutter 3.35.7, Node 22; vào emusic rồi chạy:
@@ -14,6 +14,12 @@ flutter build web --release
 Bootstrap tải font Noto Sans và Noto Sans SC (SIL OFL, kèm giấy phép) từ Google Fonts chính thức để đảm bảo chữ Hán/Pinyin trên cả ba nền tảng. Bootstrap tạo các target android/ios/web trên cùng source, không clone app riêng. Test điện thoại thật cần SDK Android/Xcode. Android QA: flutter build apk --debug. iOS QA với Mac: flutter build ios --simulator --debug. AAB/IPA phát hành cần ký và tài khoản store; không tự phát hành.
 
 Worker isolated config: backend/wrangler.jsonc. CI emusic.yml chỉ chạy trên feature/emusic-v1 khi code emusic/workflow thay đổi. Token Cloudflare lấy từ GitHub secrets sẵn có, cần quyền Workers Scripts, D1 và custom domain zone. Script provision chỉ tạo/tái sử dụng emusic-learning-db, không đụng DB các ứng dụng khác. Nếu thiếu D1 thì AI bị tắt an toàn; demo vẫn học được. Không commit secrets, không tự tải media YouTube.
+
+## Demo video có sẵn
+- Bài **春晓 — Xuân hiểu**: https://emusic.aiautotool.com/?demo=spring-dawn
+- Video chính thức của TingTing Sing: https://www.youtube.com/watch?v=PNUYlC6MuxI
+- Lời thơ của Mạnh Hạo Nhiên (đời Đường), bản dịch và bài giải thích tiếng Việt do eMusic soạn; không sao chép bản ghi âm. YouTube nhúng trực tiếp. Chưa có timestamp đo thực tế, điều hướng từng câu thủ công.
+- Mở trực tiếp trên trang chủ hoặc dùng nút điền sẵn link, tên và lời ở trang nhập để thử tạo bài mới bằng AI. Bản học có sẵn không tốn lượt AI.
 
 ## Hiện có
 - Bài mẫu Mandarin tự soạn, nhập URL và lời được phép (TXT/LRC/SRT/VTT dạng dán text), phân tích AI theo lô nhỏ; nguồn/timing không được AI sửa.

@@ -115,6 +115,15 @@ class Lesson {
   const Lesson(this.id, this.title, this.videoId, this.lines);
   factory Lesson.fromJson(Map<String, dynamic> j) => Lesson(j['id'] as String, j['title'] as String, j['videoId'] as String?, (j['lines'] as List).map((e) => LessonLine.fromJson(Map<String, dynamic>.from(e as Map))).toList());
   Map<String, dynamic> toJson() => {'id': id, 'title': title, 'videoId': videoId, 'lines': lines.map((e) => e.toJson()).toList()};
+  /// Ancient Tang-era poem; the modern recording is streamed from its official YouTube channel.
+  static const springDawnUrl = 'https://www.youtube.com/watch?v=PNUYlC6MuxI';
+  static const springDawn = Lesson('spring-dawn', '春晓 · Xuân hiểu', 'PNUYlC6MuxI', [
+    LessonLine(SourceLine('春眠不觉晓。'), 'Chūn mián bù jué xiǎo.', 'Giấc ngủ mùa xuân, chẳng hay trời đã sáng.', '不觉: không nhận ra; 晓 chỉ lúc trời sáng, thường gặp trong văn thơ.', '我不知不觉睡着了。— Tôi ngủ thiếp đi lúc nào không hay.', [Vocab('春', 'chūn', 'mùa xuân'), Vocab('眠', 'mián', 'ngủ'), Vocab('晓', 'xiǎo', 'bình minh')]),
+    LessonLine(SourceLine('处处闻啼鸟。'), 'Chùchù wén tí niǎo.', 'Khắp nơi nghe tiếng chim hót.', '处处 nghĩa là khắp mọi nơi; 闻 trong câu thơ có nghĩa là nghe.', '公园里处处都是花。— Trong công viên, khắp nơi đều có hoa.', [Vocab('处处', 'chùchù', 'khắp nơi'), Vocab('闻', 'wén', 'nghe (văn thơ)'), Vocab('鸟', 'niǎo', 'chim')]),
+    LessonLine(SourceLine('夜来风雨声。'), 'Yè lái fēng yǔ shēng.', 'Đêm qua vang tiếng gió mưa.', '风雨声 là cụm danh từ ghép: tiếng gió và mưa; 夜来 ở đây chỉ đêm qua.', '我听见了雨声。— Tôi nghe thấy tiếng mưa.', [Vocab('夜', 'yè', 'đêm'), Vocab('风', 'fēng', 'gió'), Vocab('雨', 'yǔ', 'mưa'), Vocab('声', 'shēng', 'âm thanh')]),
+    LessonLine(SourceLine('花落知多少。'), 'Huā luò zhī duōshao.', 'Biết bao nhiêu bông hoa đã rụng?', '多少 hỏi số lượng; câu thơ có hàm ý không biết đã rụng bao nhiêu hoa.', '你认识多少个汉字？— Bạn biết bao nhiêu chữ Hán?', [Vocab('花', 'huā', 'hoa'), Vocab('落', 'luò', 'rơi, rụng'), Vocab('知', 'zhī', 'biết'), Vocab('多少', 'duōshao', 'bao nhiêu')]),
+  ]);
+  static Lesson? demoFromUri(Uri uri) => uri.queryParameters['demo'] == springDawn.id ? springDawn : null;
   static Lesson demo = const Lesson('demo', 'Cùng nhau ngắm sao', null, [
     LessonLine(SourceLine('我想和你一起看星星。'), 'Wǒ xiǎng hé nǐ yìqǐ kàn xīngxing.', 'Tôi muốn cùng bạn ngắm những vì sao.', 'Chủ ngữ + 想 + cụm động từ: diễn tả mong muốn.', '我想学习中文。— Tôi muốn học tiếng Trung.', [Vocab('想', 'xiǎng', 'muốn'), Vocab('一起', 'yìqǐ', 'cùng nhau'), Vocab('星星', 'xīngxing', 'ngôi sao')]),
     LessonLine(SourceLine('明天我们再见。'), 'Míngtiān wǒmen zàijiàn.', 'Ngày mai chúng ta gặp lại.', 'Thời gian + chủ ngữ + động từ.', '明天我去学校。— Ngày mai tôi đến trường.', [Vocab('明天', 'míngtiān', 'ngày mai'), Vocab('我们', 'wǒmen', 'chúng ta'), Vocab('再见', 'zàijiàn', 'gặp lại')]),

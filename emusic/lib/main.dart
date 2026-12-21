@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
@@ -22,11 +23,11 @@ class Home extends StatefulWidget{
 }
 class _HomeState extends State<Home>{
   List<Lesson> lessons=[];List<ReviewCard> cards=[];int page=0;
-  @override void initState(){super.initState();try{lessons=decodeList(widget.prefs.getString('lessons')).map(Lesson.fromJson).toList();cards=decodeList(widget.prefs.getString('cards')).map(ReviewCard.fromJson).toList();}catch(_){lessons=[];cards=[];}}
+  @override void initState(){super.initState();try{lessons=decodeList(widget.prefs.getString('lessons')).map(Lesson.fromJson).toList();cards=decodeList(widget.prefs.getString('cards')).map(ReviewCard.fromJson).toList();}catch(_){lessons=[];cards=[];}final demo=Lesson.demoFromUri(Uri.base);if(demo!=null)WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted)open(demo);});}
   Future<void> persist()async{await widget.prefs.setString('lessons',jsonEncode(lessons.map((l)=>l.toJson()).toList()));await widget.prefs.setString('cards',jsonEncode(cards.map((c)=>c.toJson()).toList()));}
   void open(Lesson l)=>Navigator.push(context,MaterialPageRoute(builder:(_)=>LessonScreen(lesson:l,prefs:widget.prefs,onSave:(w)async{if(!cards.any((c)=>c.vocab.zh==w.zh&&c.vocab.vi==w.vi)){setState(()=>cards.add(ReviewCard(w,DateTime.now(),0)));await persist();}})));
   Future<void> add()async{final result=await Navigator.push<Lesson>(context,MaterialPageRoute(builder:(_)=>const ImportPage()));if(result==null||!mounted)return;setState(()=>lessons.insert(0,result));await persist();if(mounted)open(result);}
-  Widget tile(Lesson l)=>Card(color:Colors.white,child:ListTile(contentPadding:const EdgeInsets.all(14),leading:Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xffe0eee5),borderRadius:BorderRadius.circular(14)),child:const Icon(Icons.music_note,color:mint)),title:Text(l.title,style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(l.videoId==null?'Bài mẫu tự soạn':'${l.lines.length} câu · lưu riêng'),trailing:const Icon(Icons.chevron_right),onTap:()=>open(l)));
+  Widget tile(Lesson l)=>Card(color:Colors.white,child:ListTile(contentPadding:const EdgeInsets.all(14),leading:Container(padding:const EdgeInsets.all(12),decoration:BoxDecoration(color:const Color(0xffe0eee5),borderRadius:BorderRadius.circular(14)),child:const Icon(Icons.music_note,color:mint)),title:Text(l.title,style:const TextStyle(fontWeight:FontWeight.w700)),subtitle:Text(l.id==Lesson.springDawn.id?'YouTube · 4 câu · Bài học có sẵn':l.videoId==null?'Bài mẫu tự soạn':'${l.lines.length} câu · lưu riêng'),trailing:const Icon(Icons.chevron_right),onTap:()=>open(l)));
   Widget stat(String n,String label,IconData icon)=>Expanded(child:Card(child:Padding(padding:const EdgeInsets.all(17),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Icon(icon,color:mint),Text(n,style:const TextStyle(fontSize:28,fontWeight:FontWeight.w900)),Text(label)]))));
   @override Widget build(BuildContext context){
     final due=cards.where((c)=>!c.due.isAfter(DateTime.now())).toList();
@@ -39,10 +40,10 @@ class _HomeState extends State<Home>{
             const Text('Cùng AI biến bài hát tiếng Trung thành bài học cá nhân.',style:TextStyle(color:Colors.white70,fontSize:16)),const SizedBox(height:20),
             FilledButton.icon(style:FilledButton.styleFrom(backgroundColor:const Color(0xffb3e5b0),foregroundColor:ink),onPressed:add,icon:const Icon(Icons.add_link),label:const Text('Dán link YouTube'))])),
           const SizedBox(height:14),Row(children:[stat(lessons.length.toString(),'Bài học',Icons.library_music_outlined),stat(due.length.toString(),'Từ cần ôn',Icons.psychology_alt_outlined)]),
-          const SizedBox(height:20),heading('Bắt đầu học','Học thử các câu tiếng Trung tự soạn.'),tile(Lesson.demo),if(lessons.isNotEmpty)tile(lessons.first)
-        ]else if(page==1)...[heading('Bài hát của bạn','Học theo những bài bạn yêu thích.'),FilledButton.icon(onPressed:add,icon:const Icon(Icons.add),label:const Text('Thêm bài hát')),tile(Lesson.demo),...lessons.map(tile)]
+          const SizedBox(height:20),heading('Bắt đầu học','Mở bài mẫu có video và lời, không cần nhập gì.'),tile(Lesson.springDawn),tile(Lesson.demo),if(lessons.isNotEmpty)tile(lessons.first)
+        ]else if(page==1)...[heading('Bài hát của bạn','Học theo những bài bạn yêu thích.'),FilledButton.icon(onPressed:add,icon:const Icon(Icons.add),label:const Text('Thêm bài hát')),tile(Lesson.springDawn),tile(Lesson.demo),...lessons.map(tile)]
         else ...[heading('Ôn tập','Từ đã lưu sẽ được lên lịch ôn lại.'),if(due.isEmpty)const Card(child:Padding(padding:EdgeInsets.all(20),child:Text('Chưa có từ đến hạn. Lưu từ trong bài học.'))),...due.map((c)=>ReviewTile(key:ValueKey('${c.vocab.zh}:${c.vocab.vi}'),card:c,onRate:(good)async{final i=cards.indexOf(c);if(i<0)return;setState(()=>cards[i]=c.rate(good,DateTime.now()));await persist();}))],
-        const SizedBox(height:20),const Center(child:Text('eMusic 0.1.0 · Flutter · Bản thử nghiệm',style:TextStyle(fontSize:12,color:Colors.black54)))
+        const SizedBox(height:20),const Center(child:Text('eMusic 0.1.1 · Flutter · Bản thử nghiệm',style:TextStyle(fontSize:12,color:Colors.black54)))
       ]),bottomNavigationBar:NavigationBar(selectedIndex:page,onDestinationSelected:(v)=>setState(()=>page=v),destinations:const[NavigationDestination(icon:Icon(Icons.home_outlined),label:'Hôm nay'),NavigationDestination(icon:Icon(Icons.library_music_outlined),label:'Bài hát'),NavigationDestination(icon:Icon(Icons.repeat),label:'Ôn tập')]));
   }
 }
@@ -62,6 +63,14 @@ class _ImportPageState extends State<ImportPage>{
   }
   @override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Thêm bài hát')),body:panel([
     heading('Tạo bài học mới','Dán video và lời được phép sử dụng.'),
+    Card(child:ListTile(
+      leading:const Icon(Icons.play_circle_outline,color:mint),
+      title:const Text('Dùng link YouTube mẫu'),
+      subtitle:const Text('春晓 · điền sẵn video, tên và lời thơ'),
+      trailing:const Icon(Icons.download_outlined),
+      onTap:busy?null:()=>setState((){url.text=Lesson.springDawnUrl;title.text=Lesson.springDawn.title;lyrics.text=Lesson.springDawn.lines.map((l)=>l.source.text).join('\n');rights=false;error='';}),
+    )),
+    const SizedBox(height:12),
     TextField(controller:url,enabled:!busy,keyboardType:TextInputType.url,decoration:const InputDecoration(labelText:'Link YouTube',prefixIcon:Icon(Icons.link))),const SizedBox(height:12),
     TextField(controller:title,enabled:!busy,maxLength:100,decoration:const InputDecoration(labelText:'Tên bài học (tùy chọn)')),
     DropdownButtonFormField<String>(initialValue:level,decoration:const InputDecoration(labelText:'Trình độ'),items:const[DropdownMenuItem(value:'beginner',child:Text('Mới bắt đầu')),DropdownMenuItem(value:'intermediate',child:Text('Trung cấp')),DropdownMenuItem(value:'advanced',child:Text('Nâng cao'))],onChanged:busy?null:(v)=>setState(()=>level=v!)),
@@ -89,6 +98,14 @@ class _LessonScreenState extends State<LessonScreen> with WidgetsBindingObserver
   @override Widget build(BuildContext context){
     final l=widget.lesson.lines[index];return Scaffold(appBar:AppBar(title:Text(widget.lesson.title,overflow:TextOverflow.ellipsis)),body:panel([
       if(player!=null)...[YoutubePlayer(controller:player!,aspectRatio:MediaQuery.sizeOf(context).width<400?1.4:16/9),Text(l.source.startMs==null?'Chưa có timestamp · học từng câu thủ công':'Timestamp: ${(l.source.startMs!/1000).toStringAsFixed(1)}s',style:const TextStyle(color:Colors.black54))]else const Text('Bài mẫu câu tự soạn',style:TextStyle(color:Colors.black54)),
+      if(widget.lesson.id==Lesson.springDawn.id)...[
+        const SizedBox(height:8),
+        const Text('Thơ: Mạnh Hạo Nhiên (đời Đường) · Video: TingTing Sing 婷婷唱古文',style:TextStyle(color:Colors.black54,fontSize:12)),
+        Wrap(spacing:8,children:[
+          TextButton.icon(onPressed:()async{await Clipboard.setData(const ClipboardData(text:Lesson.springDawnUrl));if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Đã sao chép link YouTube.')));},icon:const Icon(Icons.copy),label:const Text('Sao chép link YouTube')),
+          TextButton.icon(onPressed:()async{await Clipboard.setData(const ClipboardData(text:'https://emusic.aiautotool.com/?demo=spring-dawn'));if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Đã sao chép link bài học.')));},icon:const Icon(Icons.share_outlined),label:const Text('Chia sẻ bài demo')),
+        ]),
+      ],
       const SizedBox(height:15),Text('CÂU ${index+1} / ${widget.lesson.lines.length}',style:const TextStyle(color:mint,fontWeight:FontWeight.w700)),LinearProgressIndicator(value:(index+1)/widget.lesson.lines.length),const SizedBox(height:15),
       Container(padding:const EdgeInsets.all(24),decoration:BoxDecoration(color:ink,borderRadius:BorderRadius.circular(24)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(l.source.text,style:const TextStyle(color:Colors.white,fontSize:32,fontWeight:FontWeight.w700,height:1.4)),if(pinyin)Text(l.pinyin,style:const TextStyle(color:Color(0xffb3e5b0),fontSize:19)),if(translation)...[const SizedBox(height:12),Text(l.vi,style:const TextStyle(color:Colors.white70,fontSize:17))]])),
       Wrap(spacing:8,children:[FilterChip(label:const Text('Pinyin'),selected:pinyin,onSelected:(v)=>setState(()=>pinyin=v)),FilterChip(label:const Text('Bản dịch'),selected:translation,onSelected:(v)=>setState(()=>translation=v))]),

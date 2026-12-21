@@ -57,7 +57,7 @@ export default {
       return env.ASSETS.fetch(request);
     }
     try{
-      if(url.pathname==='/api/v1/health'&&request.method==='GET')return json({service:'emusic',version:'0.1.0',aiConfigured:!!env.AI&&!!env.DB});
+      if(url.pathname==='/api/v1/health'&&request.method==='GET')return json({service:'emusic',version:'0.1.1',aiConfigured:!!env.AI&&!!env.DB});
       const route=url.pathname==='/api/v1/analyze'?'analyze':url.pathname==='/api/v1/tutor'?'tutor':null;
       if(!route)return json({error:{message:'Không tìm thấy API.'}},404);
       if(request.method!=='POST')return json({error:{message:'Phương thức không được hỗ trợ.'}},405);
