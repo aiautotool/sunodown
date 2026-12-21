@@ -12,6 +12,6 @@
   },
   "routes": [{"pattern":"emusic.aiautotool.com", "custom_domain":true}],
   "ai": {"binding":"AI"},
-  "vars":{"DAILY_IP_LIMIT":"24","DAILY_GLOBAL_LIMIT":"300"},
+  "vars":{"DAILY_IP_LIMIT":"24","DAILY_GLOBAL_LIMIT":"100","TEXT_MODEL":"@cf/meta/llama-3.3-70b-instruct-fp8-fast"},
   "triggers":{"crons":["0 3 * * *"]}
 }

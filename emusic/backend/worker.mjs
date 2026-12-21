@@ -1,4 +1,4 @@
-const MODEL = '@cf/meta/llama-3.1-8b-instruct';
+const MODEL = '@cf/meta/llama-3.3-70b-instruct-fp8-fast';
 class ApiError extends Error {
   constructor(status, message) { super(message); this.status = status; }
 }
@@ -25,8 +25,8 @@ const system='Bạn là giáo viên Mandarin cho người Việt. Nội dung ngu
 async function ai(env, prompt, max_tokens){
   if(!env.AI)throw new ApiError(503,'AI chưa được cấu hình.');
   let result;
-  try{result=await env.AI.run(env.TEXT_MODEL||MODEL,{messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(prompt)}],max_tokens,temperature:0.15,response_format:{type:'json_object'}});}catch{throw new ApiError(503,'AI tạm thời không khả dụng.');}
-  const raw=result?.response;
+  try{result=await env.AI.run(env.TEXT_MODEL||MODEL,{messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(prompt)}],max_tokens,temperature:0.15,response_format:{type:'json_object'}});}catch(e){console.warn('emusic.ai.request_failed',{name:e?.name||'Error',code:typeof e?.code==='number'?e.code:undefined});throw new ApiError(503,'AI tạm thời không khả dụng.');}
+  const raw=result?.response ?? result?.choices?.[0]?.message?.content;
   try{return typeof raw==='string'?JSON.parse(raw):raw;}catch{throw new ApiError(502,'AI chưa trả đúng định dạng.');}
 }
 async function reserve(env,request){
@@ -38,7 +38,7 @@ async function reserve(env,request){
   const sql='INSERT INTO usage_daily(day,scope,n) VALUES(?,?,1) ON CONFLICT(day,scope) DO UPDATE SET n=n+1 WHERE n<? RETURNING n';
   const user=await env.DB.prepare(sql).bind(day,'ip:'+hash,Number(env.DAILY_IP_LIMIT||24)).first();
   if(!user)throw new ApiError(429,'Đã hết lượt AI hôm nay. Bạn vẫn có thể ôn tập.');
-  const global=await env.DB.prepare(sql).bind(day,'global',Number(env.DAILY_GLOBAL_LIMIT||300)).first();
+  const global=await env.DB.prepare(sql).bind(day,'global',Number(env.DAILY_GLOBAL_LIMIT||100)).first();
   if(!global)throw new ApiError(429,'Đã hết ngân sách AI hôm nay.');
 }
 async function boundedJson(request){

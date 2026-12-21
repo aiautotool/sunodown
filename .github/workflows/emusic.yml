@@ -68,7 +68,7 @@ jobs:
           curl --fail --retry 4 --max-time 20 https://emusic.aiautotool.com/ | grep -q flutter_bootstrap.js
       - name: Live Mandarin AI smoke (original test sentence)
         run: |
-          curl --fail-with-body --max-time 80 -H 'Content-Type: application/json' -d '{"rightsConfirmed":true,"lines":["我喜欢学习中文。"],"level":"beginner"}' https://emusic.aiautotool.com/api/v1/analyze > /tmp/emusic-ai.json
+          if ! curl --fail-with-body --max-time 80 -H 'Content-Type: application/json' -d '{"rightsConfirmed":true,"lines":["我喜欢学习中文。"],"level":"beginner"}' https://emusic.aiautotool.com/api/v1/analyze > /tmp/emusic-ai.json; then cat /tmp/emusic-ai.json; exit 1; fi
           node -e "const x=require('/tmp/emusic-ai.json'); if(x.lines?.length!==1 || !x.lines[0].pinyin || !x.lines[0].vi || !x.lines[0].words?.length) process.exit(1); console.log('Live AI analysis verified')"
   android:
     if: github.event_name == 'workflow_dispatch' && inputs.mobile
