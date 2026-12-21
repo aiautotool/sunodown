@@ -23,11 +23,20 @@ try {
   console.log('DIRECT_IFRAME',id);
   const ready=await waitFor(s=>s.ready,30000);
   console.log('READY_STATE',JSON.stringify(ready));
+  // App updates the visible control from its 350ms snapshot poll.
+  await page.waitForTimeout(1500);
   // Tap the visible eMusic Play control just under the fixed video surface.
   // This is a real user gesture; eMusic calls the documented IFrame API.
   const initialBounds=await frame.boundingBox();
   if(!initialBounds)throw Error('Video surface is not visible');
   await page.mouse.click(initialBounds.x+30,initialBounds.y+initialBounds.height+29);
+  await page.waitForTimeout(1500);
+  const afterAppClick=await snap();
+  console.log('AFTER_APP_PLAY_CLICK',JSON.stringify(afterAppClick));
+  if(!afterAppClick.playing&&!afterAppClick.error&&!afterAppClick.buffering){
+    // Ordinary direct click on the visible video, not an automated traffic bypass.
+    await page.mouse.click(initialBounds.x+initialBounds.width/2,initialBounds.y+initialBounds.height/2);
+  }
   let started;
   try { started=await waitFor(s=>s.playing&&s.timeMs>=1000,45000); }
   catch(e) {
