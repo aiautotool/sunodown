@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KCT Phone Cluster</string>
+    <string name="node_service_description">Runs the user-started local node health endpoint during the phone cluster experiment.</string>
+</resources>
